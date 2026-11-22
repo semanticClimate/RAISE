@@ -1,3 +1,5 @@
+import { sanitizeMultilingualText } from './krutiDevConverter';
+
 /**
  * Sanitizes stream output by stripping SSE artifacts and unpacking any leaked JSON token fragments.
  * Handles cases where network chunk boundary anomalies or legacy strings contain raw JSON blocks:
@@ -72,6 +74,9 @@ export function sanitizeStreamText(text: string): string {
 
   // 9. Replace internal phrasing: "from the frontend to begin" -> "to RAISE to begin"
   cleaned = cleaned.replace(/from the frontend to begin/gi, 'to RAISE to begin');
+
+  // 10. Normalize legacy Kruti Dev non-Unicode font mojibake and zero-width spaces (\u200B)
+  cleaned = sanitizeMultilingualText(cleaned);
 
   return cleaned;
 }
