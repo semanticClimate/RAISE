@@ -49,6 +49,59 @@ from src.features.verification.fact_engine import NumericFact
 from .citation_sanitizer import build_evidence_citations, renumber_and_sanitize_citations
 
 
+_ABBREV_PATTERN = re.compile(
+    r"\b(?:Dr|Mr|Mrs|Ms|Prof|Rev|Sh|Smt|Km|Col|Gen|Ph|D|M|B|Sc|Tech|Sl|S|No|Fig|Ref|Vol|Eq|vs|etc|e\.g|i\.e|al|St|Sr|Jr)\.",
+    re.IGNORECASE,
+)
+
+
+def _split_sentences_safely(text: str) -> List[str]:
+    """Splits text into sentences while protecting titles, academic abbreviations, initials, and serial digits."""
+    if not text:
+        return []
+    masked = _ABBREV_PATTERN.sub(lambda m: m.group(0)[:-1] + "\x00", text)
+    masked = re.sub(r"(?<=\b[A-Z])\.", lambda _m: "\x00", masked)
+    masked = re.sub(r"(?:(?<=^)|(?<=\s))(\d{1,4})\.", lambda m: m.group(1) + "\x00", masked)
+    raw_parts = re.split(r"(?<=[.!?])\s+", masked)
+    return [p.replace("\x00", ".").strip() for p in raw_parts if len(p.strip()) > 15]
+
+
+def _extract_structural_candidates(
+    cleaned_body: str,
+    q_words: set,
+    is_numeric_query: bool,
+) -> List[Tuple[str, float]]:
+    """
+    Extracts coherent structural units from roster anchors and multi-line serial tables
+    so cross-line student-supervisor records and total counts are never fragmented.
+    """
+    extras: List[Tuple[str, float]] = []
+    body_lower = cleaned_body.lower()
+    chunk_overlap = sum(1 for qw in q_words if qw in body_lower)
+
+    # 1. Roster Anchor Summary + Total Count block
+    m_sum = re.search(r"Summary:\s*([^\n]+)", cleaned_body)
+    m_cnt = re.search(r"Total Count:\s*([^\n]+)", cleaned_body)
+    if m_sum and m_cnt:
+        combined = f"{m_sum.group(1).strip()} {m_cnt.group(1).strip()}"
+        bonus = chunk_overlap + (4.5 if is_numeric_query else 1.5)
+        extras.append((combined, bonus))
+
+    # 2. Multi-line serial roster entries (e.g. "23.\nMr. Jogindra Naik\nDr. Ashutosh Pandey")
+    serial_matches = list(re.finditer(r"(?:^|\n)\d{1,4}\.(?=\s)", cleaned_body))
+    if len(serial_matches) >= 2:
+        row_blocks = re.split(r"(?=(?:^|\n)\d{1,4}\.\s)", cleaned_body)
+        for rb in row_blocks:
+            rb_clean = re.sub(r"\s*\n+\s*", " — ", rb.strip())
+            if 15 <= len(rb_clean) <= 320 and re.match(r"^\d{1,4}\.", rb_clean):
+                rb_lower = rb_clean.lower()
+                row_overlap = sum(1 for qw in q_words if qw in rb_lower)
+                if row_overlap > 0:
+                    extras.append((rb_clean, float(row_overlap) + (1.5 if row_overlap >= 2 else 0.0)))
+
+    return extras
+
+
 class PlanExecutorMixin:
     """Provides candidate retrieval, context sandwiching, and grounded response synthesis."""
 
@@ -267,10 +320,14 @@ class PlanExecutorMixin:
                     )
                     evidence_blocks.append(math_block)
 
-                # Budget evidence blocks: 2000 words in both expert and fast mode (strictly within 8k context for local vLLM)
+                # Check active synthesis provider early so local 8k models stay safely inside prompt budget
+                prov = router.get_provider_for_task(InferenceTask.RAG_GENERATION)
+                is_local_8k = getattr(prov, "name", "") in ("vllm", "local", "ollama")
+
+                # Budget evidence blocks: 1150 words on 8k local models (~3200 prompt tokens total -> 4000+ headroom), 2000 words on cloud
                 budgeted_evidence: List[str] = []
                 accum_evidence_words = 0
-                max_evidence_words = 2000
+                max_evidence_words = 1150 if is_local_8k else 2000
 
                 # Essential boundary & math blocks take priority
                 for eb in evidence_blocks:
@@ -295,7 +352,10 @@ class PlanExecutorMixin:
                 prompt_evidence = "\n\n".join(budgeted_evidence if budgeted_evidence else evidence_blocks[:4])
                 try:
                     from prompts.system_synthesis import get_synthesis_system_prompt
-                    base_sys_prompt = get_synthesis_system_prompt(mode=mode)
+                    try:
+                        base_sys_prompt = get_synthesis_system_prompt(mode=mode, compact=is_local_8k)
+                    except TypeError:
+                        base_sys_prompt = get_synthesis_system_prompt(mode=mode)
                 except Exception:
                     sys_prompt_path = Path(__file__).resolve().parent.parent.parent.parent / "prompts" / "system_synthesis.md"
                     base_sys_prompt = sys_prompt_path.read_text(encoding="utf-8").strip() if sys_prompt_path.exists() else "You are an audited institutional intelligence system. Answer strictly using only provided document excerpts with [1], [2] citations."
@@ -320,8 +380,8 @@ class PlanExecutorMixin:
                         f"Grounded Answer:"
                     )
 
-                est_prompt_tokens = (len(base_sys_prompt) + len(user_prompt)) // 3
-                prov = router.get_provider_for_task(InferenceTask.RAG_GENERATION)
+                # Conservative token estimate (~2.2 chars/token handles dense tabular/numeric rosters cleanly)
+                est_prompt_tokens = int((len(base_sys_prompt) + len(user_prompt)) / 2.2) + 128
                 is_reasoning = (
                     getattr(prov, "is_reasoning_model", False)
                     or "r1" in str(getattr(prov, "model_name", "")).lower()
@@ -330,14 +390,15 @@ class PlanExecutorMixin:
                 )
                 is_listing_query = any(w in plan.query.lower() for w in ["list", "names", "who are", "achievements", "all", "students", "activities", "workshop", "members", "roster", "describe", "explain", "detail", "details", "programme", "course", "courses"])
                 if is_reasoning:
-                    target_cap = 4096
-                    safe_max_tokens = max(2048, min(target_cap, 8192 - est_prompt_tokens))
+                    target_cap = 3584
+                    max_ctx = 8000 if is_local_8k else 16000
+                    safe_max_tokens = min(target_cap, max(512, max_ctx - est_prompt_tokens))
                 elif is_expert or is_listing_query:
                     target_cap = 2560
-                    safe_max_tokens = min(target_cap, max(1024, 7000 - est_prompt_tokens))
+                    safe_max_tokens = min(target_cap, max(512, 7600 - est_prompt_tokens))
                 else:
                     target_cap = 1536
-                    safe_max_tokens = min(target_cap, max(512, 7000 - est_prompt_tokens))
+                    safe_max_tokens = min(target_cap, max(512, 7600 - est_prompt_tokens))
                 try:
                     llm_response = router.complete(
                         prompt=user_prompt,
@@ -366,22 +427,24 @@ class PlanExecutorMixin:
                     # Check if response only contained a think trace without an actual answer
                     stripped_check = re.sub(r'<think>[\s\S]*?(?:</think>|$)', '', llm_response, flags=re.IGNORECASE).strip()
                     if not stripped_check:
-                        # Attempt to rescue conclusion from inside think block
+                        # Attempt to rescue an explicit complete conclusion from inside think block;
+                        # never promote raw stream-of-consciousness scratchpad ("Okay, so I need...")
                         think_inner = re.search(r'<think>([\s\S]*?)(?:</think>|$)', llm_response, flags=re.IGNORECASE)
                         inner_text = think_inner.group(1).strip() if think_inner else ""
+                        is_scratchpad = bool(re.match(r"^(?:Okay|Wait|Let me|Hmm|Alright|So I need|First, I)\b", inner_text, re.IGNORECASE))
                         conclusion_match = re.search(
-                            r'(?:(?:###?\s*(?:Conclusion|Final Answer|Summary|Findings|Answer)|Therefore|In conclusion|In summary|To summarize|To conclude|Final Answer|The answer is|Hence)[:\s]+)([\s\S]+)$',
+                            r'(?:###?\s*(?:Conclusion|Final Answer|Summary|Findings|Answer)|(?:Final Answer|The answer is)[:\s]+)([\s\S]+)$',
                             inner_text,
                             flags=re.IGNORECASE
                         )
-                        if conclusion_match and len(conclusion_match.group(1).strip()) > 20:
+                        if conclusion_match and len(conclusion_match.group(1).strip()) > 20 and conclusion_match.group(1).strip()[-1] in ".!)]0123456789":
                             llm_response = conclusion_match.group(1).strip()
-                            print(f"[{prov.name.upper()} Synthesis Notice]: Rescued final answer from reasoning trace.")
-                        elif len(inner_text) > 40 and (re.search(r'\[\d+\]', inner_text) or "\n•" in inner_text or "\n-" in inner_text or "\n|" in inner_text):
+                            print(f"[{prov.name.upper()} Synthesis Notice]: Rescued explicit final answer from reasoning trace.")
+                        elif not is_scratchpad and len(inner_text) > 40 and inner_text[-1] in ".!)]0123456789" and "</think>" in llm_response.lower():
                             llm_response = inner_text
-                            print(f"[{prov.name.upper()} Synthesis Notice]: Using grounded reasoning content containing structured facts/citations.")
+                            print(f"[{prov.name.upper()} Synthesis Notice]: Using completed reasoning content.")
                         else:
-                            print(f"[{prov.name.upper()} Synthesis Notice]: Model returned only reasoning monologue without final answer; using grounded extraction.")
+                            print(f"[{prov.name.upper()} Synthesis Notice]: Model returned incomplete reasoning monologue; using grounded extraction.")
                             llm_response = None
                     if llm_response:
                         compl_info = getattr(router, "get_last_completion_info", lambda: {})()
@@ -595,16 +658,32 @@ class PlanExecutorMixin:
 
                         raw_text = c.get("text", "")
                         cleaned_body = re.sub(
-                            r"Institution:.*?\n|Document:.*?\n|Period:.*?\n|Page:.*?\n|Heading:.*?\n|Content:\s*",
+                            r"^title:\s*[^|\n]+\|\s*text:\s*|Institution:.*?\n|Document:.*?\n|Period:.*?\n|Page:.*?\n|Heading:.*?\n|Content:\s*",
                             "",
                             raw_text,
+                            flags=re.IGNORECASE,
                         ).strip()
 
-                        # Split text into candidate sentences
-                        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", cleaned_body) if len(s.strip()) > 15]
+                        # 1. Extract structural roster anchors and serial row candidates first
+                        for struct_txt, struct_score in _extract_structural_candidates(cleaned_body, q_words, is_numeric_query):
+                            norm_struct = re.sub(r"\s+", " ", struct_txt.lower())[:80]
+                            if norm_struct not in seen_sentences and struct_score > 0:
+                                seen_sentences.add(norm_struct)
+                                candidate_sentences.append({
+                                    "text": struct_txt,
+                                    "score": struct_score,
+                                    "cit_num": cit_num,
+                                    "pdf_name": pdf_name,
+                                    "page_str": page_str,
+                                    "has_number": bool(re.search(r"\b\d+\b", struct_txt)),
+                                    "chunk_idx": idx,
+                                })
+
+                        # 2. Split remaining text into abbreviation-safe candidate sentences
+                        sentences = _split_sentences_safely(cleaned_body)
                         for s in sentences:
-                            # Skip pure question prompts, TOC navigation, or irrelevant headers
-                            if s.endswith("?") or any(s.startswith(pfx) for pfx in ("###", "Chapter ")) or "..." in s:
+                            # Skip pure question prompts, TOC navigation, or raw metadata header lines
+                            if s.endswith("?") or any(s.startswith(pfx) for pfx in ("###", "Chapter ", "title:")) or "..." in s:
                                 continue
                             if s.startswith("|") and not any(kw in q_lower for kw in ("table", "ranking", "rank", "nature index", "position", "score", "index", "category")):
                                 continue

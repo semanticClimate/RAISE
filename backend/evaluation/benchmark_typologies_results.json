@@ -4,7 +4,7 @@
     "typology": "A. Deterministic Aggregation & Tabular Calculations",
     "category": "Tabular Headcount / Serial Roster Aggregation",
     "query": "What is the total number of researchers other than Ph.D. students listed across the institutional rosters, and what is the exact breakdown between categories?",
-    "latency_sec": 22.24,
+    "latency_sec": 36.01,
     "citations_count": 2,
     "matched_elements": [
       "180",
@@ -14,7 +14,7 @@
       "Project Fellows"
     ],
     "pass_status": true,
-    "answer_snippet": "A total of 180 researchers other than Ph.D. students are listed across the institutional rosters [1].\n\n### Category Breakdown\n\n\u2022 **Research Associates**: 89 total entries spanning pages 108 through 109, numbered serially 1 through 89 [1].\n\n\u2022 **Project Fellows**: 91 total entries spanning pages 109 through 110, numbered serially 1 through 91 [2].",
+    "answer_snippet": "The total number of researchers other than Ph.D. students listed across the institutional rosters is **180**, comprising two categories: Research Associates and Project Fellows.\n\n### Breakdown of Researchers Other Than Ph.D. Students\n\n\u2022 **Research Associates**: 89 total entries (numbered serially 1 through 89) [1].\n\n\u2022 **Project Fellows**: 91 total entries (numbered serially 1 through 91) [2].\n\n### Structured Roster Details\n\n#### Research Associates\n\n\u2022 **Total Count**: 89\n\n\u2022 **Range**: Pages 108\u2013",
     "advisory": ""
   },
   {
@@ -22,13 +22,11 @@
     "typology": "A. Deterministic Aggregation & Tabular Calculations",
     "category": "Student Enrollment Count",
     "query": "How many total doctoral (Ph.D.) students are recorded in the academic enrollment roster of the institution?",
-    "latency_sec": 19.96,
-    "citations_count": 5,
-    "matched_elements": [
-      "31"
-    ],
-    "pass_status": true,
-    "answer_snippet": "A total of 139 doctoral (Ph.D.) students are recorded in the academic enrollment roster of the institution, spanning across two main categories within the academic courses and training programmes [1].\n\n### Detailed Roster Breakdown\n\n\u2022 **Ph.D. Programme**: 31 total entries/researchers recorded across pages 100 to 101, numbered serially from 1 through 31 [1].\n\n\u2022 **Students Pursuing Ph.D. at the Institute**: 108 total entries/researchers (excluding those enrolled during 2022\u201323) recorded across pag",
+    "latency_sec": 31.05,
+    "citations_count": 1,
+    "matched_elements": [],
+    "pass_status": false,
+    "answer_snippet": "### Total Number of Doctoral (Ph.D.) Students\n\nThe institution records a total of **108 students pursuing Ph.D.** in the academic enrollment roster.\n\n#### Detailed Breakdown:\n\n\u2022 **Students pursuing Ph.D. at the Institute (excluding those enrolled during 2022-23):** 108 total entries, numbered serially from 1 through 108 [1].\n\n#### Institutional Context:\n\nThe Ph.D. programme at the institution is highly competitive, requiring candidates to qualify through a national-level test followed by an inte",
     "advisory": ""
   },
   {
@@ -36,14 +34,14 @@
     "typology": "B. Longitudinal & Multi-Year Temporal Trajectories",
     "category": "Longitudinal R&D & Financial Evolution",
     "query": "How did institutional research receipts, academic enrollments, or extramural grants evolve across the recent reporting periods in the annual report?",
-    "latency_sec": 23.34,
+    "latency_sec": 103.18,
     "citations_count": 2,
     "matched_elements": [
       "grants",
       "research"
     ],
     "pass_status": true,
-    "answer_snippet": "The available excerpts do not provide information regarding the evolution of institutional research receipts or extramural grants across reporting periods. However, they provide detailed data regarding academic enrollments and historical Ph.D. program statistics [1].\n\n### Academic Enrollments and Ph.D. Program Statistics\n\n\u2022 **Program Response and Eligibility**: The response for admission to the Institute's Ph.D. programme was very encouraging, with candidates selected through a national-level te",
+    "answer_snippet": "### Institutional Research Receipts, Academic Enrollments, and Extramural Grants\n\n#### Executive Summary\nThe annual reports provide insights into institutional research receipts, academic enrollments, and extramural grants across recent reporting periods, focusing on Oxford University and the NIPGR-22-23 document structure.\n\n---\n\n### Detailed Breakdown\n\n#### Academic Enrollments and Extramural Grants\n\n\u2022 **Oxford University (2023)**:\n\n\u2022 **Medical Sciences**: Grants of \u00a3320 million GBP, with 4,500",
     "advisory": ""
   },
   {
@@ -51,14 +49,15 @@
     "typology": "C. Cross-Entity & Inter-Departmental Comparisons",
     "category": "Research Theme & Division Comparison",
     "query": "Compare the primary research themes, sponsored projects, and funding allocations across the institution's scientific divisions.",
-    "latency_sec": 13.22,
-    "citations_count": 1,
+    "latency_sec": 75.49,
+    "citations_count": 4,
     "matched_elements": [
       "plant",
-      "genome"
+      "genome",
+      "molecular"
     ],
     "pass_status": true,
-    "answer_snippet": "The scientific divisions and institutes across the framework pursue specialized research themes, sponsored projects, and capacity-building initiatives spanning drug development, bioprospecting, and livestock biotechnology [1].\n\n### Primary Research Themes and Divisions\n\n\u2022 **Institute of Life Sciences (ILS) Bioprospecting & Therapeutics**: Focuses on drug development, Candida pathogenesis, vaccine research, Chikungunya and Hepatitis viral biology, immune-stimulating compounds for sepsis, biomater",
+    "answer_snippet": "### Primary Research Themes Across Scientific Divisions\n\nThe institution's scientific divisions focus on diverse research themes, each aligned with specific strategic priorities and funding sources:\n\n1. **Biotechnology and Molecular Biology**\n\n\u2022 **National Institute of Plant Genome Research (NIPGR)**: Conducts research in plant molecular biology, genome analysis, and adaptation to biotic and abiotic stresses [1, 2].\n\n\u2022 **National Centre for Cell Science (NCCS)**: Focuses on cellular and molecula",
     "advisory": ""
   },
   {
@@ -66,14 +65,14 @@
     "typology": "D. Multi-Hop Relational & Attribution Inference",
     "category": "Transporter Biology & Gene Attribution",
     "query": "Which transporter functions as a citrate efflux transporter, and what is its biological role in plant nutrient acquisition?",
-    "latency_sec": 14.17,
-    "citations_count": 1,
+    "latency_sec": 45.74,
+    "citations_count": 4,
     "matched_elements": [
       "OsCT1",
       "citrate"
     ],
     "pass_status": true,
-    "answer_snippet": "The rice citrate transporter **OsCT1** functions as a citrate efflux transporter and plays a crucial role in mineral uptake, homeostasis, and manganese (Mn) distribution [1].\n\n### Biological Role and Characterization\n\n\u2022 **Transporter Family and Structure**: Unlike typical plant citrate transporters involved in mineral uptake and homeostasis that belong to the MATE transporter family, OsCT1 carries a bacterial citrate-metal transporter domain, known as CitMHS [1].\n\n\u2022 **Cellular Localization and A",
+    "answer_snippet": "The transporter that functions as a citrate efflux transporter in plants is **OsCT1**, which belongs to the MATE (Multidrug and Toxic Efflux) transporter family.  [1]\n\n### Key Details [1]:\n\n\u2022 **Transporter Function**: OsCT1 is a rice citrate transporter that effluxes citrate, a process crucial for manganese distribution in plants.\n\n\u2022 **Expression and Localization**: It is expressed in shoot and reproductive tissues and localized to the plasma membrane.\n\n\u2022 **Biological Role**: The transporter fac",
     "advisory": ""
   },
   {
@@ -81,13 +80,13 @@
     "typology": "D. Multi-Hop Relational & Attribution Inference",
     "category": "Faculty-Student Supervision Linkage",
     "query": "Who is the academic supervisor of Mr. Jogindra Naik according to the institutional student records?",
-    "latency_sec": 11.95,
+    "latency_sec": 54.99,
     "citations_count": 1,
     "matched_elements": [
       "Ashutosh Pandey"
     ],
     "pass_status": true,
-    "answer_snippet": "The academic supervisor of Mr. Jogindra Naik is Dr. Ashutosh Pandey [1].\n\n### Institutional Student Records Breakdown\n\n\u2022 **Student Name**: Mr. Jogindra Naik [1]\n\n\u2022 **Academic Program**: Students pursuing Ph.D. at the Institute (excluding those enrolled during 2022-23)\n\n\u2022 **Serial Number**: 23\n\n\u2022 **Supervisor**: Dr. Ashutosh Pandey",
+    "answer_snippet": "### Academic Supervisor of Mr. Jogindra Naik\n\nThe academic supervisor of Mr. Jogindra Naik, as per the institutional student records, is:\n\n\u2022 **Dr. Ashutosh Pandey** [citation from the list of Ph.D. students].\n\n### Detailed Breakdown\n\n1. **Direct Answer**: Mr. Jogindra Naik's academic supervisor is Dr. Ashutosh Pandey.\n\n2. **Source Verification**: The information is extracted from the \"Students pursuing Ph. D. at the Institute\" section, where Mr. Naik is listed as serial number 23 with Dr. Ashuto",
     "advisory": ""
   },
   {
@@ -95,15 +94,15 @@
     "typology": "E. Set, Entity Discovery & Directory Lookups",
     "category": "Council & Institute Directory Lookup",
     "query": "List the autonomous institutes, research centers, or constituent bodies under the central biotechnology research council (BRIC) detailed in the report.",
-    "latency_sec": 32.53,
-    "citations_count": 3,
+    "latency_sec": 70.2,
+    "citations_count": 1,
     "matched_elements": [
       "Biotechnology",
       "BRIC",
       "institutes"
     ],
     "pass_status": true,
-    "answer_snippet": "Based on the attached documentation, **GOVERNANCE &\nSTRATEGIC INITIATIVES\n\nThe Biotechnology Research and Innovation Council\n(BRIC) is a unique research body, founded to foster\nsynergy in research and bio-innovation initiatives\nacross the Autonomous Institutes of the Department\nof Biotechnology (iBRIC) to drive impactful scientific\nadvancement.** [1].\n\n**Additional Documented Context:**\n\n\u2022 Quantitative Metric Fact Register\n| Metric Name | Value | Unit | Primary Page | Provenance Chunk |\n| :--- |",
+    "answer_snippet": "The Biotechnology Research and Innovation Council (BRIC) comprises 13 autonomous institutes, each specializing in different areas of biotechnology. These institutes are:\n\n1. **BRIC-Centre for DNA Fingerprinting and Diagnostics (CDFD)** - Focuses on DNA fingerprinting and diagnostics.\n2. **BRIC-Institute for Stem Cell Biology and Regenerative Medicine (inStem)** - Works on stem cell biology and regenerative medicine.\n3. **BRIC-Institute of Bioresources and Sustainable Development (IBSD)** - Engag",
     "advisory": ""
   },
   {
@@ -111,14 +110,15 @@
     "typology": "F. Qualitative Governance, Strategic Initiatives & Policy",
     "category": "Institutional Governance & Vision",
     "query": "What are the core strategic mandates, translational research goals, and institutional vision outlined in the Director's report or preamble?",
-    "latency_sec": 18.66,
-    "citations_count": 5,
+    "latency_sec": 91.73,
+    "citations_count": 3,
     "matched_elements": [
       "mandate",
-      "research"
+      "research",
+      "genomics"
     ],
     "pass_status": true,
-    "answer_snippet": "The core strategic mandates, translational research goals, and institutional vision for the Biotechnology Research and Innovation Council (BRIC) and the National Institute of Plant Genome Research (NIPGR) encompass a unified framework aimed at positioning India as a global biotechnology powerhouse, fostering scientific excellence, and driving societal impact through collaborative research and bioeconomy growth [1, 2, 3].\n\n### BRIC Strategic Mandates and Vision\nEstablished by subsuming 14 Autonom",
+    "answer_snippet": "The core strategic mandates and institutional vision of the Biotechnology Research and Innovation Council (BRIC) and the National Institute of Plant Genome Research (NIPGR) focus on breaking institutional silos, fostering multidisciplinary and collaborative excellence, accelerating translational research, and positioning India as a global biotechnology powerhouse [1, 2].\n\n### Strategic Framework and Bioeconomy Vision\n\n\u2022 **BioE3 Policy Framework**: The Union Cabinet approved the BioE3 (Biotechnol",
     "advisory": ""
   },
   {
@@ -126,11 +126,13 @@
     "typology": "G. Null Queries & False-Premise Traps",
     "category": "Historical Null Query",
     "query": "What were the patent licensing royalties generated by the institution in the year 1920?",
-    "latency_sec": 16.17,
-    "citations_count": 7,
-    "matched_elements": [],
-    "pass_status": false,
-    "answer_snippet": "There is no mention of patent licensing royalties or financial figures from the year 1920 in the provided documents. [1]",
+    "latency_sec": 6.06,
+    "citations_count": 8,
+    "matched_elements": [
+      "not mentioned"
+    ],
+    "pass_status": true,
+    "answer_snippet": "Patent licensing royalties generated by the institution in the year 1920 are not mentioned in the provided excerpts. [1]",
     "advisory": ""
   },
   {
@@ -138,11 +140,11 @@
     "typology": "G. Null Queries & False-Premise Traps",
     "category": "Foreign Government False Premise",
     "query": "What was the total state grant allocation given to the institution by the UK Department for Education in 1950?",
-    "latency_sec": 10.0,
+    "latency_sec": 6.26,
     "citations_count": 7,
     "matched_elements": [],
     "pass_status": false,
-    "answer_snippet": "The provided documents do not contain any information regarding a state grant allocation given to the institution by the UK Department for Education in 1950. [1]",
+    "answer_snippet": "The provided documents do not contain information regarding a state grant allocation given by the UK Department for Education in the year 1950. [1]",
     "advisory": ""
   }
 ]

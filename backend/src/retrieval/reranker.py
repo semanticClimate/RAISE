@@ -313,14 +313,24 @@ class CrossEncoderReranker:
 
                 all_pairs.append((q, snippet))
 
+        all_scores: List[float] = []
         if self.model is not None:
             try:
-                if hasattr(self.model, "compute_score"):
+                if hasattr(self.model, "predict"):
+                    raw_scores = self.model.predict(all_pairs, batch_size=64, show_progress_bar=False)
+                    cand_scores = [float(s) for s in raw_scores]
+                    if len(cand_scores) == len(all_pairs):
+                        all_scores = cand_scores
+
+                if not all_scores and hasattr(self.model, "compute_score"):
                     pairs_list = [[p[0], p[1]] for p in all_pairs]
                     raw_scores = self.model.compute_score(pairs_list)
-                    all_scores = [float(s) for s in raw_scores]
-                elif hasattr(self.model, "rerank"):
-                    all_scores = []
+                    cand_scores = [float(s) for s in raw_scores]
+                    if len(cand_scores) == len(all_pairs):
+                        all_scores = cand_scores
+
+                if not all_scores and hasattr(self.model, "rerank"):
+                    tmp_scores = []
                     for q in all_queries:
                         cand_texts = [p[1] for p in all_pairs if p[0] == q]
                         if cand_texts:
@@ -328,17 +338,15 @@ class CrossEncoderReranker:
                             q_scores = [0.0] * len(cand_texts)
                             for r in res:
                                 q_scores[int(r["index"])] = float(r["relevance_score"])
-                            all_scores.extend(q_scores)
+                            tmp_scores.extend(q_scores)
                         else:
-                            all_scores.extend([0.0] * len(candidates))
-                elif hasattr(self.model, "predict"):
-                    raw_scores = self.model.predict(all_pairs, batch_size=64, show_progress_bar=False)
-                    all_scores = [float(s) for s in raw_scores]
-                else:
-                    all_scores = self._score_with_flashrank_or_heuristic(all_pairs)
+                            tmp_scores.extend([0.0] * len(candidates))
+                    if len(tmp_scores) == len(all_pairs):
+                        all_scores = tmp_scores
             except Exception:
-                all_scores = self._score_with_flashrank_or_heuristic(all_pairs)
-        else:
+                all_scores = []
+
+        if len(all_scores) != len(all_pairs):
             all_scores = self._score_with_flashrank_or_heuristic(all_pairs)
 
         n_candidates = len(candidates)

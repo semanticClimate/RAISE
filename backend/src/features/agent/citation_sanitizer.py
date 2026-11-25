@@ -221,6 +221,12 @@ def renumber_and_sanitize_citations(
             cleaned_answer = inner_text
     cleaned_answer = re.sub(r'\s*\[Verified Knowledge Graph[^\]]*\]', '', cleaned_answer)
     cleaned_answer = re.sub(r'\s*\[Knowledge Graph[^\]]*\]', '', cleaned_answer)
+    cleaned_answer = re.sub(
+        r'\s*\[(?!\d)[^\]]*(?:citation|source\b|excerpt|reference|insert citation|from the list)[^\]]*\]',
+        '',
+        cleaned_answer,
+        flags=re.IGNORECASE,
+    )
     cleaned_answer = re.sub(r'\s*\(\s*e\.g\.,\s*["\']inSTITUTE AFU L["\']\s*\)', '', cleaned_answer, flags=re.IGNORECASE)
 
     # First pass: Deduplicate compound and adjacent brackets

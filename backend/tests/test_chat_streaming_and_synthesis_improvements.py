@@ -161,3 +161,21 @@ def test_sanitize_rag_text_rescues_think_monologue():
     empty_think = "<think>Just internal monologue with no facts</think>"
     sanitized_empty = sanitize_rag_text(empty_think)
     assert isinstance(sanitized_empty, str)
+
+
+def test_citation_sanitizer_strips_non_numeric_placeholders():
+    """Verify hallucinated prose placeholders like [citation from ...] are stripped and replaced with numeric [1]."""
+    from src.features.agent.citation_sanitizer import renumber_and_sanitize_citations
+
+    raw = "Mr. Jogindra Naik's academic supervisor is Dr. Ashutosh Pandey [citation from the list of Ph.D. students]."
+    cits = [{
+        "citation_index": 1,
+        "chunk_id": "NIPGR_22_23_p101_rec_0134",
+        "pdf_filename": "NIPGR-22-23.pdf",
+        "primary_page": 101,
+        "plain_text": "23. Mr. Jogindra Naik Dr. Ashutosh Pandey",
+    }]
+    cleaned, final_cits = renumber_and_sanitize_citations(raw, cits, query="who is the supervisor of Mr. Jogindra Naik")
+    assert "[citation from" not in cleaned.lower()
+    assert "[1]" in cleaned
+    assert len(final_cits) == 1

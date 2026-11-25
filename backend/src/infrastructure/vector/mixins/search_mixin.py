@@ -192,8 +192,11 @@ class VectorSearchMixin:
         if active_docs is not None and len(active_docs) == 0:
             return []
 
-        # Pass raw query directly to compute_embeddings; it handles model-specific task prompts cleanly without double-prefixing
-        query_emb = self.compute_embeddings([query], is_query=True, task_type=task_type)[0]
+        # Pass raw query directly to compute_embeddings; fall back cleanly if custom subclass omits task_type
+        try:
+            query_emb = self.compute_embeddings([query], is_query=True, task_type=task_type)[0]
+        except TypeError:
+            query_emb = self.compute_embeddings([query], is_query=True)[0]
         results = []
 
         col = self._get_collection()

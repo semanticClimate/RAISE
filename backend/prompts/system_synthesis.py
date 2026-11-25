@@ -317,8 +317,26 @@ STRICT FORMATTING AND CITATION RULES:
    - Extract and state the actual filled value upfront along with any requested companion fields (such as Enrollment/Application ID, Date of Birth, Fee, or Paper Code)."""
 
 
-def get_synthesis_system_prompt(mode: str = "fast") -> str:
-    """Returns the canonical system synthesis prompt string tailored for mode."""
+COMPACT_SYSTEM_SYNTHESIS_PROMPT = """You are an expert academic and institutional research intelligence assistant.
+Answer accurately and concisely using ONLY the provided context excerpts.
+
+CORE GROUNDING & FORMATTING RULES:
+1. INLINE CITATIONS: Ground every positive claim, metric, or entity using ONLY ASCII numeric brackets like [1], [2], or [1, 2]. NEVER invent prose placeholders (such as '[citation from ...]') or write filenames/page numbers in prose. Do NOT attach citations to negative statements saying facts are absent.
+2. DIRECT ANSWER & STRUCTURE: State the exact factual answer in your first sentence without filler ('Based on...'). Use clean markdown headings (`### ...`), bullet points (`• **Label**: Detail`), and tables when reporting structured columns.
+3. STRICT ENTITY & CONTRAST BINDING: Bind facts strictly to the queried entity, gene, investigator, or table row. Preserve contrastive qualifiers (e.g., if the text states entity X differs from family A and instead carries domain B, report domain B, never A). Never conflate counts from adjacent sections.
+4. MULTI-PAGE ROSTERS & TOTAL COUNTS: When provided with a `[Table Summary & Roster Anchor]` or numbered list spanning pages, report the authoritative final count verbatim from `Total Count` unless asked to list all entries. Inspect all excerpts before stating information is unavailable."""
+
+
+def get_synthesis_system_prompt(mode: str = "fast", compact: bool = False) -> str:
+    """Returns the canonical system synthesis prompt string tailored for mode and context budget."""
+    if compact:
+        if str(mode).lower() == "expert":
+            return (
+                COMPACT_SYSTEM_SYNTHESIS_PROMPT
+                + "\n5. EXPERT DEPTH: Follow the direct answer with a structured category/year/entity breakdown and institutional context grounded in the excerpts."
+            )
+        return COMPACT_SYSTEM_SYNTHESIS_PROMPT
+
     if str(mode).lower() == "expert":
         expert_rule_3 = """3. DIRECT FACTUAL ANSWER & EXHAUSTIVE EXPERT DEPTH:
    - State the direct, factual answer immediately in your very first sentence without introductory filler (never start with "Based on the provided excerpts..." or "According to the documents...").
