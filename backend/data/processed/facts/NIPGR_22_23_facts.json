@@ -1,22 +1,22 @@
 [
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0003_1",
+    "entity_id": "fact_NIPGR_22_23_p011_c12_02_1",
     "label": "MetricFact",
     "name": "Metric: 30 students",
     "properties": {
       "raw_value": "30 students",
-      "context": "ations, 6 international collaborations. 30 students \nhave been conferred with Ph.D. degree,"
+      "context": "ations, 6 international collaborations. 30 students\nhave been conferred with Ph.D. degree,"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 11,
       "section_heading": "Preamble",
-      "chunk_id": "NIPGR_22_23_rec_0003",
-      "source_text": "Preamble\n\nIt is my pleasure to present the Annual Report for the year April 2022-March 2023. Starting from \nits inception in 1998 and 25 years of its existence, National Institute of Plant Genome Rese"
+      "chunk_id": "NIPGR_22_23_p011_c12_02",
+      "source_text": "Preamble\nIt is my pleasure to present the Annual Report for the year April 2022-March 2023. Starting from\nits inception in 1998 and 25 years of its existence, National Institute of Plant Genome Resear"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0004_1",
+    "entity_id": "fact_NIPGR_22_23_p011_c12_02_2",
     "label": "MetricFact",
     "name": "Metric: 2 patents",
     "properties": {
@@ -25,142 +25,142 @@
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
-      "page_number": 12,
-      "section_heading": "research papers in the reporting period and filed 2 patents with 4 gra (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0004",
-      "source_text": "research papers in the reporting period and filed 2 patents with 4 granted patents. I would like to \nhighlight below some of the recent achievements of the Institute.\n\nIn the area of genome analysis a"
+      "page_number": 11,
+      "section_heading": "Preamble",
+      "chunk_id": "NIPGR_22_23_p011_c12_02",
+      "source_text": "Preamble\nIt is my pleasure to present the Annual Report for the year April 2022-March 2023. Starting from\nits inception in 1998 and 25 years of its existence, National Institute of Plant Genome Resear"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0008_1",
+    "entity_id": "fact_NIPGR_22_23_p014_c14_01_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "cientists, academicians, young researchers, and students from all over the \nworld. A"
+      "context": "cientists, academicians, young researchers, and students from all over the\nworld. As"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 14,
-      "section_heading": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development  (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0008",
-      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational \nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also \nongoing t"
+      "section_heading": "Report.",
+      "chunk_id": "NIPGR_22_23_p014_c14_01",
+      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational\nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also\nongoing to "
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0008_2",
+    "entity_id": "fact_NIPGR_22_23_p014_c14_01_2",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "academicians, scientists, thought leaders, industry \nleaders, scholars, social work"
+      "context": "academicians, scientists, thought leaders, industry\nleaders, scholars, social worke"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 14,
-      "section_heading": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development  (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0008",
-      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational \nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also \nongoing t"
+      "section_heading": "Report.",
+      "chunk_id": "NIPGR_22_23_p014_c14_01",
+      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational\nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also\nongoing to "
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0008_3",
+    "entity_id": "fact_NIPGR_22_23_p014_c14_01_3",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "ntists, thought leaders, industry \nleaders, scholars, social workers and students. F"
+      "context": "entists, thought leaders, industry\nleaders, scholars, social workers and students. F"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 14,
-      "section_heading": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development  (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0008",
-      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational \nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also \nongoing t"
+      "section_heading": "Report.",
+      "chunk_id": "NIPGR_22_23_p014_c14_01",
+      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational\nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also\nongoing to "
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0008_4",
+    "entity_id": "fact_NIPGR_22_23_p014_c14_01_4",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "ought leaders, industry \nleaders, scholars, social workers and students. Furthermore"
+      "context": "hought leaders, industry\nleaders, scholars, social workers and students. Furthermore"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 14,
-      "section_heading": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development  (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0008",
-      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational \nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also \nongoing t"
+      "section_heading": "Report.",
+      "chunk_id": "NIPGR_22_23_p014_c14_01",
+      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational\nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also\nongoing to "
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0008_5",
+    "entity_id": "fact_NIPGR_22_23_p014_c14_01_5",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "Hon\u2019ble Minister of Sports, Youth Affairs, \nInformation & Broadcasting, and Dr. Jite"
+      "context": "Hon\u2019ble Minister of Sports, Youth Affairs,\nInformation & Broadcasting, and Dr. Jite"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 14,
-      "section_heading": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development  (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0008",
-      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational \nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also \nongoing t"
+      "section_heading": "Report.",
+      "chunk_id": "NIPGR_22_23_p014_c14_01",
+      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational\nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also\nongoing to "
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0008_6",
+    "entity_id": "fact_NIPGR_22_23_p014_c14_01_6",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "with \nthe help of dedicated staff members, it is poised to steadily march forward i"
+      "context": "d with\nthe help of dedicated staff members, it is poised to steadily march forward i"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 14,
-      "section_heading": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development  (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0008",
-      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational \nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also \nongoing t"
+      "section_heading": "Report.",
+      "chunk_id": "NIPGR_22_23_p014_c14_01",
+      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational\nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also\nongoing to "
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0009_1",
+    "entity_id": "fact_NIPGR_22_23_p014_c14_01_7",
     "label": "MetricFact",
     "name": "Metric: , students",
     "properties": {
       "raw_value": ", students",
-      "context": "ge the contribution of fellow scientists, students, researchers, \ntechnical and administra"
+      "context": "ge the contribution of fellow scientists, students, researchers,\ntechnical and administrat"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 14,
-      "section_heading": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development  (Part 2)",
-      "chunk_id": "NIPGR_22_23_rec_0009",
-      "source_text": "Finally, it is a pleasure to acknowledge the contribution of fellow scientists, students, researchers, \ntechnical and administrative staffs of NIPGR for the overall development of a vibrant Institute."
+      "section_heading": "Report.",
+      "chunk_id": "NIPGR_22_23_p014_c14_01",
+      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational\nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also\nongoing to "
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0009_2",
+    "entity_id": "fact_NIPGR_22_23_p014_c14_01_8",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "f fellow scientists, students, researchers, \ntechnical and administrative staffs of N"
+      "context": "f fellow scientists, students, researchers,\ntechnical and administrative staffs of N"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 14,
-      "section_heading": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development  (Part 2)",
-      "chunk_id": "NIPGR_22_23_rec_0009",
-      "source_text": "Finally, it is a pleasure to acknowledge the contribution of fellow scientists, students, researchers, \ntechnical and administrative staffs of NIPGR for the overall development of a vibrant Institute."
+      "section_heading": "Report.",
+      "chunk_id": "NIPGR_22_23_p014_c14_01",
+      "source_text": "platforms at NIPGR\u2019s Translational Centre at Bulandshahr. Development of Plant Computational\nBiology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also\nongoing to "
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0014_1",
+    "entity_id": "fact_NIPGR_22_23_p018_c20_01_1",
     "label": "MetricFact",
     "name": "Metric: 32%",
     "properties": {
@@ -170,9 +170,9 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 18,
-      "section_heading": "Delineating the role of miR164e-NAC100 module in chickpea seed maturat (Part 2)",
-      "chunk_id": "NIPGR_22_23_rec_0014",
-      "source_text": "(PI: Chattopadhyay Debasis)\nTo understand the genetic regulation of LRC, a biparental mapping population derived from two \nchickpea accessions having contrasting LRC was genotyped by sequencing and ph"
+      "section_heading": "B. Development and signalling - The CaWIP2 gene underly (PI: Chattopadhyay Debasis)",
+      "chunk_id": "NIPGR_22_23_p018_c20_01",
+      "source_text": "The CaWIP2 gene underlying a major QTL contributes to lateral roo\n\n(PI: Chattopadhyay Debasis)\nTo understand the genetic regulation of LRC, a biparental mapping population derived from two \nchickpea a"
     }
   },
   {
@@ -182,7 +182,7 @@
     "properties": {
       "fact_id": "fact_NIPGR_22_23_p18_1",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "32%",
       "normalized_value": 32.0,
@@ -202,8 +202,8 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 18,
-      "printed_page": "12",
-      "chunk_id": "NIPGR_22_23_rec_0014"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p018_c20_01"
     }
   },
   {
@@ -213,7 +213,7 @@
     "properties": {
       "fact_id": "fact_NIPGR_22_23_p19_2",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "6K",
       "normalized_value": 6000.0,
@@ -233,8 +233,8 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 19,
-      "printed_page": "13",
-      "chunk_id": "NIPGR_22_23_rec_0016"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p019_c23_01"
     }
   },
   {
@@ -244,7 +244,7 @@
     "properties": {
       "fact_id": "fact_NIPGR_22_23_p19_4",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "6K",
       "normalized_value": 6000.0,
@@ -264,24 +264,8 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 19,
-      "printed_page": "13",
-      "chunk_id": "NIPGR_22_23_rec_0016"
-    }
-  },
-  {
-    "entity_id": "fact_NIPGR_22_23_rec_0019_1",
-    "label": "MetricFact",
-    "name": "Metric: rs,",
-    "properties": {
-      "raw_value": "rs,",
-      "context": "oichiometry \nof NVD1 and NVD2 heterodimers, as NVD2 controls NVD1-mediated transcrip"
-    },
-    "provenance": {
-      "pdf_filename": "NIPGR-22-23.pdf",
-      "page_number": 21,
-      "section_heading": "along the nodule vascular bundle and NVD2:GFP fusion protein localizes (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0019",
-      "source_text": "along the nodule vascular bundle and NVD2:GFP fusion protein localizes to the nodule vascular \nendodermis. The formation of the peripheral vasculature is dependent on the proper stoichiometry \nof NVD1"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p019_c23_01"
     }
   },
   {
@@ -291,7 +275,7 @@
     "properties": {
       "fact_id": "fact_NIPGR_22_23_p21_4",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "15 K",
       "normalized_value": 15000.0,
@@ -311,12 +295,12 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 21,
-      "printed_page": "15",
-      "chunk_id": "NIPGR_22_23_rec_0020"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p021_c28_01"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0022_1",
+    "entity_id": "fact_NIPGR_22_23_p022_c30_01_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
@@ -326,9 +310,9 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 22,
-      "section_heading": "Section (Page 22) (Part 2)",
-      "chunk_id": "NIPGR_22_23_rec_0022",
-      "source_text": "(PI: Giri Jitender)\nThe plant citrate transporters, functional in mineral uptake and homeostasis, usually belong to the \nMATE transporter family. We identified and functionally characterized a rice ci"
+      "section_heading": "C. Plant responses to abiotic stresses - A citrate effl (PI: Giri Jitender)",
+      "chunk_id": "NIPGR_22_23_p022_c30_01",
+      "source_text": "A citrate efflux transporter important for manganese distribution\n\n(PI: Giri Jitender)\nThe plant citrate transporters, functional in mineral uptake and homeostasis, usually belong to the \nMATE transpo"
     }
   },
   {
@@ -338,7 +322,7 @@
     "properties": {
       "fact_id": "fact_NIPGR_22_23_p22_5",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "1 k",
       "normalized_value": 1000.0,
@@ -358,8 +342,8 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 22,
-      "printed_page": "16",
-      "chunk_id": "NIPGR_22_23_rec_0022"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p022_c30_01"
     }
   },
   {
@@ -369,38 +353,7 @@
     "properties": {
       "fact_id": "fact_NIPGR_22_23_p23_6",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
-      "metric_name": "unspecified_metric",
-      "raw_value": "3K",
-      "normalized_value": 3000.0,
-      "unit": "count",
-      "currency": null,
-      "scale": 1000.0,
-      "temporal_period": null,
-      "provenance": {
-        "source_document": "NIPGR_22_23",
-        "page_number": 23,
-        "section_id": "sec_NIPGR_22_23_23",
-        "line_text": "H3K9 deacetylation in foxtail millet"
-      },
-      "confidence": 0.8,
-      "authority_tier": "Official Audited Report"
-    },
-    "provenance": {
-      "pdf_filename": "NIPGR-22-23.pdf",
-      "page_number": 23,
-      "printed_page": "17",
-      "chunk_id": "NIPGR_22_23_rec_0023"
-    }
-  },
-  {
-    "entity_id": "fact_NIPGR_22_23_p23_7",
-    "label": "MetricFact",
-    "name": "Unspecified Metric: 3K",
-    "properties": {
-      "fact_id": "fact_NIPGR_22_23_p23_7",
-      "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "3K",
       "normalized_value": 3000.0,
@@ -420,18 +373,18 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 23,
-      "printed_page": "17",
-      "chunk_id": "NIPGR_22_23_rec_0024"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p023_c33_01"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_p23_9",
+    "entity_id": "fact_NIPGR_22_23_p23_8",
     "label": "MetricFact",
     "name": "Unspecified Metric: 3K",
     "properties": {
-      "fact_id": "fact_NIPGR_22_23_p23_9",
+      "fact_id": "fact_NIPGR_22_23_p23_8",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "3K",
       "normalized_value": 3000.0,
@@ -451,18 +404,18 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 23,
-      "printed_page": "17",
-      "chunk_id": "NIPGR_22_23_rec_0024"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p023_c33_01"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_p23_11",
+    "entity_id": "fact_NIPGR_22_23_p23_10",
     "label": "MetricFact",
     "name": "Unspecified Metric: 3K",
     "properties": {
-      "fact_id": "fact_NIPGR_22_23_p23_11",
+      "fact_id": "fact_NIPGR_22_23_p23_10",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "3K",
       "normalized_value": 3000.0,
@@ -482,12 +435,12 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 23,
-      "printed_page": "17",
-      "chunk_id": "NIPGR_22_23_rec_0024"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p023_c33_01"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0027_1",
+    "entity_id": "fact_NIPGR_22_23_p025_c36_01_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
@@ -497,179 +450,179 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 25,
-      "section_heading": "Section (Page 25) (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0027",
-      "source_text": "D. \nPlant-microbe/insect interactions\n\nMolecular dissection of pathogenicity determinants and organellar function regulating \neffector triggered susceptibility in jute stem rot disease\n\n(PI: Chakrabor"
+      "section_heading": "D. Plant-microbe/insect interactions - Molecular dissec (PI: Chakraborty Subhra)",
+      "chunk_id": "NIPGR_22_23_p025_c36_01",
+      "source_text": "Molecular dissection of pathogenicity determinants and organellar\n\n(PI: Chakraborty Subhra)\nFungal phytopathogens rely on virulence determinants referred as effectors, which act as major \nplayer in th"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0040_1",
+    "entity_id": "fact_NIPGR_22_23_p035_c53_01_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "Jha G (2022) The alternative sigma factors, rpoN1 and rpoN2 \nare required for mycoph"
+      "context": "Jha G (2022) The alternative sigma factors, rpoN1 and rpoN2\nare required for mycopha"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 35,
-      "section_heading": "Microbiology 24: 2781-2796. (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0040",
-      "source_text": "19. Das J, Kumar R, Yadav SK and Jha G (2022) The alternative sigma factors, rpoN1 and rpoN2 \nare required for mycophagous activity of Burkholderia gladioli strain NGJ1. Environmental \nMicrobiology 24"
+      "section_heading": "Microbiology 24: 2781-2796.",
+      "chunk_id": "NIPGR_22_23_p035_c53_01",
+      "source_text": "19. Das J, Kumar R, Yadav SK and Jha G (2022) The alternative sigma factors, rpoN1 and rpoN2\nare required for mycophagous activity of Burkholderia gladioli strain NGJ1. Environmental\nMicrobiology 24: "
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0048_1",
+    "entity_id": "fact_NIPGR_22_23_p040_c58_01_1",
     "label": "MetricFact",
     "name": "Metric: , Cr",
     "properties": {
       "raw_value": ", Cr",
-      "context": ".\n\n77. Rao S, Gupta A, Bansal C, Sorin C, Crespi M and Mathur S (2022) A conserved H"
+      "context": "1.\n77. Rao S, Gupta A, Bansal C, Sorin C, Crespi M and Mathur S (2022) A conserved H"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 40,
-      "section_heading": "69. Prasad A, Chirom O and Prasad M (2022) Horizontal gene transfer an",
-      "chunk_id": "NIPGR_22_23_rec_0048",
-      "source_text": "69. Prasad A, Chirom O and Prasad M (2022) Horizontal gene transfer and the evolution of land \nplants. Trends in Plant Science 27: 1203-1205.\n\n70. Prasad A, Chirom O and Prasad M (2022) Shedding light"
+      "section_heading": "plants. Trends in Plant Science 27: 1203-1205.",
+      "chunk_id": "NIPGR_22_23_p040_c58_01",
+      "source_text": "69. Prasad A, Chirom O and Prasad M (2022) Horizontal gene transfer and the evolution of land\nplants. Trends in Plant Science 27: 1203-1205.\n70. Prasad A, Chirom O and Prasad M (2022) Shedding light o"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0058_1",
+    "entity_id": "fact_NIPGR_22_23_p048_c66_01_1",
     "label": "MetricFact",
-    "name": "Metric: 10.2022\n\nPatents",
+    "name": "Metric: 10.2022\nPatents",
     "properties": {
-      "raw_value": "10.2022\n\nPatents",
-      "context": "nd Uses thereof\n(PCT/IN2022/050901)\n\n07.10.2022\n\nPatents Granted:\n\n1.\nCompositions and methods f"
+      "raw_value": "10.2022\nPatents",
+      "context": "and Uses thereof\n(PCT/IN2022/050901)\n07.10.2022\nPatents Granted:\n1.\nCompositions and methods fo"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 48,
       "section_heading": "Patents",
-      "chunk_id": "NIPGR_22_23_rec_0058",
-      "source_text": "Patents\n(April 2022 to March 2023)\n\nS. No.\nTitle\nDate of file/grant\n\nof patent\n\nPatents Filed:\n\n1.\nRecombinant \nexpression \ncassettes \nfor \nmodification \nof \nglucosinolate content in plants \n(Complete"
+      "chunk_id": "NIPGR_22_23_p048_c66_01",
+      "source_text": "Patents\n(April 2022 to March 2023)\nS. No.\nTitle\nDate of file/grant\nof patent\nPatents Filed:\n1.\nRecombinant\nexpression\ncassettes\nfor\nmodification\nof\nglucosinolate content in plants\n(Complete Indian App"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0059_1",
-    "label": "MetricFact",
-    "name": "Metric: rs\n\n43",
-    "properties": {
-      "raw_value": "rs\n\n43",
-      "context": "Awards and Honours\n\n43"
-    },
-    "provenance": {
-      "pdf_filename": "NIPGR-22-23.pdf",
-      "page_number": 49,
-      "section_heading": "Awards and Honours",
-      "chunk_id": "NIPGR_22_23_rec_0059",
-      "source_text": "Awards and Honours\n\n43"
-    }
-  },
-  {
-    "entity_id": "fact_NIPGR_22_23_rec_0064_1",
+    "entity_id": "fact_NIPGR_22_23_p057_c79_01_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "K Parliament for India-UK Achiever Honours, London, UK, January, 2023\n\nDr. Jitender"
+      "context": "K Parliament for India-UK Achiever Honours, London, UK, January, 2023\nDr. Jitender G"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 57,
       "section_heading": "International Visits",
-      "chunk_id": "NIPGR_22_23_rec_0064",
-      "source_text": "International Visits\n\nDr. Subhra Chakraborty\n\n\uf076 Visited Belfast, Northern Ireland to attend the International Congress for Arabidopsis\n\nResearch Conference and to deliver an invited talk held during J"
+      "chunk_id": "NIPGR_22_23_p057_c79_01",
+      "source_text": "International Visits\nDr. Subhra Chakraborty\n\uf076 Visited Belfast, Northern Ireland to attend the International Congress for Arabidopsis\nResearch Conference and to deliver an invited talk held during June"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0071_1",
+    "entity_id": "fact_NIPGR_22_23_p062_c86_01_1",
     "label": "MetricFact",
     "name": "Metric: 10 billion",
     "properties": {
       "raw_value": "10 billion",
-      "context": "sad\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University"
+      "context": "asad\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 62,
-      "section_heading": "Dr. Manoj Prasad (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0071",
-      "source_text": "Dr. Manoj Prasad\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University of Kalyani,\n\nKalyani, West Bengal, April 06, 2022.\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion"
+      "section_heading": "Dr. Manoj Prasad",
+      "chunk_id": "NIPGR_22_23_p062_c86_01",
+      "source_text": "Dr. Manoj Prasad\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University of Kalyani,\nKalyani, West Bengal, April 06, 2022.\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0071_2",
+    "entity_id": "fact_NIPGR_22_23_p062_c86_01_2",
     "label": "MetricFact",
     "name": "Metric: 10 billion",
     "properties": {
       "raw_value": "10 billion",
-      "context": "22.\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at Assam Agric"
+      "context": "022.\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at Assam Agric"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 62,
-      "section_heading": "Dr. Manoj Prasad (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0071",
-      "source_text": "Dr. Manoj Prasad\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University of Kalyani,\n\nKalyani, West Bengal, April 06, 2022.\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion"
+      "section_heading": "Dr. Manoj Prasad",
+      "chunk_id": "NIPGR_22_23_p062_c86_01",
+      "source_text": "Dr. Manoj Prasad\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University of Kalyani,\nKalyani, West Bengal, April 06, 2022.\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0071_3",
+    "entity_id": "fact_NIPGR_22_23_p062_c86_01_3",
     "label": "MetricFact",
     "name": "Metric: 10 billion",
     "properties": {
       "raw_value": "10 billion",
-      "context": "22.\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d/ Dept. of Bota"
+      "context": "022.\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d/ Dept. of Bota"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 62,
-      "section_heading": "Dr. Manoj Prasad (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0071",
-      "source_text": "Dr. Manoj Prasad\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University of Kalyani,\n\nKalyani, West Bengal, April 06, 2022.\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion"
+      "section_heading": "Dr. Manoj Prasad",
+      "chunk_id": "NIPGR_22_23_p062_c86_01",
+      "source_text": "Dr. Manoj Prasad\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University of Kalyani,\nKalyani, West Bengal, April 06, 2022.\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0071_4",
+    "entity_id": "fact_NIPGR_22_23_p062_c86_01_4",
     "label": "MetricFact",
     "name": "Metric: 10 billion",
     "properties": {
       "raw_value": "10 billion",
-      "context": "22.\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at Pt. Ravisha"
+      "context": "022.\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at Pt. Ravisha"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 62,
-      "section_heading": "Dr. Manoj Prasad (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0071",
-      "source_text": "Dr. Manoj Prasad\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University of Kalyani,\n\nKalyani, West Bengal, April 06, 2022.\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion"
+      "section_heading": "Dr. Manoj Prasad",
+      "chunk_id": "NIPGR_22_23_p062_c86_01",
+      "source_text": "Dr. Manoj Prasad\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University of Kalyani,\nKalyani, West Bengal, April 06, 2022.\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0071_5",
+    "entity_id": "fact_NIPGR_22_23_p062_c86_01_5",
     "label": "MetricFact",
     "name": "Metric: 10 billion",
     "properties": {
       "raw_value": "10 billion",
-      "context": "22.\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University"
+      "context": "022.\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 62,
-      "section_heading": "Dr. Manoj Prasad (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0071",
-      "source_text": "Dr. Manoj Prasad\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University of Kalyani,\n\nKalyani, West Bengal, April 06, 2022.\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion"
+      "section_heading": "Dr. Manoj Prasad",
+      "chunk_id": "NIPGR_22_23_p062_c86_01",
+      "source_text": "Dr. Manoj Prasad\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University of Kalyani,\nKalyani, West Bengal, April 06, 2022.\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_p62_10",
+    "entity_id": "fact_NIPGR_22_23_p062_c86_01_6",
+    "label": "MetricFact",
+    "name": "Metric: 10 billion",
+    "properties": {
+      "raw_value": "10 billion",
+      "context": "023.\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at Lady Doak C"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 62,
+      "section_heading": "Dr. Manoj Prasad",
+      "chunk_id": "NIPGR_22_23_p062_c86_01",
+      "source_text": "Dr. Manoj Prasad\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at University of Kalyani,\nKalyani, West Bengal, April 06, 2022.\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p62_9",
     "label": "MetricFact",
     "name": "Unspecified Metric: 10 billion",
     "properties": {
-      "fact_id": "fact_NIPGR_22_23_p62_10",
+      "fact_id": "fact_NIPGR_22_23_p62_9",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "10 billion",
       "normalized_value": 10000000000.0,
@@ -689,18 +642,18 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 62,
-      "printed_page": "56",
-      "chunk_id": "NIPGR_22_23_rec_0071"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p062_c86_01"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_p62_12",
+    "entity_id": "fact_NIPGR_22_23_p62_11",
     "label": "MetricFact",
     "name": "Unspecified Metric: 10 billion",
     "properties": {
-      "fact_id": "fact_NIPGR_22_23_p62_12",
+      "fact_id": "fact_NIPGR_22_23_p62_11",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "10 billion",
       "normalized_value": 10000000000.0,
@@ -720,18 +673,18 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 62,
-      "printed_page": "56",
-      "chunk_id": "NIPGR_22_23_rec_0071"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p062_c86_01"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_p62_14",
+    "entity_id": "fact_NIPGR_22_23_p62_13",
     "label": "MetricFact",
     "name": "Unspecified Metric: 10 billion",
     "properties": {
-      "fact_id": "fact_NIPGR_22_23_p62_14",
+      "fact_id": "fact_NIPGR_22_23_p62_13",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "10 billion",
       "normalized_value": 10000000000.0,
@@ -751,18 +704,18 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 62,
-      "printed_page": "56",
-      "chunk_id": "NIPGR_22_23_rec_0071"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p062_c86_01"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_p62_16",
+    "entity_id": "fact_NIPGR_22_23_p62_15",
     "label": "MetricFact",
     "name": "Unspecified Metric: 10 billion",
     "properties": {
-      "fact_id": "fact_NIPGR_22_23_p62_16",
+      "fact_id": "fact_NIPGR_22_23_p62_15",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "10 billion",
       "normalized_value": 10000000000.0,
@@ -782,18 +735,18 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 62,
-      "printed_page": "56",
-      "chunk_id": "NIPGR_22_23_rec_0071"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p062_c86_01"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_p62_18",
+    "entity_id": "fact_NIPGR_22_23_p62_17",
     "label": "MetricFact",
     "name": "Unspecified Metric: 10 billion",
     "properties": {
-      "fact_id": "fact_NIPGR_22_23_p62_18",
+      "fact_id": "fact_NIPGR_22_23_p62_17",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "10 billion",
       "normalized_value": 10000000000.0,
@@ -813,34 +766,18 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 62,
-      "printed_page": "56",
-      "chunk_id": "NIPGR_22_23_rec_0071"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p062_c86_01"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0072_1",
-    "label": "MetricFact",
-    "name": "Metric: 10 billion",
-    "properties": {
-      "raw_value": "10 billion",
-      "context": "23.\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at Lady Doak C"
-    },
-    "provenance": {
-      "pdf_filename": "NIPGR-22-23.pdf",
-      "page_number": 62,
-      "section_heading": "Dr. Manoj Prasad (Part 2)",
-      "chunk_id": "NIPGR_22_23_rec_0072",
-      "source_text": "\uf076 Delivered a talk on \u201cHeat shock proteins of foxtail millet (Setaria italica) for imparting climate\n\nresilient traits in cereals\u201d at DBT-NABI, Mohali, Punjab, January 07, 2023.\n\n\uf076 Delivered a talk on"
-    }
-  },
-  {
-    "entity_id": "fact_NIPGR_22_23_p62_15",
+    "entity_id": "fact_NIPGR_22_23_p62_19",
     "label": "MetricFact",
     "name": "Unspecified Metric: 10 billion",
     "properties": {
-      "fact_id": "fact_NIPGR_22_23_p62_15",
+      "fact_id": "fact_NIPGR_22_23_p62_19",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "10 billion",
       "normalized_value": 10000000000.0,
@@ -860,12 +797,12 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 62,
-      "printed_page": "56",
-      "chunk_id": "NIPGR_22_23_rec_0072"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p062_c86_01"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0073_1",
+    "entity_id": "fact_NIPGR_22_23_p063_c87_01_1",
     "label": "MetricFact",
     "name": "Metric: 10 billion",
     "properties": {
@@ -875,35 +812,35 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 63,
-      "section_heading": "Bengal, March 02, 2023. (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0073",
-      "source_text": "\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at Maharaja Sayajirao\n\nUniversity of Baroda, Vadodara, Gujarat, February 17, 2023.\n\n\uf076 Delivered a talk on \u201cGenomic interventions "
+      "section_heading": "University of Baroda, Vadodara, Gujarat, February 17, 2023.",
+      "chunk_id": "NIPGR_22_23_p063_c87_01",
+      "source_text": "\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at Maharaja Sayajirao\nUniversity of Baroda, Vadodara, Gujarat, February 17, 2023.\n\uf076 Delivered a talk on \u201cGenomic interventions fo"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0073_2",
+    "entity_id": "fact_NIPGR_22_23_p063_c87_01_2",
     "label": "MetricFact",
     "name": "Metric: 10 billion",
     "properties": {
       "raw_value": "10 billion",
-      "context": "23.\n\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at CSIR-CIMAP"
+      "context": "023.\n\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at CSIR-CIMAP"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 63,
-      "section_heading": "Bengal, March 02, 2023. (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0073",
-      "source_text": "\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at Maharaja Sayajirao\n\nUniversity of Baroda, Vadodara, Gujarat, February 17, 2023.\n\n\uf076 Delivered a talk on \u201cGenomic interventions "
+      "section_heading": "University of Baroda, Vadodara, Gujarat, February 17, 2023.",
+      "chunk_id": "NIPGR_22_23_p063_c87_01",
+      "source_text": "\uf076 Delivered a talk on \u201cFeeding the 10 billion: A genomics perspective\u201d at Maharaja Sayajirao\nUniversity of Baroda, Vadodara, Gujarat, February 17, 2023.\n\uf076 Delivered a talk on \u201cGenomic interventions fo"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_p63_16",
+    "entity_id": "fact_NIPGR_22_23_p63_15",
     "label": "MetricFact",
     "name": "Unspecified Metric: 10 billion",
     "properties": {
-      "fact_id": "fact_NIPGR_22_23_p63_16",
+      "fact_id": "fact_NIPGR_22_23_p63_15",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "10 billion",
       "normalized_value": 10000000000.0,
@@ -923,18 +860,18 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 63,
-      "printed_page": "57",
-      "chunk_id": "NIPGR_22_23_rec_0073"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p063_c87_01"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_p63_18",
+    "entity_id": "fact_NIPGR_22_23_p63_17",
     "label": "MetricFact",
     "name": "Unspecified Metric: 10 billion",
     "properties": {
-      "fact_id": "fact_NIPGR_22_23_p63_18",
+      "fact_id": "fact_NIPGR_22_23_p63_17",
       "document_id": "NIPGR_22_23",
-      "university": "Nipgr 22 23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
       "metric_name": "unspecified_metric",
       "raw_value": "10 billion",
       "normalized_value": 10000000000.0,
@@ -954,92 +891,92 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 63,
-      "printed_page": "57",
-      "chunk_id": "NIPGR_22_23_rec_0073"
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p063_c87_01"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0100_1",
+    "entity_id": "fact_NIPGR_22_23_p081_c118_01_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "on May 02, 2022, wherein the staff members, students and \nresearchers of the Institu"
+      "context": "on May 02, 2022, wherein the staff members, students and\nresearchers of the Institut"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 81,
       "section_heading": "Symposia/Workshop/",
-      "chunk_id": "NIPGR_22_23_rec_0100",
-      "source_text": "Symposia/Workshop/\nSpecial Lectures/Events Organized\n\niConnect Event under Atmanirbhar Bharat Abhiyaan (June 01, 2022)\n\nNIPGR has initiated symposia series on thematic research areas through \u2018iConnect"
+      "chunk_id": "NIPGR_22_23_p081_c118_01",
+      "source_text": "Symposia/Workshop/\nSpecial Lectures/Events Organized\niConnect Event under Atmanirbhar Bharat Abhiyaan (June 01, 2022)\nNIPGR has initiated symposia series on thematic research areas through \u2018iConnect E"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0101_1",
+    "entity_id": "fact_NIPGR_22_23_p082_c119_01_1",
     "label": "MetricFact",
     "name": "Metric: , students",
     "properties": {
       "raw_value": ", students",
-      "context": "n \nall staff members with their families, students & researchers participated with full en"
+      "context": "in\nall staff members with their families, students & researchers participated with full en"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 82,
-      "section_heading": "Activities under Bharat Ka Amrit Mahotsava (India@75) at NIPGR (Scienc",
-      "chunk_id": "NIPGR_22_23_rec_0101",
-      "source_text": "Activities under Bharat Ka Amrit Mahotsava (India@75) at NIPGR (Science Setu 2021) (May \n20, 2022)\nTo commemorate 75 years of Independence of India, a Webinar Series has been earlier initiated \nby NIP"
+      "section_heading": "20, 2022)",
+      "chunk_id": "NIPGR_22_23_p082_c119_01",
+      "source_text": "Activities under Bharat Ka Amrit Mahotsava (India@75) at NIPGR (Science Setu 2021) (May\n20, 2022)\nTo commemorate 75 years of Independence of India, a Webinar Series has been earlier initiated\nby NIPGR"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0102_1",
+    "entity_id": "fact_NIPGR_22_23_p083_c120_01_1",
     "label": "MetricFact",
-    "name": "Metric: , \nstudents",
+    "name": "Metric: ,\nstudents",
     "properties": {
-      "raw_value": ", \nstudents",
-      "context": "in which staff members & their children, \nstudents and researchers have participated. Besi"
+      "raw_value": ",\nstudents",
+      "context": "in which staff members & their children,\nstudents and researchers have participated. Besi"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 83,
-      "section_heading": "of the immense rewards that the pursuit of Yoga can bring to the indiv",
-      "chunk_id": "NIPGR_22_23_rec_0102",
-      "source_text": "of the immense rewards that the pursuit of Yoga can bring to the individual and thereby inspire \nthem to practice Yoga on regular basis. Yoga is an invaluable gift of India\u2019s ancient tradition. It is "
+      "section_heading": "International Yoga Day (June 21, 2022) & Yogabhyaas",
+      "chunk_id": "NIPGR_22_23_p083_c120_01",
+      "source_text": "of the immense rewards that the pursuit of Yoga can bring to the individual and thereby inspire\nthem to practice Yoga on regular basis. Yoga is an invaluable gift of India\u2019s ancient tradition. It is\nn"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0103_1",
+    "entity_id": "fact_NIPGR_22_23_p084_c121_01_1",
     "label": "MetricFact",
     "name": "Metric: , students",
     "properties": {
       "raw_value": ", students",
-      "context": "Institute. All the members \nof the staff, students and researchers were requested to do ma"
+      "context": "Institute. All the members\nof the staff, students and researchers were requested to do ma"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 84,
-      "section_heading": "Independence Day Celebrations",
-      "chunk_id": "NIPGR_22_23_rec_0103",
-      "source_text": "to mark the 75th year of India\u2019s independence under the \u2018Azadi Ka Amrit Mahotsava\u2019 campaign, \nduring August 13-15, 2022.\n\nIndependence Day Celebrations\n\nHindi Pakhwara (September 14 - 29, 2022)\n\nHindi"
+      "section_heading": "Independence Day Celebrations (August 13 - 15, 2022) & Independence Da",
+      "chunk_id": "NIPGR_22_23_p084_c121_01",
+      "source_text": "to mark the 75th year of India\u2019s independence under the \u2018Azadi Ka Amrit Mahotsava\u2019 campaign,\nduring August 13-15, 2022.\nIndependence Day Celebrations\nHindi Pakhwara (September 14 - 29, 2022)\nHindi Pak"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0103_2",
+    "entity_id": "fact_NIPGR_22_23_p084_c121_01_2",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "e deliberations of the meetings, \nseminars, etc., organized during this period, to w"
+      "context": "he deliberations of the meetings,\nseminars, etc., organized during this period, to w"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 84,
-      "section_heading": "Independence Day Celebrations",
-      "chunk_id": "NIPGR_22_23_rec_0103",
-      "source_text": "to mark the 75th year of India\u2019s independence under the \u2018Azadi Ka Amrit Mahotsava\u2019 campaign, \nduring August 13-15, 2022.\n\nIndependence Day Celebrations\n\nHindi Pakhwara (September 14 - 29, 2022)\n\nHindi"
+      "section_heading": "Independence Day Celebrations (August 13 - 15, 2022) & Independence Da",
+      "chunk_id": "NIPGR_22_23_p084_c121_01",
+      "source_text": "to mark the 75th year of India\u2019s independence under the \u2018Azadi Ka Amrit Mahotsava\u2019 campaign,\nduring August 13-15, 2022.\nIndependence Day Celebrations\nHindi Pakhwara (September 14 - 29, 2022)\nHindi Pak"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0105_1",
+    "entity_id": "fact_NIPGR_22_23_p086_c123_01_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
@@ -1049,45 +986,45 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 86,
-      "section_heading": "National Conference on \u2018Akash for Life\u2019 at Dehradun (November 05 - 06,",
-      "chunk_id": "NIPGR_22_23_rec_0105",
-      "source_text": "National Conference on \u2018Akash for Life\u2019 at Dehradun (November 05 - 06, 2022)\n\nNIPGR participated in the National Conference \u2018Akash for Life\u2019 held during November 05 - 06, \n2022 at Uttaranchal Universi"
+      "section_heading": "Section (Page 86)",
+      "chunk_id": "NIPGR_22_23_p086_c123_01",
+      "source_text": "National Conference on \u2018Akash for Life\u2019 at Dehradun (November 05 - 06, 2022)\nNIPGR participated in the National Conference \u2018Akash for Life\u2019 held during November 05 - 06,\n2022 at Uttaranchal University"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0105_2",
+    "entity_id": "fact_NIPGR_22_23_p086_c123_01_2",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "entists, thought leaders, industry leaders, scholars, social workers and \nstudents."
+      "context": "entists, thought leaders, industry leaders, scholars, social workers and\nstudents.\nP"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 86,
-      "section_heading": "National Conference on \u2018Akash for Life\u2019 at Dehradun (November 05 - 06,",
-      "chunk_id": "NIPGR_22_23_rec_0105",
-      "source_text": "National Conference on \u2018Akash for Life\u2019 at Dehradun (November 05 - 06, 2022)\n\nNIPGR participated in the National Conference \u2018Akash for Life\u2019 held during November 05 - 06, \n2022 at Uttaranchal Universi"
+      "section_heading": "Section (Page 86)",
+      "chunk_id": "NIPGR_22_23_p086_c123_01",
+      "source_text": "National Conference on \u2018Akash for Life\u2019 at Dehradun (November 05 - 06, 2022)\nNIPGR participated in the National Conference \u2018Akash for Life\u2019 held during November 05 - 06,\n2022 at Uttaranchal University"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0105_3",
+    "entity_id": "fact_NIPGR_22_23_p086_c123_01_3",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "hought leaders, industry leaders, scholars, social workers and \nstudents.\n\nParticipa"
+      "context": "hought leaders, industry leaders, scholars, social workers and\nstudents.\nParticipati"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 86,
-      "section_heading": "National Conference on \u2018Akash for Life\u2019 at Dehradun (November 05 - 06,",
-      "chunk_id": "NIPGR_22_23_rec_0105",
-      "source_text": "National Conference on \u2018Akash for Life\u2019 at Dehradun (November 05 - 06, 2022)\n\nNIPGR participated in the National Conference \u2018Akash for Life\u2019 held during November 05 - 06, \n2022 at Uttaranchal Universi"
+      "section_heading": "Section (Page 86)",
+      "chunk_id": "NIPGR_22_23_p086_c123_01",
+      "source_text": "National Conference on \u2018Akash for Life\u2019 at Dehradun (November 05 - 06, 2022)\nNIPGR participated in the National Conference \u2018Akash for Life\u2019 held during November 05 - 06,\n2022 at Uttaranchal University"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0105_4",
+    "entity_id": "fact_NIPGR_22_23_p086_c123_01_4",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
@@ -1097,77 +1034,77 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 86,
-      "section_heading": "National Conference on \u2018Akash for Life\u2019 at Dehradun (November 05 - 06,",
-      "chunk_id": "NIPGR_22_23_rec_0105",
-      "source_text": "National Conference on \u2018Akash for Life\u2019 at Dehradun (November 05 - 06, 2022)\n\nNIPGR participated in the National Conference \u2018Akash for Life\u2019 held during November 05 - 06, \n2022 at Uttaranchal Universi"
+      "section_heading": "Section (Page 86)",
+      "chunk_id": "NIPGR_22_23_p086_c123_01",
+      "source_text": "National Conference on \u2018Akash for Life\u2019 at Dehradun (November 05 - 06, 2022)\nNIPGR participated in the National Conference \u2018Akash for Life\u2019 held during November 05 - 06,\n2022 at Uttaranchal University"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0108_1",
+    "entity_id": "fact_NIPGR_22_23_p089_c126_01_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "cientists, academicians, young researchers, and students from all over the world.\n\nW"
+      "context": "cientists, academicians, young researchers, and students from all over the world.\nWo"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 89,
-      "section_heading": "Hindi Workshop on ^^la?k dh jktHkk\"kk uhfr% ,d ifjp; ,oa fofHkUu fganh",
-      "chunk_id": "NIPGR_22_23_rec_0108",
-      "source_text": "Hindi Workshop on ^^la?k dh jktHkk\"kk uhfr% ,d ifjp; ,oa fofHkUu fganh VwYl** (December 15, \n2022)\n\nIn pursuance of Official Language Act/Rules of the Government of India, the use of Hindi Language \ni"
+      "section_heading": "Workshop",
+      "chunk_id": "NIPGR_22_23_p089_c126_01",
+      "source_text": "Hindi Workshop on ^^la?k dh jktHkk\"kk uhfr% ,d ifjp; ,oa fofHkUu fganh VwYl** (December 15,\n2022)\nIn pursuance of Official Language Act/Rules of the Government of India, the use of Hindi Language\nin t"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0109_1",
+    "entity_id": "fact_NIPGR_22_23_p090_c127_01_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "search and development to young innovators, \nstudents, teachers, and individuals inte"
+      "context": "search and development to young innovators,\nstudents, teachers, and individuals inte"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 90,
-      "section_heading": "India International Science Festival (IISF) 2022 (January 21 - 24, 202",
-      "chunk_id": "NIPGR_22_23_rec_0109",
-      "source_text": "India International Science Festival (IISF) 2022 (January 21 - 24, 2023)\n\nIn order to give wide publicity to IISF 2022 and as part of the public outreach program to popularize \nscience and showcase th"
+      "section_heading": "Section (Page 90)",
+      "chunk_id": "NIPGR_22_23_p090_c127_01",
+      "source_text": "India International Science Festival (IISF) 2022 (January 21 - 24, 2023)\nIn order to give wide publicity to IISF 2022 and as part of the public outreach program to popularize\nscience and showcase the "
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0109_2",
+    "entity_id": "fact_NIPGR_22_23_p090_c127_01_2",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "t to young innovators, \nstudents, teachers, and individuals interested in the field"
+      "context": "nt to young innovators,\nstudents, teachers, and individuals interested in the field"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 90,
-      "section_heading": "India International Science Festival (IISF) 2022 (January 21 - 24, 202",
-      "chunk_id": "NIPGR_22_23_rec_0109",
-      "source_text": "India International Science Festival (IISF) 2022 (January 21 - 24, 2023)\n\nIn order to give wide publicity to IISF 2022 and as part of the public outreach program to popularize \nscience and showcase th"
+      "section_heading": "Section (Page 90)",
+      "chunk_id": "NIPGR_22_23_p090_c127_01",
+      "source_text": "India International Science Festival (IISF) 2022 (January 21 - 24, 2023)\nIn order to give wide publicity to IISF 2022 and as part of the public outreach program to popularize\nscience and showcase the "
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0110_1",
+    "entity_id": "fact_NIPGR_22_23_p091_c128_01_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "ficial Language, Ministry \nof Home Affairs, Government of India. The Award has been"
+      "context": "fficial Language, Ministry\nof Home Affairs, Government of India. The Award has been"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 91,
       "section_heading": "Other activities at NIPGR",
-      "chunk_id": "NIPGR_22_23_rec_0110",
-      "source_text": "Other activities at NIPGR\n\nPromotion of progressive use of Hindi in official working\n\nInstitute has taken major initiatives in promoting progressive use of Hindi in official working. Towards \nthis, NI"
+      "chunk_id": "NIPGR_22_23_p091_c128_01",
+      "source_text": "Other activities at NIPGR\nPromotion of progressive use of Hindi in official working\nInstitute has taken major initiatives in promoting progressive use of Hindi in official working. Towards\nthis, NIPGR"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0111_1",
+    "entity_id": "fact_NIPGR_22_23_p092_c129_01_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
@@ -1177,29 +1114,29 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 92,
-      "section_heading": "Hon\u2019ble Minister of Sports, Youth Affairs, Information & Broadcasting,",
-      "chunk_id": "NIPGR_22_23_rec_0111",
-      "source_text": "Hon\u2019ble Minister of Sports, Youth Affairs, Information & Broadcasting, and Dr. Jitendra Singh, \nHon\u2019ble Minister of State (I/C), Minister of Science & Technology & Earth Sciences, Government \nof India"
+      "section_heading": "Govt. of India for Samagra Shiksha Abhiyan and Jan-Bhagidari.",
+      "chunk_id": "NIPGR_22_23_p092_c129_01",
+      "source_text": "Hon\u2019ble Minister of Sports, Youth Affairs, Information & Broadcasting, and Dr. Jitendra Singh,\nHon\u2019ble Minister of State (I/C), Minister of Science & Technology & Earth Sciences, Government\nof India. "
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0113_1",
+    "entity_id": "fact_NIPGR_22_23_p093_c129_02_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "ets, proteoforms and interacting \npartners, large scale mapping of crop proteomes, f"
+      "context": "sets, proteoforms and interacting\npartners, large scale mapping of crop proteomes, f"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 93,
-      "section_heading": "genomics-based solutions to the custom research stakeholders of Biotec (Part 2)",
-      "chunk_id": "NIPGR_22_23_rec_0113",
-      "source_text": "The Advanced Inter-Institutional Proteomics Facility of NIPGR is equipped with advanced state-ofthe-art mass spectrometers. This advanced proteomics facilitates characterization and validation \nof int"
+      "section_heading": "Advanced Inter-Institutional Proteomics Facility",
+      "chunk_id": "NIPGR_22_23_p093_c129_02",
+      "source_text": "genomics-based solutions to the custom research stakeholders of Biotechnology. The highthroughput genotyping and sequencing platforms as well as the high throughput computational\nfacility have been es"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0117_1",
+    "entity_id": "fact_NIPGR_22_23_p095_c130_01_1",
     "label": "MetricFact",
     "name": "Metric: , cr",
     "properties": {
@@ -1209,61 +1146,61 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 95,
-      "section_heading": "Nicotiana benthamiana. The facility has benefitted plant scientists an (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0117",
-      "source_text": "Nicotiana benthamiana. The facility has benefitted plant scientists and researchers by allowing \npropagation and breeding of plants around the year and providing a better assessment of plant \ngrowth a"
+      "section_heading": "growth and yield under abiotic and biotic stress conditions.",
+      "chunk_id": "NIPGR_22_23_p095_c130_01",
+      "source_text": "Nicotiana benthamiana. The facility has benefitted plant scientists and researchers by allowing\npropagation and breeding of plants around the year and providing a better assessment of plant\ngrowth and"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0119_1",
+    "entity_id": "fact_NIPGR_22_23_p096_c131_01_1",
     "label": "MetricFact",
     "name": "Metric: 398, CR",
     "properties": {
       "raw_value": "398, CR",
-      "context": "pared.\n\u2022 \nConstruct overexpressing miPEP398, CRISPR knockout and miPEP398 promoter were"
+      "context": "epared.\n\u2022\nConstruct overexpressing miPEP398, CRISPR knockout and miPEP398 promoter were"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 96,
-      "section_heading": "Section (Page 96) (Part 1)",
-      "chunk_id": "NIPGR_22_23_rec_0119",
-      "source_text": "\u2022 \nStudy of miPEPs binding to its own promoter via Y1H, luciferase and EMSA assays is in \nprogress as all construct were being prepared.\n\u2022 \nConstruct overexpressing miPEP398, CRISPR knockout and miPEP"
+      "section_heading": "progress as all construct were being prepared.",
+      "chunk_id": "NIPGR_22_23_p096_c131_01",
+      "source_text": "\u2022\nStudy of miPEPs binding to its own promoter via Y1H, luciferase and EMSA assays is in\nprogress as all construct were being prepared.\n\u2022\nConstruct overexpressing miPEP398, CRISPR knockout and miPEP398"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0124_1",
+    "entity_id": "fact_NIPGR_22_23_p100_c131_03_1",
     "label": "MetricFact",
     "name": "Metric: rs,",
     "properties": {
       "raw_value": "rs,",
-      "context": "Ph. D. Programme\n\nAs in the previous years, the response for admission to Institute\u2019"
+      "context": "Ph. D. Programme\nAs in the previous years, the response for admission to Institute\u2019"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 100,
-      "section_heading": "Academic Courses and",
-      "chunk_id": "NIPGR_22_23_rec_0124",
-      "source_text": "Academic Courses and\n\nTraining Programmes\n\nPh. D. Programme\n\nAs in the previous years, the response for admission to Institute\u2019s Ph. D. programme was very \nencouraging this year also. The candidates a"
+      "section_heading": "Academic Courses and Training Programmes - Ph. D. Programme",
+      "chunk_id": "NIPGR_22_23_p100_c131_03",
+      "source_text": "Academic Courses and\nTraining Programmes\nPh. D. Programme\nAs in the previous years, the response for admission to Institute\u2019s Ph. D. programme was very\nencouraging this year also. The candidates are s"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0124_2",
+    "entity_id": "fact_NIPGR_22_23_p100_c131_03_2",
     "label": "MetricFact",
     "name": "Metric: 382 students",
     "properties": {
       "raw_value": "382 students",
-      "context": "various laboratories. A total number of 382 students have \nregistered for the Programme lead"
+      "context": "various laboratories. A total number of 382 students have\nregistered for the Programme leadi"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 100,
-      "section_heading": "Academic Courses and",
-      "chunk_id": "NIPGR_22_23_rec_0124",
-      "source_text": "Academic Courses and\n\nTraining Programmes\n\nPh. D. Programme\n\nAs in the previous years, the response for admission to Institute\u2019s Ph. D. programme was very \nencouraging this year also. The candidates a"
+      "section_heading": "Academic Courses and Training Programmes - Ph. D. Programme",
+      "chunk_id": "NIPGR_22_23_p100_c131_03",
+      "source_text": "Academic Courses and\nTraining Programmes\nPh. D. Programme\nAs in the previous years, the response for admission to Institute\u2019s Ph. D. programme was very\nencouraging this year also. The candidates are s"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0124_3",
+    "entity_id": "fact_NIPGR_22_23_p100_c131_03_3",
     "label": "MetricFact",
     "name": "Metric: 195 students",
     "properties": {
@@ -1273,57 +1210,1235 @@
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 100,
-      "section_heading": "Academic Courses and",
-      "chunk_id": "NIPGR_22_23_rec_0124",
-      "source_text": "Academic Courses and\n\nTraining Programmes\n\nPh. D. Programme\n\nAs in the previous years, the response for admission to Institute\u2019s Ph. D. programme was very \nencouraging this year also. The candidates a"
+      "section_heading": "Academic Courses and Training Programmes - Ph. D. Programme",
+      "chunk_id": "NIPGR_22_23_p100_c131_03",
+      "source_text": "Academic Courses and\nTraining Programmes\nPh. D. Programme\nAs in the previous years, the response for admission to Institute\u2019s Ph. D. programme was very\nencouraging this year also. The candidates are s"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0132_1",
+    "entity_id": "fact_NIPGR_22_23_p108_c132_02_1",
     "label": "MetricFact",
-    "name": "Metric: rs\n\n1",
+    "name": "Metric: rs\n1",
     "properties": {
-      "raw_value": "rs\n\n1",
-      "context": "Researchers \nSl. \nNo.\n\nName of Researchers\n\n1\nAbhijit Hazara\n46\nNeetu Verma\n2\nAbinaya"
+      "raw_value": "rs\n1",
+      "context": "of Researchers\nSl.\nNo.\nName of Researchers\n1\nAbhijit Hazara\n46\nNeetu Verma\n2\nAbinaya"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 108,
-      "section_heading": "Researchers other than",
-      "chunk_id": "NIPGR_22_23_rec_0132",
-      "source_text": "Researchers other than\n\nPh.D. students\n\nResearch Associates\n\nSl. \nNo.\n\nName of Researchers \nSl. \nNo.\n\nName of Researchers\n\n1\nAbhijit Hazara\n46\nNeetu Verma\n2\nAbinaya Manivannan\n47\nNidhi Singh \n3\nAbira "
+      "section_heading": "Researchers other than Ph.D. students - Research Associates",
+      "chunk_id": "NIPGR_22_23_p108_c132_02",
+      "source_text": "Researchers other than\nPh.D. students\nResearch Associates\nSl.\nNo.\nName of Researchers\nSl.\nNo.\nName of Researchers\n1\nAbhijit Hazara\n46\nNeetu Verma\n2\nAbinaya Manivannan\n47\nNidhi Singh\n3\nAbira Choudhuri\n"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0133_1",
+    "entity_id": "fact_NIPGR_22_23_p108_c132_02_2",
     "label": "MetricFact",
-    "name": "Metric: rs\n\n32\nK",
+    "name": "Metric: rs\n32\nK",
     "properties": {
-      "raw_value": "rs\n\n32\nK",
-      "context": "Researchers \nSl. \nNo.\n\nName of Researchers\n\n32\nKamble Nitin Uttam \n77\nShambhavi Sharma"
+      "raw_value": "rs\n32\nK",
+      "context": "of Researchers\nSl.\nNo.\nName of Researchers\n32\nKamble Nitin Uttam\n77\nShambhavi Sharma\n33"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 108,
+      "section_heading": "Researchers other than Ph.D. students - Research Associates",
+      "chunk_id": "NIPGR_22_23_p108_c132_02",
+      "source_text": "Researchers other than\nPh.D. students\nResearch Associates\nSl.\nNo.\nName of Researchers\nSl.\nNo.\nName of Researchers\n1\nAbhijit Hazara\n46\nNeetu Verma\n2\nAbinaya Manivannan\n47\nNidhi Singh\n3\nAbira Choudhuri\n"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p109_c132_03_1",
+    "label": "MetricFact",
+    "name": "Metric: rs\n1",
+    "properties": {
+      "raw_value": "rs\n1",
+      "context": "of Researchers\nSl.\nNo.\nName of Researchers\n1\nAarzoo Qamar\n47\nMegha Choudhary\n2\nAchal"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
       "page_number": 109,
-      "section_heading": "Sl.",
-      "chunk_id": "NIPGR_22_23_rec_0133",
-      "source_text": "Sl. \nNo.\n\nName of Researchers \nSl. \nNo.\n\nName of Researchers\n\n32\nKamble Nitin Uttam \n77\nShambhavi Sharma \n33\nKanchan Jumrani\n78\nShiksha Chaurasia \n34\nKanika Narula \n79\nShivi Tyagi\n35\nKristi Kabyashree"
+      "section_heading": "Researchers other than Ph.D. students - Project Fellows",
+      "chunk_id": "NIPGR_22_23_p109_c132_03",
+      "source_text": "Project Fellows\nSl.\nNo.\nName of Researchers\nSl.\nNo.\nName of Researchers\n1\nAarzoo Qamar\n47\nMegha Choudhary\n2\nAchal Prasad\n48\nNagendra Pratap Singh\n3\nAkanksha Pareek\n49\nNidhi Varshney\n4\nAkansha Singh\n50"
     }
   },
   {
-    "entity_id": "fact_NIPGR_22_23_rec_0133_2",
+    "entity_id": "fact_NIPGR_22_23_p144_c157_01_1",
     "label": "MetricFact",
-    "name": "Metric: rs\n\n1",
+    "name": "Metric: 8450.00 lakhs",
     "properties": {
-      "raw_value": "rs\n\n1",
-      "context": "Researchers \nSl. \nNo.\n\nName of Researchers\n\n1\nAarzoo Qamar\n47\nMegha Choudhary\n2\nAchal"
+      "raw_value": "8450.00 lakhs",
+      "context": "ear 2022-2023 have allocated grant\nof < 8450.00 lakhs including < 3600.00 lakhs for infrastruc"
     },
     "provenance": {
       "pdf_filename": "NIPGR-22-23.pdf",
-      "page_number": 109,
-      "section_heading": "Sl.",
-      "chunk_id": "NIPGR_22_23_rec_0133",
-      "source_text": "Sl. \nNo.\n\nName of Researchers \nSl. \nNo.\n\nName of Researchers\n\n32\nKamble Nitin Uttam \n77\nShambhavi Sharma \n33\nKanchan Jumrani\n78\nShiksha Chaurasia \n34\nKanika Narula \n79\nShivi Tyagi\n35\nKristi Kabyashree"
+      "page_number": 144,
+      "section_heading": "BUDGET",
+      "chunk_id": "NIPGR_22_23_p144_c157_01",
+      "source_text": "BUDGET\nThe Financial resources of the National Institute of Plant Genome Research are the core grant\nprovided by the Govt: of India, Department of Biotechnology, comprising of Grants for Creation of\nC"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_c157_01_2",
+    "label": "MetricFact",
+    "name": "Metric: 3600.00 lakhs",
+    "properties": {
+      "raw_value": "3600.00 lakhs",
+      "context": "ed grant\nof < 8450.00 lakhs including < 3600.00 lakhs for infrastructure facilities in respect"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "section_heading": "BUDGET",
+      "chunk_id": "NIPGR_22_23_p144_c157_01",
+      "source_text": "BUDGET\nThe Financial resources of the National Institute of Plant Genome Research are the core grant\nprovided by the Govt: of India, Department of Biotechnology, comprising of Grants for Creation of\nC"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_c157_01_3",
+    "label": "MetricFact",
+    "name": "Metric: 8450.00 lakhs",
+    "properties": {
+      "raw_value": "8450.00 lakhs",
+      "context": "of Biotechnology, released grants of < 8450.00 lakhs during 2022-\n2023 as detailed below:\nGra"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "section_heading": "BUDGET",
+      "chunk_id": "NIPGR_22_23_p144_c157_01",
+      "source_text": "BUDGET\nThe Financial resources of the National Institute of Plant Genome Research are the core grant\nprovided by the Govt: of India, Department of Biotechnology, comprising of Grants for Creation of\nC"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_c157_01_4",
+    "label": "MetricFact",
+    "name": "Metric: 3600.00 lakhs",
+    "properties": {
+      "raw_value": "3600.00 lakhs",
+      "context": "rants for Creation of Capital Assets | <3600.00 lakhs\nGrants-in-Aid Salaries | ? 1450.00 lakhs"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "section_heading": "BUDGET",
+      "chunk_id": "NIPGR_22_23_p144_c157_01",
+      "source_text": "BUDGET\nThe Financial resources of the National Institute of Plant Genome Research are the core grant\nprovided by the Govt: of India, Department of Biotechnology, comprising of Grants for Creation of\nC"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_c157_01_5",
+    "label": "MetricFact",
+    "name": "Metric: 1450.00 lakhs",
+    "properties": {
+      "raw_value": "1450.00 lakhs",
+      "context": "600.00 lakhs\nGrants-in-Aid Salaries | ? 1450.00 lakhs\nGrants-in-Aid General | <3400.00 lakhs\nB"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "section_heading": "BUDGET",
+      "chunk_id": "NIPGR_22_23_p144_c157_01",
+      "source_text": "BUDGET\nThe Financial resources of the National Institute of Plant Genome Research are the core grant\nprovided by the Govt: of India, Department of Biotechnology, comprising of Grants for Creation of\nC"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_c157_01_6",
+    "label": "MetricFact",
+    "name": "Metric: 3400.00 lakhs",
+    "properties": {
+      "raw_value": "3400.00 lakhs",
+      "context": "1450.00 lakhs\nGrants-in-Aid General | <3400.00 lakhs\nBesides, the Institute has earned, an in"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "section_heading": "BUDGET",
+      "chunk_id": "NIPGR_22_23_p144_c157_01",
+      "source_text": "BUDGET\nThe Financial resources of the National Institute of Plant Genome Research are the core grant\nprovided by the Govt: of India, Department of Biotechnology, comprising of Grants for Creation of\nC"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_17",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: 8450.00 lakhs",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p144_17",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "8450.00 lakhs",
+      "normalized_value": 845000000.0,
+      "unit": "count",
+      "currency": null,
+      "scale": 100000.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 144,
+        "section_id": "sec_NIPGR_22_23_144",
+        "line_text": "of < 8450.00 lakhs including < 3600.00 lakhs for infrastructure facilities in respect of NIPGR"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p144_c157_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_19",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: 3600.00 lakhs",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p144_19",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "3600.00 lakhs",
+      "normalized_value": 360000000.0,
+      "unit": "count",
+      "currency": null,
+      "scale": 100000.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 144,
+        "section_id": "sec_NIPGR_22_23_144",
+        "line_text": "of < 8450.00 lakhs including < 3600.00 lakhs for infrastructure facilities in respect of NIPGR"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p144_c157_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_21",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: 8450.00 lakhs",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p144_21",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "8450.00 lakhs",
+      "normalized_value": 845000000.0,
+      "unit": "count",
+      "currency": null,
+      "scale": 100000.0,
+      "temporal_period": {
+        "type": "calendar_year",
+        "label": "2022",
+        "start_year": 2022,
+        "end_year": 2022,
+        "normalized_year": 2022,
+        "valid_from": null,
+        "valid_to": null
+      },
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 144,
+        "section_id": "sec_NIPGR_22_23_144",
+        "line_text": "The Govt of India, Department of Biotechnology, released grants of < 8450.00 lakhs during 2022-"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p144_c157_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_23",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: 3600.00 lakhs",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p144_23",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "3600.00 lakhs",
+      "normalized_value": 360000000.0,
+      "unit": "count",
+      "currency": null,
+      "scale": 100000.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 144,
+        "section_id": "sec_NIPGR_22_23_144",
+        "line_text": "Grants for Creation of Capital Assets | <3600.00 lakhs"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p144_c157_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_25",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: 1450.00 lakhs",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p144_25",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "1450.00 lakhs",
+      "normalized_value": 145000000.0,
+      "unit": "count",
+      "currency": null,
+      "scale": 100000.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 144,
+        "section_id": "sec_NIPGR_22_23_144",
+        "line_text": "Grants-in-Aid Salaries | ? 1450.00 lakhs"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p144_c157_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_27",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: 3400.00 lakhs",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p144_27",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "3400.00 lakhs",
+      "normalized_value": 340000000.0,
+      "unit": "count",
+      "currency": null,
+      "scale": 100000.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 144,
+        "section_id": "sec_NIPGR_22_23_144",
+        "line_text": "Grants-in-Aid General | <3400.00 lakhs"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p144_c157_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_29",
+    "label": "MetricFact",
+    "name": "Total Expenditure: 2022",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p144_29",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "total_expenditure",
+      "raw_value": "2022",
+      "normalized_value": 2022.0,
+      "unit": "count",
+      "currency": null,
+      "scale": 1.0,
+      "temporal_period": {
+        "type": "financial_year",
+        "label": "2022-2023",
+        "start_year": 2022,
+        "end_year": 2023,
+        "normalized_year": 2023,
+        "valid_from": null,
+        "valid_to": null
+      },
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 144,
+        "section_id": "sec_NIPGR_22_23_144",
+        "line_text": "The total expenditure on research activities and infrastructure development during the year 2022-2023"
+      },
+      "confidence": 0.95,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p144_c157_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p144_31",
+    "label": "MetricFact",
+    "name": "Total Expenditure: 2023",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p144_31",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "total_expenditure",
+      "raw_value": "2023",
+      "normalized_value": 2023.0,
+      "unit": "count",
+      "currency": null,
+      "scale": 1.0,
+      "temporal_period": {
+        "type": "financial_year",
+        "label": "2022-2023",
+        "start_year": 2022,
+        "end_year": 2023,
+        "normalized_year": 2023,
+        "valid_from": null,
+        "valid_to": null
+      },
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 144,
+        "section_id": "sec_NIPGR_22_23_144",
+        "line_text": "The total expenditure on research activities and infrastructure development during the year 2022-2023"
+      },
+      "confidence": 0.95,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 144,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p144_c157_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p145_c158_01_1",
+    "label": "MetricFact",
+    "name": "Metric: Rs 70,780",
+    "properties": {
+      "raw_value": "Rs 70,780",
+      "context": "T qualilied opinion are:\n1. ^ demand of Rs 70,780/= is reflecting at traces portal of inc"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 145,
+      "section_heading": "AO | 78,] Exlension, 30 FIcr ,",
+      "chunk_id": "NIPGR_22_23_p145_c158_01",
+      "source_text": "Goyal Parul & Co. Chartered Accountants | B,O 54.55,Mcrdo Camplcx. Near Suhuranpur Chowk DEHEADUN Ph: 9I 9811324387 248 (Q1.Umatakhand_ 9899612243\nAO | 78,] Exlension, 30 FIcr ,\nNour{iutli | Nagar Ech"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p145_c158_01_2",
+    "label": "MetricFact",
+    "name": "Metric: Rs.9,55,908",
+    "properties": {
+      "raw_value": "Rs.9,55,908",
+      "context": "8,598. [as\"NIPGR\"has TDS receivahle of Rs.9,55,908 & Rs.B,48,923 forA.Y 2022.23\n&A.Y 2023-2"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 145,
+      "section_heading": "AO | 78,] Exlension, 30 FIcr ,",
+      "chunk_id": "NIPGR_22_23_p145_c158_01",
+      "source_text": "Goyal Parul & Co. Chartered Accountants | B,O 54.55,Mcrdo Camplcx. Near Suhuranpur Chowk DEHEADUN Ph: 9I 9811324387 248 (Q1.Umatakhand_ 9899612243\nAO | 78,] Exlension, 30 FIcr ,\nNour{iutli | Nagar Ech"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p145_c158_01_3",
+    "label": "MetricFact",
+    "name": "Metric: Rs 8.48",
+    "properties": {
+      "raw_value": "Rs 8.48",
+      "context": "rA.Y 2022.23\n&A.Y 2023-24 respectively [Rs 8.48,923 includes TCS of Rs 716/-]. Butas pe"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 145,
+      "section_heading": "AO | 78,] Exlension, 30 FIcr ,",
+      "chunk_id": "NIPGR_22_23_p145_c158_01",
+      "source_text": "Goyal Parul & Co. Chartered Accountants | B,O 54.55,Mcrdo Camplcx. Near Suhuranpur Chowk DEHEADUN Ph: 9I 9811324387 248 (Q1.Umatakhand_ 9899612243\nAO | 78,] Exlension, 30 FIcr ,\nNour{iutli | Nagar Ech"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p145_c158_01_4",
+    "label": "MetricFact",
+    "name": "Metric: Rs 716",
+    "properties": {
+      "raw_value": "Rs 716",
+      "context": "spectively [Rs 8.48,923 includes TCS of Rs 716/-]. Butas per26AS; L.e. at\nTraces Porta"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 145,
+      "section_heading": "AO | 78,] Exlension, 30 FIcr ,",
+      "chunk_id": "NIPGR_22_23_p145_c158_01",
+      "source_text": "Goyal Parul & Co. Chartered Accountants | B,O 54.55,Mcrdo Camplcx. Near Suhuranpur Chowk DEHEADUN Ph: 9I 9811324387 248 (Q1.Umatakhand_ 9899612243\nAO | 78,] Exlension, 30 FIcr ,\nNour{iutli | Nagar Ech"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p145_25",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: Rs 70",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p145_25",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "Rs 70",
+      "normalized_value": 70.0,
+      "unit": "currency",
+      "currency": "INR",
+      "scale": 1.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 145,
+        "section_id": "sec_NIPGR_22_23_145",
+        "line_text": "^ demand of Rs 70"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 145,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p145_c158_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p145_27",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: Rs.9",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p145_27",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "Rs.9",
+      "normalized_value": 9.0,
+      "unit": "currency",
+      "currency": "INR",
+      "scale": 1.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 145,
+        "section_id": "sec_NIPGR_22_23_145",
+        "line_text": "[as\"NIPGR\"has TDS receivahle of Rs.9"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 145,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p145_c158_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p145_29",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: Rs 8.48",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p145_29",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "Rs 8.48",
+      "normalized_value": 8.48,
+      "unit": "currency",
+      "currency": "INR",
+      "scale": 1.0,
+      "temporal_period": {
+        "type": "financial_year",
+        "label": "2023-2024",
+        "start_year": 2023,
+        "end_year": 2024,
+        "normalized_year": 2024,
+        "valid_from": null,
+        "valid_to": null
+      },
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 145,
+        "section_id": "sec_NIPGR_22_23_145",
+        "line_text": "&A.Y 2023-24 respectively [Rs 8.48"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 145,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p145_c158_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p145_31",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: Rs 716",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p145_31",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "Rs 716",
+      "normalized_value": 716.0,
+      "unit": "currency",
+      "currency": "INR",
+      "scale": 1.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 145,
+        "section_id": "sec_NIPGR_22_23_145",
+        "line_text": "923 includes TCS of Rs 716/-]"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 145,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p145_c158_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p146_c159_01_1",
+    "label": "MetricFact",
+    "name": "Metric: Rs. 32,08,213",
+    "properties": {
+      "raw_value": "Rs. 32,08,213",
+      "context": "In the financial statement of \"NIPGR\" , Rs. 32,08,213is as\"Sponsored fellowship payable\"\nas a"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 146,
+      "section_heading": "confirmation:",
+      "chunk_id": "NIPGR_22_23_p146_c159_01",
+      "source_text": "3. In the financial statement of \"NIPGR\" , Rs. 32,08,213is as\"Sponsored fellowship payable\"\nas at 31st March, 2023.For want ol sufficient appropriate audit evidence it is subjecl to\nconfirmation:\nEmph"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p146_c159_01_2",
+    "label": "MetricFact",
+    "name": "Metric: RS.8,",
+    "properties": {
+      "raw_value": "RS.8,",
+      "context": "uring the FY 2022-23, Thus an amount of RS.8, 22,168/ which is 0n account\nof disposal"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 146,
+      "section_heading": "confirmation:",
+      "chunk_id": "NIPGR_22_23_p146_c159_01",
+      "source_text": "3. In the financial statement of \"NIPGR\" , Rs. 32,08,213is as\"Sponsored fellowship payable\"\nas at 31st March, 2023.For want ol sufficient appropriate audit evidence it is subjecl to\nconfirmation:\nEmph"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p146_c159_01_3",
+    "label": "MetricFact",
+    "name": "Metric: Rs.43,",
+    "properties": {
+      "raw_value": "Rs.43,",
+      "context": "e FY 2022-\n23 ,\"Priorperiod expense 'of Rs.43, 95,049/- have been paid by \"NIPGR\" Qur o"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 146,
+      "section_heading": "confirmation:",
+      "chunk_id": "NIPGR_22_23_p146_c159_01",
+      "source_text": "3. In the financial statement of \"NIPGR\" , Rs. 32,08,213is as\"Sponsored fellowship payable\"\nas at 31st March, 2023.For want ol sufficient appropriate audit evidence it is subjecl to\nconfirmation:\nEmph"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p146_c159_01_4",
+    "label": "MetricFact",
+    "name": "Metric: Rs.66,31,701",
+    "properties": {
+      "raw_value": "Rs.66,31,701",
+      "context": "gFY, 2022-23 interest\npayable to DBT is Rs.66,31,701Interest earned On1 deposits with the ba"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 146,
+      "section_heading": "confirmation:",
+      "chunk_id": "NIPGR_22_23_p146_c159_01",
+      "source_text": "3. In the financial statement of \"NIPGR\" , Rs. 32,08,213is as\"Sponsored fellowship payable\"\nas at 31st March, 2023.For want ol sufficient appropriate audit evidence it is subjecl to\nconfirmation:\nEmph"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p146_29",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: RS.8",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p146_29",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "RS.8",
+      "normalized_value": 8.0,
+      "unit": "currency",
+      "currency": "INR",
+      "scale": 1.0,
+      "temporal_period": {
+        "type": "financial_year",
+        "label": "2022-2023",
+        "start_year": 2022,
+        "end_year": 2023,
+        "normalized_year": 2023,
+        "valid_from": null,
+        "valid_to": null
+      },
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 146,
+        "section_id": "sec_NIPGR_22_23_146",
+        "line_text": "During the FY 2022-23, Thus an amount of RS.8"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 146,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p146_c159_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p146_31",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: Rs.43",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p146_31",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "Rs.43",
+      "normalized_value": 43.0,
+      "unit": "currency",
+      "currency": "INR",
+      "scale": 1.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 146,
+        "section_id": "sec_NIPGR_22_23_146",
+        "line_text": "23 ,\"Priorperiod expense 'of Rs.43"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 146,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p146_c159_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p146_33",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: Rs.66",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p146_33",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "Rs.66",
+      "normalized_value": 66.0,
+      "unit": "currency",
+      "currency": "INR",
+      "scale": 1.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 146,
+        "section_id": "sec_NIPGR_22_23_146",
+        "line_text": "payable to DBT is Rs.66"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 146,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p146_c159_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p152_c166_01_1",
+    "label": "MetricFact",
+    "name": "Metric: 861.640\nStudents",
+    "properties": {
+      "raw_value": "861.640\nStudents",
+      "context": "tions necived during Ihe !eor\n862.696 | 861.640\nStudents Staff Wellnre Fund\n(uultce I 41 the tcg"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 152,
+      "section_heading": "NATONAL INSTITUTE OF FLANTGENOME RESEARCH",
+      "chunk_id": "NIPGR_22_23_p152_c166_01",
+      "source_text": "NATONAL INSTITUTE OF FLANTGENOME RESEARCH\n(Furmrly Naticwla] Centre For Plant (clnw Resrurch}\nSCHFDULES FORMING PARTOF RALANCE SHFET AS ON JLst MARCH 26zJ\nAMOUNT IN<\nFCHEMDE\nCURFLECWA,WND | Curreoi Ya"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p166_c185_01_1",
+    "label": "MetricFact",
+    "name": "Metric: eur\n8",
+    "properties": {
+      "raw_value": "eur\n8",
+      "context": "KSIDIES ETC: | Current Year | Freviwus Yeur\n8) Grants given 0 Institutions' Organisat"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 166,
+      "section_heading": "NATIONAL INSTITUTF OF FLANT GENOME RESEARCH",
+      "chunk_id": "NIPGR_22_23_p166_c185_01",
+      "source_text": "NATIONAL INSTITUTF OF FLANT GENOME RESEARCH\n(Farmerly Narional Centre For Plant GztDne Rescarch)\nSCHEDULES FORMINC FART (F BALANCF SHEET AS ONJIst MARCH 2023\nAMQUNT IN\nGCHEMLEZ\nEXPENDITURE ON GRANTSSU"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p167_c186_01_1",
+    "label": "MetricFact",
+    "name": "Metric: 40%",
+    "properties": {
+      "raw_value": "40%",
+      "context": "on on lab equipment has been charged at 40%\nPi &t par With depreciation Tles prescr"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 167,
+      "section_heading": "Schedule 4",
+      "chunk_id": "NIPGR_22_23_p167_c186_01",
+      "source_text": "Schedule 4\nNATIONAL INETTVEOFLANTGENQME EESEARCH\n(Formerly National Cenlre for Plant Genome Research)\nACCOUNTINC POLICIES AND NOTES FORMING FARTS OF THE BALANCE SHEET AS AT\nAND INCOME& EXPENMTURE ACCO"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p167_c186_01_2",
+    "label": "MetricFact",
+    "name": "Metric: 0 %",
+    "properties": {
+      "raw_value": "0 %",
+      "context": "propenty of Governmeni who\nwill he ree 0 %ll or otherxise dispose off the same The"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 167,
+      "section_heading": "Schedule 4",
+      "chunk_id": "NIPGR_22_23_p167_c186_01",
+      "source_text": "Schedule 4\nNATIONAL INETTVEOFLANTGENQME EESEARCH\n(Formerly National Cenlre for Plant Genome Research)\nACCOUNTINC POLICIES AND NOTES FORMING FARTS OF THE BALANCE SHEET AS AT\nAND INCOME& EXPENMTURE ACCO"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p167_32",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: 40%",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p167_32",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "40%",
+      "normalized_value": 40.0,
+      "unit": "percentage",
+      "currency": null,
+      "scale": 1.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 167,
+        "section_id": "sec_NIPGR_22_23_167",
+        "line_text": "prescribed by Income Tax Rules_ 196[_ The depreciation on lab equipment has been charged at 40%"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 167,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p167_c186_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p167_34",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: 0 %",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p167_34",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "0 %",
+      "normalized_value": 0.0,
+      "unit": "percentage",
+      "currency": null,
+      "scale": 1.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 167,
+        "section_id": "sec_NIPGR_22_23_167",
+        "line_text": "will he ree 0 %ll or otherxise dispose off the same The Govt: of India has the discrelion t0 gift the"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 167,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p167_c186_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p168_c187_01_1",
+    "label": "MetricFact",
+    "name": "Metric: \u20ac11.40",
+    "properties": {
+      "raw_value": "\u20ac11.40",
+      "context": "al benefits payable as on 34,03.2023 is \u20ac11.40,39,175/-\nInterest earned on deposits wi"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 168,
+      "section_heading": "2.10 Crore with the Hon",
+      "chunk_id": "NIPGR_22_23_p168_c187_01",
+      "source_text": "7 | The Institute has & policy of allocating the overheads and transfer of expenditure from Institule [0\ndifferent projects at the end of year O proportionate basis alter taking into account the amoun"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p168_c187_01_2",
+    "label": "MetricFact",
+    "name": "Metric: 4.873 Crore",
+    "properties": {
+      "raw_value": "4.873 Crore",
+      "context": "the Arbitrator has awarded an amount ofz4.873 Crore alongwith Interest\n@1290 P,a, in Favour"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 168,
+      "section_heading": "2.10 Crore with the Hon",
+      "chunk_id": "NIPGR_22_23_p168_c187_01",
+      "source_text": "7 | The Institute has & policy of allocating the overheads and transfer of expenditure from Institule [0\ndifferent projects at the end of year O proportionate basis alter taking into account the amoun"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p168_c187_01_3",
+    "label": "MetricFact",
+    "name": "Metric: 2.10 Crore",
+    "properties": {
+      "raw_value": "2.10 Crore",
+      "context": "e Institute has deposited an amaunt 0/\u20ac.2.10 Crore with the\nHon \"ble High Court as per Orde"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 168,
+      "section_heading": "2.10 Crore with the Hon",
+      "chunk_id": "NIPGR_22_23_p168_c187_01",
+      "source_text": "7 | The Institute has & policy of allocating the overheads and transfer of expenditure from Institule [0\ndifferent projects at the end of year O proportionate basis alter taking into account the amoun"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p168_c187_01_4",
+    "label": "MetricFact",
+    "name": "Metric: 62,30 lakhs",
+    "properties": {
+      "raw_value": "62,30 lakhs",
+      "context": "y has raised demand of monthly rent of <62,30 lakhs towards\nthe land allatted t0 the Institu"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 168,
+      "section_heading": "2.10 Crore with the Hon",
+      "chunk_id": "NIPGR_22_23_p168_c187_01",
+      "source_text": "7 | The Institute has & policy of allocating the overheads and transfer of expenditure from Institule [0\ndifferent projects at the end of year O proportionate basis alter taking into account the amoun"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p168_34",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: \u20ac11.40",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p168_34",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "\u20ac11.40",
+      "normalized_value": 11.4,
+      "unit": "currency",
+      "currency": "EUR",
+      "scale": 1.0,
+      "temporal_period": {
+        "type": "calendar_year",
+        "label": "2023",
+        "start_year": 2023,
+        "end_year": 2023,
+        "normalized_year": 2023,
+        "valid_from": null,
+        "valid_to": null
+      },
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 168,
+        "section_id": "sec_NIPGR_22_23_168",
+        "line_text": "03.2023 is \u20ac11.40"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 168,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p168_c187_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p168_36",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: 4.873 Crore",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p168_36",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "4.873 Crore",
+      "normalized_value": 48730000.0,
+      "unit": "count",
+      "currency": null,
+      "scale": 10000000.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 168,
+        "section_id": "sec_NIPGR_22_23_168",
+        "line_text": "NIPGR buildings ) and the Arbitrator has awarded an amount ofz4.873 Crore alongwith Interest"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 168,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p168_c187_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p168_38",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: 2.10 Crore",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p168_38",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "2.10 Crore",
+      "normalized_value": 21000000.0,
+      "unit": "count",
+      "currency": null,
+      "scale": 10000000.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 168,
+        "section_id": "sec_NIPGR_22_23_168",
+        "line_text": "stayed the order ofthe Arhitrator: The Institute has deposited an amaunt 0/\u20ac.2.10 Crore with the"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 168,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p168_c187_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p168_40",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: 30 lakhs",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p168_40",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "30 lakhs",
+      "normalized_value": 3000000.0,
+      "unit": "count",
+      "currency": null,
+      "scale": 100000.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 168,
+        "section_id": "sec_NIPGR_22_23_168",
+        "line_text": "30 lakhs towards"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 168,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p168_c187_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p170_c190_01_1",
+    "label": "MetricFact",
+    "name": "Metric: 71,03,645\nMn",
+    "properties": {
+      "raw_value": "71,03,645\nMn",
+      "context": "I Meincenonce&/ AC Plant | 1444,94364 | 71,03,645\nMninlenjict or 'Building | 81,63.4044 | 17"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 170,
+      "section_heading": "09.404 Chemicals ,Classwares & Consumables",
+      "chunk_id": "NIPGR_22_23_p170_c190_01",
+      "source_text": "09.404\nChemicals ,Classwares & Consumables | 7.030136 | 7,47,004,0449\nb) Othcr Lph Itent?\nLunliwequcict\n0 Pubhcaciuno F\"prrs | 45,68,883 | 30,0524\nb} Ekcciricily url wnter chaiex | 9,741,07,83\n\u20ac) Semi"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p170_c190_01_2",
+    "label": "MetricFact",
+    "name": "Metric: $,81.662",
+    "properties": {
+      "raw_value": "$,81.662",
+      "context": "nd Mainlenance\nPetrul Uil & Lubric_ts | $,81.662 | 74,04\nii) M:emic? | 1,70.571 | 4,87,07"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 170,
+      "section_heading": "09.404 Chemicals ,Classwares & Consumables",
+      "chunk_id": "NIPGR_22_23_p170_c190_01",
+      "source_text": "09.404\nChemicals ,Classwares & Consumables | 7.030136 | 7,47,004,0449\nb) Othcr Lph Itent?\nLunliwequcict\n0 Pubhcaciuno F\"prrs | 45,68,883 | 30,0524\nb} Ekcciricily url wnter chaiex | 9,741,07,83\n\u20ac) Semi"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p171_c193_01_1",
+    "label": "MetricFact",
+    "name": "Metric: rs\n4",
+    "properties": {
+      "raw_value": "rs\n4",
+      "context": "Qhers\n4) Contipency Advance | T0,90,013 | 5,74,"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 171,
+      "section_heading": "Qhers",
+      "chunk_id": "NIPGR_22_23_p171_c193_01",
+      "source_text": "Qhers\n4) Contipency Advance | T0,90,013 | 5,74,458\n6i Con-umahl Advanct | 4,8210 | 497734\nE) Equipunent udvice\nd} Sscurily Dcnosii Wid | 50,38,176 | 7%71,153\n2) New Fensicn Schene Subscripiion | 1,48,"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p171_c193_01_2",
+    "label": "MetricFact",
+    "name": "Metric: 7%",
+    "properties": {
+      "raw_value": "7%",
+      "context": "e\nd} Sscurily Dcnosii Wid | 50,38,176 | 7%71,153\n2) New Fensicn Schene Subscripiio"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 171,
+      "section_heading": "Qhers",
+      "chunk_id": "NIPGR_22_23_p171_c193_01",
+      "source_text": "Qhers\n4) Contipency Advance | T0,90,013 | 5,74,458\n6i Con-umahl Advanct | 4,8210 | 497734\nE) Equipunent udvice\nd} Sscurily Dcnosii Wid | 50,38,176 | 7%71,153\n2) New Fensicn Schene Subscripiion | 1,48,"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p171_38",
+    "label": "MetricFact",
+    "name": "Unspecified Metric: 7%",
+    "properties": {
+      "fact_id": "fact_NIPGR_22_23_p171_38",
+      "document_id": "NIPGR_22_23",
+      "university": "National Institute of Plant Genome Research (NIPGR)",
+      "metric_name": "unspecified_metric",
+      "raw_value": "7%",
+      "normalized_value": 7.0,
+      "unit": "percentage",
+      "currency": null,
+      "scale": 1.0,
+      "temporal_period": null,
+      "provenance": {
+        "source_document": "NIPGR_22_23",
+        "page_number": 171,
+        "section_id": "sec_NIPGR_22_23_171",
+        "line_text": "176 | 7%71"
+      },
+      "confidence": 0.8,
+      "authority_tier": "Official Audited Report"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 171,
+      "printed_page": null,
+      "chunk_id": "NIPGR_22_23_p171_c193_01"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p222_c250_01_1",
+    "label": "MetricFact",
+    "name": "Metric: rs,",
+    "properties": {
+      "raw_value": "rs,",
+      "context": "nd their\npathogonlc determinantsleffectors, fom Blisters blight infested tea plantat"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 222,
+      "section_heading": "ANNEXURE-so",
+      "chunk_id": "NIPGR_22_23_p222_c250_01",
+      "source_text": "ANNEXURE-so\nNATIONAL INSTITUTE OF PLANT GENOME RESEARCH\n(Forerly National Centre for Plant Cenome Research}\nNEW DELHI\nDBI pRQJECI\nRIP Towards Identilication [solation and characterzation of Exobasidiu"
+    }
+  },
+  {
+    "entity_id": "fact_NIPGR_22_23_p274_c303_01_1",
+    "label": "MetricFact",
+    "name": "Metric: rs\n2,",
+    "properties": {
+      "raw_value": "rs\n2,",
+      "context": "by the department\nfor the last seven years\n2, The NIPGR\" has booked excess amount unde"
+    },
+    "provenance": {
+      "pdf_filename": "NIPGR-22-23.pdf",
+      "page_number": 274,
+      "section_heading": "COMMENTS ON AUDITOR'S REPORT ON ACCOUNTS FOR THE",
+      "chunk_id": "NIPGR_22_23_p274_c303_01",
+      "source_text": "COMMENTS ON AUDITOR'S REPORT ON ACCOUNTS FOR THE\nYEAR ENDED MARCH 31,2023\nPara\n1 A demand of {70,780/- is reflecting at traces portal of income-tax which seems to be seltled\nby the Income tax departme"
     }
   }
 ]

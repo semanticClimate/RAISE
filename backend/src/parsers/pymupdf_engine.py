@@ -151,11 +151,54 @@ class PyMuPDFParserEngine:
                 if ocr_reader is not None:
                     try:
                         import numpy as np
-                        pix = page.get_pixmap(dpi=150)
+                        pix = page.get_pixmap(dpi=200)
                         img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.h, pix.w, pix.n)
-                        ocr_lines = ocr_reader.readtext(img, detail=0)
-                        if ocr_lines:
-                            raw_text = "\n".join(ocr_lines)
+                        ocr_detections = ocr_reader.readtext(img, detail=1)
+                        if ocr_detections:
+                            boxes = []
+                            for det in ocr_detections:
+                                if not isinstance(det, (list, tuple)) or len(det) < 2:
+                                    continue
+                                bbox, text = det[0], str(det[1]).strip()
+                                conf = float(det[2]) if len(det) > 2 else 1.0
+                                if not text or conf < 0.08:
+                                    continue
+                                xs = [float(p[0]) for p in bbox]
+                                ys = [float(p[1]) for p in bbox]
+                                x_min, x_max = min(xs), max(xs)
+                                y_mid = sum(ys) / len(ys)
+                                height = max(10.0, max(ys) - min(ys))
+                                boxes.append((y_mid, x_min, x_max, height, text))
+                            if boxes:
+                                boxes.sort(key=lambda b: b[0])
+                                rows = []
+                                cur_row = [boxes[0]]
+                                cur_y = boxes[0][0]
+                                cur_h = boxes[0][3]
+                                for item in boxes[1:]:
+                                    if abs(item[0] - cur_y) <= max(10.0, cur_h * 0.55):
+                                        cur_row.append(item)
+                                        cur_y = sum(b[0] for b in cur_row) / len(cur_row)
+                                        cur_h = max(cur_h, item[3])
+                                    else:
+                                        rows.append(cur_row)
+                                        cur_row = [item]
+                                        cur_y, cur_h = item[0], item[3]
+                                rows.append(cur_row)
+                                formatted_rows = []
+                                for row in rows:
+                                    row.sort(key=lambda b: b[1])
+                                    parts = [row[0][4]]
+                                    prev_x_max = row[0][2]
+                                    prev_h = row[0][3]
+                                    for _, x_min, x_max, h, txt in row[1:]:
+                                        gap = x_min - prev_x_max
+                                        sep = " | " if gap > max(18.0, prev_h * 1.35) else " "
+                                        parts.append(sep + txt)
+                                        prev_x_max = max(prev_x_max, x_max)
+                                        prev_h = max(prev_h, h)
+                                    formatted_rows.append("".join(parts))
+                                raw_text = "\n".join(formatted_rows)
                     except Exception:
                         pass
 

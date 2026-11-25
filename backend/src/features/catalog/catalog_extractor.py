@@ -16,8 +16,8 @@ How OKF Increases AI Response Accuracy:
    Enforces exact reporting periods (e.g., 2022-23 vs 2023-24 vs 2025) and standalone year
    negative lookarounds, preventing cross-annual retrieval mixing and hallucinated year comparisons.
 3. Acronym & Entity Expansion:
-   Disambiguates domain-specific acronyms (e.g., E3a -> Early Flowering 3a, NIPGR -> National
-   Institute of Plant Genome Research), allowing dense and BM25 retrievers to retrieve relevant
+   Disambiguates domain-specific acronyms (e.g., E3a -> Early Flowering 3a, AI -> Artificial
+   Intelligence) directly from document headers, allowing dense and BM25 retrievers to retrieve relevant
    chunks even when query terminology differs from the document text.
 4. Grounded Citation Provenance:
    Maps every chunk to verified cataloged document metadata, ensuring that LLM generation cites
@@ -26,8 +26,11 @@ How OKF Increases AI Response Accuracy:
 
 from __future__ import annotations
 
+import json
 import logging
+import os
 import re
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
@@ -39,6 +42,62 @@ from src.features.catalog.knowledge_catalog import (
 logger = logging.getLogger("raise.features.catalog.extractor")
 
 
+def _enrich_profile_with_local_llm(
+    pdf_filename: str,
+    header_text: str,
+    use_llm: Optional[bool] = None,
+) -> Dict[str, Any]:
+    """
+    Uses the configured local-capable LLM router (vLLM/Ollama) to extract structured
+    document metadata (institution name, short name, reporting period, domains, key acronyms)
+    from document front-matter without hardcoding institutional knowledge.
+    """
+    is_test_env = "pytest" in sys.modules or os.environ.get("TESTING", "").lower() in ("1", "true")
+    if use_llm is False or (use_llm is None and is_test_env):
+        return {}
+    if use_llm is None and os.environ.get("RAISE_ENABLE_OKF_LLM", "1").lower() in ("0", "false"):
+        return {}
+    clean_header = (header_text or "").strip()[:3500]
+    if len(clean_header) < 80:
+        return {}
+
+    try:
+        from src.infrastructure.providers.router import InferenceTask, get_provider_router
+
+        router = get_provider_router()
+        if getattr(router, "active_provider", None) is None:
+            return {}
+
+        prompt = (
+            f"Document filename: {pdf_filename}\n"
+            f"Front-matter excerpt:\n{clean_header}\n\n"
+            "Extract strictly what appears in the excerpt above and return ONE JSON object with keys:\n"
+            '{"institution_name": string|null, "short_name": string|null, '
+            '"reporting_period": string|null, "domains": [string], "key_acronyms": {abbr: expansion}}.'
+        )
+        raw = router.complete(
+            prompt=prompt,
+            task=InferenceTask.STRUCTURED_EXTRACTION,
+            system_prompt=(
+                "You are a strict metadata extractor. Output ONLY valid JSON. "
+                "Do not guess facts absent from the excerpt."
+            ),
+            max_tokens=450,
+            temperature=0.0,
+        )
+        if not raw or raw.startswith(("Inference execution error", "Error executing", "Cloud LLM", "Ollama error")):
+            return {}
+        cleaned = re.sub(r"<think>[\s\S]*?(?:</think>|$)", "", raw, flags=re.IGNORECASE).strip()
+        m = re.search(r"\{[\s\S]*\}", cleaned)
+        if not m:
+            return {}
+        parsed = json.loads(m.group(0))
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception as exc:
+        logger.debug("Optional local LLM catalog enrichment skipped for %s: %s", pdf_filename, exc)
+        return {}
+
+
 def extract_okf_profile_from_pdf(
     pdf_path: Path,
     chunks: Optional[List[Dict[str, Any]]] = None,
@@ -47,6 +106,7 @@ def extract_okf_profile_from_pdf(
     institution_name: Optional[str] = None,
     reporting_period: Optional[str] = None,
     registry: Optional[KnowledgeCatalogRegistry] = None,
+    use_llm: Optional[bool] = None,
 ) -> DocumentKnowledgeProfile:
     """
     Analyzes an uploaded PDF document and generates an agent-ready OKF profile (.okf.md).
@@ -66,7 +126,7 @@ def extract_okf_profile_from_pdf(
         import pymupdf
         doc = pymupdf.open(str(pdf_path))
         total_pages = len(doc)
-        sample_pages = min(10, total_pages)
+        sample_pages = min(15, total_pages)
         for i in range(sample_pages):
             header_text += doc[i].get_text("text") + "\n"
         doc.close()
@@ -84,12 +144,8 @@ def extract_okf_profile_from_pdf(
         fy_match = re.search(r"\b(20\d{2}[-–/]\d{2})\b", header_text)
         if fy_match:
             extracted_period = fy_match.group(1).replace("–", "-").replace("/", "-")
-        else:
-            single_yr = re.search(r"\b(20\d{2})\b", header_text)
-            if single_yr:
-                extracted_period = single_yr.group(1)
 
-    # Also check filename for years
+    # Also check filename for explicit fiscal ranges before falling back to single year
     fn_fy = re.search(r"\b(20\d{2}[-–/]\d{2})\b", doc_stem)
     fn_short_fy = re.search(r"\b([12]\d[-–/]\d{2})\b", doc_stem)
     if fn_fy:
@@ -108,6 +164,11 @@ def extract_okf_profile_from_pdf(
             extracted_period = sy
         fiscal_years.add(sy)
 
+    if not extracted_period:
+        single_yr = re.search(r"\b(20\d{2})\b", header_text)
+        if single_yr:
+            extracted_period = single_yr.group(1)
+
     if extracted_period:
         fiscal_years.add(extracted_period)
         if "-" in extracted_period and len(extracted_period) == 7:
@@ -115,33 +176,44 @@ def extract_okf_profile_from_pdf(
             end_yr = "20" + extracted_period[-2:]
             fiscal_years.update([start_yr, end_yr])
 
+    combined_search = header_text + " " + " ".join([(c.get("plain_text") or c.get("text") or "")[:300] for c in (chunks or [])[:25]])
+    llm_meta = _enrich_profile_with_local_llm(pdf_filename, combined_search or header_text, use_llm=use_llm)
+
     # 3. Extract Institution Name & Aliases
-    final_institution = institution_name or ""
-    short_name = ""
+    stem_clean_lower = re.sub(r"\s+", " ", doc_stem.replace("_", " ").replace("-", " ")).strip().lower()
+    inst_in_lower = re.sub(r"\s+", " ", (institution_name or "")).strip().lower()
+    is_weak_name = (not institution_name) or (inst_in_lower == stem_clean_lower)
+
+    llm_inst = str(llm_meta.get("institution_name") or "").strip()
+    final_institution = "" if is_weak_name else institution_name.strip()
+    if not final_institution and llm_inst:
+        final_institution = llm_inst
+    short_name = str(llm_meta.get("short_name") or "").strip()
     aliases: List[str] = []
 
-    combined_search = header_text + " " + " ".join([(c.get("plain_text") or c.get("text") or "")[:300] for c in (chunks or [])[:25]])
-    if not final_institution or final_institution == doc_stem.replace("_", " ").replace("-", " "):
+    if not extracted_period and llm_meta.get("reporting_period"):
+        extracted_period = str(llm_meta["reporting_period"]).strip()
+    if not final_institution:
         inst_match = re.search(
-            r"(National\s+Institute\s+of\s+[A-Za-z\s]+|Biotechnology\s+Research\s+and\s+Innovation\s+Council|"
-            r"National\s+Brain\s+Research\s+Centre|Translational\s+Health\s+Science\s+and\s+Technology\s+Institute|"
-            r"[A-Z][a-zA-Z\s]+University|[A-Z][a-zA-Z\s]+Institute\s+of\s+Technology)",
+            r"((?:National|Indian|Central|State|Federal)\s+(?:Institute|Centre|Center|Council|University|Academy|Laboratory)\s+of\s+[A-Za-z][A-Za-z\s&,]{3,80}|"
+            r"[A-Z][a-zA-Z\s&]{2,60}(?:Research\s+and\s+Innovation\s+Council|University|Institute\s+of\s+[A-Za-z\s]{3,50}))",
             combined_search,
         )
         if inst_match:
-            final_institution = inst_match.group(1).strip()
-        elif not final_institution:
-            final_institution = doc_stem.replace("_", " ").replace("-", " ")
+            final_institution = re.sub(r"\s+", " ", inst_match.group(1)).strip()
+        else:
+            final_institution = doc_stem.replace("_", " ").replace("-", " ").strip()
 
     # Short name / Acronym extraction
-    acronym_match = re.search(r"\b([A-Z]{2,8})\b", final_institution)
-    if acronym_match:
-        short_name = acronym_match.group(1)
-    else:
-        # Dynamically discover primary uppercase acronym from header or document title
-        cands = re.findall(r"\b([A-Z]{2,8})\b", f"{doc_stem} {header_text[:2500]}")
-        filtered_cands = [c for c in cands if c not in {"PDF", "DOC", "THE", "FOR", "AND", "PAGE", "VOL", "YEAR", "HTTP", "WWW"}]
-        short_name = filtered_cands[0] if filtered_cands else None
+    if not short_name:
+        acronym_match = re.search(r"\b([A-Z]{2,8})\b", final_institution)
+        if acronym_match:
+            short_name = acronym_match.group(1)
+        else:
+            # Dynamically discover primary uppercase acronym from header or document title
+            cands = re.findall(r"\b([A-Z]{2,8})\b", f"{doc_stem} {header_text[:2500]}")
+            filtered_cands = [c for c in cands if c not in {"PDF", "DOC", "THE", "FOR", "AND", "PAGE", "VOL", "YEAR", "HTTP", "WWW"}]
+            short_name = filtered_cands[0] if filtered_cands else ""
 
     if short_name and short_name not in aliases:
         aliases.append(short_name)
@@ -176,7 +248,7 @@ def extract_okf_profile_from_pdf(
 
         text_to_mine += "\n" + "\n".join([(c.get("plain_text") or c.get("text") or "")[:400] for c in chunks[:50]])
 
-    # Gene / Protein / Academic markers (e.g. OsMADS26, At-SLX1, CaMYB39, miR164e)
+    # Alphanumeric / Technical Markers (e.g. BRCA1, TP53, GeneA1)
     gene_matches = re.findall(r"\b([A-Z][a-z]{1,2}[A-Z0-9_\-]{2,12})\b", text_to_mine)
     for g in gene_matches:
         if len(g) >= 4 and not g.startswith("HTTP") and not g.startswith("ISBN") and not g.isdigit():
@@ -198,30 +270,52 @@ def extract_okf_profile_from_pdf(
 
     filtered_entities = []
     for e in key_entities:
-        e_clean = str(e).strip()
-        if not e_clean or len(e_clean) < 3:
+        e_clean = re.sub(r"\s+", " ", str(e)).strip()
+        if not e_clean or len(e_clean) < 4:
             continue
-        if re.match(r"^\d+[\.\)]\s*", e_clean):
+        if any(sym in e_clean for sym in ("|", "[", "]", "#", "!", "%", "$")):
             continue
-        if re.search(r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}", e_clean):
+        if re.match(r"^\d", e_clean):
             continue
-        if any(bad in e_clean.lower() for bad in ["http://", "https://", "isbn", "page ", "table ", "(part "]):
+        alpha_ratio = sum(1 for ch in e_clean if ch.isalpha() or ch == " ") / max(1, len(e_clean))
+        if alpha_ratio < 0.65:
+            continue
+        e_low = e_clean.lower()
+        if re.search(r"\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}", e_low):
+            continue
+        if any(bad in e_low for bad in ["http://", "https://", "isbn", "page ", "poge", "table ", "(part ", "annexure", "anexure", "amnexure", "administra"]):
             continue
         filtered_entities.append(e_clean)
 
     sorted_entities = sorted(list(set(filtered_entities)))[:35]
 
-    # 5. Extract Domains
-    domains = ["Life Sciences", "Biotechnology"]
+    # Merge optional local LLM-discovered acronyms without clobbering regex matches
+    llm_acronyms = llm_meta.get("key_acronyms") if isinstance(llm_meta.get("key_acronyms"), dict) else {}
+    for acr, exp in llm_acronyms.items():
+        if isinstance(acr, str) and isinstance(exp, str) and acr.strip() and exp.strip():
+            key_acronyms.setdefault(acr.strip(), exp.strip())
+
+    # 5. Extract Domains (dynamic text signals + local LLM extraction)
+    domains: List[str] = []
+    if isinstance(llm_meta.get("domains"), list):
+        for d in llm_meta["domains"]:
+            if isinstance(d, str) and d.strip() and d.strip() not in domains:
+                domains.append(d.strip())
     t_lower = text_to_mine.lower()
-    if any(k in t_lower for k in ["plant", "genome", "crop", "chickpea", "rice", "arabidopsis"]):
-        domains.append("Plant Genomics & Agriculture")
-    if any(k in t_lower for k in ["brain", "neuro", "cognitive", "synapse"]):
-        domains.append("Neuroscience & Cognitive Science")
-    if any(k in t_lower for k in ["vaccine", "dengue", "infectious", "pathogen", "clinical"]):
-        domains.append("Translational Health & Immunology")
-    if any(k in t_lower for k in ["bio-manufacturing", "bioeconomy", "fermentation", "enzymes"]):
-        domains.append("Bio-Manufacturing & Industrial Biotechnology")
+    domain_signals = (
+        ("Life Sciences & Biotechnology", ("biotech", "genomic", "molecular", "biology", "cellular")),
+        ("Plant Genomics & Agriculture", ("plant", "genome", "crop", "agriculture", "botanical")),
+        ("Neuroscience & Cognitive Science", ("brain", "neuro", "cognitive", "synapse")),
+        ("Translational Health & Medicine", ("vaccine", "infectious", "pathogen", "clinical", "medical")),
+        ("Bio-Manufacturing & Bioeconomy", ("bio-manufacturing", "bioeconomy", "fermentation", "enzymes")),
+        ("Computer Science & Engineering", ("algorithm", "computing", "software", "neural network", "artificial intelligence")),
+        ("Physics, Chemistry & Materials", ("quantum", "photonics", "catalyst", "polymer", "spectroscopy")),
+    )
+    for label, kws in domain_signals:
+        if any(k in t_lower for k in kws) and label not in domains:
+            domains.append(label)
+    if not domains:
+        domains.append("Academic Research & Institutional Operations")
 
     # 6. Extract Statistical Footprint
     stat_lines: List[str] = []

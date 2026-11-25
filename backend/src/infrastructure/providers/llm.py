@@ -200,9 +200,9 @@ class LocalVLLMProvider(BaseLLMProvider):
             "temperature": temperature,
         }
 
-        # Allow ample timeout for heavy local LLM context prefill and generation (default 60.0s)
+        # Allow ample timeout for heavy local LLM context prefill and generation (default 90.0s)
         caller_timeout = kwargs.get("timeout")
-        timeout = max(float(caller_timeout), 60.0) if caller_timeout else 60.0
+        timeout = max(float(caller_timeout), 90.0) if caller_timeout else 90.0
 
         try:
             req = urllib.request.Request(

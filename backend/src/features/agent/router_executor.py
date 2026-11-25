@@ -199,7 +199,7 @@ class PlanExecutorMixin:
                 text_key="text",
                 top_n=8,
             )
-            chunks = hydrate_macro_chunks(chunks)
+            chunks = hydrate_macro_chunks(chunks, query=plan.query)
 
         # For contact/author queries, ensure chunk 1 is prioritized at top if present
         if any(w in q_lower for w in ["phone", "mobile", "contact", "email", "name", "who", "author", "candidate"]):

@@ -233,7 +233,7 @@ class RoutingPlannerNodesMixin:
                 subqueries=[sub_query],
             )
 
-        hydrated = hydrate_macro_chunks(reranked)
+        hydrated = hydrate_macro_chunks(reranked, query=orig_q)
 
         obs_snippets = []
         for c in hydrated[:2]:

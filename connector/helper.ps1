@@ -10,6 +10,8 @@ $rawArgs = if ($env:RAISE_RUN_ARGS) { $env:RAISE_RUN_ARGS } else { [string]::Joi
 if ($rawArgs -match "(?i)--no-browser|--nobrowser|-nobrowser|-no-browser") { $NoBrowser = $true }
 $WithCdp = $false
 if ($rawArgs -match "(?i)--cdp") { $WithCdp = $true }
+$DryRun = $false
+if ($rawArgs -match "(?i)--check|--dry-run") { $DryRun = $true }
 $env:PYTHONIOENCODING = "utf-8"
 $env:PYTHONUTF8 = "1"
 $env:PYTHONUNBUFFERED = "1"
@@ -1333,6 +1335,12 @@ if ($NoBrowser) {
 }
 
 # 7. Route Execution Mode (Unbuffered Python `-u` for zero-delay live streaming)
+if ($DryRun) {
+    Write-Info "[CHECK_OK] Boot preflight verified (Python + Dependencies + Config ready)" "Green" "╰─"
+    Write-Host ""
+    exit 0
+}
+
 $devMode = ($rawArgs -match "(?i)--dev|-dev|--studio|-studio|--interactive|-interactive|--cli|-cli")
 if ($devMode) {
     Write-Info "Starting RAISE Interactive Research Studio..." "Green" "╰─"
@@ -1370,6 +1378,8 @@ exit $exitCode
     Write-Host "  $($C.Red)======================================================================$($C.Reset)"
     Write-Host "  $($C.Red)  $($_.Exception.ToString())$($C.Reset)"
     Write-Host ""
-    Read-Host "  Press Enter to exit..."
+    if (-not $DryRun) {
+        Read-Host "  Press Enter to exit..."
+    }
     exit 1
 }

@@ -538,7 +538,7 @@ class QueryService:
                 max_tokens = 768 if is_reasoning else 300
                 llm_resp = llm_router.complete(
                     prompt=prompt,
-                    task=InferenceTask.QUERY_DECOMPOSITION,
+                    task=InferenceTask.QUERY_REWRITE,
                     max_tokens=max_tokens,
                     temperature=0.2,
                 )

@@ -64,8 +64,10 @@ def _build_criteria(
     pg_a, pg_b = prof_a.get("patents_granted") or 0, prof_b.get("patents_granted") or 0
     tot_pat_a, tot_pat_b = pf_a + pg_a, pf_b + pg_b
     pat_diff = tot_pat_b - tot_pat_a
-    pat_delta = f"{pat_diff:+d} IP actions (Council portfolio)" if "bric" in name_b.lower() else f"{pat_diff:+d} IP filings"
-    pat_status = ComparabilityStatus.CONTEXT_ADJUSTED if "bric" in name_b.lower() != "bric" in name_a.lower() else ComparabilityStatus.FULLY_COMPARABLE
+    is_council_a = any(tok in name_a.lower() for tok in ("council", "network", "federation", "bric"))
+    is_council_b = any(tok in name_b.lower() for tok in ("council", "network", "federation", "bric"))
+    pat_delta = f"{pat_diff:+d} IP actions (Council portfolio)" if is_council_b else f"{pat_diff:+d} IP filings"
+    pat_status = ComparabilityStatus.CONTEXT_ADJUSTED if is_council_b != is_council_a else ComparabilityStatus.FULLY_COMPARABLE
 
     # 3. PhD Scholars
     phd_a, phd_b = prof_a.get("phd_enrolled"), prof_b.get("phd_enrolled")
@@ -96,7 +98,7 @@ def _build_criteria(
         {"dim": "Identity", "crit": "Institutional Mandate & Scope", "val_a": prof_a.get("mandate", "Autonomous Research Institute"), "val_b": prof_b.get("mandate", "Consolidated Council"), "status": ComparabilityStatus.CONTEXT_ADJUSTED, "delta": "Autonomous Institute vs Apex Council" if is_longitudinal else "Disciplinary Institute vs Multi-Institute Framework", "page_a": prof_a.get("mandate_page", 1), "page_b": prof_b.get("mandate_page", 1), "snip_a": prof_a.get("mandate", ""), "snip_b": prof_b.get("mandate", "")},
         {"dim": "Research", "crit": "Peer-Reviewed Publications", "val_a": f"{pub_a or 'Not disclosed'} publications", "val_b": f"{pub_b or 'Not disclosed'} publications", "status": pub_status if not is_ext_b else ComparabilityStatus.EXTERNAL_SUPPLEMENTED, "delta": pub_delta, "page_a": prof_a.get("publications_page", 1), "page_b": prof_b.get("publications_page", 1), "snip_a": f"Published {pub_a} research papers in reporting period." if pub_a else "", "snip_b": f"Published {pub_b} indexed research publications." if pub_b else ""},
         {"dim": "Research", "crit": "Patents & Intellectual Property", "val_a": f"{pf_a or 0} filed, {pg_a or 0} granted ({tot_pat_a} total IP)", "val_b": f"{tot_pat_b} patent applications", "status": pat_status, "delta": pat_delta, "page_a": prof_a.get("patents_page", 1), "page_b": prof_b.get("patents_page", 1), "snip_a": f"Filed {pf_a} patents with {pg_a} granted patents." if pf_a is not None else "", "snip_b": f"{tot_pat_b} patent applications filed across member centers." if tot_pat_b else ""},
-        {"dim": "Doctoral", "crit": "Doctoral Scholars Enrolled", "val_a": f"{phd_a or 'Not disclosed'} Ph.D. scholars" + (f" ({prof_a.get('phd_total', 108)} total)" if prof_a.get("phd_total") else ""), "val_b": f"{phd_b or 'Not disclosed'} doctoral scholars enrolled", "status": phd_status, "delta": phd_delta, "page_a": prof_a.get("phd_page", 1), "page_b": prof_b.get("phd_page", 1), "snip_a": prof_a.get("phd_text", ""), "snip_b": prof_b.get("phd_text", "")},
+        {"dim": "Doctoral", "crit": "Doctoral Scholars Enrolled", "val_a": f"{phd_a or 'Not disclosed'} Ph.D. scholars" + (f" ({prof_a['phd_total']} total)" if prof_a.get("phd_total") else ""), "val_b": f"{phd_b or 'Not disclosed'} doctoral scholars enrolled", "status": phd_status, "delta": phd_delta, "page_a": prof_a.get("phd_page", 1), "page_b": prof_b.get("phd_page", 1), "snip_a": prof_a.get("phd_text", ""), "snip_b": prof_b.get("phd_text", "")},
         {"dim": "Infrastructure", "crit": "Research Infrastructure & Facilities", "val_a": fac_a, "val_b": fac_b, "status": ComparabilityStatus.FULLY_COMPARABLE, "delta": "Shared Core Facilities Expansion", "page_a": prof_a.get("facilities_page", 1), "page_b": prof_b.get("facilities_page", 1), "snip_a": fac_a, "snip_b": fac_b},
         {"dim": "Innovation", "crit": "Technologies & Knowledge Exchange", "val_a": tech_a, "val_b": tech_b, "status": ComparabilityStatus.FULLY_COMPARABLE, "delta": "Commercial IP & Startup Incubation", "page_a": prof_a.get("technologies_page", 1), "page_b": prof_b.get("technologies_page", 1), "snip_a": tech_a, "snip_b": tech_b},
         {"dim": "Collaboration", "crit": "Academic & Global Partnerships", "val_a": prof_a.get("collaborations", "Partner Universities"), "val_b": prof_b.get("collaborations", "Partner Immersion Agencies"), "status": ComparabilityStatus.FULLY_COMPARABLE, "delta": "Structured Research Network Integration", "page_a": prof_a.get("collaborations_page", 1), "page_b": prof_b.get("collaborations_page", 1), "snip_a": prof_a.get("collaborations", ""), "snip_b": prof_b.get("collaborations", "")},
@@ -128,6 +130,11 @@ def _build_mermaid(name_a: str, name_b: str, prof_a: Dict[str, Any], prof_b: Dic
     yr_a = prof_a.get("reporting_year", "Period A")
     yr_b = prof_b.get("reporting_year", "Period B")
 
+    parent_body = (
+        prof_a.get("parent_body")
+        or prof_b.get("parent_body")
+        or "Governing Authority / Apex Charter"
+    )
     return (
         "```mermaid\n"
         "flowchart TD\n"
@@ -141,8 +148,8 @@ def _build_mermaid(name_a: str, name_b: str, prof_a: Dict[str, Any], prof_b: Dic
         f'        B2["Publications: {pub_b} articles"]\n'
         f'        B3["PhD Scholars: {phd_b}"]\n'
         "    end\n"
-        '    DBT["Department of Biotechnology (DBT)\\nMinistry of Science & Technology"] --> InstA\n'
-        '    DBT --> InstB\n'
+        f'    GOV["{parent_body}"] --> InstA\n'
+        '    GOV --> InstB\n'
         '    InstA -. "Academic & Research Network" .-> InstB\n'
         "```"
     )
@@ -150,14 +157,19 @@ def _build_mermaid(name_a: str, name_b: str, prof_a: Dict[str, Any], prof_b: Dic
 
 def _build_subgraph(name_a: str, name_b: str, prof_a: Dict[str, Any], prof_b: Dict[str, Any], doc_a: str, doc_b: str) -> Dict[str, Any]:
     """Builds typed knowledge graph subgraph for interactive frontend visualization."""
+    parent_body = (
+        prof_a.get("parent_body")
+        or prof_b.get("parent_body")
+        or "Governing Authority"
+    )
     nodes = [
         {"id": "inst_a", "label": "Institution", "name": name_a, "properties": {"reporting_year": prof_a.get("reporting_year"), "document": doc_a}},
         {"id": "inst_b", "label": "Institution", "name": name_b, "properties": {"reporting_year": prof_b.get("reporting_year"), "document": doc_b}},
-        {"id": "gov_dbt", "label": "Governance", "name": "Department of Biotechnology (DBT)", "properties": {"jurisdiction": "National"}},
+        {"id": "gov_apex", "label": "Governance", "name": parent_body, "properties": {"jurisdiction": "Institutional Oversight"}},
     ]
     edges = [
-        {"id": "e1", "source": "gov_dbt", "target": "inst_a", "label": "OVERSIGHT"},
-        {"id": "e2", "source": "gov_dbt", "target": "inst_b", "label": "OVERSIGHT"},
+        {"id": "e1", "source": "gov_apex", "target": "inst_a", "label": "OVERSIGHT"},
+        {"id": "e2", "source": "gov_apex", "target": "inst_b", "label": "OVERSIGHT"},
         {"id": "e3", "source": "inst_a", "target": "inst_b", "label": "COMPARED_TO"},
     ]
 
@@ -203,7 +215,7 @@ def handle_compare_command(ctx: CommandContext) -> CommandResult:
                 "1. Attach two university PDFs to your drawer via the **+** button.\n"
                 "2. Run `/compare` for a comprehensive multi-dimensional institutional matrix.\n"
                 "3. Or run `/compare research`, `/compare finance`, `/compare academics`, `/compare governance` for a focused comparison.\n"
-                "4. For longitudinal multi-year comparison, attach multi-year reports (e.g. `NIPGR-22-23.pdf` vs `NIPGR_BRIC_Annual_Report_2025.pdf`)."
+                "4. For longitudinal multi-year comparison, attach multi-year reports (e.g. `Annual_Report_2023.pdf` vs `Annual_Report_2025.pdf`)."
             ),
             quality_gate_decision="accept",
             traceability_score=1.0,
@@ -369,7 +381,7 @@ def handle_compare_command(ctx: CommandContext) -> CommandResult:
         f"### 🕸️ Graph-Derived Relational Topology\n\n"
         f"{mermaid_diag}\n\n"
         f"### ⚖️ Fair Comparison & Methodological Notes\n"
-        f"* **Two Levels of Institutional Reporting:** NIPGR 2022–23 represents an individual autonomous institute baseline (pre-BRIC), whereas BRIC 2025 presents an integrated national biotechnology network across 13 constituent institutes.\n"
+        f"* **Reporting Scope:** `{name_a}` (`{prof_a.get('reporting_year', 'Period A')}`) and `{name_b}` (`{prof_b.get('reporting_year', 'Period B')}`) are compared across strictly aligned operational, research, and governance dimensions.\n"
         f"* **Zero Fabricated Placeholders:** Every extracted metric is derived from audited PDF coordinates or verified public registries.\n"
         f"* **Transparent Missingness:** Indicators not published in a document (e.g. statutory balance sheets in council reports) are flagged `⚪ INSUFFICIENT_EVIDENCE` rather than guessed.\n"
         f"* **Deterministic Arithmetic:** Quantitative deltas and percentage variances are computed deterministically from verified counts."
@@ -384,10 +396,10 @@ def handle_compare_command(ctx: CommandContext) -> CommandResult:
         quality_gate_decision="accept",
         traceability_score=0.98,
         follow_up_inquiries=[
-            "Compare NIPGR's computational biology and genomics infrastructure (CBBF vs National Plant HPC Facility)",
-            "What were NIPGR's six major research areas in 2022-23?",
-            "Which chickpea varieties and gene-edited crops are highlighted in BRIC 2025? (ADVIKA, SAATVIK, mustard)",
-            "Which NIPGR technologies were commercially transferred in the 2025 report? (IndRA 90K, ripening-delay)",
+            f"Compare research infrastructure and core facilities between {name_a} and {name_b}",
+            f"Summarize the major research thrusts and publications in {doc_a} vs {doc_b}",
+            f"Compare patents, technologies transferred, and IPR metrics between {name_a} and {name_b}",
+            f"Compare executive leadership and doctoral programs across {name_a} and {name_b}",
             "/compare research",
             "/compare doctoral",
         ],

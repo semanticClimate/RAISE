@@ -1,31 +1,19 @@
 {
   "ready_documents": [
     {
-      "filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
-      "pages": 327,
-      "size_mb": 32.87,
-      "chunks_count": 340,
-      "status": "ready"
-    },
-    {
-      "filename": "test_sample.pdf",
-      "pages": 1,
-      "size_mb": 0.0,
-      "chunks_count": 1,
-      "status": "ready"
-    },
-    {
       "filename": "NIPGR-22-23.pdf",
-      "pages": 319,
+      "pages": 276,
       "size_mb": 15.63,
-      "chunks_count": 178,
+      "chunks_count": 315,
+      "status": "ready"
+    },
+    {
+      "filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
+      "pages": 218,
+      "size_mb": 32.87,
+      "chunks_count": 345,
       "status": "ready"
     }
   ],
-  "timestamp": "2026-11-13T19:30:00Z",
-  "deleted_documents": [
-    "ARE-2016-17.pdf",
-    "ApplicationForm.pdf",
-    "nipgr_annual_report_2024_25.pdf"
-  ]
+  "deleted_documents": []
 }

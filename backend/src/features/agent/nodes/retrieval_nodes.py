@@ -396,7 +396,7 @@ class RetrievalNodesMixin:
         )
 
         # GraphRAG Macro-Chunk Hydration: Expand small fragmented chunks into rich parent sections
-        hydrated_chunks = hydrate_macro_chunks(reranked)
+        hydrated_chunks = hydrate_macro_chunks(reranked, query=rerank_query)
 
         if telemetry:
             telemetry.complete_stage("RERANKING", f"Reranked top {len(hydrated_chunks)} macro-hydrated chunks using cross-encoder")
@@ -532,7 +532,7 @@ class RetrievalNodesMixin:
             top_n=state.get("top_k", 8),
             subqueries=[search_query],
         )
-        hydrated_reranked = hydrate_macro_chunks(reranked)
+        hydrated_reranked = hydrate_macro_chunks(reranked, query=base_query)
         return {
             "relevant_chunks": hydrated_reranked,
             "top_chunks": hydrated_reranked,

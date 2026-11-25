@@ -219,15 +219,23 @@ class AcademicPipelineIngestor:
 
         # Run Graph-Guided Adaptive Hierarchical Chunking (GGAHC)
         _report_progress("chunking", 55, "Context-enriched semantic chunking & hierarchy generation")
-        adaptive_result = self.adaptive_chunker.process_document(
-            parsed_sections=parsed_sections,
-            document_id=doc_id,
-            filename=pdf_path.name,
-            university=institution_name,
-            reporting_period=reporting_period,
-            total_pages=total_doc_pages,
-            strategy_override=strat_override,
-        )
+        orig_late = getattr(self.adaptive_chunker.config, "enable_late_chunking", False)
+        if full_potential:
+            self.adaptive_chunker.config.enable_late_chunking = True
+        if getattr(self.adaptive_chunker, "vector_engine", None) is None and getattr(self, "vector_engine", None) is not None:
+            self.adaptive_chunker.vector_engine = self.vector_engine
+        try:
+            adaptive_result = self.adaptive_chunker.process_document(
+                parsed_sections=parsed_sections,
+                document_id=doc_id,
+                filename=pdf_path.name,
+                university=institution_name,
+                reporting_period=reporting_period,
+                total_pages=total_doc_pages,
+                strategy_override=strat_override,
+            )
+        finally:
+            self.adaptive_chunker.config.enable_late_chunking = orig_late
         child_chunks = adaptive_result["child_chunks"]
         parent_chunks = adaptive_result["parent_chunks"]
         all_chunks = adaptive_result["legacy_chunks"]

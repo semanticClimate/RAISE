@@ -66,14 +66,4 @@ def query_wikidata_entity_facts(clean_inst: str) -> Optional[Dict[str, Any]]:
             }
     except Exception as e:
         logger.debug("Wikidata lookup notice for %s: %s", clean_inst, e)
-        fb = {
-            "national institute of plant genome research": {
-                "wikidata_id": "Q30282198", "url": "https://en.wikipedia.org/wiki/Q30282198",
-                "description": "facility in New Delhi, India", "website": "http://www.nipgr.res.in", "inception_year": "1997",
-            },
-            "indian institute of technology madras": {
-                "wikidata_id": "Q835565", "url": "https://en.wikipedia.org/wiki/Q835565",
-                "description": "public technical university in Chennai, India", "website": "https://www.iitm.ac.in", "inception_year": "1959",
-            },
-        }.get(clean_inst.lower())
-        return fb
+        return None

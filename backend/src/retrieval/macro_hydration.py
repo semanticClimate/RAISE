@@ -22,12 +22,25 @@ import re
 import json
 import logging
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 
 logger = logging.getLogger("raise.retrieval.macro_hydration")
 
 _PARENT_CHUNKS_CACHE: Optional[Dict[str, Dict[str, Any]]] = None
 _DOC_CHUNKS_CACHE: Dict[str, List[Dict[str, Any]]] = {}
+
+
+def invalidate_hydration_caches(doc_id: Optional[str] = None) -> None:
+    """Clears in-memory parent/doc chunk caches on vault purge or document re-ingestion."""
+    global _PARENT_CHUNKS_CACHE, _DOC_CHUNKS_CACHE
+    if doc_id is None:
+        _PARENT_CHUNKS_CACHE = None
+        _DOC_CHUNKS_CACHE.clear()
+        return
+    clean_id = doc_id.replace(".pdf", "").replace("-", "_").replace(" ", "_")
+    _DOC_CHUNKS_CACHE.pop(clean_id, None)
+    _DOC_CHUNKS_CACHE.pop(doc_id, None)
+    _PARENT_CHUNKS_CACHE = None
 
 
 def get_document_chunks(doc_id: str) -> List[Dict[str, Any]]:
@@ -86,10 +99,12 @@ def trim_parent_to_budget(
     parent_text: str,
     child_text: str = "",
     max_words: int = 400,
+    query: str = "",
 ) -> str:
     """
     Calibrates hydrated parent context to max_words (<= 420 words),
-    preserving leading document/section headers and Markdown table column headers.
+    preserving leading document/section headers, query-relevant roster rows & tail counts,
+    and centering narrative windows around the retrieved child span.
     """
     words = parent_text.split()
     if len(words) <= max_words:
@@ -126,8 +141,9 @@ def trim_parent_to_budget(
             tbl_sep = table_lines[1] if len(table_lines) > 1 else ""
             data_rows = table_lines[2:]
 
-        # Find where child content matches among data_rows
+        # Find where child content (or query keywords) matches among data_rows
         target_idx = 0
+        matched_row = False
         if child_text:
             c_lines = [
                 cl.strip() for cl in child_text.splitlines()
@@ -138,11 +154,23 @@ def trim_parent_to_budget(
                 for r_i, r in enumerate(data_rows):
                     if target_cand in r or r in target_cand:
                         target_idx = r_i
+                        matched_row = True
                         break
                     r_cells = [c.strip() for c in r.split("|") if c.strip()]
                     if len(r_cells) >= 2 and any(cell in target_cand for cell in r_cells[:2]):
                         target_idx = r_i
+                        matched_row = True
                         break
+        if not matched_row and query and data_rows:
+            q_toks = [w for w in re.findall(r"[a-z0-9]{3,}", query.lower()) if w not in {"what", "when", "where", "which", "whose", "whom", "with", "from", "that", "this", "many"}]
+            if q_toks:
+                best_r_score = 0
+                for r_i, r in enumerate(data_rows):
+                    rl = r.lower()
+                    sc = sum(1 for qt in q_toks if qt in rl)
+                    if sc > best_r_score:
+                        best_r_score = sc
+                        target_idx = r_i
 
         header_block = "\n".join(prefix_lines).strip()
         if header_block:
@@ -178,17 +206,169 @@ def trim_parent_to_budget(
         res = f"{header_block}\n" + "\n".join(selected_rows)
         return res.strip()
 
-    # Narrative / Prose parent
+    # Clean embedding/contextualizer prefixes from child_text and parent_text before roster/window matching
+    def _strip_synthetic_prefix(txt: str) -> str:
+        s = (txt or "").strip()
+        s = re.sub(r"^title:\s*[^|\n]+\|\s*(?:[^|\n]+\|\s*)*text:\s*", "", s, flags=re.IGNORECASE)
+        s = re.sub(r"\[Section Context:[^\]]{0,600}\]\s*", "", s, flags=re.IGNORECASE)
+        s = re.sub(r"^\[[^\]]+\]\s*", "", s)
+        return s.strip()
+
+    clean_child = _strip_synthetic_prefix(child_text)
+    clean_parent = _strip_synthetic_prefix(parent_text)
+
+    # Check if child (or parent) is a multi-line numbered serial roster (e.g. Sl. No. 1..108)
+    _raw_child_serials = [
+        m for m in re.finditer(r"(?m)^\s*(\d{1,3})\.?(?=\s*\n|\s+[A-Z])", clean_child)
+        if 1 <= int(m.group(1)) <= 500
+    ]
+    _raw_parent_serials = [
+        m for m in re.finditer(r"(?m)^\s*(\d{1,3})\.?(?=\s*\n|\s+[A-Z])", clean_parent)
+        if 1 <= int(m.group(1)) <= 500
+    ]
+    use_child_roster = len(_raw_child_serials) >= 5
+    roster_src = clean_child if use_child_roster else clean_parent
+    serial_starts = _raw_child_serials if use_child_roster else _raw_parent_serials
+    # Anchor roster start at serial #1 if present near the start (excludes stray prose/years before row 1)
+    if serial_starts:
+        first_one_idx = next((idx for idx, m in enumerate(serial_starts[:5]) if int(m.group(1)) == 1), 0)
+        serial_starts = serial_starts[first_one_idx:]
+
+    is_genuine_roster = False
+    if len(serial_starts) >= 5:
+        first_pos = serial_starts[0].start()
+        pre_roster_str = roster_src[:first_pos].strip()
+        pre_words_cnt = len(pre_roster_str.split())
+        roster_char_ratio = (len(roster_src) - first_pos) / max(1, len(roster_src))
+        q_check = [
+            w for w in re.findall(r"[a-z0-9]{4,}", (query or "").lower())
+            if w not in {"what", "whom", "whose", "where", "when", "which", "many", "were", "with", "from", "that", "this", "report", "annual", "position"}
+        ]
+        pre_l = pre_roster_str.lower()
+        post_l = roster_src[first_pos:].lower()
+        pre_hits = sum(1 for qt in q_check if qt in pre_l)
+        post_hits = sum(1 for qt in q_check if qt in post_l)
+        is_genuine_roster = (
+            (pre_words_cnt <= 90 and pre_hits <= post_hits)
+            or (post_hits > pre_hits)
+            or (len(serial_starts) >= 20 and roster_char_ratio >= 0.50 and pre_words_cnt <= 180)
+        )
+
+    if is_genuine_roster:
+        first_pos = serial_starts[0].start()
+        header_raw = roster_src[:first_pos].strip()
+        header_words = header_raw.split()
+        if len(header_words) > 65:
+            header_raw = " ".join(header_words[:20] + ["..."] + header_words[-45:])
+
+        blocks: List[tuple[int, str]] = []
+        for idx, m in enumerate(serial_starts):
+            s_num = int(m.group(1))
+            b_start = m.start()
+            b_end = serial_starts[idx + 1].start() if idx + 1 < len(serial_starts) else len(roster_src)
+            b_txt = re.sub(r"\s*\n+\s*", " | ", roster_src[b_start:b_end].strip())
+            if b_txt:
+                blocks.append((s_num, b_txt))
+
+        if blocks:
+            q_toks = [
+                w for w in re.findall(r"[a-z0-9]{3,}", (query or "").lower())
+                if w not in {"what", "who", "whom", "whose", "where", "when", "which", "how", "many", "were", "was", "are", "the", "and", "for", "with", "during", "institute", "students", "pursuing", "excluding"}
+            ]
+            selected_indices: Set[int] = set()
+            # Always keep opening 2 entries for column pattern
+            selected_indices.update([i for i in (0, 1) if i < len(blocks)])
+            # Keep matching entries (+ immediate neighbor) for exact lookup queries
+            if q_toks:
+                scored_idxs = []
+                for bi, (_, bt) in enumerate(blocks):
+                    btl = bt.lower()
+                    hits = sum(1 for qt in q_toks if qt in btl)
+                    if hits > 0:
+                        scored_idxs.append((hits, bi))
+                scored_idxs.sort(key=lambda x: x[0], reverse=True)
+                for _, bi in scored_idxs[:6]:
+                    selected_indices.add(bi)
+            # Always preserve tail entries (contains final roster serial count like #31 or #108)
+            tail_start = max(0, len(blocks) - 5)
+            selected_indices.update(range(tail_start, len(blocks)))
+
+            out_parts: List[str] = []
+            if header_raw:
+                out_parts.append(header_raw)
+            last_serial = blocks[-1][0]
+            used_words = len(" ".join(out_parts).split()) + 12
+
+            ordered_sel = sorted(selected_indices)
+            prev_i = -1
+            for si in ordered_sel:
+                b_txt = blocks[si][1]
+                bw = len(b_txt.split())
+                if used_words + bw > max_words - 12:
+                    continue
+                if prev_i != -1 and si > prev_i + 1:
+                    out_parts.append("...")
+                out_parts.append(b_txt)
+                used_words += bw + 1
+                prev_i = si
+
+            if len(blocks) > len(ordered_sel) or last_serial > 5:
+                out_parts.append(f"[Roster entries span #{blocks[0][0]} through #{last_serial}]")
+            return "\n".join(out_parts).strip()
+
+    # Narrative / Prose parent: anchor window around retrieved child_text + query density
     prefix = ""
-    body = parent_text
-    m_pfx = re.match(r"^(\[[^\]]+\]\s*)", parent_text)
+    body = clean_parent or parent_text
+    m_pfx = re.match(r"^(\[[^\]]+\]\s*)", body)
     if m_pfx:
         prefix = m_pfx.group(1).strip()
-        body = parent_text[len(m_pfx.group(1)):].strip()
+        body = body[len(m_pfx.group(1)):].strip()
 
     p_words = body.split()
-    budget = max_words - len(prefix.split()) - 5
-    trimmed_body = " ".join(p_words[:budget])
+    budget = max(80, max_words - len(prefix.split()) - 5)
+    start_word_idx = 0
+
+    if clean_child:
+        child_words = clean_child.split()
+        # Locate child's starting 6-word fingerprint inside parent_text
+        if len(child_words) >= 5 and len(p_words) > budget:
+            anchor = " ".join(child_words[:6]).lower()
+            # Scan p_words with sliding 6-word check
+            for wi in range(max(0, len(p_words) - 6)):
+                if " ".join(p_words[wi:wi + 6]).lower() == anchor:
+                    start_word_idx = wi
+                    break
+            else:
+                # Fallback: search child excerpt inside lower body string
+                body_low = body.lower()
+                pos = body_low.find(anchor)
+                if pos > 0:
+                    start_word_idx = max(0, len(body[:pos].split()) - 1)
+
+    if query and len(p_words) > budget:
+        q_toks = [w for w in re.findall(r"[a-z0-9]{4,}", query.lower()) if w not in {"what", "where", "which", "when", "about", "during", "report", "annual"}]
+        if q_toks:
+            # Check within child-aligned span (or full parent if child wasn't located) for best query density
+            search_lo = max(0, start_word_idx - 80) if clean_child and start_word_idx > 0 else 0
+            search_hi = min(len(p_words), start_word_idx + max(budget * 3, 1200)) if clean_child and start_word_idx > 0 else len(p_words)
+            best_pos = start_word_idx
+            best_score = -1
+            step = max(20, budget // 6)
+            for ws in range(search_lo, max(search_lo + 1, search_hi - budget // 2), step):
+                win_txt = " ".join(p_words[ws:ws + budget]).lower()
+                unique_hits = sum(1 for qt in q_toks if qt in win_txt)
+                sc = (unique_hits * 10) + sum(win_txt.count(qt) for qt in q_toks)
+                if sc > best_score:
+                    best_score = sc
+                    best_pos = ws
+            if best_score > 0:
+                start_word_idx = best_pos
+
+    end_word_idx = min(len(p_words), start_word_idx + budget)
+    if end_word_idx - start_word_idx < budget and start_word_idx > 0:
+        start_word_idx = max(0, end_word_idx - budget)
+
+    trimmed_body = " ".join(p_words[start_word_idx:end_word_idx])
     if prefix:
         return f"{prefix}\n\n{trimmed_body}".strip()
     return trimmed_body.strip()
@@ -199,6 +379,7 @@ def hydrate_chunks(
     parent_map: Optional[Dict[str, Any]] = None,
     max_words: int = 420,
     dedup_parents: bool = False,
+    query: str = "",
 ) -> List[Dict[str, Any]]:
     """
     Calibrated GraphRAG Context Window Hydrator.
@@ -270,6 +451,8 @@ def hydrate_chunks(
                 dc_copy["_relevance_rank"] = orig_idx + (sib_sub_idx * 0.001)
                 sib_sub_idx += 1
                 expanded_chunks.append(dc_copy)
+                if sib_sub_idx > 2:
+                    break
 
     hydrated = []
     seen_parent_ids = set()
@@ -315,14 +498,16 @@ def hydrate_chunks(
             parent_text = str(meta["parent_text"])
 
         if parent_text:
-            if dedup_parents and parent_id:
-                if parent_id in seen_parent_ids:
-                    continue
-                seen_parent_ids.add(parent_id)
-
             c_copy = dict(c)
             child_text = str(c.get("text") or c.get("content") or c.get("plain_text") or "")
-            calibrated_text = trim_parent_to_budget(parent_text, child_text=child_text, max_words=target_budget)
+            calibrated_text = trim_parent_to_budget(parent_text, child_text=child_text, max_words=target_budget, query=query)
+
+            if dedup_parents and parent_id:
+                # Deduplicate on (parent_id, calibrated snippet fingerprint) so distinct sub-tables/rosters sharing one multi-page parent are preserved
+                dedup_sig = (parent_id, calibrated_text[:180])
+                if dedup_sig in seen_parent_ids:
+                    continue
+                seen_parent_ids.add(dedup_sig)
 
             c_copy["text"] = calibrated_text
             c_copy["plain_text"] = calibrated_text
@@ -350,12 +535,12 @@ def hydrate_chunks(
     return hydrated
 
 
-def hydrate_macro_chunks(chunks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def hydrate_macro_chunks(chunks: List[Dict[str, Any]], query: str = "") -> List[Dict[str, Any]]:
     """
     GraphRAG Macro-Chunk Hydration (Deduplicating Parents):
     Replaces fragmented child chunk snippets with the calibrated macro parent section.
     """
-    return hydrate_chunks(chunks, max_words=420, dedup_parents=True)
+    return hydrate_chunks(chunks, max_words=420, dedup_parents=True, query=query)
 
 
 # Canonical aliases for dynamic discovery
@@ -371,4 +556,5 @@ __all__ = [
     "expand_parent_chunks",
     "trim_parent_to_budget",
     "get_parent_chunks_cache",
+    "invalidate_hydration_caches",
 ]

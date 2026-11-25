@@ -209,8 +209,13 @@ def purge_all_documents(
     # 3. Reset In-Memory Graph
     pipeline.graph_engine.clear()
 
-    # 4. Clear Reasoning Memory
+    # 4. Clear Reasoning Memory & Hydration Caches
     pipeline.reasoning_memory.clear()
+    try:
+        from src.retrieval.macro_hydration import invalidate_hydration_caches
+        invalidate_hydration_caches()
+    except Exception:
+        pass
 
     # 5. Clear PostgreSQL Documents
     try:

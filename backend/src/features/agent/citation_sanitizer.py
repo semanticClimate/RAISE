@@ -117,7 +117,9 @@ def build_evidence_citations(
         seen_cids.add(cid)
 
         raw_t = c.get("text", "") or c.get("plain_text", "")
-        cleaned_excerpt = re.sub(r"\[Section Context:[^\]]*\]", "", raw_t, flags=re.IGNORECASE)
+        cleaned_excerpt = re.sub(r"^title:\s*[^|\n]+\|\s*(?:[^|\n]+\|\s*)*text:\s*", "", raw_t, flags=re.IGNORECASE)
+        cleaned_excerpt = re.sub(r"\[Section Context:[^\]]{0,600}\]\s*", "", cleaned_excerpt, flags=re.IGNORECASE)
+        cleaned_excerpt = re.sub(r"\[Section Context:[^\n]*\n?", "", cleaned_excerpt, flags=re.IGNORECASE)
         cleaned_excerpt = re.sub(
             r"Institution:.*?\n|Document:.*?\n|Period:.*?\n|Page:.*?\n|Heading:.*?\n|Content:\s*",
             "",
@@ -247,13 +249,15 @@ def renumber_and_sanitize_citations(
         if doc_matches:
             scoped_citations = doc_matches
 
-    # Find all citation indices referenced in the text
+    valid_orig = {c.get("citation_index") for c in scoped_citations if c.get("citation_index") is not None}
+
+    # Find all valid citation indices referenced in the text (strip phantom/dangling markers)
     found_indices: List[int] = []
     for m in re.finditer(r"\[([0-9\s,\-–]+)\]", cleaned_answer):
         for part in re.findall(r"\d+", m.group(1)):
             try:
                 p_int = int(part)
-                if p_int not in found_indices:
+                if (not valid_orig or p_int in valid_orig) and p_int not in found_indices:
                     found_indices.append(p_int)
             except ValueError:
                 pass
@@ -265,12 +269,17 @@ def renumber_and_sanitize_citations(
 
         def _replace_cit(match):
             sub_parts = re.findall(r"\d+", match.group(1))
-            new_parts = [str(index_mapping.get(int(sp), sp)) for sp in sub_parts if sp.isdigit()]
+            new_parts = [
+                str(index_mapping[int(sp)])
+                for sp in sub_parts
+                if sp.isdigit() and int(sp) in index_mapping
+            ]
             seen_p = set()
             unique_parts = [sp for sp in new_parts if not (sp in seen_p or seen_p.add(sp))]
-            return f"[{', '.join(unique_parts)}]"
+            return f"[{', '.join(unique_parts)}]" if unique_parts else ""
 
         cleaned_answer = re.sub(r"\[([0-9\s,\-–]+)\]", _replace_cit, cleaned_answer)
+        cleaned_answer = re.sub(r"[ \t]+([.,;:])", r"\1", cleaned_answer)
         cleaned_answer = deduplicate_citation_brackets(cleaned_answer)
 
         # Strictly include only the explicitly referenced citations in 1..N order

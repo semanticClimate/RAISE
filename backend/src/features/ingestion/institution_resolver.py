@@ -36,23 +36,51 @@ def identify_institution(pdf_path: Path, first_page_text: str) -> Tuple[str, str
             if fn_single_year:
                 year = fn_single_year.group(1)
 
-    combined_text = (pdf_path.name + " " + first_page_text[:1000]).lower()
+    search_text = first_page_text or ""
+    if len(search_text.strip()) < 120 and pdf_path.exists():
+        try:
+            import pymupdf
+            with pymupdf.open(str(pdf_path)) as _pdoc:
+                front_parts = []
+                total_chars = 0
+                for idx in range(min(15, len(_pdoc))):
+                    t = (_pdoc[idx].get_text("text") or "").strip()
+                    if t:
+                        front_parts.append(t)
+                        total_chars += len(t)
+                        if total_chars >= 6000:
+                            break
+                if front_parts:
+                    search_text = "\n".join(front_parts)
+        except Exception:
+            pass
+
+    combined_text = (pdf_path.name + " " + search_text[:3000]).lower()
     if not year:
         year_match = re.search(r"(20[12][0-9](?:[-–][0-9]{2,4})?)", combined_text)
         year = year_match.group(1) if year_match else "2024-25"
 
-    # Dynamic extraction: identify capitalized organizational entities from cover page
-    inst_match = re.search(
-        r"\b([A-Za-z][a-zA-Z\s&]{4,60}?(?:University|Institute(?:\s+of\s+[A-Za-z\s]+)?|Council(?:\s+of\s+[A-Za-z\s]+)?|Research Park|Foundation|Center|Centre|Laboratory|College|Corporation|Board))\b",
-        first_page_text[:1500],
-        re.IGNORECASE,
-    )
-    if inst_match and len(inst_match.group(1).strip()) > 5:
-        uni = inst_match.group(1).strip()
+    # Dynamic extraction: identify proper-noun organizational entities (reject lowercase TOC fragments like "Activities of the Institute")
+    inst_patterns = [
+        r"\b((?:National|Indian|Central|State|Federal)\s+(?:Institute|Centre|Center|Council|University|Academy|Laboratory)\s+of\s+[A-Z][A-Za-z\s&,]{3,70}?)(?=\s*[\n,\.\(\|]|$)",
+        r"\b([A-Z][A-Za-z&]+(?:\s+(?:and|of|for)?\s*[A-Z][A-Za-z&]+){0,7}\s+(?:Research\s+and\s+Innovation\s+Council|University|Institute\s+of\s+[A-Z][A-Za-z&\s]{3,50}|Council\s+of\s+[A-Z][A-Za-z&\s]{3,50}))(?=\s*[\n,\.\(\|]|$)",
+    ]
+    uni = ""
+    for pat in inst_patterns:
+        for m in re.finditer(pat, search_text[:8000]):
+            cand = re.sub(r"\s+", " ", m.group(1)).strip()
+            c_low = cand.lower()
+            if len(cand) <= 6 or any(noise in c_low for noise in ("activities of", "highlights of", "table of", "report of", "preamble", "mandate")):
+                continue
+            uni = cand
+            break
+        if uni:
+            break
+
+    if uni:
         if uni.isupper():
             uni = uni.title()
-        # Optional parenthetical acronym e.g. (NIPGR), (BRIC), (MIT)
-        acro_match = re.search(rf"{re.escape(uni)}\s*\(([A-Z]{{2,8}})\)", first_page_text[:1800], re.IGNORECASE)
+        acro_match = re.search(rf"{re.escape(uni)}\s*\(([A-Z]{{2,8}})\)", search_text[:8000], re.IGNORECASE)
         if acro_match:
             uni = f"{uni} ({acro_match.group(1).upper()})"
     else:

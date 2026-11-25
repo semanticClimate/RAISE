@@ -122,6 +122,8 @@ class SmartDocumentParser:
                     pdf_path.name,
                 )
                 use_docling = False
+        elif eng_lower in ("pymupdf", "fitz"):
+            use_docling = False
         elif full_potential:
             use_docling = HAS_DOCLING
         elif eng_lower == "fast":
@@ -144,7 +146,7 @@ class SmartDocumentParser:
             pdf_path=pdf_path,
             max_pages=max_pages,
             extract_tables=effective_extract_tables,
-            do_ocr=False,
+            do_ocr=True,
         )
 
     # Expose helper static methods for backward compatibility

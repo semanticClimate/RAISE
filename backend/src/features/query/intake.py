@@ -84,7 +84,7 @@ class QueryIntakeEngine:
         """
         Normalizes and repairs user typos, misspelled keywords, or phonetic errors
         using fast LLM completion before intent classification and search retrieval.
-        Preserves named entities, organizational abbreviations (e.g., BRIC, DBT, NABI), and years.
+        Preserves named entities, organizational abbreviations, and years.
         """
         clean_q = query.strip()
         if not clean_q or len(clean_q) < 4:
@@ -101,7 +101,7 @@ class QueryIntakeEngine:
                 "You are an academic search query spell-checker and normalizer for research organizations and institutional annual reports.\n"
                 "Task: Correct any obvious typos, spelling mistakes, or letter omissions in the query.\n"
                 "Rules:\n"
-                "1. Keep all abbreviations and proper nouns intact (e.g., BRIC, DBT, NABI, THSTI, CIAB, NBRC, RCB, NII, IIT, IITMRP, MoES, DST, CSIR).\n"
+                "1. Keep all uppercase abbreviations, domain acronyms, and proper nouns verbatim without expanding or altering them.\n"
                 "2. Preserve all numbers, years (e.g., 2023-24, 2024, 2025), and financial units.\n"
                 "3. If the query already has correct spelling, return it exactly as is.\n"
                 "4. Do NOT answer the question, do NOT explain, and do NOT add punctuation or conversational text.\n"
