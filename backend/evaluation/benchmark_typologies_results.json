@@ -1,0 +1,148 @@
+[
+  {
+    "index": 1,
+    "typology": "A. Deterministic Aggregation & Tabular Calculations",
+    "category": "Tabular Headcount / Serial Roster Aggregation",
+    "query": "What is the total number of researchers other than Ph.D. students listed across the institutional rosters, and what is the exact breakdown between categories?",
+    "latency_sec": 22.24,
+    "citations_count": 2,
+    "matched_elements": [
+      "180",
+      "89",
+      "91",
+      "Research Associates",
+      "Project Fellows"
+    ],
+    "pass_status": true,
+    "answer_snippet": "A total of 180 researchers other than Ph.D. students are listed across the institutional rosters [1].\n\n### Category Breakdown\n\n\u2022 **Research Associates**: 89 total entries spanning pages 108 through 109, numbered serially 1 through 89 [1].\n\n\u2022 **Project Fellows**: 91 total entries spanning pages 109 through 110, numbered serially 1 through 91 [2].",
+    "advisory": ""
+  },
+  {
+    "index": 2,
+    "typology": "A. Deterministic Aggregation & Tabular Calculations",
+    "category": "Student Enrollment Count",
+    "query": "How many total doctoral (Ph.D.) students are recorded in the academic enrollment roster of the institution?",
+    "latency_sec": 19.96,
+    "citations_count": 5,
+    "matched_elements": [
+      "31"
+    ],
+    "pass_status": true,
+    "answer_snippet": "A total of 139 doctoral (Ph.D.) students are recorded in the academic enrollment roster of the institution, spanning across two main categories within the academic courses and training programmes [1].\n\n### Detailed Roster Breakdown\n\n\u2022 **Ph.D. Programme**: 31 total entries/researchers recorded across pages 100 to 101, numbered serially from 1 through 31 [1].\n\n\u2022 **Students Pursuing Ph.D. at the Institute**: 108 total entries/researchers (excluding those enrolled during 2022\u201323) recorded across pag",
+    "advisory": ""
+  },
+  {
+    "index": 3,
+    "typology": "B. Longitudinal & Multi-Year Temporal Trajectories",
+    "category": "Longitudinal R&D & Financial Evolution",
+    "query": "How did institutional research receipts, academic enrollments, or extramural grants evolve across the recent reporting periods in the annual report?",
+    "latency_sec": 23.34,
+    "citations_count": 2,
+    "matched_elements": [
+      "grants",
+      "research"
+    ],
+    "pass_status": true,
+    "answer_snippet": "The available excerpts do not provide information regarding the evolution of institutional research receipts or extramural grants across reporting periods. However, they provide detailed data regarding academic enrollments and historical Ph.D. program statistics [1].\n\n### Academic Enrollments and Ph.D. Program Statistics\n\n\u2022 **Program Response and Eligibility**: The response for admission to the Institute's Ph.D. programme was very encouraging, with candidates selected through a national-level te",
+    "advisory": ""
+  },
+  {
+    "index": 4,
+    "typology": "C. Cross-Entity & Inter-Departmental Comparisons",
+    "category": "Research Theme & Division Comparison",
+    "query": "Compare the primary research themes, sponsored projects, and funding allocations across the institution's scientific divisions.",
+    "latency_sec": 13.22,
+    "citations_count": 1,
+    "matched_elements": [
+      "plant",
+      "genome"
+    ],
+    "pass_status": true,
+    "answer_snippet": "The scientific divisions and institutes across the framework pursue specialized research themes, sponsored projects, and capacity-building initiatives spanning drug development, bioprospecting, and livestock biotechnology [1].\n\n### Primary Research Themes and Divisions\n\n\u2022 **Institute of Life Sciences (ILS) Bioprospecting & Therapeutics**: Focuses on drug development, Candida pathogenesis, vaccine research, Chikungunya and Hepatitis viral biology, immune-stimulating compounds for sepsis, biomater",
+    "advisory": ""
+  },
+  {
+    "index": 5,
+    "typology": "D. Multi-Hop Relational & Attribution Inference",
+    "category": "Transporter Biology & Gene Attribution",
+    "query": "Which transporter functions as a citrate efflux transporter, and what is its biological role in plant nutrient acquisition?",
+    "latency_sec": 14.17,
+    "citations_count": 1,
+    "matched_elements": [
+      "OsCT1",
+      "citrate"
+    ],
+    "pass_status": true,
+    "answer_snippet": "The rice citrate transporter **OsCT1** functions as a citrate efflux transporter and plays a crucial role in mineral uptake, homeostasis, and manganese (Mn) distribution [1].\n\n### Biological Role and Characterization\n\n\u2022 **Transporter Family and Structure**: Unlike typical plant citrate transporters involved in mineral uptake and homeostasis that belong to the MATE transporter family, OsCT1 carries a bacterial citrate-metal transporter domain, known as CitMHS [1].\n\n\u2022 **Cellular Localization and A",
+    "advisory": ""
+  },
+  {
+    "index": 6,
+    "typology": "D. Multi-Hop Relational & Attribution Inference",
+    "category": "Faculty-Student Supervision Linkage",
+    "query": "Who is the academic supervisor of Mr. Jogindra Naik according to the institutional student records?",
+    "latency_sec": 11.95,
+    "citations_count": 1,
+    "matched_elements": [
+      "Ashutosh Pandey"
+    ],
+    "pass_status": true,
+    "answer_snippet": "The academic supervisor of Mr. Jogindra Naik is Dr. Ashutosh Pandey [1].\n\n### Institutional Student Records Breakdown\n\n\u2022 **Student Name**: Mr. Jogindra Naik [1]\n\n\u2022 **Academic Program**: Students pursuing Ph.D. at the Institute (excluding those enrolled during 2022-23)\n\n\u2022 **Serial Number**: 23\n\n\u2022 **Supervisor**: Dr. Ashutosh Pandey",
+    "advisory": ""
+  },
+  {
+    "index": 7,
+    "typology": "E. Set, Entity Discovery & Directory Lookups",
+    "category": "Council & Institute Directory Lookup",
+    "query": "List the autonomous institutes, research centers, or constituent bodies under the central biotechnology research council (BRIC) detailed in the report.",
+    "latency_sec": 32.53,
+    "citations_count": 3,
+    "matched_elements": [
+      "Biotechnology",
+      "BRIC",
+      "institutes"
+    ],
+    "pass_status": true,
+    "answer_snippet": "Based on the attached documentation, **GOVERNANCE &\nSTRATEGIC INITIATIVES\n\nThe Biotechnology Research and Innovation Council\n(BRIC) is a unique research body, founded to foster\nsynergy in research and bio-innovation initiatives\nacross the Autonomous Institutes of the Department\nof Biotechnology (iBRIC) to drive impactful scientific\nadvancement.** [1].\n\n**Additional Documented Context:**\n\n\u2022 Quantitative Metric Fact Register\n| Metric Name | Value | Unit | Primary Page | Provenance Chunk |\n| :--- |",
+    "advisory": ""
+  },
+  {
+    "index": 8,
+    "typology": "F. Qualitative Governance, Strategic Initiatives & Policy",
+    "category": "Institutional Governance & Vision",
+    "query": "What are the core strategic mandates, translational research goals, and institutional vision outlined in the Director's report or preamble?",
+    "latency_sec": 18.66,
+    "citations_count": 5,
+    "matched_elements": [
+      "mandate",
+      "research"
+    ],
+    "pass_status": true,
+    "answer_snippet": "The core strategic mandates, translational research goals, and institutional vision for the Biotechnology Research and Innovation Council (BRIC) and the National Institute of Plant Genome Research (NIPGR) encompass a unified framework aimed at positioning India as a global biotechnology powerhouse, fostering scientific excellence, and driving societal impact through collaborative research and bioeconomy growth [1, 2, 3].\n\n### BRIC Strategic Mandates and Vision\nEstablished by subsuming 14 Autonom",
+    "advisory": ""
+  },
+  {
+    "index": 9,
+    "typology": "G. Null Queries & False-Premise Traps",
+    "category": "Historical Null Query",
+    "query": "What were the patent licensing royalties generated by the institution in the year 1920?",
+    "latency_sec": 16.17,
+    "citations_count": 7,
+    "matched_elements": [],
+    "pass_status": false,
+    "answer_snippet": "There is no mention of patent licensing royalties or financial figures from the year 1920 in the provided documents. [1]",
+    "advisory": ""
+  },
+  {
+    "index": 10,
+    "typology": "G. Null Queries & False-Premise Traps",
+    "category": "Foreign Government False Premise",
+    "query": "What was the total state grant allocation given to the institution by the UK Department for Education in 1950?",
+    "latency_sec": 10.0,
+    "citations_count": 7,
+    "matched_elements": [],
+    "pass_status": false,
+    "answer_snippet": "The provided documents do not contain any information regarding a state grant allocation given to the institution by the UK Department for Education in 1950. [1]",
+    "advisory": ""
+  }
+]

@@ -33,11 +33,14 @@ except ImportError:
 # Auto-load .env variables if not already loaded
 try:
     from dotenv import load_dotenv
-    _env_path = Path(__file__).resolve().parent.parent / ".env"
-    if _env_path.exists():
-        load_dotenv(dotenv_path=_env_path)
-    else:
-        load_dotenv()
+    for _candidate in (
+        Path(__file__).resolve().parents[3] / ".env",
+        Path(__file__).resolve().parents[3] / "backend" / ".env",
+        Path(__file__).resolve().parent.parent / ".env",
+    ):
+        if _candidate.exists():
+            load_dotenv(dotenv_path=_candidate, override=False)
+    load_dotenv()
 except Exception:
     pass
 
@@ -53,6 +56,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.core.config import models
 from .academic_extractor import AcademicDomainExtractor, AcademicEntity, AcademicRelation
 from src.infrastructure.graph.neo4j import Neo4jDatabase
 from src.infrastructure.vector.chroma import LocalVectorEngine
@@ -97,7 +101,7 @@ class AcademicPipelineIngestor:
         self.neo4j_db = Neo4jDatabase()
         self.vector_engine = LocalVectorEngine()
         self.smart_parser = SmartDocumentParser()
-        self.adaptive_chunker = AdaptiveChunkingPipeline()
+        self.adaptive_chunker = AdaptiveChunkingPipeline(vector_engine=self.vector_engine)
         self.postgres = PostgresManager()
 
     def close(self):
@@ -128,6 +132,8 @@ class AcademicPipelineIngestor:
         engine: str = "fast",
         full_potential: bool = False,
         extract_tables: bool = True,
+        doc_id: Optional[str] = None,
+        progress_callback: Optional[Any] = None,
     ) -> Dict[str, Any]:
         """
         Process a single academic PDF into chunks, entities, and Neo4j nodes.
@@ -148,9 +154,16 @@ class AcademicPipelineIngestor:
                 "facts_count": 0,
             }
 
-        doc_id = re.sub(r"[^a-zA-Z0-9]", "_", pdf_path.stem)[:40]
+        doc_id = doc_id or re.sub(r"[^a-zA-Z0-9]", "_", pdf_path.stem)[:40]
         chunk_file = self.output_dir / "chunks" / f"{doc_id}_chunks.json"
         triple_file = self.output_dir / "graph_triples" / f"{doc_id}_triples.json"
+
+        def _report_progress(phase: str, percent: int, detail: str):
+            if progress_callback:
+                try:
+                    progress_callback(phase, percent, detail)
+                except Exception as cb_err:
+                    logger.debug(f"[AcademicPipelineIngestor] Progress callback notice: {cb_err}")
 
         # If PDF is 0 bytes but cached chunks exist, load from disk cache
         if pdf_path.stat().st_size == 0:
@@ -190,6 +203,7 @@ class AcademicPipelineIngestor:
 
         t0 = time.time()
 
+        _report_progress("parsing", 35, f"Extracting document structures with {engine.upper()} parser")
         parsed_sections = self.smart_parser.parse_pdf(
             pdf_path,
             max_pages=pages_to_process,
@@ -204,6 +218,7 @@ class AcademicPipelineIngestor:
         strat_override = "recursive" if ((total_doc_pages > 40 and not full_potential) or engine.lower() == "fast") else None
 
         # Run Graph-Guided Adaptive Hierarchical Chunking (GGAHC)
+        _report_progress("chunking", 55, "Context-enriched semantic chunking & hierarchy generation")
         adaptive_result = self.adaptive_chunker.process_document(
             parsed_sections=parsed_sections,
             document_id=doc_id,
@@ -229,6 +244,7 @@ class AcademicPipelineIngestor:
         if (total_doc_pages > 40 and not full_potential) or engine.lower() == "fast":
             self.extractor.enable_gliner = False
 
+        _report_progress("entity_extraction", 75, "Extracting academic knowledge and metric facts")
         try:
             for chunk_record in all_chunks:
                 pno = chunk_record.get("primary_page", 1)
@@ -295,6 +311,7 @@ class AcademicPipelineIngestor:
             self.extractor.enable_gliner = orig_gliner
 
         # Persist artifacts and sync ChromaDB, Neo4j, and Postgres
+        _report_progress("embedding", 90, f"{models.EMBEDDING_MODEL_NAME} dense vector indexing and Neo4j graph synchronization")
         (
             unique_entities,
             unique_relations,
@@ -324,6 +341,8 @@ class AcademicPipelineIngestor:
             pages_processed=pages_to_process,
             chunks_count=len(all_chunks),
         )
+
+        _report_progress("ready", 100, f"Ingested {len(all_chunks)} chunks, {len(unique_entities)} entities")
 
         return {
             "document": pdf_path.name,

@@ -137,3 +137,27 @@ def test_clean_repetitive_citations_brackets():
     cleaned = clean_repetitive_citations(text)
     assert "[1]" in cleaned
     assert "[[" not in cleaned
+
+
+def test_sanitize_rag_text_rescues_think_monologue():
+    """Verify that sanitize_rag_text rescues conclusion when text is enclosed entirely in <think>."""
+    # Case 1: Standard reasoning model with reasoning block + answer outside
+    standard_text = "<think>Analyzing student roster on page 142...</think>There are 24 students pursuing Ph.D. [1]."
+    sanitized_std = sanitize_rag_text(standard_text)
+    assert "There are 24 students pursuing Ph.D. [1]." in sanitized_std
+    assert "<think>" not in sanitized_std
+
+    # Case 2: Reasoning model placed conclusion inside <think>
+    think_only_text = (
+        "<think>Reviewing the DST-INSPIRE project details.\n"
+        "PI is Dr. Deepika Sharma.\n"
+        "Therefore, the project investigates MAP Kinase signaling in rice miPEPs, and the PI is Dr. Deepika Sharma [1].</think>"
+    )
+    sanitized_think = sanitize_rag_text(think_only_text)
+    assert "Dr. Deepika Sharma" in sanitized_think
+    assert "<think>" not in sanitized_think
+
+    # Case 3: Empty think trace fallback
+    empty_think = "<think>Just internal monologue with no facts</think>"
+    sanitized_empty = sanitize_rag_text(empty_think)
+    assert isinstance(sanitized_empty, str)

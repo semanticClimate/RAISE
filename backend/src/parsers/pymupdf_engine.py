@@ -31,6 +31,7 @@ except Exception:
     HAS_PYMUPDF = False
 
 from src.parsers.text_quality import normalize_text, coalesce_markdown_sections
+from src.parsers.stitcher import stitch_and_chunk_sections, chunk_sections
 
 
 class PyMuPDFParserEngine:
@@ -92,6 +93,17 @@ class PyMuPDFParserEngine:
         pages_to_process = min(len(doc), int(max_pages)) if (max_pages and int(max_pages) > 0) else len(doc)
 
         prev_page_raw = ""
+        last_meaningful_heading = ""
+        active_theme_category = ""
+
+        table_hdr_regex = re.compile(
+            r"^\s*(?:sl\.?\s*no\.?|s\.?\s*no\.?|sr\.?\s*no\.?|sl\.?$|item\s*no\.?|no\.?$|"
+            r"name\s+of\s+the\b|thesis\s+title\b|date\b|title\b|speaker\b|"
+            r"name\s+of\s+the\s+(?:student|speaker|supervisor|co-supervisor|scholar|project|trainee)|"
+            r"\|\s*---|\|\s*sl\b|\|\s*patent\b|^\|)",
+            re.IGNORECASE
+        )
+
         for pno in range(pages_to_process):
             page = doc[pno]
             
@@ -163,7 +175,21 @@ class PyMuPDFParserEngine:
                         doc_page_number = m_p.group(1)
                         break
 
+            # Fallback check for printed page number in header zone (top 50pt) or first line
+            lines = [l.strip() for l in raw_text.split("\n") if l.strip()]
+            clean_lines = list(lines)
+            if clean_lines and re.match(r"^(?:page\s*)?([ivxlcdm]+|\d{1,4})$", clean_lines[0], re.IGNORECASE):
+                if not doc_page_number:
+                    doc_page_number = clean_lines[0]
+                clean_lines = clean_lines[1:]
+
             # Fallback check for printed page number in the last two text lines
+            if clean_lines and re.match(r"^(?:page\s*)?([ivxlcdm]+|\d{1,4})$", clean_lines[-1], re.IGNORECASE):
+                if not doc_page_number:
+                    doc_page_number = clean_lines[-1]
+                clean_lines = clean_lines[:-1]
+                raw_text = "\n".join(clean_lines)
+
             if not doc_page_number and raw_text:
                 for line_cand in reversed([l.strip() for l in raw_text.split("\n") if l.strip()][-2:]):
                     m_p = re.match(r"^(?:page\s*)?([ivxlcdm]+|\d{1,4})$", line_cand, re.IGNORECASE)
@@ -172,7 +198,13 @@ class PyMuPDFParserEngine:
                         break
 
             has_table = table_count > 0 or ("| --- |" in raw_text)
-            lines = [l.strip() for l in raw_text.split("\n") if l.strip()]
+
+            # Check theme category pattern (e.g. "C.\nPlant responses to abiotic stresses")
+            theme_m = re.search(r"\b([A-Z]\.\s+[A-Za-z\s&–—,()]{5,65})\b", raw_text)
+            if theme_m:
+                cand_theme = re.sub(r"\s+", " ", theme_m.group(1)).strip()
+                if not any(kw in cand_theme.lower() for kw in ("fig", "table", "sl.", "dr.", "prof.")):
+                    active_theme_category = cand_theme[:60]
 
             # Detect multiple distinct section headings on the same physical page
             sec_matches = list(re.finditer(
@@ -181,10 +213,154 @@ class PyMuPDFParserEngine:
                 re.IGNORECASE
             ))
             
-            is_toc = (
-                any(line.lower() in {"contents", "table of contents", "index"} for line in lines[:5])
-                or len(sec_matches) > 4
+            # Robust Table of Contents detection
+            has_toc_header = any(
+                re.match(r"^\s*(?:table\s+of\s+contents|contents|index)\s*$", line, re.IGNORECASE)
+                for line in clean_lines[:6]
             )
+            has_dot_leaders = sum(
+                1 for line in clean_lines
+                if re.search(r"(?:\.{3,}|…|·\s*·|\s{4,})\s*\d+\s*$", line)
+            ) >= 3
+            is_toc = has_toc_header or (has_dot_leaders and (has_toc_header or len(sec_matches) > 3))
+
+            # Pattern A: Multi-Project Research Pages with (PI: ...) markers
+            pi_matches = list(re.finditer(r'\(PI:\s*([^)]+)\)', raw_text)) if not is_toc else []
+            if not is_toc and len(pi_matches) >= 2:
+                valid_b = []
+                for b in blocks:
+                    b_txt = b[4].strip()
+                    if not b_txt:
+                        continue
+                    if re.match(r'^\d{1,4}$', b_txt) and (b[1] > H - 65 or b[1] < 60):
+                        continue
+                    valid_b.append((b[0], b[1], b[2], b[3], b_txt))
+                valid_b.sort(key=lambda x: (x[1], x[0]))
+
+                pi_b_indices = []
+                for b_i, vb in enumerate(valid_b):
+                    m_pi = re.search(r'\(PI:\s*([^)]+)\)', vb[4])
+                    if m_pi:
+                        pi_b_indices.append((b_i, m_pi.group(1).strip()))
+
+                if len(pi_b_indices) >= 2:
+                    for p_i, (b_idx, pi_name) in enumerate(pi_b_indices):
+                        prev_b_idx = pi_b_indices[p_i - 1][0] if p_i > 0 else -1
+                        inter_blocks = valid_b[prev_b_idx + 1:b_idx]
+                        title_blocks = []
+                        for ib in inter_blocks:
+                            ib_t = ib[4].strip()
+                            if re.match(r'^[A-Z]\.\s+', ib_t):
+                                active_theme_category = re.sub(r'\s+', ' ', ib_t).strip()[:60]
+                            elif not table_hdr_regex.search(ib_t):
+                                title_blocks.append(ib_t)
+                        proj_title = " ".join(title_blocks) if title_blocks else "Research Project"
+                        proj_title = re.sub(r"\s+", " ", proj_title).strip()[:65]
+
+                        pi_block_text = valid_b[b_idx][4].strip()
+                        next_b_idx = pi_b_indices[p_i + 1][0] if p_i + 1 < len(pi_b_indices) else len(valid_b)
+                        body_parts = [proj_title, pi_block_text]
+                        for extra_b in valid_b[b_idx + 1:next_b_idx]:
+                            if extra_b == valid_b[next_b_idx - 1] and next_b_idx < len(valid_b):
+                                break
+                            body_parts.append(extra_b[4].strip())
+
+                        proj_full_text = "\n\n".join(bp for bp in body_parts if bp)
+                        if active_theme_category and not proj_title.lower().startswith(active_theme_category[:12].lower()):
+                            proj_heading = f"{active_theme_category} - {proj_title}"[:55] + f" (PI: {pi_name})"
+                        else:
+                            proj_heading = f"{proj_title}"[:52] + f" (PI: {pi_name})"
+
+                        last_meaningful_heading = re.sub(r"\s*\((?:Contd\.?|Part\s*\d+)\)", "", proj_heading).strip()
+                        pages_data.append({
+                            "page_number": pno + 1,
+                            "doc_page_number": doc_page_number,
+                            "heading": proj_heading,
+                            "text": proj_full_text,
+                            "engine": "PyMuPDF High-Speed Parser",
+                            "tables_count": 0,
+                            "has_table": False
+                        })
+                    prev_page_raw = raw_text
+                    continue
+
+            # Pattern B: Table Continuation & Mid-Page Section Transitions
+            digit_lines_count = sum(1 for l in clean_lines[:25] if l.isdigit())
+            has_early_digit = any(l.isdigit() for l in clean_lines[:3]) if clean_lines else False
+            has_roster_continuation = bool(
+                not is_toc
+                and last_meaningful_heading
+                and has_early_digit
+                and digit_lines_count >= 3
+                and clean_lines
+                and not clean_lines[0].startswith(("#", "Chapter", "Section"))
+            )
+            starts_with_table = bool(
+                clean_lines and (
+                    table_hdr_regex.search(clean_lines[0])
+                    or (len(clean_lines) > 1 and table_hdr_regex.search(clean_lines[1]))
+                    or has_roster_continuation
+                )
+            )
+
+            if not is_toc and starts_with_table:
+                # Check for intermediate section heading within this continuation page (e.g. Page 101, Page 109)
+                split_idx = None
+                for i, line in enumerate(clean_lines):
+                    if i > 5 and len(line) >= 5:
+                        next_text = " ".join(clean_lines[i + 1:i + 4])
+                        if table_hdr_regex.search(next_text):
+                            if not table_hdr_regex.search(line) and not line.lower().startswith(("dr.", "mr.", "ms.", "prof.", "|")):
+                                split_idx = i
+                                break
+
+                if split_idx:
+                    part1_h = f"{last_meaningful_heading} (Contd.)" if last_meaningful_heading else f"Section (Page {pno+1}) (Part 1)"
+                    part1_text = "\n".join(clean_lines[:split_idx]).strip()
+                    pages_data.append({
+                        "page_number": pno + 1,
+                        "doc_page_number": doc_page_number,
+                        "heading": part1_h,
+                        "text": part1_text,
+                        "engine": "PyMuPDF High-Speed Parser",
+                        "tables_count": 1 if has_table else 0,
+                        "has_table": has_table
+                    })
+
+                    part2_raw_h = clean_lines[split_idx].strip()
+                    if " - " in last_meaningful_heading:
+                        parent_prefix = last_meaningful_heading.split(" - ")[0].strip()
+                        part2_h = f"{parent_prefix} - {part2_raw_h}"[:70]
+                    else:
+                        part2_h = re.sub(r"\s+", " ", part2_raw_h)[:70]
+                    last_meaningful_heading = re.sub(r"\s*\((?:Contd\.?|Part\s*\d+)\)", "", part2_h).strip()
+                    part2_text = "\n".join(clean_lines[split_idx:]).strip()
+                    pages_data.append({
+                        "page_number": pno + 1,
+                        "doc_page_number": doc_page_number,
+                        "heading": part2_h,
+                        "text": part2_text,
+                        "engine": "PyMuPDF High-Speed Parser",
+                        "tables_count": 1 if has_table else 0,
+                        "has_table": has_table
+                    })
+                    prev_page_raw = raw_text
+                    continue
+
+                # Whole page is continuation table
+                if last_meaningful_heading:
+                    cont_h = f"{last_meaningful_heading} (Contd.)"
+                    pages_data.append({
+                        "page_number": pno + 1,
+                        "doc_page_number": doc_page_number,
+                        "heading": cont_h,
+                        "text": raw_text,
+                        "engine": "PyMuPDF High-Speed Parser",
+                        "tables_count": table_count if table_count > 0 else (1 if has_table else 0),
+                        "has_table": has_table
+                    })
+                    prev_page_raw = raw_text
+                    continue
 
             if not is_toc and 2 <= len(sec_matches) <= 4:
                 sub_slices = []
@@ -204,6 +380,7 @@ class PyMuPDFParserEngine:
                         else:
                             sub_heading = raw_h
                         sub_heading = re.sub(r"\s+", " ", sub_heading).strip()[:70]
+                        last_meaningful_heading = re.sub(r"\s*\((?:Contd\.?|Part\s*\d+)\)", "", sub_heading).strip()
 
                         pages_data.append({
                             "page_number": pno + 1,
@@ -232,32 +409,50 @@ class PyMuPDFParserEngine:
                     heading = f"1.{ocr_sec_match.group(1)} {clean_sec_name}"
                 elif gov_match and any(lead in raw_text.lower() for lead in ("the visitor", "board of governors", "council nominees")):
                     clean_gov = gov_match.group(1).strip()
-                    first_l = lines[0].strip()[:30] if lines else ""
+                    first_l = clean_lines[0].strip()[:30] if clean_lines else ""
                     if first_l.lower() != clean_gov.lower() and len(first_l) > 3:
                         heading = f"{first_l} & {clean_gov}"[:70]
                     else:
                         heading = clean_gov
-                elif lines:
-                    if lines[0].startswith("#"):
-                        heading = lines[0].lstrip("#").strip()[:70]
+                elif clean_lines:
+                    if clean_lines[0].startswith("#"):
+                        heading = clean_lines[0].lstrip("#").strip()[:70]
                     else:
                         detected_h = None
-                        first_line = lines[0].strip() if lines else ""
+                        first_line = clean_lines[0].strip() if clean_lines else ""
+                        
+                        # Multi-line title check (e.g. "Academic Courses and" + "Training Programmes")
                         if (
-                            3 <= len(first_line) <= 65
-                            and not first_line.lower().startswith("annual report")
-                            and not re.match(r"^PAGE\s*\d+$", first_line, re.IGNORECASE)
-                            and not first_line.startswith(("-", "•", "–", "—", "&", "and "))
-                            and not (first_line.startswith("(") and first_line.endswith(")"))
-                        ):
+                            first_line.lower().endswith((" and", " &", " of", " in", " for", " to", " than", " other than", " other"))
+                            or (len(clean_lines) > 1 and len(first_line.split()) <= 4 and clean_lines[1].lower().startswith(("ph.d.", "phd", "students", "programmes", "program", "studies", "fellows", "associates")))
+                        ) and len(clean_lines) > 1:
+                            first_line = f"{first_line} {clean_lines[1]}".strip()
+                            if (
+                                len(clean_lines) > 2
+                                and 1 <= len(clean_lines[2].split()) <= 4
+                                and not re.match(r"^\d+\.", clean_lines[2].strip())
+                                and not table_hdr_regex.search(clean_lines[2])
+                                and not clean_lines[2].strip().startswith(("-", "•", "*", "("))
+                            ):
+                                first_line = f"{first_line} - {clean_lines[2].strip()}"
+
+                        is_hdr_ban = lambda l: (
+                            not l or len(l) < 3 or len(l) > 65
+                            or re.match(r"^(?:bric\s+)?annual\s+report\b", l, re.IGNORECASE)
+                            or re.match(r"^PAGE\s*\d+$", l, re.IGNORECASE)
+                            or l.startswith(("-", "•", "–", "—", "&", "and ", "(", "|"))
+                            or table_hdr_regex.search(l)
+                        )
+
+                        if not is_hdr_ban(first_line):
                             detected_h = first_line[:70]
                         else:
-                            for line in lines[:5]:
-                                if (line.isupper() or line.istitle()) and 4 <= len(line) <= 65 and not re.match(r"^PAGE\s*\d+$", line) and not line.startswith("ANNUAL REPORT") and not (line.startswith("(") and line.endswith(")")):
+                            for line in clean_lines[:6]:
+                                if not is_hdr_ban(line) and (line.isupper() or line.istitle() or len(line) >= 8):
                                     detected_h = line[:70]
                                     break
                         
-                        first_line = lines[0]
+                        first_line = clean_lines[0]
                         is_frag = (
                             first_line[0].islower()
                             or first_line.startswith(("-", "•", "–", "—", "&", "and "))
@@ -266,8 +461,8 @@ class PyMuPDFParserEngine:
                         if is_frag and prev_page_raw:
                             prev_lines = [l.strip() for l in prev_page_raw.split("\n") if l.strip()]
                             for pl in reversed(prev_lines):
-                                if pl.isupper() and 4 <= len(pl) <= 65 and not re.match(r"^PAGE\s*\d+$", pl):
-                                    subheads = [l for l in lines if l.isupper() and 4 <= len(l) <= 50 and not re.match(r"^PAGE\s*\d+$", l)]
+                                if not is_hdr_ban(pl) and (pl.isupper() or pl.istitle()):
+                                    subheads = [l for l in clean_lines if not is_hdr_ban(l) and (l.isupper() or l.istitle())]
                                     if subheads:
                                         detected_h = f"{pl} & {subheads[0]}"[:70]
                                     else:
@@ -275,15 +470,26 @@ class PyMuPDFParserEngine:
                                     break
 
                         if not detected_h:
-                            for line in lines:
-                                if line.isupper() and 4 <= len(line) <= 50 and not re.match(r"^PAGE\s*\d+$", line) and not line.startswith("ANNUAL REPORT"):
+                            for line in clean_lines:
+                                if not is_hdr_ban(line) and (line.isupper() or line.istitle()):
                                     detected_h = line[:70]
                                     break
 
-                        if not detected_h and first_line and not first_line.lower().startswith("annual report") and len(first_line) > 5:
+                        if not detected_h and not is_hdr_ban(first_line):
                             detected_h = first_line[:70]
 
                         heading = detected_h if detected_h else f"Section (Page {pno+1})"
+
+            # Append single PI attribution if present
+            if not is_toc and len(pi_matches) == 1 and "(PI:" not in heading:
+                pi_name = pi_matches[0].group(1).strip()
+                if active_theme_category and not heading.lower().startswith(active_theme_category[:12].lower()) and not heading.startswith("Section (Page"):
+                    heading = f"{active_theme_category} - {heading}"[:55] + f" (PI: {pi_name})"
+                else:
+                    heading = f"{heading}"[:52] + f" (PI: {pi_name})"
+
+            if not heading.startswith("Section (Page") and heading != "Table of Contents":
+                last_meaningful_heading = re.sub(r"\s*\((?:Contd\.?|Part\s*\d+)\)", "", heading).strip()
 
             prev_page_raw = raw_text
 

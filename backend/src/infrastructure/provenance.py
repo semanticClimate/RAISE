@@ -82,17 +82,20 @@ def build_pipeline_info(mode: Optional[str] = "expert") -> Dict[str, str]:
     except Exception:
         try:
             import chromadb
-            from src.core.config import BACKEND_DIR
-            candidates = [
-                BACKEND_DIR / ".chromadb_embeddinggemma_2",
-                BACKEND_DIR / ".chromadb_bge_large",
-            ]
+            from src.core.config import BACKEND_DIR, settings
+            candidates = []
+            if getattr(getattr(settings, "vector", None), "persist_directory", None):
+                candidates.append(Path(settings.vector.persist_directory))
+            if BACKEND_DIR.exists():
+                for p in BACKEND_DIR.glob(".chromadb*"):
+                    if p.is_dir() and p not in candidates:
+                        candidates.append(p)
             target_chroma = next((p for p in candidates if p.exists()), None)
             if target_chroma:
                 client = chromadb.PersistentClient(path=str(target_chroma))
                 cols = client.list_collections()
                 chroma_count = sum(c.count() for c in cols)
-                chroma_model = models.EMBEDDING_MODEL_NAME if models.EMBEDDING_MODEL_KEYWORD in target_chroma.name else models.EMBEDDING_FALLBACK_MODEL_NAME
+                chroma_model = getattr(getattr(settings, "vector", None), "embedding_model", None) or os.getenv("EMBEDDING_MODEL", models.EMBEDDING_MODEL_NAME)
         except Exception:
             pass
 

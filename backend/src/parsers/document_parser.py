@@ -34,6 +34,12 @@ from src.parsers.text_quality import (
 )
 from src.parsers.pymupdf_engine import PyMuPDFParserEngine
 from src.parsers.docling_engine import DoclingParserEngine, HAS_DOCLING
+from src.parsers.stitcher import (
+    stitch_and_chunk_sections,
+    chunk_parsed_sections,
+    chunk_sections,
+    build_stitched_chunks,
+)
 
 try:
     import pymupdf
@@ -170,4 +176,8 @@ __all__ = [
     "TextQualityGate",
     "normalize_text",
     "coalesce_markdown_sections",
+    "stitch_and_chunk_sections",
+    "chunk_parsed_sections",
+    "chunk_sections",
+    "build_stitched_chunks",
 ]

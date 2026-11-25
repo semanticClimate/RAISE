@@ -59,6 +59,7 @@ logger = logging.getLogger("RAISE_ServiceRunner")
 _console_lock = threading.Lock()
 _active_repl_prompt: Optional[str] = None
 _active_prompt_header: Optional[str] = None
+_is_tui_active_global: bool = False
 
 B_DIM = "\033[38;5;240m"
 B_TXT = "\033[38;5;248m"
@@ -78,15 +79,16 @@ def format_stream_row(tag: str, message: str, icon: str = "\u25cf", tag_color: s
 
 def print_supervisor_event(text: str) -> None:
     """
-    Immediately flushes a real-time event above the pinned bottom input bar
-    without breaking or mangling the user's active typing line.
+    Immediately flushes a real-time event cleanly without mangling
+    the terminal buffer or corrupting user typing input.
     """
+    global _is_tui_active_global
+    if _is_tui_active_global:
+        return
+
     with _console_lock:
-        global _active_repl_prompt, _active_prompt_header
-        if _active_repl_prompt and _active_prompt_header:
-            sys.stdout.write(f"\r\033[1A\033[J{text}\n{_active_prompt_header}\n{_active_repl_prompt}")
-            sys.stdout.flush()
-        elif _active_repl_prompt:
+        global _active_repl_prompt
+        if _active_repl_prompt:
             sys.stdout.write(f"\r\033[K{text}\n{_active_repl_prompt}")
             sys.stdout.flush()
         else:
@@ -212,23 +214,26 @@ def _render_status_dashboard(focused_doc: Optional[str] = None) -> None:
     synth = get_synthesizer_status()
 
     chroma_count = 0
-    chroma_model = models.EMBEDDING_MODEL_NAME
+    chroma_model = os.getenv("EMBEDDING_MODEL", models.EMBEDDING_MODEL_NAME)
     chroma_online = False
     try:
         import chromadb
         repo_root = BASE_DIR.parent if BASE_DIR.name == "backend" else BASE_DIR
-        candidates = [
-            repo_root / "backend" / ".chromadb_embeddinggemma_2",
-            repo_root / "backend" / ".chromadb_bge_large",
-            BASE_DIR / ".chromadb_embeddinggemma_2",
-            BASE_DIR / ".chromadb_bge_large",
-        ]
+        active_chroma_dir = getattr(settings.vector, "persist_directory", None) if "settings" in globals() or "settings" in locals() else None
+        candidates = []
+        if active_chroma_dir:
+            candidates.append(Path(active_chroma_dir))
+        for search_root in (repo_root / "backend", BASE_DIR, repo_root):
+            if search_root.exists():
+                for p in search_root.glob(".chromadb*"):
+                    if p.is_dir() and p not in candidates:
+                        candidates.append(p)
         target_chroma = next((p for p in candidates if p.exists()), None)
         if target_chroma:
             client = chromadb.PersistentClient(path=str(target_chroma))
             cols = client.list_collections()
             chroma_count = sum(c.count() for c in cols)
-            chroma_model = models.EMBEDDING_MODEL_NAME if models.EMBEDDING_MODEL_KEYWORD in target_chroma.name else models.EMBEDDING_FALLBACK_MODEL_NAME
+            chroma_model = getattr(getattr(settings, "vector", None), "embedding_model", None) or os.getenv("EMBEDDING_MODEL", models.EMBEDDING_MODEL_NAME)
             chroma_online = True
     except Exception:
         pass
@@ -417,6 +422,7 @@ class DualProcessSupervisor:
         self.backend_proc: Optional[subprocess.Popen] = None
         self.frontend_proc: Optional[subprocess.Popen] = None
         self.is_shutting_down = False
+        self.is_tui_active = False
 
         self.backend_recent_logs: List[str] = []
         self.frontend_recent_logs: List[str] = []
@@ -629,6 +635,16 @@ class DualProcessSupervisor:
                     or any(kw in log_msg.lower() for kw in ("warning", "warn", "auth_failed", "cooldown"))
                 ) and not is_error
 
+                try:
+                    from src.core.telemetry_bus import get_telemetry_bus
+                    bus = get_telemetry_bus()
+                    if "FRONTEND" in prefix:
+                        bus.emit_browser_event(source="VITE", event_subtype="console", level=log_level, message=log_msg)
+                    else:
+                        bus.emit_backend_log(level=log_level, logger_name=logger_tag, message=log_msg)
+                except Exception:
+                    pass
+
                 if is_error:
                     print_supervisor_event(format_stream_row("ERROR", log_msg, "\u2715", C.DANGER, C.DANGER))
                 elif is_warning:
@@ -680,6 +696,43 @@ class DualProcessSupervisor:
             if is_port_open(5173, timeout=0.4):
                 return True
             time.sleep(0.2)
+        return False
+
+    def stop_frontend(self) -> None:
+        """Stops the Vite frontend service to conserve RAM and CPU."""
+        if self.frontend_proc and self.frontend_proc.poll() is None:
+            try:
+                subprocess.run(f"taskkill /PID {self.frontend_proc.pid} /T /F", shell=True, capture_output=True, timeout=5)
+            except Exception:
+                try:
+                    self.frontend_proc.kill()
+                except Exception:
+                    pass
+            self.frontend_proc = None
+        free_port(5173)
+
+    def restart_frontend(self) -> bool:
+        """Restarts the Vite dev server."""
+        self.stop_frontend()
+        time.sleep(0.5)
+        return self.start_frontend()
+
+    def restart_backend(self) -> bool:
+        """Restarts the FastAPI backend server."""
+        if self.backend_proc and self.backend_proc.poll() is None:
+            try:
+                subprocess.run(f"taskkill /PID {self.backend_proc.pid} /T /F", shell=True, capture_output=True, timeout=5)
+            except Exception:
+                try:
+                    self.backend_proc.kill()
+                except Exception:
+                    pass
+            self.backend_proc = None
+        free_port(8000)
+        time.sleep(0.5)
+        ok = self.start_backend()
+        if ok:
+            return self.wait_for_backend(timeout_sec=60)
         return False
 
     def shutdown(self):
@@ -834,34 +887,61 @@ def main():
     b_dur = round(time.perf_counter() - t_back, 1)
     print_supervisor_event(format_stream_row("SUPVR", f"Backend Gateway is LIVE on http://localhost:8000 ({b_dur}s)", "[OK]", C.SUCCESS, C.SUCCESS))
 
-    # 2. Launch Frontend
-    t_front = time.perf_counter()
-    print_supervisor_event(format_stream_row("SUPVR", "Launching Frontend UI on http://localhost:5173...", "*", C.CYAN, C.WHITE))
-    if not supervisor.start_frontend():
-        print_supervisor_event(format_stream_row("FATAL", "Could not launch frontend server.", "[ERR]", C.DANGER, C.DANGER))
-        supervisor.shutdown()
-        sys.exit(1)
-
-    if not supervisor.wait_for_frontend(timeout_sec=35):
-        print_supervisor_event(format_stream_row("NOTICE", "Frontend still initializing in background...", "[!]", C.WARN, C.WARN))
-    else:
-        f_ms = int((time.perf_counter() - t_front) * 1000)
-        print_supervisor_event(format_stream_row("SUPVR", f"Frontend UI is LIVE on http://localhost:5173 ({f_ms}ms)", "[OK]", C.SUCCESS, C.SUCCESS))
-
-    print(f"  {B_DIM}╰{'─' * W_WIDTH}╯{C.RESET}\n")
-
-    # Launch browser if not disabled
+    # 2. Launch Frontend (Dual Mode: live by default, deferred if --no-browser)
     no_browser = any(arg in sys.argv for arg in ("--no-browser", "-nb", "--nobrowser"))
+    use_cdp = "--cdp" in sys.argv
+    use_tui = any(arg in sys.argv for arg in ("--tui", "-tui"))
+
     if not no_browser:
+        t_front = time.perf_counter()
+        print_supervisor_event(format_stream_row("SUPVR", "Launching Frontend UI on http://localhost:5173...", "*", C.CYAN, C.WHITE))
+        if not supervisor.start_frontend():
+            print_supervisor_event(format_stream_row("FATAL", "Could not launch frontend server.", "[ERR]", C.DANGER, C.DANGER))
+            supervisor.shutdown()
+            sys.exit(1)
+
+        if not supervisor.wait_for_frontend(timeout_sec=35):
+            print_supervisor_event(format_stream_row("NOTICE", "Frontend still initializing in background...", "[!]", C.WARN, C.WARN))
+        else:
+            f_ms = int((time.perf_counter() - t_front) * 1000)
+            print_supervisor_event(format_stream_row("SUPVR", f"Frontend UI is LIVE on http://localhost:5173 ({f_ms}ms)", "[OK]", C.SUCCESS, C.SUCCESS))
+
         target_url = "http://localhost:5173"
         try:
             import webbrowser
             webbrowser.open(target_url)
         except Exception:
             pass
+    else:
+        print_supervisor_event(format_stream_row("SUPVR", "Terminal-First Mode: Vite deferred until :open-browser", "[OK]", C.SUCCESS, C.WHITE))
+
+    print(f"  {B_DIM}╰{'─' * W_WIDTH}╯{C.RESET}\n")
+
+    focused_doc: Optional[str] = None
+
+    if use_tui:
+        try:
+            from src.cli.tui.app import RaiseTuiApp
+            global _is_tui_active_global
+            _is_tui_active_global = True
+            supervisor.is_tui_active = True
+            app = RaiseTuiApp(
+                supervisor=supervisor,
+                is_headless=no_browser,
+                use_cdp=use_cdp,
+                focused_doc=focused_doc,
+            )
+            app.run()
+            _is_tui_active_global = False
+            supervisor.is_tui_active = False
+            supervisor.shutdown()
+            return
+        except Exception as e:
+            _is_tui_active_global = False
+            supervisor.is_tui_active = False
+            logger.error(f"Textual TUI error: {e}. Falling back to clean interactive console.")
 
     # Print Live Status Dashboard
-    focused_doc: Optional[str] = None
     print_live_status_dashboard(focused_doc=focused_doc)
 
     global _active_repl_prompt, _active_prompt_header
@@ -872,7 +952,12 @@ def main():
         from prompt_toolkit import PromptSession
         from prompt_toolkit.patch_stdout import patch_stdout
         from prompt_toolkit.formatted_text import ANSI
-        pt_session = PromptSession()
+        from prompt_toolkit.history import InMemoryHistory
+        from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
+        pt_session = PromptSession(
+            history=InMemoryHistory(),
+            auto_suggest=AutoSuggestFromHistory(),
+        )
         has_pt = True
     except Exception:
         has_pt = False
@@ -884,7 +969,7 @@ def main():
                 while True:
                     try:
                         scope_badge = f"{focused_doc}" if focused_doc else "ALL DOCS"
-                        header_str = f"  {B_DIM}╭─{C.RESET} [{C.TITLE}{scope_badge}{C.RESET}] {B_DIM}── Commands: status · doctor · docs · attach <N> · logs · exit ─╮{C.RESET}"
+                        header_str = f"  {B_DIM}╭─{C.RESET} [{C.TITLE}{scope_badge}{C.RESET}] {B_DIM}── Commands: status · copy · doctor · docs · attach <N> · logs · exit ─╮{C.RESET}"
                         prompt_label = f"  {B_DIM}╰─{C.RESET} {C.ACCENT}RAISE{C.RESET} {B_DIM}>{C.RESET} "
                         full_prompt = f"{header_str}\n{prompt_label}"
 
@@ -906,10 +991,21 @@ def main():
             has_pt = False
 
     if not has_pt:
+        if not sys.stdin or not sys.stdin.isatty():
+            # Non-interactive / headless environment (e.g. background task, CI, or piped stdin)
+            # Stream logs cleanly without hanging on input()
+            try:
+                while not supervisor.is_shutting_down:
+                    time.sleep(1.0)
+            except KeyboardInterrupt:
+                pass
+            supervisor.shutdown()
+            return
+
         while True:
             try:
                 scope_badge = f"{focused_doc}" if focused_doc else "ALL DOCS"
-                _active_prompt_header = f"  {B_DIM}╭─{C.RESET} [{C.TITLE}{scope_badge}{C.RESET}] {B_DIM}── Commands: status · doctor · docs · attach <N> · logs · exit ─╮{C.RESET}"
+                _active_prompt_header = f"  {B_DIM}╭─{C.RESET} [{C.TITLE}{scope_badge}{C.RESET}] {B_DIM}── Commands: status · copy · doctor · docs · attach <N> · logs · exit ─╮{C.RESET}"
                 _active_repl_prompt = f"  {B_DIM}╰─{C.RESET} {C.ACCENT}RAISE{C.RESET} {B_DIM}>{C.RESET} "
 
                 try:
@@ -928,8 +1024,13 @@ def main():
             except KeyboardInterrupt:
                 break
             except EOFError:
-                # Keep background server processes running in headless or piped modes
-                time.sleep(1.0)
+                # Stdin closed or redirected during runtime: maintain service lifetime
+                try:
+                    while not supervisor.is_shutting_down:
+                        time.sleep(1.0)
+                except KeyboardInterrupt:
+                    pass
+                break
             except Exception as err:
                 print(f"{C.DANGER}[ERROR] Console error: {err}{C.RESET}")
                 time.sleep(0.5)
@@ -953,6 +1054,17 @@ def dispatch_repl_command(
         print_help_cheatsheet()
     elif cmd_lower in ("status", "health", "info"):
         print_live_status_dashboard(focused_doc=focused_doc)
+    elif cmd_lower in ("copy", "copy-debug", "debug", "dump", "diag", "snapshot"):
+        from src.core.telemetry_bus import get_telemetry_bus
+        bus = get_telemetry_bus()
+        summary = bus.format_system_debug_summary(focused_doc=focused_doc)
+        from src.cli.tui.modal_engine import copy_to_clipboard
+        ok = copy_to_clipboard(summary)
+        print(f"\n{summary}\n")
+        if ok:
+            print(f"{C.SUCCESS}📋 Copied full system diagnostic snapshot to clipboard! (Paste with Ctrl+V){C.RESET}\n")
+        else:
+            print(f"{C.WARN}⚠️  Unable to write directly to system clipboard, but summary is printed above.{C.RESET}\n")
     elif cmd_lower in ("doctor", "diag", "test"):
         run_system_doctor()
     elif cmd_lower in ("clear", "cls"):

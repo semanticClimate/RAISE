@@ -155,8 +155,8 @@ class PlanExecutorMixin:
                 c1_val = chunks.pop(c1_idx)
                 chunks.insert(0, c1_val)
 
-        # Apply Lost-in-the-Middle sandwich reordering to top chunks so prompt evidence and citations align 1-to-1
-        ordered_chunks = self._reorder_context_sandwich(chunks[:6]) + chunks[6:]
+        # Preserve top-ranked evidence chunk ordering so citations and evidence budgeting respect relevance
+        ordered_chunks = list(chunks)
         plan.retrieved_evidence["chunks"] = ordered_chunks
 
         citations = build_evidence_citations(ordered_chunks[:8], active_doc_list)
@@ -208,11 +208,16 @@ class PlanExecutorMixin:
                     p_page = cit.get("primary_page", 1)
                     d_page = cit.get("printed_page")
                     heading = cit.get("heading") or f"Section (Page {p_page})"
-                    c_text = self._extract_relevant_chunk_text(cit.get("plain_text") or "", plan.query, max_chars=3000)
+                    c_text = self._extract_relevant_chunk_text(cit.get("plain_text") or "", plan.query, max_chars=16000)
                     doc_p_str = f", Doc Page {d_page}" if (d_page and str(d_page).strip() != "" and str(d_page) != str(p_page)) else ""
+                    s_pages = cit.get("source_pages") or [p_page]
+                    page_desc = f"PDF Pages {min(s_pages)}-{max(s_pages)}" if len(s_pages) > 1 and max(s_pages) > min(s_pages) else f"PDF Page {p_page}"
                     evidence_blocks.append(
-                        f"[{cit_idx}] [Doc: {pdf_name}, PDF Page {p_page}{doc_p_str}, Heading: {heading}]:\n{c_text}"
+                        f"[{cit_idx}] [Doc: {pdf_name}, {page_desc}{doc_p_str}, Heading: {heading}]:\n{c_text}"
                     )
+
+                mode = str(plan.retrieved_evidence.get("mode", "fast")).lower()
+                is_expert = mode == "expert"
 
                 hop_obs = plan.retrieved_evidence.get("hop_observations")
                 if hop_obs:
@@ -235,8 +240,19 @@ class PlanExecutorMixin:
                         if len(src) < 3 or len(tgt) < 3:
                             continue
                         graph_facts.append(f"• Knowledge Fact: {src} --[{rel}]--> {tgt}")
+                    max_facts = 25 if is_expert else 8
                     if graph_facts:
-                        evidence_blocks.append("[BACKGROUND KNOWLEDGE GRAPH CONTEXT (Do NOT cite '[Verified Knowledge Graph Facts]'. Cite source excerpts strictly as [1], [2])]:\n" + "\n".join(graph_facts[:8]))
+                        evidence_blocks.append("[BACKGROUND KNOWLEDGE GRAPH CONTEXT (Do NOT cite '[Verified Knowledge Graph Facts]'. Cite source excerpts strictly as [1], [2])]:\n" + "\n".join(graph_facts[:max_facts]))
+
+                    if is_expert and subgraph.get("nodes"):
+                        entity_facts = []
+                        for node in subgraph.get("nodes", []):
+                            lbl = str(node.get("name") or node.get("label") or node.get("id")).strip()
+                            ntype = str(node.get("label") or node.get("type", "Entity")).strip()
+                            if len(lbl) >= 3 and ntype not in ["Chunk", "Section", "default"]:
+                                entity_facts.append(f"• Entity: {lbl} [{ntype}]")
+                        if entity_facts:
+                            evidence_blocks.append("[BACKGROUND KNOWLEDGE GRAPH ENTITIES]:\n" + "\n".join(entity_facts[:15]))
 
                 if active_doc_list:
                     evidence_blocks.insert(0, f"[STRICT DRAWER BOUNDARY: The user is querying ONLY the active documents attached to their drawer: {', '.join(active_doc_list)}. Answer strictly and exclusively using excerpts from these attached documents. Disregard any unattached documents in the library.]")
@@ -251,38 +267,133 @@ class PlanExecutorMixin:
                     )
                     evidence_blocks.append(math_block)
 
-                prompt_evidence = "\n\n".join(evidence_blocks)
+                # Budget evidence blocks: 2000 words in both expert and fast mode (strictly within 8k context for local vLLM)
+                budgeted_evidence: List[str] = []
+                accum_evidence_words = 0
+                max_evidence_words = 2000
+
+                # Essential boundary & math blocks take priority
+                for eb in evidence_blocks:
+                    if eb.startswith("[STRICT DRAWER") or eb.startswith("[DETERMINISTIC"):
+                        budgeted_evidence.append(eb)
+                        accum_evidence_words += len(eb.split())
+
+                for eb in evidence_blocks:
+                    if eb.startswith("[STRICT DRAWER") or eb.startswith("[DETERMINISTIC"):
+                        continue
+                    b_words = len(eb.split())
+                    if accum_evidence_words + b_words <= max_evidence_words:
+                        budgeted_evidence.append(eb)
+                        accum_evidence_words += b_words
+                    else:
+                        remaining_budget = max_evidence_words - accum_evidence_words
+                        if remaining_budget >= 100:
+                            truncated_eb = " ".join(eb.split()[:remaining_budget]) + " ... [Excerpt truncated for context budget]"
+                            budgeted_evidence.append(truncated_eb)
+                        break
+
+                prompt_evidence = "\n\n".join(budgeted_evidence if budgeted_evidence else evidence_blocks[:4])
                 try:
                     from prompts.system_synthesis import get_synthesis_system_prompt
-                    base_sys_prompt = get_synthesis_system_prompt()
+                    base_sys_prompt = get_synthesis_system_prompt(mode=mode)
                 except Exception:
                     sys_prompt_path = Path(__file__).resolve().parent.parent.parent.parent / "prompts" / "system_synthesis.md"
                     base_sys_prompt = sys_prompt_path.read_text(encoding="utf-8").strip() if sys_prompt_path.exists() else "You are an audited institutional intelligence system. Answer strictly using only provided document excerpts with [1], [2] citations."
-                user_prompt = f"User Query: {plan.query}\n\nDocument Evidence:\n{prompt_evidence}\n\nIMPORTANT: Cite every factual point with bracketed citation markers like [1], [2] referencing the document excerpts above.\n\nGrounded Answer:"
 
-                est_prompt_tokens = (len(base_sys_prompt.split()) + len(user_prompt.split())) * 4 // 3
-                safe_max_tokens = min(1024, max(256, 7900 - est_prompt_tokens))
+                if is_expert:
+                    user_prompt = (
+                        f"User Query: {plan.query}\n\n"
+                        f"[EXPERT RESEARCH MODE ACTIVATED]\n"
+                        f"Provide an exhaustive, authoritative, domain-expert response:\n"
+                        f"1. Executive Direct Answer: State the exact metric or factual answer clearly in your opening sentence.\n"
+                        f"2. Detailed Breakdown & Categorization: Deconstruct the finding into categories, departments, sub-cohorts, or reporting years provided in the evidence.\n"
+                        f"3. Institutional Context & Relationships: Incorporate relevant background context, related faculty, programs, or entity relationships from the excerpts and knowledge graph.\n"
+                        f"4. Structured Markdown Formatting: Use thematic headings ('### ...'), structured tables or paired bullets, and cite every assertion with [1], [2].\n\n"
+                        f"Document Evidence:\n{prompt_evidence}\n\n"
+                        f"Grounded Answer:"
+                    )
+                else:
+                    user_prompt = (
+                        f"User Query: {plan.query}\n\n"
+                        f"Document Evidence:\n{prompt_evidence}\n\n"
+                        f"IMPORTANT: Cite every factual point with bracketed citation markers like [1], [2] referencing the document excerpts above.\n\n"
+                        f"Grounded Answer:"
+                    )
 
+                est_prompt_tokens = (len(base_sys_prompt) + len(user_prompt)) // 3
                 prov = router.get_provider_for_task(InferenceTask.RAG_GENERATION)
-                llm_response = router.complete(
-                    prompt=user_prompt,
-                    task=InferenceTask.RAG_GENERATION,
-                    system_prompt=base_sys_prompt,
-                    max_tokens=safe_max_tokens,
-                    temperature=0.1,
+                is_reasoning = (
+                    getattr(prov, "is_reasoning_model", False)
+                    or "r1" in str(getattr(prov, "model_name", "")).lower()
+                    or "reason" in str(getattr(prov, "model_name", "")).lower()
+                    or "qwq" in str(getattr(prov, "model_name", "")).lower()
                 )
+                is_listing_query = any(w in plan.query.lower() for w in ["list", "names", "who are", "achievements", "all", "students", "activities", "workshop", "members", "roster", "describe", "explain", "detail", "details", "programme", "course", "courses"])
+                if is_reasoning:
+                    target_cap = 4096
+                    safe_max_tokens = max(2048, min(target_cap, 8192 - est_prompt_tokens))
+                elif is_expert or is_listing_query:
+                    target_cap = 2560
+                    safe_max_tokens = min(target_cap, max(1024, 7000 - est_prompt_tokens))
+                else:
+                    target_cap = 1536
+                    safe_max_tokens = min(target_cap, max(512, 7000 - est_prompt_tokens))
+                try:
+                    llm_response = router.complete(
+                        prompt=user_prompt,
+                        task=InferenceTask.RAG_GENERATION,
+                        system_prompt=base_sys_prompt,
+                        max_tokens=safe_max_tokens,
+                        temperature=0.1,
+                    )
+                except Exception as call_err:
+                    err_s = str(call_err).lower()
+                    if "413" in err_s or "too large" in err_s or "payload" in err_s or "rate_limit" in err_s:
+                        # Compact prompt evidence by half and retry immediately
+                        compact_evidence = "\n\n".join(budgeted_evidence[:max(2, len(budgeted_evidence)//2)])
+                        compact_user_prompt = f"User Query: {plan.query}\n\nDocument Evidence:\n{compact_evidence}\n\nIMPORTANT: Cite every factual point with bracketed citation markers like [1], [2].\n\nGrounded Answer:"
+                        llm_response = router.complete(
+                            prompt=compact_user_prompt,
+                            task=InferenceTask.RAG_GENERATION,
+                            system_prompt=base_sys_prompt,
+                            max_tokens=min(1536, safe_max_tokens),
+                            temperature=0.1,
+                        )
+                    else:
+                        raise
 
                 if llm_response and not any(llm_response.startswith(pfx) for pfx in ("Inference execution error", "Error executing inference", "Cloud LLM error", "Ollama error")):
-                    compl_info = getattr(router, "get_last_completion_info", lambda: {})()
-                    actual_provider = compl_info.get("provider") or prov.name
-                    actual_model = compl_info.get("model") or getattr(prov, "model_name", "default")
-                    plan.synthesis_metadata = {
-                        "provider": actual_provider,
-                        "model": actual_model,
-                        "prompt_tokens": est_prompt_tokens,
-                        "completion_tokens": len(llm_response.split()) * 4 // 3,
-                        "total_tokens": est_prompt_tokens + len(llm_response.split()) * 4 // 3,
-                    }
+                    # Check if response only contained a think trace without an actual answer
+                    stripped_check = re.sub(r'<think>[\s\S]*?(?:</think>|$)', '', llm_response, flags=re.IGNORECASE).strip()
+                    if not stripped_check:
+                        # Attempt to rescue conclusion from inside think block
+                        think_inner = re.search(r'<think>([\s\S]*?)(?:</think>|$)', llm_response, flags=re.IGNORECASE)
+                        inner_text = think_inner.group(1).strip() if think_inner else ""
+                        conclusion_match = re.search(
+                            r'(?:(?:###?\s*(?:Conclusion|Final Answer|Summary|Findings|Answer)|Therefore|In conclusion|In summary|To summarize|To conclude|Final Answer|The answer is|Hence)[:\s]+)([\s\S]+)$',
+                            inner_text,
+                            flags=re.IGNORECASE
+                        )
+                        if conclusion_match and len(conclusion_match.group(1).strip()) > 20:
+                            llm_response = conclusion_match.group(1).strip()
+                            print(f"[{prov.name.upper()} Synthesis Notice]: Rescued final answer from reasoning trace.")
+                        elif len(inner_text) > 40 and (re.search(r'\[\d+\]', inner_text) or "\n•" in inner_text or "\n-" in inner_text or "\n|" in inner_text):
+                            llm_response = inner_text
+                            print(f"[{prov.name.upper()} Synthesis Notice]: Using grounded reasoning content containing structured facts/citations.")
+                        else:
+                            print(f"[{prov.name.upper()} Synthesis Notice]: Model returned only reasoning monologue without final answer; using grounded extraction.")
+                            llm_response = None
+                    if llm_response:
+                        compl_info = getattr(router, "get_last_completion_info", lambda: {})()
+                        actual_provider = compl_info.get("provider") or prov.name
+                        actual_model = compl_info.get("model") or getattr(prov, "model_name", "default")
+                        plan.synthesis_metadata = {
+                            "provider": actual_provider,
+                            "model": actual_model,
+                            "prompt_tokens": est_prompt_tokens,
+                            "completion_tokens": len(llm_response.split()) * 4 // 3,
+                            "total_tokens": est_prompt_tokens + len(llm_response.split()) * 4 // 3,
+                        }
                 else:
                     llm_response = None
             except Exception as e:
@@ -578,11 +689,13 @@ class PlanExecutorMixin:
         plan.grounded_answer, plan.citations = renumber_and_sanitize_citations(raw_answer, citations, query=plan.query)
 
         # 4. Generate 3 contextual follow-up inquiries (fast deterministic mode for speed & quota protection)
+        mode_val = str(plan.retrieved_evidence.get("mode", getattr(self, "mode", "fast"))).lower()
+        is_expert_mode = mode_val == "expert"
         plan.follow_up_inquiries = generate_follow_up_inquiries(
             query=plan.query,
             grounded_answer=plan.grounded_answer or "",
             citations=plan.citations or citations,
-            fast_mode=bool(getattr(self, "mode", "fast") == "fast"),
+            fast_mode=not is_expert_mode,
         )
 
         return plan

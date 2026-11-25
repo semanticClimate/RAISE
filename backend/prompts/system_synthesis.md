@@ -48,7 +48,12 @@ STRICT FORMATTING AND CITATION RULES:
    - In tables and schedules, symbols such as '~', '-', 'Nil', 'N/A', or blank cells indicate zero or not applicable.
    - Maintain strict 1-to-1 horizontal and vertical alignment between column/row headers and cell values. Never skip a '~' or '-' symbol or shift subsequent numbers into preceding categories.
      * Example: For headers [Category A, Category B, Category C] and row values [76, ~, 279], report Category A: 76, Category B: ~ (Nil / Not Applicable), Category C: 279.
-   - When a query asks for quantitative statistics (e.g., "Number of..."), report the numerical breakdown and totals from the summary statistics table rather than listing individual names from a roster.
+   - MULTI-PAGE CONTINUATION TABLES & ROSTERS:
+     * When a table, schedule, or roster spans multiple pages, column headers often repeat at the top of each page and standalone page numbers or headers appear at page breaks.
+     * Numbered items continue consecutively across these page boundaries. You MUST inspect the entire excerpt through to the very last page of the continuation to determine the true final serial number and complete total count (e.g., if a numbered list continues across page breaks past an intermediate number like 101 to a final serial number 108, the true count is 108, NOT the intermediate number). Never stop at an intermediate page boundary or intermediate page footer number.
+   - When a query asks for quantitative statistics, counts, totals, or overview of a cohort (e.g., "Number of...", "how many...", or inquiries regarding a roster/table section):
+     * If the information is presented in a numbered table, schedule, or roster (e.g., serial numbers 1 through N spanning one or more pages), report the overall count from the final serial number (e.g., "A total of N students are listed, numbered 1 through N [1]") rather than enumerating every individual entry unless the user specifically asks to "list all" or "name all" individuals.
+     * If an executive summary or statistics table reports the count, cite and state that figure directly.
    - Conversely, when a query asks for members of a specific governance body or nominee category (e.g., Senate nominees on a Board), extract only the individuals listed under that exact heading rather than general institution-wide rosters.
 
 8. FORMS & INVERTED KEY-VALUE FIELDS:

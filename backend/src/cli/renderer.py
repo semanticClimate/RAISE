@@ -257,7 +257,7 @@ class TelemetryRenderer:
 
         # Claim-by-Claim Evidence Audit
         if mode in (ObsMode.TRACE, ObsMode.DEBUG) and qg.claims_audit:
-            print(f"\n  {C.ACCENT}CLAIM-BY-CLAIM EVIDENCE AUDIT (Escalation Gating & FineCat-NLI){C.RESET}")
+            print(f"\n  {C.ACCENT}CLAIM-BY-CLAIM EVIDENCE AUDIT (Escalation Gating & NLI Verification){C.RESET}")
             print("  ┌──────┬──────────────────────────────────────────────────────┬──────────────┬──────┬───────┬─────────────┐")
             print("  │ ID   │ Extracted Claim / Sentence                           │ Bound Chunk  │ Page │ Tier  │ Status      │")
             print("  ├──────┼──────────────────────────────────────────────────────┼──────────────┼──────┼───────┼─────────────┤")

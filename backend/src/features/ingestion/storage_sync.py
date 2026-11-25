@@ -44,9 +44,17 @@ def sync_and_persist_artifacts(
     unique_entities: Dict[str, AcademicEntity] = {e.entity_id: e for e in all_entities}
     unique_relations: Dict[str, AcademicRelation] = {r.relation_id: r for r in all_relations}
 
-    # 2. Save Processed Artifacts to disk
+    # 2. Save Processed Artifacts to disk (strip heavy embedding vectors to avoid JSON bloat)
+    disk_chunks = []
+    for c in all_chunks:
+        if isinstance(c, dict):
+            c_disk = {k: v for k, v in c.items() if k != "embedding"}
+            disk_chunks.append(c_disk)
+        else:
+            disk_chunks.append(c)
+
     (output_dir / "chunks" / f"{doc_id}_chunks.json").write_text(
-        json.dumps(all_chunks, indent=2), encoding="utf-8"
+        json.dumps(disk_chunks, indent=2), encoding="utf-8"
     )
     (output_dir / "graph_triples" / f"{doc_id}_triples.json").write_text(
         json.dumps({

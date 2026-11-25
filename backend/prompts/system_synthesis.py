@@ -8,6 +8,54 @@ import re
 from typing import Dict, List, Optional
 
 
+def deduplicate_citation_brackets(text: str) -> str:
+    """
+    Cleans and deduplicates inline citation brackets:
+    - [1][1] -> [1]
+    - [1] [1] -> [1]
+    - [1], [1] -> [1]
+    - [1][2] -> [1, 2]
+    - [1] [2] -> [1, 2]
+    - [1, 1] -> [1]
+    - [1, 2, 1] -> [1, 2]
+    - Fixes floating spaces before punctuation: "word . [1]" -> "word. [1]"
+    """
+    if not text:
+        return ""
+
+    result = text
+
+    # 1. Deduplicate inside compound brackets: [1, 1] -> [1], [1, 2, 1] -> [1, 2]
+    def _dedup_compound(m):
+        raw = m.group(1)
+        nums = [int(n) for n in re.findall(r"\d+", raw)]
+        seen = set()
+        unique = [n for n in nums if not (n in seen or seen.add(n))]
+        return f"[{', '.join(str(n) for n in unique)}]"
+
+    result = re.sub(r"\[([0-9\s,\-–]+)\]", _dedup_compound, result)
+
+    # 2. Merge adjacent brackets: [1][2] or [1] [2] or [1], [2] or [1][1]
+    adjacent_pattern = re.compile(r"\[([0-9\s,]+)\](?:[ \t]*,?[ \t]*|;[ \t]*)\[([0-9\s,]+)\]")
+    prev = ""
+    while prev != result:
+        prev = result
+        def _merge_adjacent(m):
+            nums1 = [int(n) for n in re.findall(r"\d+", m.group(1))]
+            nums2 = [int(n) for n in re.findall(r"\d+", m.group(2))]
+            combined = nums1 + nums2
+            seen = set()
+            unique = [n for n in combined if not (n in seen or seen.add(n))]
+            return f"[{', '.join(str(n) for n in unique)}]"
+        result = adjacent_pattern.sub(_merge_adjacent, result)
+
+    # 3. Clean floating spaces before punctuation: "word . [1]" -> "word. [1]"
+    result = re.sub(r"\s+([.,;:!?])(\s*\[)", r"\1\2", result)
+    result = re.sub(r"([A-Za-z0-9\)])\s+\.($|\s)", r"\1.\2", result)
+
+    return result
+
+
 def clean_repetitive_citations(text: str) -> str:
     """
     Cleans repetitive and cluttered inline citations.
@@ -16,21 +64,18 @@ def clean_repetitive_citations(text: str) -> str:
        promotes [N] to the intro line and strips [N] from child bullets.
     3. If a list of bullets shares the exact same citation [N] without an intro, keeps [N]
        on the first bullet and strips it from subsequent consecutive bullets.
-    4. Removes duplicate identical citations within the same line (e.g. [1] ... [1] -> ... [1]).
+    4. Removes duplicate identical citations within the same line.
     """
     if not text:
         return ""
 
+    text = deduplicate_citation_brackets(text)
     lines = text.split("\n")
     cit_pattern = r"\s*(\[(\d+(?:,\s*\d+)*)\])\s*\.?\s*$"
 
-    # Pass 1: Collapse duplicate identical citations within any single line
+    # Pass 1: Deduplicate adjacent brackets on each line
     for idx, line in enumerate(lines):
-        cits_in_line = re.findall(r"\[(\d+)\]", line)
-        if len(cits_in_line) > 1 and len(set(cits_in_line)) == 1:
-            c_tag = f"[{cits_in_line[0]}]"
-            parts = line.split(c_tag)
-            lines[idx] = "".join(parts[:-1]) + c_tag + parts[-1]
+        lines[idx] = deduplicate_citation_brackets(line)
 
     # Pass 2: Process blocks of bullets and their headers
     i = 0
@@ -98,7 +143,7 @@ def clean_repetitive_citations(text: str) -> str:
             continue
         i += 1
 
-    return "\n".join(lines)
+    return deduplicate_citation_brackets("\n".join(lines))
 
 
 def sanitize_rag_text(text: str) -> str:
@@ -109,6 +154,26 @@ def sanitize_rag_text(text: str) -> str:
     """
     if not text:
         return ""
+
+    # Early strip <think>...</think> and unclosed <think>... from reasoning models (e.g. DeepSeek-R1)
+    stripped = re.sub(r'<think>[\s\S]*?(?:</think>|$)', '', text, flags=re.IGNORECASE).strip()
+    if stripped:
+        text = stripped
+    else:
+        # If the generation was entirely inside <think>...</think>, rescue the conclusion or inner text
+        think_inner = re.search(r'<think>([\s\S]*?)(?:</think>|$)', text, flags=re.IGNORECASE)
+        inner_text = think_inner.group(1).strip() if think_inner else ""
+        conclusion_match = re.search(
+            r'(?:(?:###?\s*(?:Conclusion|Final Answer|Summary|Findings|Answer)|Therefore|In conclusion|In summary|To summarize|To conclude|Final Answer|The answer is|Hence)[:\s]+)([\s\S]+)$',
+            inner_text,
+            flags=re.IGNORECASE,
+        )
+        if conclusion_match and len(conclusion_match.group(1).strip()) > 20:
+            text = conclusion_match.group(1).strip()
+        elif inner_text:
+            text = inner_text
+        else:
+            return ""
 
     # Strip non-printable control characters (ASCII 0-8, 11, 12, 14-31, 127)
     cleaned = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]", "", text)
@@ -239,7 +304,12 @@ STRICT FORMATTING AND CITATION RULES:
    - In tables and schedules, symbols such as '~', '-', 'Nil', 'N/A', or blank cells indicate zero or not applicable.
    - Maintain strict 1-to-1 horizontal and vertical alignment between column/row headers and cell values. Never skip a '~' or '-' symbol or shift subsequent numbers into preceding categories.
      * Example: For headers [Category A, Category B, Category C] and row values [76, ~, 279], report Category A: 76, Category B: ~ (Nil / Not Applicable), Category C: 279.
-   - When a query asks for quantitative statistics (e.g., "Number of..."), report the numerical breakdown and totals from the summary statistics table rather than listing individual names from a roster.
+   - MULTI-PAGE CONTINUATION TABLES & ROSTERS:
+     * When a table, schedule, or roster spans multiple pages, column headers often repeat at the top of each page and standalone page numbers or headers appear at page breaks.
+     * Numbered items continue consecutively across these page boundaries. You MUST inspect the entire excerpt through to the very last page of the continuation to determine the true final serial number and complete total count (e.g., if a numbered list continues across page breaks past an intermediate number like 101 to a final serial number 108, the true count is 108, NOT the intermediate number). Never stop at an intermediate page boundary or intermediate page footer number.
+   - When a query asks for quantitative statistics, counts, totals, or overview of a cohort (e.g., "Number of...", "how many...", or inquiries regarding a roster/table section):
+     * If the information is presented in a numbered table, schedule, or roster (e.g., serial numbers 1 through N spanning one or more pages), report the overall count from the final serial number (e.g., "A total of N students are listed, numbered 1 through N [1]") rather than enumerating every individual entry unless the user specifically asks to "list all" or "name all" individuals.
+     * If an executive summary or statistics table reports the count, cite and state that figure directly.
    - Conversely, when a query asks for members of a specific governance body or nominee category (e.g., Senate nominees on a Board), extract only the individuals listed under that exact heading rather than general institution-wide rosters.
 
 8. FORMS & INVERTED KEY-VALUE FIELDS:
@@ -247,8 +317,20 @@ STRICT FORMATTING AND CITATION RULES:
    - Extract and state the actual filled value upfront along with any requested companion fields (such as Enrollment/Application ID, Date of Birth, Fee, or Paper Code)."""
 
 
-def get_synthesis_system_prompt() -> str:
-    """Returns the canonical system synthesis prompt string."""
+def get_synthesis_system_prompt(mode: str = "fast") -> str:
+    """Returns the canonical system synthesis prompt string tailored for mode."""
+    if str(mode).lower() == "expert":
+        expert_rule_3 = """3. DIRECT FACTUAL ANSWER & EXHAUSTIVE EXPERT DEPTH:
+   - State the direct, factual answer immediately in your very first sentence without introductory filler (never start with "Based on the provided excerpts..." or "According to the documents...").
+   - Follow the direct answer with an exhaustive, structured breakdown:
+     * Deconstruct the metric or finding into categories, departments, sub-cohorts, or reporting years present in the excerpts.
+     * Incorporate surrounding context, methodology, institutional context, and related facts from the excerpts and background knowledge graph facts.
+     * Use structured thematic headings (`### ...`), bullet points, or tables to organize the findings clearly.
+     * Provide comprehensive side-by-side or contextual details rather than a terse one-sentence reply."""
+        return SYSTEM_SYNTHESIS_PROMPT.replace(
+            """3. DIRECT FACTUAL ANSWER & BREVITY:\n   - State the direct, factual answer immediately in your very first sentence without introductory filler (never start with "Based on the provided excerpts..." or "According to the documents...").\n   - If the query asks for a specific metric, name, date, contact detail, or count, provide that exact value upfront.""",
+            expert_rule_3
+        ).strip()
     return SYSTEM_SYNTHESIS_PROMPT.strip()
 
 

@@ -14,6 +14,7 @@ from .connection_service import (
 from .preflight_service import (
     get_preflight_assets,
     trigger_asset_download,
+    stream_preflight_download,
     stream_model_pull,
     check_hf_model_cached,
     check_docling_pymupdf,
@@ -44,6 +45,7 @@ __all__ = [
     "test_llm_connection",
     "get_preflight_assets",
     "trigger_asset_download",
+    "stream_preflight_download",
     "stream_model_pull",
     "check_hf_model_cached",
     "check_docling_pymupdf",

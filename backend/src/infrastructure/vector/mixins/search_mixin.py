@@ -33,13 +33,145 @@ How to Update or Tune:
 
 from __future__ import annotations
 
+import json
+import logging
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+logger = logging.getLogger("raise.vector.search")
+
+_PARENT_CHUNK_CACHE: Dict[str, Dict[str, str]] = {}
+
+
+def invalidate_parent_cache(doc_id: Optional[str] = None) -> None:
+    """
+    Invalidates in-memory parent chunk cache.
+    If doc_id is provided, invalidates entries matching doc_id or its normalized stem.
+    If doc_id is None, clears the entire parent cache.
+    """
+    global _PARENT_CHUNK_CACHE
+    if doc_id is None:
+        _PARENT_CHUNK_CACHE.clear()
+        logger.debug("Cleared entire _PARENT_CHUNK_CACHE.")
+    else:
+        clean_stem = re.sub(r"[^a-zA-Z0-9]", "_", Path(doc_id).stem)[:40]
+        keys_to_remove = [
+            k for k in _PARENT_CHUNK_CACHE
+            if k == doc_id or k == clean_stem or k.startswith(f"{clean_stem}_") or clean_stem in k
+        ]
+        for k in keys_to_remove:
+            _PARENT_CHUNK_CACHE.pop(k, None)
+        logger.debug("Invalidated parent cache keys for %s: %s", doc_id, keys_to_remove)
+
+
+def _hydrate_parent_context(
+    col: Any,
+    candidates: List[Dict[str, Any]],
+) -> None:
+    """
+    Multi-Resolution Parent-Child Resolution:
+    1. Queries ChromaDB for proposition -> child chunk backlinks or any parents indexed in vector store.
+    2. Falls back to cached {processed_dir}/chunks/{doc_id}_parent_chunks.json for child -> parent links.
+    """
+    needed_pairs = [
+        (c, c.get("metadata", {}).get("parent_chunk_id"))
+        for c in candidates
+        if c.get("metadata", {}).get("parent_chunk_id")
+    ]
+    if not needed_pairs:
+        return
+
+    all_pids = list({pid for _, pid in needed_pairs if pid})
+    p_map: Dict[str, str] = {}
+
+    # 1. Check ChromaDB collection
+    if col is not None:
+        try:
+            parent_res = col.get(ids=all_pids, include=["documents"])
+            if parent_res and parent_res.get("ids"):
+                for pid, pdoc in zip(parent_res["ids"], parent_res["documents"]):
+                    if pdoc:
+                        p_map[pid] = pdoc
+        except Exception:
+            pass
+
+    # 2. Check disk-cached {doc_id}_parent_chunks.json for unresolved parent IDs
+    unresolved = [pid for pid in all_pids if pid not in p_map]
+    if unresolved:
+        from src.core.config import PROCESSED_DIR
+
+        chunks_dir = PROCESSED_DIR / "chunks"
+        if chunks_dir.exists():
+            for c, pid in needed_pairs:
+                if pid not in unresolved or pid in p_map:
+                    continue
+                meta = c.get("metadata", {})
+                doc_id = meta.get("doc_id") or ""
+                pdf_fn = meta.get("pdf_filename") or ""
+                doc_stems = [
+                    doc_id,
+                    re.sub(r"[^a-zA-Z0-9]", "_", doc_id)[:40],
+                    Path(pdf_fn).stem if pdf_fn else "",
+                    re.sub(r"[^a-zA-Z0-9]", "_", Path(pdf_fn).stem)[:40] if pdf_fn else "",
+                ]
+                doc_stems = [s for s in dict.fromkeys(doc_stems) if s]
+
+                # Check if already in cache
+                found_in_cache = False
+                for stem in doc_stems:
+                    if stem in _PARENT_CHUNK_CACHE:
+                        if pid in _PARENT_CHUNK_CACHE[stem]:
+                            p_map[pid] = _PARENT_CHUNK_CACHE[stem][pid]
+                            found_in_cache = True
+                            break
+
+                if found_in_cache:
+                    continue
+
+                # Locate parent chunks JSON file
+                parent_file = None
+                for stem in doc_stems:
+                    cand = chunks_dir / f"{stem}_parent_chunks.json"
+                    if cand.exists() and cand.is_file():
+                        parent_file = cand
+                        break
+
+                if not parent_file:
+                    for stem in doc_stems:
+                        matches = list(chunks_dir.glob(f"*{stem}*parent_chunks.json"))
+                        if matches:
+                            parent_file = matches[0]
+                            break
+
+                if parent_file:
+                    try:
+                        p_data = json.loads(parent_file.read_text(encoding="utf-8"))
+                        file_cache: Dict[str, str] = {}
+                        for p_item in p_data:
+                            cid = p_item.get("chunk_id")
+                            ctxt = p_item.get("plain_text") or p_item.get("contextualized_content") or p_item.get("text") or ""
+                            if cid and ctxt:
+                                file_cache[cid] = ctxt
+                        for stem in doc_stems:
+                            _PARENT_CHUNK_CACHE[stem] = file_cache
+                        if pid in file_cache:
+                            p_map[pid] = file_cache[pid]
+                    except Exception as e:
+                        logger.debug("Failed reading parent chunks file %s: %s", parent_file, e)
+
+    # Attach parent_context to candidates
+    for c, pid in needed_pairs:
+        if pid and pid in p_map and p_map[pid]:
+            c["parent_context"] = p_map[pid]
+
 
 class VectorSearchMixin:
     """Provides dense similarity search and intent-aware boosting for ChromaDB."""
+
+    def invalidate_parent_cache(self, doc_id: Optional[str] = None) -> None:
+        """Expose parent cache invalidation on VectorSearchMixin."""
+        invalidate_parent_cache(doc_id)
 
     def search(
         self,
@@ -48,6 +180,7 @@ class VectorSearchMixin:
         university_filter: Optional[str] = None,
         doc_filter: Optional[str] = None,
         active_docs: Optional[List[str]] = None,
+        task_type: str = "search",
     ) -> List[Dict[str, Any]]:
         """
         Perform dense vector cosine similarity search with active document workspace scoping.
@@ -59,8 +192,8 @@ class VectorSearchMixin:
         if active_docs is not None and len(active_docs) == 0:
             return []
 
-        formatted_query = self.format_query_for_embedding(query)
-        query_emb = self.compute_embeddings([formatted_query], is_query=True)[0]
+        # Pass raw query directly to compute_embeddings; it handles model-specific task prompts cleanly without double-prefixing
+        query_emb = self.compute_embeddings([query], is_query=True, task_type=task_type)[0]
         results = []
 
         col = self._get_collection()
@@ -172,7 +305,8 @@ class VectorSearchMixin:
                         if university_filter and university_filter.lower() not in meta_uni.lower():
                             continue
 
-                        base_sim = max(0.0, min(1.0, 1.0 - (dist / 2.0)))
+                        # ChromaDB cosine distance: dist = 1.0 - cos_sim
+                        base_sim = max(0.0, min(1.0, 1.0 - dist))
                         boost = 0.0
                         doc_lower = doc.lower()
 
@@ -239,7 +373,7 @@ class VectorSearchMixin:
                                 elif active_docs and len(active_docs) > 1:
                                     p_filter = {"$and": [{"pdf_filename": {"$in": active_docs}}, target_cond]}
                                 
-                                direct_page_res = self.collection.get(where=p_filter, include=["documents", "metadatas"])
+                                direct_page_res = col.get(where=p_filter, include=["documents", "metadatas"])
                                 if direct_page_res and direct_page_res.get("ids"):
                                     existing_ids = {c["id"] for c in candidates}
                                     for d_id, d_doc, d_meta in zip(direct_page_res["ids"], direct_page_res["documents"], direct_page_res["metadatas"]):
@@ -263,18 +397,7 @@ class VectorSearchMixin:
                     top_candidates = candidates[:effective_k]
 
                     # Multi-Resolution Parent-Child Resolution: attach parent context if present
-                    parent_ids = [c.get("metadata", {}).get("parent_chunk_id") for c in top_candidates if c.get("metadata", {}).get("parent_chunk_id")]
-                    if parent_ids:
-                        try:
-                            parent_res = self.collection.get(ids=list(set(parent_ids)), include=["documents", "metadatas"])
-                            if parent_res and parent_res.get("ids"):
-                                p_map = {pid: pdoc for pid, pdoc in zip(parent_res["ids"], parent_res["documents"])}
-                                for c in top_candidates:
-                                    pid = c.get("metadata", {}).get("parent_chunk_id")
-                                    if pid and pid in p_map:
-                                        c["parent_context"] = p_map[pid]
-                        except Exception:
-                            pass
+                    _hydrate_parent_context(col, top_candidates)
 
                     return top_candidates
 

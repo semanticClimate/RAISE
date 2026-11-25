@@ -37,6 +37,7 @@ class SynthesisNodesMixin:
             plan.retrieved_evidence["target_doc_filter"] = doc_filter
         plan.retrieved_evidence["subgraph"] = subgraph
         plan.retrieved_evidence["chunks"] = relevant_chunks
+        plan.retrieved_evidence["mode"] = state.get("mode", "fast")
         if state.get("accumulated_context"):
             plan.retrieved_evidence["hop_observations"] = state.get("accumulated_context")
         executed_plan = self.rag_engine.agent_router.execute_plan(plan, active_docs=active_docs)
@@ -145,15 +146,39 @@ class SynthesisNodesMixin:
             flags=re.IGNORECASE,
         ).strip()
 
+        from src.features.agent.citation_sanitizer import deduplicate_citation_brackets
+        clean_answer = deduplicate_citation_brackets(clean_answer)
+
         _, issues, _ = CitationValidator.validate_citations(clean_answer, citations, active_docs)
-        cited_indices = set(int(n) for m in re.findall(r"\[([0-9\s,\-–]+)\]", clean_answer) for n in re.findall(r"\d+", m))
+        cited_indices = [int(n) for m in re.findall(r"\[([0-9\s,\-–]+)\]", clean_answer) for n in re.findall(r"\d+", m)]
+        seen_cids = set()
+        ordered_citations = []
         if cited_indices:
-            filtered_citations = [c for c in citations if isinstance(c, dict) and c.get("citation_index") in cited_indices]
-        else:
-            filtered_citations = list(citations) if citations else []
+            for c_idx in cited_indices:
+                matching = [c for c in citations if isinstance(c, dict) and c.get("citation_index") == c_idx]
+                if matching:
+                    cid = matching[0].get("chunk_id") or f"cit_{c_idx}"
+                    if cid not in seen_cids:
+                        seen_cids.add(cid)
+                        ordered_citations.append(matching[0])
+
+        # Append remaining valid evidence citations from citations list so the Sources drawer
+        # preserves all supporting evidence chunks
+        for c in citations:
+            if isinstance(c, dict):
+                cid = c.get("chunk_id") or f"chk_{len(ordered_citations) + 1}"
+                if cid not in seen_cids:
+                    seen_cids.add(cid)
+                    c_copy = dict(c)
+                    c_copy["citation_index"] = len(ordered_citations) + 1
+                    ordered_citations.append(c_copy)
+                    if len(ordered_citations) >= 8:
+                        break
+
+        final_citations = ordered_citations if ordered_citations else (list(citations) if citations else [])
         return {
             "grounded_answer": clean_answer,
-            "citations": filtered_citations,
+            "citations": final_citations,
         }
 
     # =========================================================================

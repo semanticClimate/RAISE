@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import asdict, dataclass, field
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 
 @dataclass
@@ -19,14 +19,15 @@ class ChunkingConfig:
     min_child_tokens: int = 150
     target_child_tokens: int = 250
     max_child_tokens: int = 350
+    child_overlap_tokens: int = 40  # Sentence-aligned overlap for recursive & hierarchical splits
 
     # Token constraints for parent chunks
     min_parent_tokens: int = 450
     target_parent_tokens: int = 800
     max_parent_tokens: int = 1400
 
-    # Semantic segmentation thresholds
-    semantic_similarity_threshold: float = 0.65
+    # Semantic segmentation thresholds (calibrated for true cosine similarity 1.0 - dist)
+    semantic_similarity_threshold: float = 0.55
     sentence_similarity_window: int = 3
 
     # Graph-Guided Boundary Score Weights:
@@ -51,7 +52,7 @@ class ChunkingConfig:
     # Decision thresholds
     split_threshold: float = 0.60   # Score above this -> SPLIT
     merge_threshold: float = -0.20  # Score below this -> MERGE
-    merge_semantic_similarity_threshold: float = 0.82  # Required semantic similarity to permit merge
+    merge_semantic_similarity_threshold: float = 0.65  # Calibrated for true cosine similarity (was 0.82 on legacy inflated scale)
     merge_min_entity_cooccurrence: float = 0.35        # Required entity overlap to permit merge
 
     # Feature toggles
@@ -64,9 +65,12 @@ class ChunkingConfig:
     enable_community_detection: bool = True
 
     # Hardware & batch limits (adjust based on available GPU VRAM or CPU)
-    batch_size: int = 32
-    max_late_chunk_tokens: int = 4096
+    batch_size: int = 64
+    max_late_chunk_tokens: int = 6144
     device: str = "cuda"
+    embedding_truncate_dim: Optional[int] = None  # None (768d) | 512 | 256 | 128 via MRL
+    enable_multimodal_vision: bool = False  # Toggle 440M text+vision mode for PDF charts/figures
+    vision_max_soft_tokens: int = 280  # Valid EmbeddingGemma-2 budgets: 70, 140, 280, 560, 1120
 
     # Strict Mode & Anti-Gimmick Controls
     strict_mode: bool = field(default_factory=lambda: os.getenv("GGAHC_STRICT_MODE", "true").lower() in ("1", "true", "yes"))
@@ -87,6 +91,23 @@ class ChunkingConfig:
     ablation_disable_propositions: bool = False
     ablation_disable_contextualization: bool = False
     ablation_disable_hierarchical: bool = False
+
+    def __post_init__(self):
+        mrl_dim = self.embedding_truncate_dim
+        if mrl_dim is None:
+            mrl_dim_env = os.getenv("RAISE_EMBEDDING_TRUNCATE_DIM")
+            if mrl_dim_env:
+                try:
+                    mrl_dim = int(mrl_dim_env)
+                except ValueError:
+                    mrl_dim = None
+
+        # When MRL dimensions are truncated to 256 or 128, lower dimensional geometry shifts raw dot products upward
+        if mrl_dim in (128, 256):
+            if self.merge_semantic_similarity_threshold == 0.65:
+                self.merge_semantic_similarity_threshold = 0.72
+            if self.semantic_similarity_threshold == 0.55:
+                self.semantic_similarity_threshold = 0.62
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

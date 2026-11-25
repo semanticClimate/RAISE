@@ -3,7 +3,7 @@ import pathlib
 import re
 
 FORBIDDEN_PATTERNS = re.compile(
-    r'["\'](gemini-[\w.-]+|gpt-[\w.-]+|BAAI/[\w.-]+|google/embeddinggemma[\w.-]*|urchade/gliner[\w.-]*)["\']'
+    r'["\'](gemini-[\w.-]+|gpt-[\w.-]+|BAAI/[\w.-]+|google/embeddinggemma[\w.-]*|urchade/gliner[\w.-]*|jinaai/[\w.-]+|Qwen/[\w.-]+|deepseek-ai/[\w.-]+|casperhansen/[\w.-]+)[\'\"]'
 )
 ALLOWED_FILES = {"config.py", "settings.py"}
 

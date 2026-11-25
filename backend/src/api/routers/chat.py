@@ -396,8 +396,10 @@ async def chat_endpoint(
         sources = []
         for c in result.get("citations", []):
             fn = c.get("pdf_filename") or (c.get("metadata", {}).get("pdf_filename") if isinstance(c, dict) else None)
-            if fn and fn not in sources:
-                sources.append(fn)
+            p_page = c.get("primary_page") or c.get("physical_page") or c.get("page")
+            entry = f"{fn}#page={p_page}" if (fn and p_page and int(p_page) > 0) else fn
+            if entry and entry not in sources:
+                sources.append(entry)
         if not sources and result.get("source_documents"):
             sources = result.get("source_documents")
 

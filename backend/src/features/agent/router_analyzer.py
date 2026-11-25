@@ -64,10 +64,18 @@ class QueryAnalyzerMixin:
         return []
 
     @staticmethod
-    def _extract_relevant_chunk_text(text: str, query: str = "", max_chars: int = 4000) -> str:
+    def _extract_relevant_chunk_text(text: str, query: str = "", max_chars: int = 16000) -> str:
         """Preserves chunk text up to max_chars, centering around query keyword density if longer."""
         if len(text) <= max_chars:
             return text
+        # If the text is a structured table, roster, or schedule, preserve from the beginning up to max_chars
+        # rather than slicing from the middle which severs column headers and leading serial numbers.
+        is_table_content = bool(
+            "|" in text or "sl. no." in text.lower() or "\n1.\n" in text or re.search(r"^\s*1\.\s+", text, re.MULTILINE)
+        )
+        if is_table_content:
+            return text[:max_chars]
+
         if query:
             stop_words = {"what", "which", "where", "when", "that", "this", "from", "with", "have", "does", "about", "into"}
             query_words = [w for w in re.findall(r"\b[a-zA-Z0-9_\-]{4,}\b", query) if w.lower() not in stop_words]

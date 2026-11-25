@@ -137,22 +137,29 @@ class DocumentService:
         """Processes a single uploaded PDF through all 5 ingestion phases."""
         raw_name = file.filename or f"upload_{int(time.time())}.pdf"
         filename = Path(raw_name).name.strip("\"'")
-        clean_stem = re.sub(r"[^a-zA-Z0-9_-]", "_", Path(filename).stem)[:40]
-        doc_id = f"doc_{clean_stem}_{int(time.time())}"
+        clean_stem = re.sub(r"[^a-zA-Z0-9]", "_", Path(filename).stem)[:40]
+        doc_id = clean_stem
         self.documents_dir.mkdir(parents=True, exist_ok=True)
         save_path = self.documents_dir / filename
 
+        def _progress_cb(phase: str, percent: int, detail: str):
+            if self.postgres_manager:
+                try:
+                    self.postgres_manager.upsert_document_status(
+                        doc_id=doc_id,
+                        filename=filename,
+                        phase=phase,
+                        percent=percent,
+                        status="ready" if phase == "ready" else ("failed" if phase == "failed" else "processing"),
+                        detail=detail,
+                        file_size_bytes=save_path.stat().st_size if save_path.exists() else 0,
+                        library=library or "default",
+                    )
+                except Exception as pg_err:
+                    logger.debug(f"[DocumentService] Status update notice: {pg_err}")
+
         # Phase 1: Uploading (15%)
-        if self.postgres_manager:
-            self.postgres_manager.upsert_document_status(
-                doc_id=doc_id,
-                filename=filename,
-                phase="uploading",
-                percent=15,
-                status="processing",
-                detail="Streaming binary PDF to disk",
-                library=library or "default",
-            )
+        _progress_cb("uploading", 15, "Streaming binary PDF to disk")
 
         try:
             file.file.seek(0)
@@ -165,56 +172,19 @@ class DocumentService:
         file_size = save_path.stat().st_size
         size_mb = round(file_size / (1024 * 1024), 2)
 
-        # Phase 2: Parsing (40%)
-        if self.postgres_manager:
-            self.postgres_manager.upsert_document_status(
-                doc_id=doc_id,
-                filename=filename,
-                phase="parsing",
-                percent=40,
-                status="processing",
-                detail="Extracting document structures with IBM Docling / PyMuPDF",
-                file_size_bytes=file_size,
-                library=library or "default",
-            )
-
-        # Phase 3: Chunking (65%)
-        if self.postgres_manager:
-            self.postgres_manager.upsert_document_status(
-                doc_id=doc_id,
-                filename=filename,
-                phase="chunking",
-                percent=65,
-                status="processing",
-                detail="Context-enriched semantic chunking & academic entity extraction",
-                file_size_bytes=file_size,
-                library=library or "default",
-            )
-
         chunks_count = 0
         pages_count = 1
         facts_cnt = 0
         triples_cnt = 0
         ingest_error: Optional[str] = None
         try:
-            # Phase 4: Embedding (85%)
-            if self.postgres_manager:
-                self.postgres_manager.upsert_document_status(
-                    doc_id=doc_id,
-                    filename=filename,
-                    phase="embedding",
-                    percent=85,
-                    status="processing",
-                    detail=f"{models.EMBEDDING_MODEL_NAME} dense vector indexing and Neo4j graph synchronization",
-                    file_size_bytes=file_size,
-                    library=library or "default",
-                )
-
             rep = self.academic_pipeline.process_pdf(
                 save_path,
                 engine=engine,
                 full_potential=full_potential,
                 extract_tables=extract_tables,
+                doc_id=doc_id,
+                progress_callback=_progress_cb,
             )
             chunks_count = rep.get("chunks_count", 0) or rep.get("chunks_extracted", 0)
             pages_count = rep.get("pages_processed", 1)
@@ -225,17 +195,7 @@ class DocumentService:
             logger.error(f"[DocumentService] Ingestion failed for '{filename}': {e}", exc_info=True)
 
         if ingest_error:
-            if self.postgres_manager:
-                self.postgres_manager.upsert_document_status(
-                    doc_id=doc_id,
-                    filename=filename,
-                    phase="failed",
-                    percent=0,
-                    status="failed",
-                    detail=f"Ingestion failed: {ingest_error}",
-                    file_size_bytes=file_size,
-                    library=library or "default",
-                )
+            _progress_cb("failed", 0, f"Ingestion failed: {ingest_error}")
             return {
                 "filename": filename,
                 "doc_id": doc_id,
@@ -320,7 +280,7 @@ class DocumentService:
         Returns: (success, message_or_filename, error_code_if_any)
         """
         ready_docs = get_ready_documents_list()
-        manifest_match = next((d for d in ready_docs if d.get("filename") == document_id or f"doc_{re.sub(r'[^a-zA-Z0-9_-]', '_', Path(d.get('filename', '')).stem)[:40]}" == document_id), None)
+        manifest_match = next((d for d in ready_docs if d.get("filename") == document_id or f"doc_{re.sub(r'[^a-zA-Z0-9_-]', '_', Path(d.get('filename', '')).stem)[:40]}" == document_id or re.sub(r'[^a-zA-Z0-9]', '_', Path(d.get('filename', '')).stem)[:40] == document_id), None)
 
         pg_docs = self.postgres_manager.list_documents() if self.postgres_manager else []
         target = next((d for d in pg_docs if d.get("id") == document_id or d.get("filename") == document_id), None)

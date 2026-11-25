@@ -32,10 +32,13 @@ How to Update or Tune:
 
 from __future__ import annotations
 
+import logging
 import os
 from pathlib import Path
 from typing import Any, Dict, List
 from src.core.config import models
+
+logger = logging.getLogger("raise.vector.ingestion")
 
 
 def should_ingest(file_path: str | Path) -> bool:
@@ -85,14 +88,20 @@ class VectorIngestionMixin:
             if not plain_text.strip():
                 continue
 
+            heading_val = str(chunk.get("heading") or chunk.get("title") or "").strip()
+            if heading_val:
+                doc_text = f"title: {heading_val} | text: {plain_text}"
+            else:
+                doc_text = f"title: none | text: {plain_text}"
+
             ids.append(cid)
-            documents.append(plain_text)
+            documents.append(doc_text)
             meta = dict(chunk.get("metadata") or {})
             meta.update({
                 "chunk_id": cid,
                 "doc_id": str(chunk.get("doc_id") or doc_id),
                 "pdf_filename": str(chunk.get("pdf_filename") or doc_id),
-                "heading": str(chunk.get("heading") or chunk.get("title") or "Section"),
+                "heading": heading_val or "Section",
                 "primary_page": int(chunk.get("primary_page") or 1),
                 "token_estimate": int(chunk.get("token_estimate") or len(plain_text.split())),
             })
@@ -118,7 +127,7 @@ class VectorIngestionMixin:
         except Exception:
             pass
 
-        embeddings = self.compute_embeddings(documents)
+        embeddings = self.compute_embeddings(documents, is_query=False)
 
         batch_size = 2000
         total_inserted = 0
@@ -127,13 +136,17 @@ class VectorIngestionMixin:
             b_docs = documents[i:i+batch_size]
             b_metas = metadatas[i:i+batch_size]
             b_embs = embeddings[i:i+batch_size]
-            col.upsert(
-                ids=b_ids,
-                documents=b_docs,
-                embeddings=b_embs,
-                metadatas=b_metas,
-            )
-            total_inserted += len(b_ids)
+            try:
+                col.upsert(
+                    ids=b_ids,
+                    documents=b_docs,
+                    embeddings=b_embs,
+                    metadatas=b_metas,
+                )
+                total_inserted += len(b_ids)
+            except Exception as e:
+                logger.error("ChromaDB evaluation upsert failed for batch: %s", e, exc_info=True)
+                raise RuntimeError(f"ChromaDB evaluation upsert failed: {e}") from e
 
         return total_inserted
 
@@ -146,6 +159,7 @@ class VectorIngestionMixin:
         """
         Add context-enriched document chunks into ChromaDB collection with full provenance metadata.
         Strictly rejects evaluation / benchmark files to prevent test contamination.
+        Reuses precomputed late-chunked embeddings when present on chunks without recomputing.
         """
         if not chunks:
             return 0
@@ -154,9 +168,17 @@ class VectorIngestionMixin:
             print(f"⛔ [ChromaDB Isolation] Ingestion rejected for excluded evaluation doc_id: '{doc_id}'")
             return 0
 
+        # Invalidate in-memory parent cache for doc_id before ingesting new/updated chunks
+        try:
+            from src.infrastructure.vector.mixins.search_mixin import invalidate_parent_cache
+            invalidate_parent_cache(doc_id)
+        except Exception:
+            pass
+
         ids = []
         documents = []
         metadatas = []
+        provided_embeddings: List[Optional[List[float]]] = []
         index_props = index_propositions or os.getenv("RAISE_INDEX_PROPOSITIONS", "0").lower() in ("1", "true")
 
         for idx, chunk in enumerate(chunks):
@@ -166,9 +188,11 @@ class VectorIngestionMixin:
             cid = str(chunk.get("chunk_id") or f"{doc_id}_chk_{idx}")
             plain_text = chunk.get("plain_text") or chunk.get("text") or ""
             heading_val = (chunk.get("heading") or "").strip()
-            enriched_text = chunk.get("enriched_text") or plain_text
-            if heading_val and not enriched_text.startswith("[Document:"):
-                enriched_text = f"[Document: {pdf_fname} | Section: {heading_val}]\n{plain_text}"
+            enriched_text = chunk.get("contextualized_content") or chunk.get("enriched_text") or plain_text
+            doc_title_clean = pdf_fname.replace("-", " ").replace("_", " ").replace(".pdf", "").strip()
+
+            if heading_val and not enriched_text.startswith("title:"):
+                enriched_text = f"title: {doc_title_clean} - {heading_val} | text: {plain_text}"
             
             if not plain_text.strip():
                 continue
@@ -190,6 +214,13 @@ class VectorIngestionMixin:
                 "recommended_task": str(chunk.get("recommended_task", "general")),
             })
 
+            # Check for valid precomputed late-chunk embedding
+            pre_emb = chunk.get("embedding")
+            if pre_emb and self.validate_embedding_vector(pre_emb, self.dimension):
+                provided_embeddings.append(list(pre_emb))
+            else:
+                provided_embeddings.append(None)
+
             # Optional fine-grained proposition/atomic fact indexing with parent backlinks (applied when enabled for compact reports <= 400 chunks)
             props = chunk.get("propositions") or chunk.get("atomic_facts") or []
             if index_props and isinstance(props, list) and len(chunks) <= 400:
@@ -199,7 +230,7 @@ class VectorIngestionMixin:
                     if p_str and p_str != plain_text.strip():
                         p_id = f"{cid}_prop_{p_idx}"
                         ids.append(p_id)
-                        documents.append(p_str)
+                        documents.append(f"title: {doc_title_clean} - {heading_val} | text: {p_str}")
                         metadatas.append({
                             "chunk_id": p_id,
                             "doc_id": doc_id,
@@ -214,6 +245,7 @@ class VectorIngestionMixin:
                             "token_estimate": len(p_str.split()),
                             "recommended_task": "fact_lookup",
                         })
+                        provided_embeddings.append(None)
 
         if not ids:
             return 0
@@ -235,26 +267,55 @@ class VectorIngestionMixin:
                 ids = [ids[i] for i in missing_indices]
                 documents = [documents[i] for i in missing_indices]
                 metadatas = [metadatas[i] for i in missing_indices]
+                provided_embeddings = [provided_embeddings[i] for i in missing_indices]
             except Exception as ex:
-                print(f"ChromaDB ID lookup notice: {ex}")
+                logger.debug("ChromaDB ID lookup notice: %s", ex)
+
+        # Batch-compute embeddings only for items lacking valid precomputed vectors
+        to_compute_indices = [i for i, emb in enumerate(provided_embeddings) if emb is None]
+        if to_compute_indices:
+            to_compute_docs = [documents[i] for i in to_compute_indices]
+            computed_vectors = self.compute_embeddings(to_compute_docs, is_query=False)
+            for idx_comp, orig_idx in enumerate(to_compute_indices):
+                provided_embeddings[orig_idx] = computed_vectors[idx_comp]
+
+        embeddings = provided_embeddings
 
         if col is not None:
-            try:
-                batch_size = 512
-                total_inserted = 0
-                for b_start in range(0, len(ids), batch_size):
-                    b_end = b_start + batch_size
-                    b_docs = documents[b_start:b_end]
-                    b_embs = self.compute_embeddings(b_docs, is_query=False)
+            batch_size = 512
+            total_inserted = 0
+            for b_start in range(0, len(ids), batch_size):
+                b_end = b_start + batch_size
+                b_ids = ids[b_start:b_end]
+                b_docs = documents[b_start:b_end]
+                b_metas = metadatas[b_start:b_end]
+                b_embs = embeddings[b_start:b_end]
+                try:
                     col.upsert(
-                        ids=ids[b_start:b_end],
+                        ids=b_ids,
                         documents=b_docs,
                         embeddings=b_embs,
-                        metadatas=metadatas[b_start:b_end],
+                        metadatas=b_metas,
                     )
-                    total_inserted += len(b_docs)
-                return total_inserted
-            except Exception as e:
-                print(f"ChromaDB upsert notice: {e}")
+                    total_inserted += len(b_ids)
+                except Exception as e:
+                    logger.error("ChromaDB upsert failed for batch %d-%d: %s", b_start, b_end, e, exc_info=True)
+                    raise RuntimeError(f"ChromaDB chunk upsert failed: {e}") from e
+
+            # Refresh parent cache after successful upsert
+            try:
+                from src.infrastructure.vector.mixins.search_mixin import invalidate_parent_cache
+                invalidate_parent_cache(doc_id)
+            except Exception:
+                pass
+
+            return total_inserted
+
+        # Refresh parent cache after successful ingestion
+        try:
+            from src.infrastructure.vector.mixins.search_mixin import invalidate_parent_cache
+            invalidate_parent_cache(doc_id)
+        except Exception:
+            pass
 
         return len(ids)

@@ -4,6 +4,13 @@ Ensures singleton state isolation and prevents network socket deadlocks during t
 """
 
 import os
+import sys
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
 import pytest
 import socket
 import src.infrastructure.providers.router as router_mod

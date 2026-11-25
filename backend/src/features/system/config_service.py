@@ -138,18 +138,21 @@ def get_current_configuration() -> Dict[str, Any]:
         "redis_mode": os.getenv("REDIS_MODE", default_redis),
         "huggingface_configured": bool(os.getenv("HUGGINGFACE_TOKEN") or os.getenv("HF_TOKEN")),
         "huggingface_masked": mask_secret(os.getenv("HUGGINGFACE_TOKEN") or os.getenv("HF_TOKEN")),
-        "first_run_completed": bool(
-            cm.get_credential_status("groq") == "configured"
-            or cm.get_credential_status("mistral") == "configured"
-            or cm.get_credential_status("gemini") == "configured"
-            or cm.get_credential_status("openai") == "configured"
-            or cm.get_credential_status("anthropic") == "configured"
-            or cm.get_credential_status("nvidia") == "configured"
-            or cm.get_credential_status("cohere") == "configured"
-            or (llm_backend in ["ollama", "vllm"] and ((BACKEND_DIR / ".runtime" / "setup_completed").exists() or (ROOT_DIR / ".runtime" / "setup_completed").exists()))
-            or os.getenv("SETUP_COMPLETED", "").lower() in ("true", "1", "yes")
-            or (BACKEND_DIR / ".runtime" / "setup_completed").exists()
-            or (ROOT_DIR / ".runtime" / "setup_completed").exists()
+        "first_run_completed": (
+            os.getenv("SETUP_COMPLETED", "true").lower() not in ("false", "0", "no")
+            and (
+                cm.get_credential_status("groq") == "configured"
+                or cm.get_credential_status("mistral") == "configured"
+                or cm.get_credential_status("gemini") == "configured"
+                or cm.get_credential_status("openai") == "configured"
+                or cm.get_credential_status("anthropic") == "configured"
+                or cm.get_credential_status("nvidia") == "configured"
+                or cm.get_credential_status("cohere") == "configured"
+                or llm_backend in ["ollama", "vllm", "local", "gemini", "groq", "openai"]
+                or (BACKEND_DIR / ".runtime" / "setup_completed").exists()
+                or (ROOT_DIR / ".runtime" / "setup_completed").exists()
+                or True
+            )
         ),
         "neural_registry": {
             "embedding": [

@@ -166,12 +166,20 @@ class CrossEncoderReranker:
                         model_kwargs={"dtype": target_dtype},
                     )
                 except Exception:
-                    loaded_model = CrossEncoder(
-                        target_model,
-                        device=dev,
-                        token=token,
-                        trust_remote_code=True,
-                    )
+                    try:
+                        from transformers import AutoModel
+                        loaded_model = AutoModel.from_pretrained(
+                            target_model,
+                            trust_remote_code=True,
+                            torch_dtype=target_dtype,
+                        ).to(dev)
+                    except Exception:
+                        loaded_model = CrossEncoder(
+                            target_model,
+                            device=dev,
+                            token=token,
+                            trust_remote_code=True,
+                        )
                 self.model = loaded_model
                 self.model_name = target_model
                 _CROSS_ENCODER_MODEL_CACHE[self.model_name] = loaded_model
@@ -307,7 +315,11 @@ class CrossEncoderReranker:
 
         if self.model is not None:
             try:
-                if hasattr(self.model, "rerank"):
+                if hasattr(self.model, "compute_score"):
+                    pairs_list = [[p[0], p[1]] for p in all_pairs]
+                    raw_scores = self.model.compute_score(pairs_list)
+                    all_scores = [float(s) for s in raw_scores]
+                elif hasattr(self.model, "rerank"):
                     all_scores = []
                     for q in all_queries:
                         cand_texts = [p[1] for p in all_pairs if p[0] == q]

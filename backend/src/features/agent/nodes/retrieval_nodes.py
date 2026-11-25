@@ -228,16 +228,81 @@ class RetrievalNodesMixin:
                     if nid not in nodes_map:
                         nodes_map[nid] = {"id": nid, "name": r.get("name"), "label": r.get("type", "Entity")}
                     if r.get("rel_type") and r.get("target_name"):
-                        edges_list.append({"source": r.get("name"), "type": r.get("rel_type"), "target": r.get("target_name")})
+                        edges_list.append({"source": r.get("name"), "type": r.get("rel_type"), "relation": r.get("rel_type"), "target": r.get("target_name")})
                     if r.get("rel2_type") and r.get("k_target_name") and r.get("target_name"):
-                        edges_list.append({"source": r.get("target_name"), "type": r.get("rel2_type"), "target": r.get("k_target_name")})
+                        edges_list.append({"source": r.get("target_name"), "type": r.get("rel2_type"), "relation": r.get("rel2_type"), "target": r.get("k_target_name")})
                 subgraph = {"nodes": list(nodes_map.values()), "edges": edges_list}
-            else:
-                # Kùzu embedded graph traversal fallback when Neo4j is offline
+
+            # In-memory GraphRAG engine fallback (NetworkX with 2,750+ academic triples)
+            mode = (state.get("mode") or "fast").lower()
+            if not subgraph.get("nodes"):
+                try:
+                    if hasattr(self.rag_engine, "graph_engine") and self.rag_engine.graph_engine and hasattr(self.rag_engine.graph_engine, "graph"):
+                        g = self.rag_engine.graph_engine.graph
+                        if g.number_of_nodes() > 0:
+                            query_lower = (state.get("standalone_query") or state.get("query", "")).lower()
+                            seed_candidates = []
+                            # 1. Match from query text and tokens against graph node labels and IDs
+                            for nid, ndata in g.nodes(data=True):
+                                lbl = str(ndata.get("label", nid)).lower()
+                                nid_str = str(nid).lower()
+                                if (len(lbl) >= 3 and lbl in query_lower) or (len(nid_str) >= 3 and nid_str in query_lower):
+                                    seed_candidates.append(nid)
+                                else:
+                                    for tok in tokens:
+                                        if len(tok) >= 3 and (tok in lbl or tok in nid_str):
+                                            seed_candidates.append(nid)
+                                            break
+                                if len(seed_candidates) >= 20:
+                                    break
+
+                            # 2. Match from top retrieved chunks
+                            if len(seed_candidates) < 10:
+                                for ch in (dense_chunks[:4] + bm25_chunks[:4]):
+                                    ch_text = str(ch.get("text", "")).lower()
+                                    for nid, ndata in g.nodes(data=True):
+                                        lbl = str(ndata.get("label", nid)).lower()
+                                        if len(lbl) >= 4 and lbl in ch_text and nid not in seed_candidates:
+                                            seed_candidates.append(nid)
+                                            if len(seed_candidates) >= 15:
+                                                break
+
+                            effective_hops = 2 if mode == "expert" else 1
+                            effective_max_nodes = 40 if mode == "expert" else 20
+                            extracted = self.rag_engine.graph_engine.extract_subgraph(
+                                seed_node_ids=seed_candidates,
+                                hops=effective_hops,
+                                max_nodes=effective_max_nodes,
+                            )
+                            if extracted and (extracted.get("nodes") or extracted.get("edges")):
+                                sub_nodes = []
+                                for n in extracted.get("nodes", []):
+                                    sub_nodes.append({
+                                        "id": str(n.get("id")),
+                                        "name": str(n.get("label") or n.get("id")),
+                                        "label": str(n.get("type", "Entity")),
+                                    })
+                                sub_edges = []
+                                for e in extracted.get("edges", []):
+                                    rel = e.get("type") or e.get("relation") or "RELATES_TO"
+                                    sub_edges.append({
+                                        "source": str(e.get("source")),
+                                        "type": rel,
+                                        "relation": rel,
+                                        "target": str(e.get("target")),
+                                    })
+                                subgraph = {"nodes": sub_nodes, "edges": sub_edges}
+                except Exception as _nx_err:
+                    logger.debug("In-memory GraphRAG engine fallback skipped: %s", _nx_err)
+
+            # Secondary fallback to Kùzu embedded graph engine if still empty
+            if not subgraph.get("nodes"):
                 try:
                     from src.graph.kuzu_graph import get_kuzu_engine
                     kuzu_eng = get_kuzu_engine()
                     if kuzu_eng and kuzu_eng._initialized:
+                        k_nodes_map = {}
+                        k_edges_list = []
                         for tok in tokens:
                             k_edges = kuzu_eng.find_neighborhood(tok, max_hops=2)
                             for ke in k_edges:
@@ -246,13 +311,15 @@ class RetrievalNodesMixin:
                                     tgt = ke.get("target")
                                     rel = ke.get("relation", "RELATES_TO")
                                     if src and tgt:
-                                        nodes_map[src] = {"id": src, "name": src, "label": "Entity"}
-                                        nodes_map[tgt] = {"id": tgt, "name": tgt, "label": "Entity"}
-                                        edges_list.append({"source": src, "type": rel, "target": tgt})
-                        subgraph = {"nodes": list(nodes_map.values()), "edges": edges_list}
+                                        k_nodes_map[src] = {"id": src, "name": src, "label": "Entity"}
+                                        k_nodes_map[tgt] = {"id": tgt, "name": tgt, "label": "Entity"}
+                                        k_edges_list.append({"source": src, "type": rel, "relation": rel, "target": tgt})
+                        if k_nodes_map:
+                            subgraph = {"nodes": list(k_nodes_map.values()), "edges": k_edges_list}
                 except Exception as _k_err:
                     logger.debug("Kuzu embedded graph fallback skipped: %s", _k_err)
-        except Exception:
+        except Exception as _sub_err:
+            logger.debug("Subgraph extraction error: %s", _sub_err)
             subgraph = {"nodes": [], "edges": []}
 
         # Enforce strict institutional boundary filtering on graph evidence
@@ -266,7 +333,7 @@ class RetrievalNodesMixin:
         graph_chunks = []
         for g_idx, edge in enumerate(subgraph.get("edges", [])):
             src = edge.get("source")
-            rel = edge.get("type")
+            rel = edge.get("type") or edge.get("relation") or "RELATES_TO"
             tgt = edge.get("target")
             if src and rel and tgt:
                 g_text = f"Institutional Knowledge Graph Fact: {src} --[{rel}]--> {tgt}."
@@ -387,15 +454,19 @@ class RetrievalNodesMixin:
                 f"Verification Issue / Missing Details: {rejection_reason or 'Lack of specific grounded facts or numerical completeness.'}\n"
                 f"Targeted Search Query:"
             )
+            prov = getattr(llm_router, "active_provider", None)
+            is_reasoning = getattr(prov, "is_reasoning_model", False)
+            max_tokens = 512 if is_reasoning else 80
             llm_rewrite = llm_router.complete(
                 prompt=prompt,
                 task=InferenceTask.QUERY_REWRITE,
                 system_prompt=system_prompt,
-                max_tokens=64,
+                max_tokens=max_tokens,
                 temperature=0.2,
             )
             if llm_rewrite:
-                cand = llm_rewrite.strip().strip('"\'')
+                cand = re.sub(r'<think>[\s\S]*?(?:</think>|$)', '', llm_rewrite, flags=re.IGNORECASE).strip()
+                cand = cand.strip('"\'')
                 if (
                     not any(cand.startswith(pfx) for pfx in ("Inference execution error", "Error executing", "Cloud LLM", "Ollama error"))
                     and "\n" not in cand

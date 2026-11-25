@@ -18,6 +18,7 @@ enforces verified routing policies:
 from __future__ import annotations
 
 import logging
+import os
 import re
 from dataclasses import dataclass, field
 from enum import Enum
@@ -83,10 +84,14 @@ class CorrectiveRAGEvaluator:
 
     def __init__(
         self,
-        high_threshold: float = 0.70,
-        low_threshold: float = 0.40,
-        min_chunk_relevance: float = 0.25,
+        high_threshold: float = 0.65,
+        low_threshold: float = 0.35,
+        min_chunk_relevance: float = 0.20,
     ):
+        mrl_dim_env = os.getenv("RAISE_EMBEDDING_TRUNCATE_DIM")
+        if mrl_dim_env in ("128", "256") and high_threshold == 0.65:
+            high_threshold = 0.70
+            low_threshold = 0.40
         self.high_threshold = high_threshold
         self.low_threshold = low_threshold
         self.min_chunk_relevance = min_chunk_relevance
@@ -253,7 +258,7 @@ class CorrectiveRAGEvaluator:
         elif confidence >= self.low_threshold:
             # AMBIGUOUS
             if cmd in ["/audit", "audit"]:
-                if missing_entities or confidence < 0.55:
+                if missing_entities or confidence < 0.50:
                     return CRAGEvaluationResult(
                         decision=CRAGDecision.AMBIGUOUS,
                         action=CRAGAction.ABSTAIN_INSUFFICIENT,

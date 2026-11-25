@@ -18,6 +18,10 @@ backend/.chromadb*
 .pytest_cache/
 backend/.pytest_cache/
 backend/data/**/*.tmp
+backend/data/documents/*
+data/documents/*
+!backend/data/documents/.gitkeep
+!data/documents/.gitkeep
 logs/
 backend/logs/
 models/

@@ -494,3 +494,57 @@ async def stream_model_pull(
         yield "data: [DONE]\n\n"
     except Exception as exc:
         yield f"data: {json.dumps({'percent': 0, 'status': f'Download failed: {str(exc)}', 'error': True})}\n\n"
+
+
+async def stream_preflight_download(
+    req: Optional[PreflightDownloadRequest] = None,
+) -> AsyncGenerator[str, None]:
+    """
+    Streams SSE progress frames for preflight neural assets download.
+    Consistently conforms to frontend platformAdapter.downloadNeuralAssets:
+    yields lines formatted as: data: {"percent": int, "status": str, "completed": bool}\n\n
+    """
+    global _IS_DOWNLOADING_ASSETS, _ASSET_DOWNLOAD_PROGRESS, _ASSET_DOWNLOAD_SPEED
+    missing: List[str] = []
+    emb_model = models.EMBEDDING_MODEL_NAME
+    rerank_model = models.RERANKER_MODEL_NAME
+    nli_model = models.NLI_MODEL_NAME
+    gliner_model = models.GLINER_MODEL_NAME
+    models_to_check = [
+        (emb_model, check_hf_model_cached(emb_model)),
+        (rerank_model, check_hf_model_cached(rerank_model)),
+        (nli_model, check_hf_model_cached(nli_model)),
+        (gliner_model, check_hf_model_cached(gliner_model)),
+    ]
+    for repo, cached in models_to_check:
+        if not cached:
+            missing.append(repo)
+
+    if not missing:
+        yield f"data: {json.dumps({'percent': 100, 'status': 'All neural assets verified and cached', 'completed': True})}\n\n"
+        yield "data: [DONE]\n\n"
+        return
+
+    yield f"data: {json.dumps({'percent': 5, 'status': f'Initiating download for {len(missing)} missing neural assets...', 'completed': False})}\n\n"
+
+    hf_token = os.getenv("HF_TOKEN") or os.getenv("HUGGING_FACE_HUB_TOKEN") or os.getenv("HUGGINGFACE_TOKEN") or None
+    total_models = len(missing)
+    loop = asyncio.get_running_loop()
+
+    for idx, repo_id in enumerate(missing):
+        pct_start = int((idx / total_models) * 90) + 5
+        pct_end = int(((idx + 1) / total_models) * 90) + 5
+        yield f"data: {json.dumps({'percent': pct_start, 'status': f'Downloading weights for {repo_id}...', 'completed': False})}\n\n"
+        try:
+            from huggingface_hub import snapshot_download
+            await loop.run_in_executor(
+                None,
+                lambda r=repo_id: snapshot_download(repo_id=r, token=hf_token, local_files_only=False),
+            )
+            yield f"data: {json.dumps({'percent': pct_end, 'status': f'Successfully cached {repo_id}', 'completed': False})}\n\n"
+        except Exception as exc:
+            logger.warning(f"Failed to download neural asset {repo_id}: {exc}")
+            yield f"data: {json.dumps({'percent': pct_end, 'status': f'Notice: could not download {repo_id} ({exc})', 'completed': False})}\n\n"
+
+    yield f"data: {json.dumps({'percent': 100, 'status': 'All neural assets verified and cached', 'completed': True})}\n\n"
+    yield "data: [DONE]\n\n"

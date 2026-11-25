@@ -14,6 +14,7 @@ Implements the 4-node preprocessing sequence:
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
@@ -106,15 +107,19 @@ class QueryIntakeEngine:
                 "4. Do NOT answer the question, do NOT explain, and do NOT add punctuation or conversational text.\n"
                 "5. Return strictly the single corrected query string."
             )
+            prov = getattr(llm_router, "active_provider", None)
+            is_reasoning = getattr(prov, "is_reasoning_model", False)
+            max_tokens = 512 if is_reasoning else 80
             corrected = llm_router.complete(
                 prompt=f"User Query: {clean_q}",
                 task=InferenceTask.QUERY_REWRITE,
                 system_prompt=system_prompt,
-                max_tokens=60,
+                max_tokens=max_tokens,
                 temperature=0.0,
             )
             if corrected:
-                cleaned = corrected.strip().strip('"\'')
+                cand = re.sub(r'<think>[\s\S]*?(?:</think>|$)', '', corrected, flags=re.IGNORECASE).strip()
+                cleaned = cand.strip('"\'')
                 if (
                     not any(cleaned.startswith(err) for err in ("Inference execution error", "Error executing", "Cloud LLM", "Ollama error"))
                     and "\n" not in cleaned

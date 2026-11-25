@@ -28,6 +28,7 @@ class GraphRAGState(TypedDict, total=False):
     """LangGraph State Container for GraphRAG Query Lifecycle."""
     query: str
     original_query: str
+    mode: Optional[str]
     hops: int
     top_k: int
     document_filter: Optional[str]

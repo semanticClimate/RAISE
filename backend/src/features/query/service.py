@@ -61,6 +61,7 @@ class QueryService:
             active_docs=active_docs,
             thread_id=thread_id,
             chat_history=chat_history,
+            mode=mode,
         )
 
         if "grounded_answer" in result and result["grounded_answer"]:
@@ -279,6 +280,7 @@ class QueryService:
             document_filter=doc_filter,
             active_docs=active_filenames,
             thread_id=session_id,
+            mode=mode,
         )
 
         if "grounded_answer" in result and result["grounded_answer"]:
@@ -531,10 +533,13 @@ class QueryService:
                     f"- Questions must be natural, diverse, and under 90 characters.\n"
                     f"- Return valid JSON array of objects only: [{{\"query\": \"...\", \"category\": \"...\"}}]\n"
                 )
+                prov = getattr(llm_router, "active_provider", None)
+                is_reasoning = getattr(prov, "is_reasoning_model", False)
+                max_tokens = 768 if is_reasoning else 300
                 llm_resp = llm_router.complete(
                     prompt=prompt,
                     task=InferenceTask.QUERY_DECOMPOSITION,
-                    max_tokens=300,
+                    max_tokens=max_tokens,
                     temperature=0.2,
                 )
                 if llm_resp and "[" in llm_resp and "]" in llm_resp:

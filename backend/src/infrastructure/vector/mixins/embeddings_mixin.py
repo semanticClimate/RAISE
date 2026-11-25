@@ -68,19 +68,15 @@ How to Extend or Tune:
 
 from __future__ import annotations
 
-
-
 import os
-
+import logging
 import math
-
 import warnings
-
 from pathlib import Path
-
 from typing import List, Optional, Dict, Tuple, Any
-
 import threading
+
+logger = logging.getLogger("raise.vector.embeddings")
 
 from src.core.config import (
     models,
@@ -101,51 +97,43 @@ class VectorEmbeddingsMixin:
 
 
     @property
-
     def dimension(self) -> int:
-
-        """Returns embedding vector dimension, detected dynamically from model or config."""
+        """Returns embedding vector dimension, detected dynamically from model, MRL config, or defaults."""
+        mrl_dim_env = os.getenv("RAISE_EMBEDDING_TRUNCATE_DIM")
+        if mrl_dim_env:
+            try:
+                val = int(mrl_dim_env)
+                if val in (128, 256, 512, 768):
+                    return val
+            except ValueError:
+                pass
 
         if getattr(self, "embed_model", None) is not None:
-
             try:
-
-                dim = getattr(self.embed_model, "get_embedding_dimension", getattr(self.embed_model, "get_sentence_embedding_dimension", None))()
-
-                if dim and int(dim) > 0:
-
-                    return int(dim)
-
+                fn = getattr(self.embed_model, "get_embedding_dimension", getattr(self.embed_model, "get_sentence_embedding_dimension", None))
+                if callable(fn):
+                    dim = fn()
+                    if dim and int(dim) > 0:
+                        return int(dim)
+                elif hasattr(self.embed_model, "dimension"):
+                    return int(self.embed_model.dimension)
             except Exception:
-
                 pass
 
         env_dim = os.getenv("EMBEDDING_DIMENSION")
-
         if env_dim:
-
             try:
-
                 return int(env_dim)
-
             except ValueError:
-
                 pass
 
         model_name = getattr(self, "model_key", "").lower()
-
         if "minilm" in model_name:
-
             return 384
-
         if models.EMBEDDING_MODEL_KEYWORD in model_name or models.GEMMA_KEYWORD in model_name or "bge-base" in model_name or "mpnet" in model_name:
-
             return 768
-
         if "qwen" in model_name and "4b" in model_name:
-
             return 4096
-
         return 1024
 
 
@@ -188,7 +176,7 @@ class VectorEmbeddingsMixin:
                         import sys
                         import subprocess
                         subprocess.run(
-                            [sys.executable, "-m", "pip", "install", "sentence-transformers", "transformers>=5.22.0"],
+                            [sys.executable, "-m", "pip", "install", "sentence-transformers>=6.1.0", "transformers>=5.22.0"],
                             check=True,
                             timeout=180,
                             capture_output=True,
@@ -209,32 +197,71 @@ class VectorEmbeddingsMixin:
                     dev = "cuda" if torch.cuda.is_available() else "cpu"
 
                 resolved_id = resolve_local_model_path(raw_id)
-                cache_key = (str(resolved_id), str(dev))
+                is_embeddinggemma = (
+                    models.EMBEDDING_MODEL_KEYWORD in str(raw_id).lower()
+                    or models.GEMMA_KEYWORD in str(raw_id).lower()
+                )
+                enable_vision = os.getenv("RAISE_EMBEDDING_MULTIMODAL_VISION", "false").lower() in ("1", "true", "yes")
+                embed_cfg = (
+                    {"audio_config": None} if enable_vision else {"audio_config": None, "vision_config": None}
+                ) if is_embeddinggemma else None
+                mrl_dim_env = os.getenv("RAISE_EMBEDDING_TRUNCATE_DIM")
+                truncate_dim = int(mrl_dim_env) if (mrl_dim_env and int(mrl_dim_env) in (128, 256, 512, 768)) else None
+
+                cache_key = (str(resolved_id), str(dev), bool(enable_vision), truncate_dim)
 
                 if cache_key in _EMBEDDING_MODEL_CACHE:
                     self.embed_model = _EMBEDDING_MODEL_CACHE[cache_key]
                     return self.embed_model
 
                 token = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_TOKEN") or os.getenv("HUGGING_FACE_HUB_TOKEN")
-                embed_cfg = {"audio_config": None, "vision_config": None} if models.EMBEDDING_MODEL_KEYWORD in str(raw_id).lower() else None
-                dtype_val = (
-                    torch.bfloat16
-                    if (torch.cuda.is_available() and torch.cuda.is_bf16_supported())
-                    else (torch.float16 if torch.cuda.is_available() else torch.float32)
-                )
+
+                # google/embeddinggemma-2 exceeds dynamic range of float16 -> bfloat16 or float32 only!
+                if is_embeddinggemma:
+                    if torch.cuda.is_available() and torch.cuda.is_bf16_supported() and "cuda" in dev:
+                        dtype_val = torch.bfloat16
+                    else:
+                        dtype_val = torch.float32
+                else:
+                    dtype_val = (
+                        torch.bfloat16
+                        if (torch.cuda.is_available() and torch.cuda.is_bf16_supported() and "cuda" in dev)
+                        else (torch.float16 if (torch.cuda.is_available() and "cuda" in dev) else torch.float32)
+                    )
 
                 for local_only in (True, False):
                     try:
-                        self.embed_model = SentenceTransformer(
-                            resolved_id,
-                            cache_folder=cache_folder,
-                            local_files_only=local_only,
-                            device=dev,
-                            token=token,
-                            trust_remote_code=True,
-                            config_kwargs=embed_cfg,
-                            model_kwargs={"dtype": dtype_val},
-                        )
+                        try:
+                            self.embed_model = SentenceTransformer(
+                                resolved_id,
+                                cache_folder=cache_folder,
+                                local_files_only=local_only,
+                                device=dev,
+                                token=token,
+                                trust_remote_code=True,
+                                config_kwargs=embed_cfg,
+                                truncate_dim=truncate_dim,
+                                model_kwargs={"dtype": dtype_val},
+                            )
+                        except TypeError:
+                            self.embed_model = SentenceTransformer(
+                                resolved_id,
+                                cache_folder=cache_folder,
+                                local_files_only=local_only,
+                                device=dev,
+                                token=token,
+                                trust_remote_code=True,
+                                config_kwargs=embed_cfg,
+                                truncate_dim=truncate_dim,
+                                model_kwargs={"torch_dtype": dtype_val},
+                            )
+                        if is_embeddinggemma:
+                            try:
+                                first_p = next(self.embed_model.parameters(), None)
+                                if first_p is not None and first_p.dtype == torch.float16:
+                                    self.embed_model = self.embed_model.to(dtype=dtype_val)
+                            except Exception:
+                                pass
                         break
                     except Exception:
                         if not local_only:
@@ -281,18 +308,31 @@ class VectorEmbeddingsMixin:
                         token_hf = os.getenv("HF_TOKEN") or os.getenv("HUGGING_FACE_HUB_TOKEN")
 
                         tok = AutoTokenizer.from_pretrained(res_model_id, token=token_hf)
-                        mod = AutoModel.from_pretrained(res_model_id, token=token_hf).to(dev).eval()
+                        try:
+                            mod = AutoModel.from_pretrained(res_model_id, token=token_hf, dtype=dtype_val).to(dev).eval()
+                        except TypeError:
+                            mod = AutoModel.from_pretrained(res_model_id, token=token_hf, torch_dtype=dtype_val).to(dev).eval()
 
                         class PureTransformersEmbeddingWrapper:
-                            def __init__(self, tokenizer, model, device):
+                            def __init__(self, tokenizer, model, device, truncate_dim=None):
                                 self.tokenizer = tokenizer
                                 self.model = model
                                 self.device = device
+                                self.truncate_dim = truncate_dim
+
+                            def get_sentence_embedding_dimension(self) -> int:
+                                if self.truncate_dim is not None:
+                                    return self.truncate_dim
+                                return getattr(self.model.config, "hidden_size", 768)
+
+                            @property
+                            def dimension(self) -> int:
+                                return self.get_sentence_embedding_dimension()
 
                             def encode(self, texts, **kwargs):
                                 if isinstance(texts, str):
                                     texts = [texts]
-                                inputs = self.tokenizer(texts, padding=True, truncation=True, max_length=512, return_tensors="pt").to(self.device)
+                                inputs = self.tokenizer(texts, padding=True, truncation=True, max_length=4096, return_tensors="pt").to(self.device)
                                 with torch.inference_mode():
                                     outputs = self.model(**inputs)
                                     attention_mask = inputs["attention_mask"].unsqueeze(-1)
@@ -300,10 +340,12 @@ class VectorEmbeddingsMixin:
                                     sum_embeddings = torch.sum(token_embeddings * attention_mask, dim=1)
                                     sum_mask = torch.clamp(attention_mask.sum(dim=1), min=1e-9)
                                     pooled = sum_embeddings / sum_mask
+                                    if self.truncate_dim is not None and pooled.shape[-1] >= self.truncate_dim:
+                                        pooled = pooled[:, :self.truncate_dim]
                                     normalized = torch.nn.functional.normalize(pooled, p=2, dim=1)
                                 return normalized.cpu().numpy()
 
-                        self.embed_model = PureTransformersEmbeddingWrapper(tok, mod, dev)
+                        self.embed_model = PureTransformersEmbeddingWrapper(tok, mod, dev, truncate_dim=truncate_dim)
                         fallback_loaded = True
                         print(f"Embedding fallback: initialized pure transformers mean-pooling model on {dev}.")
                     except Exception as tf_err:
@@ -358,101 +400,169 @@ class VectorEmbeddingsMixin:
 
 
 
-    def compute_embeddings(self, texts: List[str], is_query: bool = False) -> List[List[float]]:
-
+    def compute_embeddings(
+        self,
+        texts: List[str],
+        is_query: bool = False,
+        task_type: str = "search",  # 'search' | 'qa' | 'fact_check' | 'similarity' | 'clustering'
+    ) -> List[List[float]]:
         """
-
         Computes normalized dense vector embeddings under torch.inference_mode().
-
         Uses native task prompt templates for EmbeddingGemma-2 if available.
-
         Never falls back to random noise: raises on failure to protect database integrity.
-
         """
-
         if not texts:
-
             return []
 
         dim = self.dimension
-
         model = self._get_embedding_model()
 
         if model is None:
-
             raise RuntimeError(
                 f"Embedding model '{getattr(self, 'model_key', 'embedding')}' is not available. "
-                f"Please ensure 'sentence-transformers' and 'transformers>=5.22.0' are installed in the active environment "
-                f"(run: pip install sentence-transformers 'transformers>=5.22.0')."
+                f"Please ensure 'sentence-transformers>=6.1.0' and 'transformers>=5.22.0' are installed in the active environment "
+                f"(run: pip install 'sentence-transformers>=6.1.0' 'transformers>=5.22.0')."
             )
-
-
 
         import torch
 
         encode_kwargs: Dict[str, Any] = {
-
             "convert_to_numpy": True,
-
             "normalize_embeddings": True,
-
             "batch_size": 64,
-
             "show_progress_bar": False,
-
         }
 
         # Use native SentenceTransformers prompt templates for EmbeddingGemma-2 if registered
-
         prompts = getattr(model, "prompts", {}) or {}
+        model_name = getattr(self, "model_key", str(models.EMBEDDING_MODEL_NAME)).lower()
+        is_gemma = models.EMBEDDING_MODEL_KEYWORD in model_name or models.GEMMA_KEYWORD in model_name
 
-        if is_query and "Retrieval-query" in prompts:
-
-            encode_kwargs["prompt_name"] = "Retrieval-query"
-
-        elif (not is_query) and "Retrieval-document" in prompts:
-
-            encode_kwargs["prompt_name"] = "Retrieval-document"
-
-
+        if is_gemma:
+            if is_query:
+                # Guard against double-prefixing: if any query already starts with "task:", do NOT pass prompt_name
+                any_preformatted = any(isinstance(t, str) and t.strip().startswith("task:") for t in texts)
+                if any_preformatted:
+                    texts = [
+                        t if (isinstance(t, str) and t.strip().startswith("task:"))
+                        else self.format_query_for_embedding(t, task_type=task_type)
+                        for t in texts
+                    ]
+                else:
+                    task_prompt_candidates = {
+                        "search": ("SearchQuery", "Retrieval-query", "query"),
+                        "qa": ("QuestionAnswering", "SearchQuery", "Retrieval-query"),
+                        "fact_check": ("FactChecking", "SearchQuery", "Retrieval-query"),
+                        "similarity": ("SentenceSimilarity", "STS"),
+                        "clustering": ("Clustering",),
+                    }.get(task_type, ("SearchQuery", "Retrieval-query"))
+                    chosen = next((p for p in task_prompt_candidates if p in prompts), None)
+                    if chosen:
+                        encode_kwargs["prompt_name"] = chosen
+                    else:
+                        texts = [self.format_query_for_embedding(t, task_type=task_type) for t in texts]
+            else:
+                # Normalize EVERY document per-item so mixed batches never lose prefixes
+                texts = [
+                    t if (isinstance(t, str) and t.startswith("title:") and "| text:" in t)
+                    else f"title: none | text: {t}"
+                    for t in texts
+                ]
+        else:
+            if is_query and "Retrieval-query" in prompts:
+                encode_kwargs["prompt_name"] = "Retrieval-query"
+            elif (not is_query) and "Retrieval-document" in prompts:
+                encode_kwargs["prompt_name"] = "Retrieval-document"
 
         with torch.inference_mode():
-
             embeddings = model.encode(texts, **encode_kwargs)
 
         vec_list = embeddings.tolist()
 
         if vec_list and all(self.validate_embedding_vector(v, dim) for v in vec_list):
-
             return vec_list
 
         raise ValueError("Generated embeddings failed dimension or NaN/zero validation.")
 
-
-
-    def format_query_for_embedding(self, query: str) -> str:
-
+    def format_query_for_embedding(self, query: str, task_type: str = "search") -> str:
         """
-
-        Applies asymmetric task instruction prefixes for modern SOTA retrieval models (BGE, E5, Qwen).
-
+        Applies asymmetric task instruction prefixes for modern SOTA retrieval models (EmbeddingGemma-2, BGE, E5, Qwen).
         Leaves SBERT (all-MiniLM-L6-v2) unmodified.
-
         """
-
         model_name = self.model_key.lower()
-
-        if "bge" in model_name:
-
+        if models.EMBEDDING_MODEL_KEYWORD in model_name or models.GEMMA_KEYWORD in model_name:
+            prefix_map = {
+                "search": "task: search result | query: ",
+                "qa": "task: question answering | query: ",
+                "fact_check": "task: fact checking | query: ",
+                "similarity": "task: sentence similarity | query: ",
+                "clustering": "task: clustering | query: ",
+            }
+            pfx = prefix_map.get(task_type, "task: search result | query: ")
+            return query if query.startswith("task:") else f"{pfx}{query}"
+        elif "bge" in model_name:
             return f"Represent this sentence for searching relevant passages: {query}"
-
         elif "e5" in model_name:
-
             return f"query: {query}"
-
         elif "qwen" in model_name:
-
             return f"Instruct: Retrieve relevant academic passages for research question\nQuery: {query}"
-
         return query
+
+    def encode_multimodal_item(
+        self,
+        text: Optional[str] = None,
+        image_path: Optional[str | Path] = None,
+        max_soft_tokens: int = 280,
+    ) -> List[float]:
+        """
+        Encodes multimodal content (text + chart/figure image or pure image) into 768-dim vector.
+        Passes images without text prefix; interleaves <|image|> when combined with text caption.
+        """
+        model = self._get_embedding_model()
+        if model is None:
+            raise RuntimeError("Embedding model is unavailable for multimodal encoding.")
+
+        import torch
+        encode_input: Dict[str, Any] = {}
+        processing_kwargs: Dict[str, Any] = {}
+        enable_vision = os.getenv("RAISE_EMBEDDING_MULTIMODAL_VISION", "false").lower() in ("1", "true", "yes")
+
+        if image_path:
+            if not enable_vision:
+                raise RuntimeError(
+                    "Multimodal vision encoding is disabled. Set RAISE_EMBEDDING_MULTIMODAL_VISION=true in your environment to enable the vision encoder."
+                )
+            img_p = Path(image_path)
+            if not img_p.exists():
+                raise FileNotFoundError(f"Multimodal image file does not exist: {image_path}")
+            try:
+                from PIL import Image
+                img = Image.open(str(img_p)).convert("RGB")
+            except Exception:
+                img = str(img_p)
+            encode_input["image"] = img
+            processing_kwargs["image"] = {"max_soft_tokens": max_soft_tokens}
+
+        if text:
+            cleaned_text = text.strip()
+            if image_path:
+                if "<|image|>" not in cleaned_text:
+                    cleaned_text = f"{cleaned_text} <|image|>"
+                encode_input["text"] = cleaned_text
+            else:
+                return self.compute_embeddings([cleaned_text], is_query=False)[0]
+        elif not image_path:
+            raise ValueError("Must provide at least text or image_path.")
+
+        with torch.inference_mode():
+            if hasattr(model, "encode"):
+                if processing_kwargs:
+                    vec = model.encode([encode_input], normalize_embeddings=True, processing_kwargs=processing_kwargs)
+                else:
+                    vec = model.encode([encode_input if isinstance(encode_input, dict) else (text or "")], normalize_embeddings=True)
+            else:
+                raise RuntimeError("Underlying model wrapper does not support multimodal encode.")
+
+        vec_list = vec[0].tolist() if hasattr(vec[0], "tolist") else list(vec[0])
+        return vec_list
 

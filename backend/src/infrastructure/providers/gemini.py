@@ -79,7 +79,7 @@ class GeminiProvider(LLMProvider):
                     native_url,
                     payload=payload,
                     headers={"x-goog-api-key": key},
-                    timeout=kwargs.get("timeout", 8.0),
+                    timeout=kwargs.get("timeout", 35.0),
                     max_retries=1,
                 )
                 parts = resp.get("candidates", [{}])[0].get("content", {}).get("parts", [])
@@ -126,7 +126,7 @@ class GeminiProvider(LLMProvider):
             f"{self.base_url}/chat/completions",
             payload=payload,
             headers=headers,
-            timeout=kwargs.get("timeout", 15.0),
+            timeout=kwargs.get("timeout", 35.0),
             max_retries=1,
         )
         return resp["choices"][0]["message"]["content"]
