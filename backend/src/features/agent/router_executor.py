@@ -450,13 +450,21 @@ class PlanExecutorMixin:
                         compl_info = getattr(router, "get_last_completion_info", lambda: {})()
                         actual_provider = compl_info.get("provider") or prov.name
                         actual_model = compl_info.get("model") or getattr(prov, "model_name", "default")
+                        real_p_toks = int(compl_info.get("prompt_tokens", 0) or 0) or est_prompt_tokens
+                        real_c_toks = int(compl_info.get("completion_tokens", 0) or 0) or max(1, len(llm_response.split()) * 4 // 3)
                         plan.synthesis_metadata = {
                             "provider": actual_provider,
                             "model": actual_model,
-                            "prompt_tokens": est_prompt_tokens,
-                            "completion_tokens": len(llm_response.split()) * 4 // 3,
-                            "total_tokens": est_prompt_tokens + len(llm_response.split()) * 4 // 3,
+                            "prompt_tokens": real_p_toks,
+                            "completion_tokens": real_c_toks,
+                            "total_tokens": real_p_toks + real_c_toks,
                         }
+                        # Isolate internal <think> scratchpad BEFORE claim extraction and verification
+                        think_blocks = re.findall(r"<think>([\s\S]*?)(?:</think>|$)", llm_response, flags=re.IGNORECASE)
+                        if think_blocks:
+                            plan.retrieved_evidence["reasoning_trace"] = "\n".join(tb.strip() for tb in think_blocks if tb.strip())
+                        cleaned_out = re.sub(r"<think>[\s\S]*?(?:</think>|$)", "", llm_response, flags=re.IGNORECASE).strip()
+                        llm_response = cleaned_out if cleaned_out else llm_response
                 else:
                     llm_response = None
             except Exception as e:
@@ -470,11 +478,14 @@ class PlanExecutorMixin:
                 raw_answer = llm_response
                 if math_result:
                     claims.append(f"Mathematically Verified ({math_result.operation}): {math_result.formula_expression} = {math_result.formatted_result}")
-                # Extract factual sentences from raw_answer for VerifiedClaimsBadge
-                raw_sentences = re.split(r"(?<=[.!?])\s+", raw_answer)
+                # Extract clean factual sentences (never from <think> blocks or bare headings)
+                claim_source_text = re.sub(r"<think>[\s\S]*?(?:</think>|$)", "", raw_answer, flags=re.IGNORECASE)
+                raw_sentences = re.split(r"(?<=[.!?])\s+|\n+", claim_source_text)
                 extracted_claims = []
                 for s in raw_sentences:
-                    s_clean = s.strip()
+                    s_clean = s.strip().lstrip("•-* ")
+                    if s_clean.startswith("#") or re.match(r"^\|[\s\-:|]+\|$", s_clean):
+                        continue
                     if len(s_clean) > 20 and (re.search(r"\[\d+\]", s_clean) or re.search(r"\b\d+(?:\.\d+)?%?\b", s_clean)):
                         extracted_claims.append(s_clean)
                 if extracted_claims:

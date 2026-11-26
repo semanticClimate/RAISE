@@ -5,7 +5,7 @@ status: stable
 trust_tier: machine-confirmed
 generated:
   by: process:raise-adaptive-ingestion
-  at: '2026-11-25T12:13:10Z'
+  at: '2026-11-25T14:20:10Z'
 document_id: NIPGR_22_23
 filename: NIPGR-22-23.pdf
 institution_name: National Institute of Plant Genome Research (NIPGR)
@@ -27,41 +27,42 @@ primary_domains:
 - Computer Science & Engineering
 - Physics, Chemistry & Materials
 key_entities:
+- 'A. Genome analysis and molecular breeding - Highlights (PI: Parida Swarup K.)'
+- ANNEXLRE 34
+- ANNEXREB
+- ANNEZURE 61
+- Academic Committee
+- Academic Committee Academic Committee
+- Academic Courses and Training Programmes - Students pursuing Ph. D. at
+- Activities of the Institute
 - Agarwal Pinky
+- Assistant Section Officer
+- Associaiships CLQSING BALANCE With Bank
 - At-SLX1
+- Awards and Honours
+- 'B. Development and signalling - A C2H2 zinc finger repr (PI: Agarwal Pinky)'
+- 'B. Development and signalling - Arabidopsis TOR kinase (PI: Laxmi Ashverya)'
+- 'B. Development and signalling - Delineating the role of (PI: Bhatia Sabhyata)'
+- 'B. Development and signalling - High ambient temperatur (PI: Ranjan Ashish)'
+- 'B. Development and signalling - MAP Kinase and Light: P (PI: Sinha Alok Krishna)'
+- 'B. Development and signalling - Molecular mechanism of (PI: Jewaria Pawan Kumar)'
+- 'B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)'
+- 'B. Development and signalling - The CaWIP2 gene underly (PI: Chattopadhyay Debasis)'
+- 'B. Development and signalling - a role for the RG-II, a (PI: Kapuganti Jagadis
+  Gupta)'
+- B.Sc
+- B.Tech
+- B08 CLosig BALANCE With Bank
+- BALANCE WIth Bank
+- BALANCE Wih Bank
+- BALANCE lwith Bank
+- BUDGET
+- Beport on othec matters;
 - Bhatia Sabhyata
+- Biotech Consortium India Limited
 - Bisht Naveen Chandra
-- CaMYB39
-- CaPLC3
-- CaWIP2
-- Chakraborty Niranjan
-- Chakraborty Subhra
-- Chattopadhyay Debasis
-- Datta Asis
-- Gaur Vineet
-- Giri Jitender
-- Institute of Plant Genome Research
-- Jewaria Pawan Kumar
-- Jha Gopaljee
-- Kapuganti Jagadis Gupta
-- Kumar Shailesh
-- Laxmi Ashverya
-- Majee Manoj
-- Mathur Saloni
-- Meena Mukesh Kumar
-- Multidrug resistance
-- Muthappa Senthil
-- OsCT1
-- OsDUF1
-- OsMSRB5
-- Pandey Ashutosh
-- Parida Swarup K.
-- Prasad Manoj
-- Ram Hasthi
-- Ranjan Ashish
-- SiHAT3
-- SiHDA19
-- SiHDA9
+- BudgetlAuditor's Reports
+- Building Committee
 key_acronyms:
   NIPGR: Institute of Plant Genome Research
   MDR: Multidrug resistance
@@ -84,26 +85,26 @@ This Open Knowledge Format (OKF) profile provides agent-ready metadata for zero-
 - **Document Scope:** 2022-23 (Fiscal Years: 2022, 2022-23, 2023)
 
 ## 3. Key Entities & Scientific Assets
+- `A. Genome analysis and molecular breeding - Highlights (PI: Parida Swarup K.)`
+- `ANNEXLRE 34`
+- `ANNEXREB`
+- `ANNEZURE 61`
+- `Academic Committee`
+- `Academic Committee Academic Committee`
+- `Academic Courses and Training Programmes - Students pursuing Ph. D. at`
+- `Activities of the Institute`
 - `Agarwal Pinky`
+- `Assistant Section Officer`
+- `Associaiships CLQSING BALANCE With Bank`
 - `At-SLX1`
-- `Bhatia Sabhyata`
-- `Bisht Naveen Chandra`
-- `CaMYB39`
-- `CaPLC3`
-- `CaWIP2`
-- `Chakraborty Niranjan`
-- `Chakraborty Subhra`
-- `Chattopadhyay Debasis`
-- `Datta Asis`
-- `Gaur Vineet`
-- `Giri Jitender`
-- `Institute of Plant Genome Research`
-- `Jewaria Pawan Kumar`
-- `Jha Gopaljee`
-- `Kapuganti Jagadis Gupta`
-- `Kumar Shailesh`
-- `Laxmi Ashverya`
-- `Majee Manoj`
+- `Awards and Honours`
+- `B. Development and signalling - A C2H2 zinc finger repr (PI: Agarwal Pinky)`
+- `B. Development and signalling - Arabidopsis TOR kinase (PI: Laxmi Ashverya)`
+- `B. Development and signalling - Delineating the role of (PI: Bhatia Sabhyata)`
+- `B. Development and signalling - High ambient temperatur (PI: Ranjan Ashish)`
+- `B. Development and signalling - MAP Kinase and Light: P (PI: Sinha Alok Krishna)`
+- `B. Development and signalling - Molecular mechanism of (PI: Jewaria Pawan Kumar)`
+- `B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)`
 
 ## 4. Key Acronyms & Expanded Nomenclature
 - **NIPGR:** Institute of Plant Genome Research
@@ -111,25 +112,32 @@ This Open Knowledge Format (OKF) profile provides agent-ready metadata for zero-
 
 ## 5. Major Report Sections & Page Index
 - `NATIONAL` (Page 1)
-- `[Page 2 Graphic / Form]` (Page 2)
-- `[Page 3 Graphic / Form]` (Page 3)
-- `[Page 4 Graphic / Form]` (Page 4)
 - `To generate new knowledge in the area of plant` (Page 5)
-- `[Page 6 Graphic / Form]` (Page 6)
 - `Table of Contents` (Page 7)
-- `[Page 8 Graphic / Form]` (Page 8)
 - `Mandate` (Page 9)
-- `[Page 10 Graphic / Form]` (Page 10)
+- `Preamble` (Page 11)
+- `Preamble (Part 1)` (Page 12)
+- `Preamble (Part 2)` (Page 12)
+- `Section (Page 13) (Part 1)` (Page 13)
+- `Section (Page 13) (Part 2)` (Page 13)
+- `Report. (Part 1)` (Page 14)
 
 ## 6. Financial & Tabular Schedules
 - `NATIONAL` (Page 1)
 - `To generate new knowledge in the area of plant` (Page 5)
 - `Table of Contents` (Page 7)
+- `Publications` (Page 33)
+- `Table Summary: Publications` (Page 33)
 - `Independence Day Celebrations (August 13 - 15, 2022) & Independence Da` (Page 84)
-- `Science Setu Webinar Series` (Page 97)
-- `IV 1 3 2 5 IUm A#W 9 Vu 5 0 3 2 Hi 3 1 1 Hu 9 0 ]` (Page 125)
-- `5 | ] | 5` (Page 126)
-- `BUDGET` (Page 144)
+- `Science Setu Webinar Series` (Page 98)
+- `Table Summary: Science Setu Webinar Series` (Page 98)
 
 ## 7. Operational & Quantitative Indicators
-- Total Pages: 276
+- **Metric: 30 Students:** 30 students
+- **Metric: 2 Patents:** 2 patents
+- **Metric: Rs,:** rs,
+- **Metric: Rs,:** rs,
+- **Metric: Rs,:** rs,
+- **Metric: Rs,:** rs,
+- **Metric: Rs,:** rs,
+- **Metric: Rs,:** rs,

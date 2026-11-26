@@ -223,8 +223,10 @@ class RoutingPlannerNodesMixin:
         fused = reciprocal_rank_fusion([dense_chunks, bm25_chunks], k=60, table_boost=True, query=sub_query) if bm25_chunks else dense_chunks
 
         reranked = fused
+        orig_q = state.get("original_query") or state.get("standalone_query") or sub_query
+        if telemetry:
+            telemetry.start_stage("RERANKING")
         if hasattr(self.rag_engine, "agent_router") and hasattr(self.rag_engine.agent_router, "reranker"):
-            orig_q = state.get("original_query") or state.get("standalone_query") or sub_query
             reranked = self.rag_engine.agent_router.reranker.rerank(
                 query=orig_q,
                 candidates=fused,
@@ -232,6 +234,8 @@ class RoutingPlannerNodesMixin:
                 top_n=top_k,
                 subqueries=[sub_query],
             )
+        if telemetry:
+            telemetry.complete_stage("RERANKING", f"Reranked top {len(reranked)} chunks for sub-query")
 
         hydrated = hydrate_macro_chunks(reranked, query=orig_q)
 

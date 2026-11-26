@@ -146,7 +146,12 @@ async def chat_endpoint(
         stream_requested=bool(req.stream),
     )
     session_id = req.session_id or req.thread_id or "default"
-    request_id = req.request_id or f"req-{int(time.time() * 1000)}"
+    hdr_req_id = (
+        request.headers.get("x-request-id")
+        or request.headers.get("X-Request-Id")
+        or getattr(request.state, "request_id", None)
+    )
+    request_id = (hdr_req_id.strip()[:64] if hdr_req_id and hdr_req_id.strip() else None) or req.request_id or f"req-{int(time.time() * 1000)}"
     library = req.library
 
     # 0. Purge any stale cancellation tokens for this session / request so new query executes cleanly
@@ -163,7 +168,15 @@ async def chat_endpoint(
     if not is_allowed:
         return JSONResponse(
             status_code=429,
-            content={"error": "Too Many Requests", "detail": "API rate limit exceeded. Please retry momentarily."},
+            content={
+                "success": False,
+                "error": {
+                    "code": "RATE_LIMIT_EXCEEDED",
+                    "message": "API rate limit exceeded. Please retry momentarily.",
+                    "details": "Too Many Requests",
+                },
+                "detail": "API rate limit exceeded. Please retry momentarily.",
+            },
             headers=rate_headers,
         )
 

@@ -87,11 +87,16 @@ def is_table_candidate(candidate: Dict[str, Any] | Any) -> bool:
         or "algorithm" in txt_lower
     )
 
+    pipe_numeric_rows = sum(
+        1 for line in txt.splitlines()
+        if " | " in line and re.search(r"\d", line)
+    )
     return (
         "| --- |" in txt
         or "|:---" in txt
         or "| ---:" in txt
         or "### Extracted Table" in txt
+        or pipe_numeric_rows >= 3
         or structural_keywords
         or bool(meta.get("has_table"))
         or bool(meta.get("is_table"))
@@ -171,7 +176,7 @@ class CrossEncoderReranker:
                         loaded_model = AutoModel.from_pretrained(
                             target_model,
                             trust_remote_code=True,
-                            torch_dtype=target_dtype,
+                            dtype=target_dtype,
                         ).to(dev)
                     except Exception:
                         loaded_model = CrossEncoder(

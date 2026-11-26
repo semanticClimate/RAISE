@@ -222,6 +222,7 @@ class StandaloneRAGPipeline:
         thread_id: Optional[str] = None,
         chat_history: Optional[List[Dict[str, str]]] = None,
         mode: Optional[str] = "fast",
+        request_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Complete GraphRAG Retrieval Flow executed via LangGraph cyclical StateGraph:
@@ -245,6 +246,7 @@ class StandaloneRAGPipeline:
             thread_id=thread_id,
             chat_history=chat_history,
             mode=mode,
+            request_id=request_id,
         )
         if isinstance(res, dict):
             if "status" not in res or res["status"] is None:

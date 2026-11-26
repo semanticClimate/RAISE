@@ -17,7 +17,7 @@ import urllib.parse
 from typing import Any, AsyncGenerator, Optional
 
 from src.core.config import settings, LLMConfig, models
-from src.infrastructure.providers.base import LLMProvider, ProviderHealth
+from src.infrastructure.providers.base import LLMProvider, ProviderHealth, extract_token_usage
 
 logger = logging.getLogger("raise.infrastructure.providers.llm")
 
@@ -212,6 +212,7 @@ class LocalVLLMProvider(BaseLLMProvider):
             )
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
+                self._last_usage = extract_token_usage(data)
                 return data["choices"][0]["message"]["content"]
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="replace")
@@ -234,6 +235,7 @@ class LocalVLLMProvider(BaseLLMProvider):
                             )
                             with urllib.request.urlopen(retry_req, timeout=timeout) as retry_resp:
                                 data = json.loads(retry_resp.read().decode("utf-8"))
+                                self._last_usage = extract_token_usage(data)
                                 return data["choices"][0]["message"]["content"]
                         except Exception as re_err:
                             logger.warning(f"vLLM auto-retry with max_tokens={avail} failed: {re_err}")
@@ -252,6 +254,7 @@ class LocalVLLMProvider(BaseLLMProvider):
                             )
                             with urllib.request.urlopen(retry_req, timeout=timeout) as retry_resp:
                                 data = json.loads(retry_resp.read().decode("utf-8"))
+                                self._last_usage = extract_token_usage(data)
                                 return data["choices"][0]["message"]["content"]
                         except Exception as re_err:
                             logger.warning(f"vLLM auto-retry with compacted prompt failed: {re_err}")
@@ -428,6 +431,13 @@ class LocalTransformersProvider(BaseLLMProvider):
             generated_ids = [
                 output_ids[len(input_ids):] for input_ids, output_ids in zip(inputs.input_ids, outputs)
             ]
+            in_toks = int(inputs.input_ids.shape[-1]) if hasattr(inputs, "input_ids") else 0
+            out_toks = len(generated_ids[0]) if generated_ids else 0
+            self._last_usage = {
+                "prompt_tokens": in_toks,
+                "completion_tokens": out_toks,
+                "total_tokens": in_toks + out_toks,
+            }
             response = tok.batch_decode(generated_ids, skip_special_tokens=True)[0]
             return response.strip()
         except Exception as e:
@@ -520,6 +530,7 @@ class CloudOpenAICompatibleProvider(BaseLLMProvider):
             )
             with urllib.request.urlopen(req, timeout=kwargs.get("timeout", 60.0)) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
+                self._last_usage = extract_token_usage(data)
                 return data["choices"][0]["message"]["content"]
         except Exception as e:
             logger.error(f"Cloud LLM completion failed: {e}")
@@ -648,6 +659,7 @@ class LocalOllamaProvider(BaseLLMProvider):
             )
             with urllib.request.urlopen(req, timeout=kwargs.get("timeout", 60.0)) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
+                self._last_usage = extract_token_usage(data)
                 return data.get("response", "")
         except Exception as e:
             logger.warning(f"Ollama completion failed: {e}")

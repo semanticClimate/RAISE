@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
+from contextvars import ContextVar, Token
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 import json
@@ -26,6 +27,27 @@ logger = logging.getLogger("RAISE_TelemetryBus")
 # Maximum retained events in memory for instant TUI / WebSocket replay
 MAX_RING_EVENTS = 2000
 MAX_PIPELINE_TRACES = 50
+
+# Request-scoped correlation ID propagated automatically from HTTP middleware into LangGraph stages
+_CURRENT_REQUEST_ID: ContextVar[Optional[str]] = ContextVar("raise_current_request_id", default=None)
+
+
+def set_current_request_id(request_id: Optional[str]) -> Token:
+    """Bind the active HTTP/pipeline correlation ID into the current async/thread context."""
+    return _CURRENT_REQUEST_ID.set(request_id)
+
+
+def reset_current_request_id(token: Token) -> None:
+    """Restore the previous correlation ID context."""
+    try:
+        _CURRENT_REQUEST_ID.reset(token)
+    except Exception:
+        pass
+
+
+def get_current_request_id() -> Optional[str]:
+    """Return the active correlation ID if set by HTTP middleware or caller."""
+    return _CURRENT_REQUEST_ID.get()
 
 
 @dataclass

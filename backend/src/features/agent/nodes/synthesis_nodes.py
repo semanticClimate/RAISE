@@ -133,7 +133,7 @@ class SynthesisNodesMixin:
             r"(\b(?:do(?:es)?\s+not\s+(?:contain|mention|state|provide|include|win|have|specify|give|detail|list|report)|"
             r"did\s+not\s+(?:win|receive|award|mention|contain)|"
             r"no\s+(?:mention|information|data|details|record|reference|evidence|indication|nobel|prizes?)|"
-            r"not\s+(?:found|mentioned|provided|available|present|contained|won|specified|detailed))\b[^.\n]*?)\s*\[\d+\]",
+            r"not\s+(?:found|mentioned|provided|available|present|contained|won|specified|detailed))\b[^.\n]*?[.!?]?)\s*\[\d+(?:\s*,\s*\d+)*\]",
             re.IGNORECASE
         )
         if negative_cit_pat.search(clean_answer):

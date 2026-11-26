@@ -22,7 +22,7 @@ from __future__ import annotations
 import re
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 try:
     import pymupdf
@@ -32,6 +32,145 @@ except Exception:
 
 from src.parsers.text_quality import normalize_text, coalesce_markdown_sections
 from src.parsers.stitcher import stitch_and_chunk_sections, chunk_sections
+
+
+def _recover_ocr_numeric_cells(ocr_reader: Any, img: Any, rows: List[List[Any]]) -> None:
+    """
+    Recover isolated single/short-digit numerals missed by EasyOCR CRAFT detector inside
+    aligned numeric table columns by running recognizer-only inference on tight glyph crops.
+    """
+    try:
+        import cv2
+        import numpy as np
+    except Exception:
+        return
+
+    if not rows or not hasattr(ocr_reader, "recognize"):
+        return
+
+    gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY) if len(img.shape) == 3 else img
+    img_h, img_w = gray.shape[:2]
+
+    # Collect x-centers of short numeric tokens across multi-cell rows
+    num_xs: List[Tuple[float, float, float]] = []
+    for row in rows:
+        if len(row) < 2:
+            continue
+        for _, x_min, x_max, _, txt in row[1:]:
+            t_clean = str(txt).strip()
+            if re.fullmatch(r"\d{1,5}(?:[.,]\d+)?%?", t_clean):
+                num_xs.append(((x_min + x_max) / 2.0, x_min, x_max))
+
+    if len(num_xs) < 4:
+        return
+
+    num_xs.sort(key=lambda t: t[0])
+    clusters: List[List[Tuple[float, float, float]]] = [[num_xs[0]]]
+    for item in num_xs[1:]:
+        band_mid = sum(c[0] for c in clusters[-1]) / len(clusters[-1])
+        if abs(item[0] - band_mid) <= 45.0:
+            clusters[-1].append(item)
+        else:
+            clusters.append([item])
+
+    col_bands = [
+        (min(c[1] for c in cl) - 14.0, max(c[2] for c in cl) + 14.0)
+        for cl in clusters
+        if len(cl) >= 2
+    ]
+    if not col_bands:
+        return
+
+    for row in rows:
+        if len(row) < 2:
+            continue
+        has_num = any(re.fullmatch(r"\d{1,5}(?:[.,]\d+)?%?", str(b[4]).strip()) for b in row)
+        if not has_num:
+            continue
+        y_vals = [b[0] for b in row]
+        h_vals = [b[3] for b in row]
+        row_ymid = sum(y_vals) / len(y_vals)
+        row_h = max(h_vals)
+        if row_h > 45.0:
+            continue
+        y0 = max(0, int(row_ymid - row_h * 0.75))
+        y1 = min(img_h, int(row_ymid + row_h * 0.75))
+
+        for col_x0, col_x1 in col_bands:
+            already_covered = any(not (b[2] < col_x0 or b[1] > col_x1) for b in row)
+            if already_covered:
+                continue
+            x0 = max(0, int(col_x0))
+            x1 = min(img_w, int(col_x1))
+            if x1 <= x0 + 6 or y1 <= y0 + 6:
+                continue
+            cell = gray[y0:y1, x0:x1]
+            dark_ys, dark_xs = np.where(cell < 180)
+            if len(dark_xs) < 25 or len(dark_xs) > (cell.size * 0.65):
+                continue
+            gx0 = max(0, int(dark_xs.min()) - 6)
+            gx1 = min(cell.shape[1], int(dark_xs.max()) + 7)
+            gy0 = max(0, int(dark_ys.min()) - 6)
+            gy1 = min(cell.shape[0], int(dark_ys.max()) + 7)
+            tight = cell[gy0:gy1, gx0:gx1]
+            if tight.shape[0] < 6 or tight.shape[1] < 3:
+                continue
+            padded = cv2.copyMakeBorder(tight, 10, 10, 14, 14, cv2.BORDER_CONSTANT, value=255)
+            try:
+                rec = ocr_reader.recognize(padded, detail=1, allowlist="0123456789.")
+                if rec and isinstance(rec, list) and len(rec[0]) >= 3:
+                    cand_txt = str(rec[0][1]).strip()
+                    cand_conf = float(rec[0][2])
+                    if re.fullmatch(r"\d{1,5}(?:\.\d+)?", cand_txt) and cand_conf >= 0.70:
+                        row.append((row_ymid, float(x0 + gx0), float(x0 + gx1), row_h, cand_txt))
+            except Exception:
+                continue
+
+
+def _format_ocr_markdown_tables(formatted_rows: List[str]) -> List[str]:
+    """
+    Convert contiguous pipe-delimited OCR table rows into aligned Markdown tables with
+    explicit header separators so downstream chunkers and LLMs bind every row label
+    strictly to its column values.
+    """
+    if len(formatted_rows) < 2:
+        return formatted_rows
+
+    out: List[str] = []
+    i = 0
+    n = len(formatted_rows)
+    while i < n:
+        row = formatted_rows[i]
+        parts = [c.strip() for c in row.split(" | ")]
+        # Look ahead for header row followed by aligned numeric/pipe rows
+        if (
+            len(parts) >= 2
+            and not any(re.fullmatch(r"\d+(?:[.,]\d+)?%?", p) for p in parts)
+            and i + 1 < n
+        ):
+            nxt_parts = [c.strip() for c in formatted_rows[i + 1].split(" | ")]
+            is_table_body = (
+                len(nxt_parts) in (len(parts), len(parts) + 1)
+                and any(re.search(r"\d", p) for p in nxt_parts[1:])
+            )
+            if is_table_body:
+                target_cols = len(nxt_parts)
+                hdr = (["Category"] + parts) if target_cols == len(parts) + 1 else list(parts)
+                out.append("| " + " | ".join(hdr) + " |")
+                out.append("| " + " | ".join(["---"] * target_cols) + " |")
+                j = i + 1
+                while j < n:
+                    d_parts = [c.strip() for c in formatted_rows[j].split(" | ")]
+                    if len(d_parts) == target_cols and any(re.search(r"\d", p) for p in d_parts[1:]):
+                        out.append("| " + " | ".join(d_parts) + " |")
+                        j += 1
+                    else:
+                        break
+                i = j
+                continue
+        out.append(row)
+        i += 1
+    return out
 
 
 class PyMuPDFParserEngine:
@@ -185,6 +324,7 @@ class PyMuPDFParserEngine:
                                         cur_row = [item]
                                         cur_y, cur_h = item[0], item[3]
                                 rows.append(cur_row)
+                                _recover_ocr_numeric_cells(ocr_reader, img, rows)
                                 formatted_rows = []
                                 for row in rows:
                                     row.sort(key=lambda b: b[1])
@@ -198,6 +338,7 @@ class PyMuPDFParserEngine:
                                         prev_x_max = max(prev_x_max, x_max)
                                         prev_h = max(prev_h, h)
                                     formatted_rows.append("".join(parts))
+                                formatted_rows = _format_ocr_markdown_tables(formatted_rows)
                                 raw_text = "\n".join(formatted_rows)
                     except Exception:
                         pass
@@ -240,7 +381,10 @@ class PyMuPDFParserEngine:
                         doc_page_number = m_p.group(1)
                         break
 
-            has_table = table_count > 0 or ("| --- |" in raw_text)
+            ocr_pipe_rows = sum(1 for l in raw_text.splitlines() if " | " in l and re.search(r"\d", l))
+            has_table = table_count > 0 or ("| --- |" in raw_text) or ocr_pipe_rows >= 3
+            if has_table and table_count == 0:
+                table_count = 1
 
             # Check theme category pattern (e.g. "C.\nPlant responses to abiotic stresses")
             theme_m = re.search(r"\b([A-Z]\.\s+[A-Za-z\s&–—,()]{5,65})\b", raw_text)
@@ -481,8 +625,10 @@ class PyMuPDFParserEngine:
 
                         is_hdr_ban = lambda l: (
                             not l or len(l) < 3 or len(l) > 65
+                            or re.match(r"^(?:bric|dbt(?:\s+organization)?|nipgr|bric-nipgr)$", l, re.IGNORECASE)
                             or re.match(r"^(?:bric\s+)?annual\s+report\b", l, re.IGNORECASE)
                             or re.match(r"^PAGE\s*\d+$", l, re.IGNORECASE)
+                            or re.match(r"^[\d\s.%+\-/()]+$", l)
                             or l.startswith(("-", "•", "–", "—", "&", "and ", "(", "|"))
                             or table_hdr_regex.search(l)
                         )

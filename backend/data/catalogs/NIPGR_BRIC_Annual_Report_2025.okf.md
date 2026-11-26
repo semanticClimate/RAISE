@@ -5,7 +5,7 @@ status: stable
 trust_tier: machine-confirmed
 generated:
   by: process:raise-adaptive-ingestion
-  at: '2026-11-25T12:12:00Z'
+  at: '2026-11-25T14:30:46Z'
 document_id: NIPGR_BRIC_Annual_Report_2025
 filename: NIPGR_BRIC_Annual_Report_2025.pdf
 institution_name: Biotechnology Research and Innovation Council
@@ -13,10 +13,8 @@ short_name: BRIC
 aliases:
 - BRIC
 - Biotechnology Research and Innovation Council
-reporting_period: 2024-25
+reporting_period: '2025'
 fiscal_years:
-- '2024'
-- 2024-25
 - '2025'
 document_type: annual_report
 total_pages: 218
@@ -28,28 +26,41 @@ primary_domains:
 - Bio-Manufacturing & Bioeconomy
 - Physics, Chemistry & Materials
 key_entities:
+- ABI 3500 Genetic Analyzer
+- ACKNOWLEDGEMENTS
+- AS3MT Gene Variant Shows Association
+- Abraham
+- Ahalya S, Karthika CL, Sreelakshmi BJ,
+- American Association
+- An independent Review Committee
+- Angel Blue Holdings Private Limited
+- Annual Meeting of the American Association
+- Annual meeting of the Indian Association
+- Appointed as Advisory Committee
+- Aurigene Oncology Limited
+- Aurigene Pharmaceutical Services Ltd
+- B. SKILL BUILDING IN EMERGING BIOTECHNOLOGY
+- BIOTECHNOLOGY
+- BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL
+- 'BOOK CHAPTERS(PUBLISHED):'
+- BRIC PATENTS
+- BRIC including Virtual Units of Excellence (vUoEs),
+- BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING
+- BRIC- IBSD
+- BRIC- INSTITUTE FOR STEM CELL SCIENCE AND
+- BRIC- INSTITUTE OF BIORESOURCES AND
+- BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS)
+- BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)
+- BRIC- NATIONAL INSTITUTE OF ANIMAL BIOTECHNOLOGY (BRIC-NIAB)
+- BRIC- NIBMG
+- BRIC- NIBMG & BRIC- NII
+- BRIC-INSTEM (Institute of Stem Cell Biology and
+- BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS)
 - BRIC-Institute of Life Sciences
-- BRIC-National Brain Research Centre
-- BioE3
-- CoV2
-- DNA Fingerprinting and Diagnostics
-- Department of Biotechnology
-- Food and Biomanufacturing Institute
-- Gandhi Centre for Biotechnology
-- General
-- Institute of Animal Biotechnology
-- Institute of Biomedical Genomics
-- Institute of Plant Genome Research
-- Japanese encephalitis virus
-- RIC-National Centre for Cell Science
-- RIC-National Institute of Immunology
-- Research and Innovation Council
-- Science and Technology Institute
-- Second Annual General Meeting
-- Sustainable Development
-- The Third Finance Committee
-- Transducin-like enhancer protein 3
-- WiedemannSteiner Syndrome
+- BRIC-NABI
+- BRIC-NABI organized a One-Week Advanced Entrepreneurship and
+- BRIC-NCCS
+- BRIC-NIAB
 key_acronyms:
   BRIC: "Research \nand \nInnovation \nCouncil"
   DBT: "Department \nof \nBiotechnology"
@@ -69,15 +80,14 @@ key_acronyms:
   FC: The Third Finance Committee
   WSS: WiedemannSteiner Syndrome
   TLE3: Transducin-like enhancer protein 3
-  JEV: Japanese encephalitis virus
 sources:
 - id: src:nipgr_bric_annual_report_2025
   resource: file:///backend/data/documents/NIPGR_BRIC_Annual_Report_2025.pdf
-  title: Biotechnology Research and Innovation Council Report (2024-25)
+  title: Biotechnology Research and Innovation Council Report (2025)
   pages: 218
 ---
 
-# Biotechnology Research and Innovation Council (2024-25)
+# Biotechnology Research and Innovation Council (2025)
 
 ## 1. Institutional Identity & Context
 The **Biotechnology Research and Innovation Council** (BRIC) is an autonomous scientific institution reported under document `NIPGR_BRIC_Annual_Report_2025.pdf`.
@@ -86,29 +96,29 @@ This Open Knowledge Format (OKF) profile provides agent-ready metadata for zero-
 ## 2. Research Domains & Academic Scope
 - **Primary Domains:** Life Sciences & Biotechnology, Plant Genomics & Agriculture, Neuroscience & Cognitive Science, Translational Health & Medicine, Bio-Manufacturing & Bioeconomy, Physics, Chemistry & Materials
 - **Total Monitored Pages:** 218
-- **Document Scope:** 2024-25 (Fiscal Years: 2024, 2024-25, 2025)
+- **Document Scope:** 2025 (Fiscal Years: 2025)
 
 ## 3. Key Entities & Scientific Assets
-- `BRIC-Institute of Life Sciences`
-- `BRIC-National Brain Research Centre`
-- `BioE3`
-- `CoV2`
-- `DNA Fingerprinting and Diagnostics`
-- `Department of Biotechnology`
-- `Food and Biomanufacturing Institute`
-- `Gandhi Centre for Biotechnology`
-- `General`
-- `Institute of Animal Biotechnology`
-- `Institute of Biomedical Genomics`
-- `Institute of Plant Genome Research`
-- `Japanese encephalitis virus`
-- `RIC-National Centre for Cell Science`
-- `RIC-National Institute of Immunology`
-- `Research and Innovation Council`
-- `Science and Technology Institute`
-- `Second Annual General Meeting`
-- `Sustainable Development`
-- `The Third Finance Committee`
+- `ABI 3500 Genetic Analyzer`
+- `ACKNOWLEDGEMENTS`
+- `AS3MT Gene Variant Shows Association`
+- `Abraham`
+- `Ahalya S, Karthika CL, Sreelakshmi BJ,`
+- `American Association`
+- `An independent Review Committee`
+- `Angel Blue Holdings Private Limited`
+- `Annual Meeting of the American Association`
+- `Annual meeting of the Indian Association`
+- `Appointed as Advisory Committee`
+- `Aurigene Oncology Limited`
+- `Aurigene Pharmaceutical Services Ltd`
+- `B. SKILL BUILDING IN EMERGING BIOTECHNOLOGY`
+- `BIOTECHNOLOGY`
+- `BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL`
+- `BOOK CHAPTERS(PUBLISHED):`
+- `BRIC PATENTS`
+- `BRIC including Virtual Units of Excellence (vUoEs),`
+- `BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING`
 
 ## 4. Key Acronyms & Expanded Nomenclature
 - **BRIC:** Research 
@@ -137,19 +147,30 @@ Biotechnology
 - `RAJESH SUDHIR GOKHALE` (Page 5)
 - `Key Achievements and Innovation Frontiers (Part 1)` (Page 6)
 - `Key Achievements and Innovation Frontiers (Part 2)` (Page 6)
-- `INTRODUCTION` (Page 10)
-- `1.0 Research Priorities Genomics, Diagnostics, and Health (Part 1)` (Page 12)
-- `1.0 Research Priorities Genomics, Diagnostics, and Health (Part 2)` (Page 12)
+- `iBRIC HIGHLIGHTS` (Page 7)
+- `PEOPLE AT BRIC` (Page 8)
+- `RESEARCH HIGHLIGHTS` (Page 9)
 
 ## 6. Financial & Tabular Schedules
 - `BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL` (Page 1)
 - `Table of Contents` (Page 4)
 - `RAJESH SUDHIR GOKHALE` (Page 5)
 - `Key Achievements and Innovation Frontiers (Part 2)` (Page 6)
-- `BRIC` (Page 7)
+- `iBRIC HIGHLIGHTS` (Page 7)
+- `PEOPLE AT BRIC` (Page 8)
+- `RESEARCH HIGHLIGHTS` (Page 9)
 - `INTRODUCTION` (Page 10)
-- `1.0 Research Priorities Genomics, Diagnostics, and Health (Part 2)` (Page 12)
-- `12 | BRIC ANNUAL REPORT 2025 & ADVIKA (Part 2)` (Page 13)
 
 ## 7. Operational & Quantitative Indicators
-- Total Pages: 218
+- **Metric: $300:** $300
+- **Metric: $1:** $1
+- **Metric: $10 Billion:** $10 billion
+- **Metric: $165.7 
+Billion:** $165.7 
+billion
+- **Metric: 17.9%:** 17.9%
+- **Metric: 4.25%:** 4.25%
+- **Metric: 2023 
+Cr:** 2023 
+cr
+- **Unspecified Metric: $300:** $300

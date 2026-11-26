@@ -360,7 +360,8 @@ class RetrievalNodesMixin:
             "table", "schedule", "balance sheet", "revenue", "income", "expenditure",
             "budget", "enrollment", "admitted", "subcategories", "penalty",
             "figures reported", "row", "financial accounts", "statement of", "breakdown",
-            "nature index", "ranking", "rankings", "position", "positions", "rank", "profile"
+            "nature index", "ranking", "rankings", "position", "positions", "rank", "profile",
+            "overall", "category", "categories", "government", "score", "scores"
         ]
         has_table_intent = any(kw in q_text for kw in table_intent_keywords)
         has_exact_identifier = bool(re.search(r"\b[A-Za-z0-9\-_]{3,}\b", q_text) and any(c.isupper() or c.isdigit() for c in state.get("query", "")))
@@ -377,6 +378,8 @@ class RetrievalNodesMixin:
             k=60,
             weights=channel_weights,
             table_boost=has_table_intent,
+            intent=state.get("query_intent"),
+            query=q_text,
         )
 
         if telemetry:

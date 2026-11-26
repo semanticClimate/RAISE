@@ -4,16 +4,18 @@
       "filename": "NIPGR-22-23.pdf",
       "pages": 276,
       "size_mb": 15.63,
-      "chunks_count": 315,
+      "chunks_count": 335,
       "status": "ready"
     },
     {
       "filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "pages": 218,
       "size_mb": 32.87,
-      "chunks_count": 345,
+      "chunks_count": 334,
       "status": "ready"
     }
   ],
-  "deleted_documents": []
+  "deleted_documents": [
+    "test_sample.pdf"
+  ]
 }

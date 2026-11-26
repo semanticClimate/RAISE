@@ -203,6 +203,7 @@ class AcademicGraphRAGWorkflow(
         thread_id: Optional[str] = None,
         chat_history: Optional[List[Dict[str, str]]] = None,
         mode: Optional[str] = "fast",
+        request_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Execute stateful GraphRAG query lifecycle through compiled StateGraph."""
         # Fast vs. Expert Mode Parameter Tuning
@@ -288,10 +289,12 @@ class AcademicGraphRAGWorkflow(
             timings_dict["vector_retrieval_ms"] = timings_dict.get("vector_retrieval_ms", 0.0)
             timings_dict["bm25_retrieval_ms"] = timings_dict.get("bm25_retrieval_ms", 0.0)
             timings_dict["graph_retrieval_ms"] = timings_dict.get("graph_retrieval_ms", 0.0)
+            timings_dict["hybrid_retrieval_ms"] = timings_dict.get("hybrid_retrieval_ms", 0.0)
             timings_dict["retrieval_ms"] = (
                 timings_dict["vector_retrieval_ms"]
                 + timings_dict["bm25_retrieval_ms"]
                 + timings_dict["graph_retrieval_ms"]
+                + timings_dict.get("hybrid_retrieval_ms", 0.0)
                 + timings_dict.get("fusion_ms", 0.0)
                 + timings_dict.get("reranking_ms", 0.0)
             )
@@ -345,9 +348,9 @@ class AcademicGraphRAGWorkflow(
         else:
             norm_qg = "unable_to_verify"
 
-        req_id = f"req_{int(t0 * 1000) % 1000000:06d}"
         try:
-            from src.core.telemetry_bus import get_telemetry_bus
+            from src.core.telemetry_bus import get_current_request_id, get_telemetry_bus
+            req_id = request_id or get_current_request_id() or f"req_{int(t0 * 1000) % 1000000:06d}"
             bus = get_telemetry_bus()
             bus.emit_pipeline_stage(
                 request_id=req_id,
@@ -390,20 +393,30 @@ class AcademicGraphRAGWorkflow(
                 payload_preview=f"Top {eff_top_k} reranked chunks",
             )
             synth_meta = final_state.get("synthesis_metadata") or {}
+            synth_ms = float(timings_dict.get("synthesis_ms", 30.0) or 30.0)
+            prompt_toks = int(synth_meta.get("prompt_tokens", 0) or 0)
+            comp_toks = int(
+                synth_meta.get("completion_tokens", 0)
+                or (max(1, len(ans_text.split()) * 4 // 3) if ans_text else 0)
+            )
+            tokens_per_sec = round(comp_toks / max(0.01, synth_ms / 1000.0), 1) if comp_toks > 0 else 0.0
             bus.emit_pipeline_stage(
                 request_id=req_id,
                 stage="llm_synthesis",
                 status="completed",
-                duration_ms=round(float(timings_dict.get("synthesis_ms", 30.0)), 2),
+                duration_ms=round(synth_ms, 2),
                 metrics={
                     "provider": synth_meta.get("provider", "local"),
                     "model": synth_meta.get("model", "default"),
-                    "prompt_tokens": synth_meta.get("prompt_tokens", 0),
+                    "prompt_tokens": prompt_toks,
+                    "completion_tokens": comp_toks,
+                    "tokens_per_sec": tokens_per_sec,
                 },
                 payload_preview=ans_text[:120],
                 raw_payload={"answer": ans_text, "citations": final_state.get("citations", [])},
             )
         except Exception as tel_err:
+            req_id = request_id or f"req_{int(t0 * 1000) % 1000000:06d}"
             logger.debug(f"Telemetry stage emission notice: {tel_err}")
 
         return {

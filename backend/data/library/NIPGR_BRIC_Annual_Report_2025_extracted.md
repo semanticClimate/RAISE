@@ -3,10 +3,10 @@ id: "NIPGR_BRIC_Annual_Report_2025"
 title: "NIPGR BRIC Annual Report 2025"
 institution: "Biotechnology Research and Innovation Council"
 reporting_period: "2025"
-total_chunks: 345
-total_entities: 2419
-total_relations: 5178
-generated_at: "2026-11-25T17:36:23Z"
+total_chunks: 334
+total_entities: 1125
+total_relations: 2823
+generated_at: "2026-11-25T20:00:45Z"
 schema_version: "okf-v2.0"
 ---
 
@@ -72,13 +72,11 @@ Comprehensive semantified representation of `NIPGR_BRIC_Annual_Report_2025.pdf` 
 ## 3. Knowledge Graph Entity & Ontological Glossary
 | Entity Name | Ontological Type | Mentions | Linked Relations |
 | :--- | :--- | :--- | :--- |
-| Passage (p.1) | `Chunk` | Page 1 | `NIPGR_BRIC_Annual_Report_2025_p001_c01_01` |
+| Passage (p.1) | `Chunk` | Page 1 | `NIPGR_BRIC_Annual_Report_2025_p001_rec_0001` |
 | Biotechnology Research and Innovation Council | `Institution` | Page 218 | `inst_biotechnology_research_and_inn` |
-| Biotechnology Research and Innovation Council | `Centre` | Page 53 | `centre_biotechnology_research_and_innovation_co` |
 | COUNCIL ANNUAL REPORT | `Centre` | Page 3 | `centre_council_annual_report` |
 | BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL | `Section` | Page 1 | `sec_biotechnology_research_and_innovati` |
-| Passage (p.2) | `Chunk` | Page 2 | `NIPGR_BRIC_Annual_Report_2025_p002_c02_01` |
-| Executive Director | `AdministrativeRole` | Page 107 | `role_executive_director` |
+| Passage (p.2) | `Chunk` | Page 2 | `NIPGR_BRIC_Annual_Report_2025_p002_rec_0002` |
 | Dr. Ashwani Pareek | `Faculty_Person` | Page 2 | `fac_dr__ashwani_pareek` |
 | Executive Director BRIC-NABI | `AdministrativeRole` | Page 2 | `role_executive_director_bric_nabi` |
 | Dr. Kalaivani Ganesan | `Faculty_Person` | Page 2 | `fac_dr__kalaivani_ganesan` |
@@ -95,18 +93,11 @@ Comprehensive semantified representation of `NIPGR_BRIC_Annual_Report_2025.pdf` 
 | Ms. Manisha Sharma | `Faculty_Person` | Page 2 | `fac_ms__manisha_sharma` |
 | Mr. Debasish Debnath | `Faculty_Person` | Page 2 | `fac_mr__debasish_debnath` |
 | ACKNOWLEDGEMENTS | `Section` | Page 2 | `sec_acknowledgements` |
-| Passage (p.3) | `Chunk` | Page 3 | `NIPGR_BRIC_Annual_Report_2025_p003_c03_01` |
+| Passage (p.3) | `Chunk` | Page 3 | `NIPGR_BRIC_Annual_Report_2025_p003_rec_0003` |
 | BIOTECHNOLOGY | `Section` | Page 3 | `sec_biotechnology` |
-| Passage (p.4) | `Chunk` | Page 4 | `NIPGR_BRIC_Annual_Report_2025_p004_c04_01` |
-| BRIC | `Centre` | Page 126 | `centre_bric` |
-| iBRIC | `Centre` | Page 24 | `centre_ibric` |
-| Governance & Strategic Initiatives | `AdministrativeRole` | Page 4 | `role_governance_strategic_initiatives` |
+| Passage (p.4) | `Chunk` | Page 4 | `NIPGR_BRIC_Annual_Report_2025_p004_rec_0004` |
 | Table of Contents | `Section` | Page 4 | `sec_table_of_contents` |
-| Passage (p.5) | `Chunk` | Page 5 | `NIPGR_BRIC_Annual_Report_2025_p005_c05_01` |
-| Director General | `AdministrativeRole` | Page 22 | `role_director_general` |
-| Union Cabinet | `AdministrativeRole` | Page 5 | `role_union_cabinet` |
-| unified governance framework | `AdministrativeRole` | Page 5 | `role_unified_governance_framework` |
-| premier research institutions | `Centre` | Page 5 | `centre_premier_research_institutions` |
+| Passage (p.5) | `Chunk` | Page 5 | `NIPGR_BRIC_Annual_Report_2025_p005_rec_0005` |
 | Biotechnology Research
 
 and Innovation Council | `Organization` | Page 5 | `org_biotechnology_research__and_innovat` |
@@ -115,15 +106,15 @@ and Innovation Council | `Organization` | Page 5 | `org_biotechnology_research__
 and Innovation Council | `Organization` | Page 5 | `org_research__and_innovation_council` |
 | Research and Innovation 
 Council | `Organization` | Page 93 | `org_research_and_innovation__council` |
-| Metric: $300 | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_c05_01_1` |
-| Metric: $1 | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_c05_01_2` |
-| Metric: $10 billion | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_c05_01_3` |
+| Metric: $300 | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_rec_0005_1` |
+| Metric: $1 | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_rec_0005_2` |
+| Metric: $10 billion | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_rec_0005_3` |
 | Metric: $165.7 
-billion | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_c05_01_4` |
-| Metric: 17.9% | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_c05_01_5` |
-| Metric: 4.25% | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_c05_01_6` |
+billion | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_rec_0005_4` |
+| Metric: 17.9% | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_rec_0005_5` |
+| Metric: 4.25% | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_rec_0005_6` |
 | Metric: 2023 
-cr | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_c05_01_7` |
+cr | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_rec_0005_7` |
 | RAJESH SUDHIR GOKHALE | `Section` | Page 5 | `sec_rajesh_sudhir_gokhale` |
 | Unspecified Metric: $300 | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p5_1` |
 | Unspecified Metric: $1 | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p5_3` |
@@ -131,19 +122,28 @@ cr | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p005_c05_01_7` 
 | Unspecified Metric: $165.7 | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p5_7` |
 | Unspecified Metric: 17.9% | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p5_9` |
 | Unspecified Metric: 4.25% | `MetricFact` | Page 5 | `fact_NIPGR_BRIC_Annual_Report_2025_p5_11` |
-| Passage (p.6) | `Chunk` | Page 6 | `NIPGR_BRIC_Annual_Report_2025_p006_c06_01` |
-| Sustainable Biomaterials | `Centre` | Page 6 | `centre_sustainable_biomaterials` |
-| Cultivate Talent Pipeline | `Program` | Page 6 | `prog_cultivate_talent_pipeline` |
-| synthetic biology | `Department` | Page 19 | `dept_synthetic_biology` |
-| cell and gene therapies | `Department` | Page 6 | `dept_cell_and_gene_therapies` |
-| AI in biology | `Department` | Page 6 | `dept_ai_in_biology` |
-| leading biotechnology centers | `Centre` | Page 6 | `centre_leading_biotechnology_centers` |
-| D.E.S.I.G.N | `Centre` | Page 6 | `centre_d_e_s_i_g_n` |
+| Passage (p.6) | `Chunk` | Page 6 | `NIPGR_BRIC_Annual_Report_2025_p006_rec_0006` |
+| Practical/Lab Session (Laboratory) | `Practical_Lab` | Page 6 | `lab_NIPGR_BRIC_Annual_Report_2025_p006_rec_0006_1` |
+| Metric: 50 startups | `MetricFact` | Page 6 | `fact_NIPGR_BRIC_Annual_Report_2025_p006_rec_0006_1` |
+| Key Achievements and Innovation Frontiers (Part 2) | `Section` | Page 6 | `sec_key_achievements_and_innovation_fro` |
+| Passage (p.6) | `Chunk` | Page 6 | `NIPGR_BRIC_Annual_Report_2025_p006_rec_0007` |
+| Passage (p.7) | `Chunk` | Page 7 | `NIPGR_BRIC_Annual_Report_2025_p007_rec_0008` |
+| iBRIC HIGHLIGHTS | `Section` | Page 7 | `sec_ibric_highlights` |
+| Passage (p.8) | `Chunk` | Page 8 | `NIPGR_BRIC_Annual_Report_2025_p008_rec_0009` |
+| M.sc | `Program` | Page 8 | `prog_m_sc` |
+| Ph.D | `Program` | Page 16 | `prog_ph_d` |
+| PEOPLE AT BRIC | `Section` | Page 8 | `sec_people_at_bric` |
+| Passage (p.9) | `Chunk` | Page 9 | `NIPGR_BRIC_Annual_Report_2025_p009_rec_0010` |
+| RESEARCH HIGHLIGHTS | `Section` | Page 9 | `sec_research_highlights` |
+| Patents Filed: 2020 | `MetricFact` | Page 9 | `fact_NIPGR_BRIC_Annual_Report_2025_p9_7` |
+| Patents Filed: 21 | `MetricFact` | Page 9 | `fact_NIPGR_BRIC_Annual_Report_2025_p9_9` |
+| Patents Filed: 2021 | `MetricFact` | Page 9 | `fact_NIPGR_BRIC_Annual_Report_2025_p9_11` |
+| Patents Filed: 22 | `MetricFact` | Page 9 | `fact_NIPGR_BRIC_Annual_Report_2025_p9_13` |
 
 ## 4. Structured Contextual Chunks & Tabular Passages
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p001_c01_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p001_c01_01` — [Page 1] BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL
+<a id="NIPGR_BRIC_Annual_Report_2025_p001_rec_0001"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p001_rec_0001` — [Page 1] BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL`
 
 BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL
@@ -154,8 +154,8 @@ BRIC ANNUAL REPORT 2025 | 1
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p002_c02_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p002_c02_01` — [Page 2] ACKNOWLEDGEMENTS
+<a id="NIPGR_BRIC_Annual_Report_2025_p002_rec_0002"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p002_rec_0002` — [Page 2] ACKNOWLEDGEMENTS
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `ACKNOWLEDGEMENTS`
 
 ACKNOWLEDGEMENTS
@@ -188,8 +188,8 @@ Mr. Debasish Debnath, Designer
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p003_c03_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p003_c03_01` — [Page 3] BIOTECHNOLOGY
+<a id="NIPGR_BRIC_Annual_Report_2025_p003_rec_0003"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p003_rec_0003` — [Page 3] BIOTECHNOLOGY
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BIOTECHNOLOGY`
 
 BIOTECHNOLOGY
@@ -201,8 +201,8 @@ ANNUAL REPORT 2025
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p004_c04_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p004_c04_01` — [Page 4] Table of Contents
+<a id="NIPGR_BRIC_Annual_Report_2025_p004_rec_0004"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p004_rec_0004` — [Page 4] Table of Contents
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Table of Contents`
 
 CONTENTS
@@ -252,8 +252,8 @@ ii) List of Patents
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p005_c05_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p005_c05_01` — [Page 5] RAJESH SUDHIR GOKHALE
+<a id="NIPGR_BRIC_Annual_Report_2025_p005_rec_0005"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p005_rec_0005` — [Page 5] RAJESH SUDHIR GOKHALE
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `RAJESH SUDHIR GOKHALE`
 
 RAJESH SUDHIR GOKHALE
@@ -333,8 +333,8 @@ BRIC ANNUAL REPORT 2025 | 5
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p006_c06_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p006_c06_01` — [Page 6] Key Achievements and Innovation Frontiers (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p006_rec_0006"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p006_rec_0006` — [Page 6] Key Achievements and Innovation Frontiers (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Key Achievements and Innovation Frontiers (Part 1)`
 
 Key Achievements and Innovation Frontiers
@@ -417,8 +417,8 @@ transformation.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p006_c07_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p006_c07_01` — [Page 6] Key Achievements and Innovation Frontiers (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p006_rec_0007"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p006_rec_0007` — [Page 6] Key Achievements and Innovation Frontiers (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Key Achievements and Innovation Frontiers (Part 2)`
 
 Together, we are charting India's course toward global 
@@ -444,16 +444,17 @@ Rajesh S Gokhale
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p007_c08_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p007_c08_01` — [Page 7] BRIC
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC`
+<a id="NIPGR_BRIC_Annual_Report_2025_p007_rec_0008"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p007_rec_0008` — [Page 7] iBRIC HIGHLIGHTS
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `iBRIC HIGHLIGHTS`
 
 BRIC
 DBT Organization
 iBRIC HIGHLIGHTS
 1 2 8 NIAB
-Weisui | NIBMG
-S 71 | 13 Institutes of | Research
+| Category | Weisui | NIBMG |
+| --- | --- | --- |
+| S 71 | 13 Institutes of | Research |
 NU
 asg1 | NIPGR BRIC (iBRIC) | Facilities: 400+
 8 8 3 8
@@ -466,6 +467,12 @@ International: 63
 National: 260
 Industry: 39
 BRIC ANNUAL REPORT 2025
+
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p008_rec_0009"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p008_rec_0009` — [Page 8] PEOPLE AT BRIC
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `PEOPLE AT BRIC`
 
 BRIC
 DBT Organization
@@ -487,6 +494,12 @@ Ph.D;
 Postdocs
 8 | BRIC ANNUAL REPORT 2025
 
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p009_rec_0010"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p009_rec_0010` — [Page 9] RESEARCH HIGHLIGHTS
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `RESEARCH HIGHLIGHTS`
+
 BRIC
 DBT Organization
 RESEARCH HIGHLIGHTS
@@ -501,20 +514,23 @@ The positions in the table below reflect the iBRIC+'s positions overall, domesti
 sectors and in various subject areas based on their share. Each position links t0 the
 corresponding table where iBRIC+ is listed
 Position by Research Output Share
-Global | India
-Overall | 665 | 21
-Government | 66
-Global | India
-Biological sciences | 227 | 1
-Chemistry | 1067 | 49
-Earth & environmental sciences | 1893 | 54
-Health sciences | 648 | 3
-Physical sciences | 1649 | 72
+| Category | Global | India |
+| --- | --- | --- |
+| Overall | 665 | 21 |
+| Government | 66 | 4 |
+| Category | Global | India |
+| --- | --- | --- |
+| Biological sciences | 227 | 1 |
+| Chemistry | 1067 | 49 |
+| Earth & environmental sciences | 1893 | 54 |
+| Health sciences | 648 | 3 |
+| Physical sciences | 1649 | 72 |
 iBRIC + (includes iBRIC RCB +ICGEB) ranked #1 in the Biological Sciences Category and #3 in the Health
 Sciences Category in India, according to the Nature Index 2025
-Number of Publications | IP/Patents at iBRIC | Number of Extramural projects
-1074 | 500
-1100 | 1055 | 450
+| Category | Number of Publications | IP/Patents at iBRIC | Number of Extramural projects |
+| --- | --- | --- | --- |
+| 1074 | 500 | 411 | 46 |
+| 1100 | 1055 | 450 | 21 |
 1050 | 1018 | 400
 350
 1000 | 300
@@ -529,8 +545,8 @@ BRIC ANNUAL REPORT 2025
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p010_c08_02"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p010_c08_02` — [Page 10] INTRODUCTION
+<a id="NIPGR_BRIC_Annual_Report_2025_p010_rec_0011"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p010_rec_0011` — [Page 10] INTRODUCTION
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `INTRODUCTION`
 
 INTRODUCTION
@@ -638,6 +654,12 @@ demographic dynamics.
 
 10 | BRIC ANNUAL REPORT 2025
 
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p011_rec_0012"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p011_rec_0012` — [Page 11] INTRODUCTION
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `INTRODUCTION`
+
 BRIC INSTITUTES
 
 05
@@ -694,8 +716,8 @@ BRIC ANNUAL REPORT 2025 | 11
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p012_c09_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p012_c09_01` — [Page 12] 1.0 Research Priorities Genomics, Diagnostics, and Health (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p012_rec_0013"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p012_rec_0013` — [Page 12] 1.0 Research Priorities Genomics, Diagnostics, and Health (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `1.0 Research Priorities Genomics, Diagnostics, and Health (Part 1)`
 
 1.0 Research Priorities
@@ -784,8 +806,8 @@ management.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p012_c10_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p012_c10_01` — [Page 12] 1.0 Research Priorities Genomics, Diagnostics, and Health (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p012_rec_0014"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p012_rec_0014` — [Page 12] 1.0 Research Priorities Genomics, Diagnostics, and Health (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `1.0 Research Priorities Genomics, Diagnostics, and Health (Part 2)`
 
 • BRIC-National Institute of Immunology advances 
@@ -840,8 +862,8 @@ cancer genomics, identifying gene signatures for
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p013_c11_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p013_c11_01` — [Page 13] 12 | BRIC ANNUAL REPORT 2025 & ADVIKA (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p013_rec_0015"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p013_rec_0015` — [Page 13] 12 | BRIC ANNUAL REPORT 2025 & ADVIKA (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `12 | BRIC ANNUAL REPORT 2025 & ADVIKA (Part 1)`
 
 host-pathogen 
@@ -932,8 +954,8 @@ research, and pathogen handling.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p013_c12_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p013_c12_01` — [Page 13] 12 | BRIC ANNUAL REPORT 2025 & ADVIKA (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p013_rec_0016"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p013_rec_0016` — [Page 13] 12 | BRIC ANNUAL REPORT 2025 & ADVIKA (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `12 | BRIC ANNUAL REPORT 2025 & ADVIKA (Part 2)`
 
 BRIC-NIPGR and BRIC-NABI also serves as the 
@@ -1004,8 +1026,8 @@ BRIC ANNUAL REPORT 2025 | 13
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p014_c13_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p014_c13_01` — [Page 14] 2.0 Capacity Building and Human Resource Development India (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p014_rec_0017"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p014_rec_0017` — [Page 14] 2.0 Capacity Building and Human Resource Development India (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.0 Capacity Building and Human Resource Development India (Part 1)`
 
 drug 
@@ -1092,8 +1114,8 @@ ecosystem.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p014_c14_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p014_c14_01` — [Page 14] 2.0 Capacity Building and Human Resource Development India (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p014_rec_0018"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p014_rec_0018` — [Page 14] 2.0 Capacity Building and Human Resource Development India (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.0 Capacity Building and Human Resource Development India (Part 2)`
 
 • BRIC-National Institute of Animal Biotechnology 
@@ -1118,8 +1140,8 @@ detection devices, recombinant bovine FSH for
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p015_c15_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p015_c15_01` — [Page 15] 2.1 Status and trajectories of Strategic Initiatives at (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p015_rec_0019"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p015_rec_0019` — [Page 15] 2.1 Status and trajectories of Strategic Initiatives at (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.1 Status and trajectories of Strategic Initiatives at (Part 1)`
 
 GOVERNANCE & 
@@ -1190,8 +1212,8 @@ collaboration and entrepreneurial momentum.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p015_c16_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p015_c16_01` — [Page 15] 2.1 Status and trajectories of Strategic Initiatives at (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p015_rec_0020"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p015_rec_0020` — [Page 15] 2.1 Status and trajectories of Strategic Initiatives at (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.1 Status and trajectories of Strategic Initiatives at (Part 2)`
 
 BRIC 
@@ -1247,8 +1269,8 @@ BRIC ANNUAL REPORT 2025 | 15
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p016_c17_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p016_c17_01` — [Page 16] Interdisciplinary Network Programs & 16 | BRIC ANNUAL REPORT 2025
+<a id="NIPGR_BRIC_Annual_Report_2025_p016_rec_0021"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p016_rec_0021` — [Page 16] Interdisciplinary Network Programs & 16 | BRIC ANNUAL REPORT 2025
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Interdisciplinary Network Programs & 16 | BRIC ANNUAL REPORT 2025`
 
 the country, was established to evaluate the research 
@@ -1309,8 +1331,8 @@ students
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p017_c18_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p017_c18_01` — [Page 17] 2.1.4 Entrepreneur in Residence (EIR) program The BRIC (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p017_rec_0022"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p017_rec_0022` — [Page 17] 2.1.4 Entrepreneur in Residence (EIR) program The BRIC (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.1.4 Entrepreneur in Residence (EIR) program The BRIC (Part 1)`
 
 The program is structured to instil in scholars with a 
@@ -1348,8 +1370,8 @@ same format once every month.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p017_c19_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p017_c19_01` — [Page 17] 2.1.4 Entrepreneur in Residence (EIR) program The BRIC (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p017_rec_0023"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p017_rec_0023` — [Page 17] 2.1.4 Entrepreneur in Residence (EIR) program The BRIC (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.1.4 Entrepreneur in Residence (EIR) program The BRIC (Part 2)`
 
 The program is in its second year now, with a 
@@ -1427,8 +1449,8 @@ impact.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p017_c20_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p017_c20_01` — [Page 17] 2.1.4 Entrepreneur in Residence (EIR) program The BRIC (Part 3)
+<a id="NIPGR_BRIC_Annual_Report_2025_p017_rec_0024"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p017_rec_0024` — [Page 17] 2.1.4 Entrepreneur in Residence (EIR) program The BRIC (Part 3)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.1.4 Entrepreneur in Residence (EIR) program The BRIC (Part 3)`
 
 The program solicited 38 technology submissions, 
@@ -1454,8 +1476,8 @@ BRIC ANNUAL REPORT 2025 | 17
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p018_c21_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p018_c21_01` — [Page 18] 2.1.5 Decoding Life
+<a id="NIPGR_BRIC_Annual_Report_2025_p018_rec_0025"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p018_rec_0025` — [Page 18] 2.1.5 Decoding Life
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.1.5 Decoding Life`
 
 linking research with venture support for bioentrepreneurship.
@@ -1492,8 +1514,8 @@ Since its inception in November 2024, the ODOG
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p019_c22_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p019_c22_01` — [Page 19] 2.2 Schema of iBRIC (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p019_rec_0026"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p019_rec_0026` — [Page 19] 2.2 Schema of iBRIC (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.2 Schema of iBRIC (Part 1)`
 
 ODOG marked the release of 200 genomes in 
@@ -1567,16 +1589,16 @@ the framework empowers Directors of the institutes,
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p019_c23_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p019_c23_01` — [Page 19] 2.2 Schema of iBRIC (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p019_rec_0027"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p019_rec_0027` — [Page 19] 2.2 Schema of iBRIC (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.2 Schema of iBRIC (Part 2)`
 
 BRIC ANNUAL REPORT 2025 | 19
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p020_c24_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p020_c24_01` — [Page 20] 2.2.2 Recruitment Rules (RRs) for iBRIC Directors (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p020_rec_0028"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p020_rec_0028` — [Page 20] 2.2.2 Recruitment Rules (RRs) for iBRIC Directors (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.2.2 Recruitment Rules (RRs) for iBRIC Directors (Part 1)`
 
 granting them the autonomy to make decisions 
@@ -1619,8 +1641,8 @@ the recruitment process for iBRIC Directors.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p020_c25_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p020_c25_01` — [Page 20] 2.2.2 Recruitment Rules (RRs) for iBRIC Directors (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p020_rec_0029"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p020_rec_0029` — [Page 20] 2.2.2 Recruitment Rules (RRs) for iBRIC Directors (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.2.2 Recruitment Rules (RRs) for iBRIC Directors (Part 2)`
 
 BRIC has formulated a comprehensive policy aimed at 
@@ -1654,8 +1676,8 @@ iBRIC
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p020_c26_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p020_c26_01` — [Page 20] 2.2.2 Recruitment Rules (RRs) for iBRIC Directors (Part 3)
+<a id="NIPGR_BRIC_Annual_Report_2025_p020_rec_0030"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p020_rec_0030` — [Page 20] 2.2.2 Recruitment Rules (RRs) for iBRIC Directors (Part 3)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.2.2 Recruitment Rules (RRs) for iBRIC Directors (Part 3)`
 
 In pursuit of harmonised administration of iBRIC, 
@@ -1708,8 +1730,8 @@ issued on 2nd January 2025) are directly aligned with
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p021_c27_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p021_c27_01` — [Page 21] 2.3 Key Meetings and Events (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p021_rec_0031"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p021_rec_0031` — [Page 21] 2.3 Key Meetings and Events (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.3 Key Meetings and Events (Part 1)`
 
 the Government of India’s policy which encourages 
@@ -1776,8 +1798,8 @@ Research and Innovation Council (BRIC) Society, New
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p021_c28_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p021_c28_01` — [Page 21] 2.3 Key Meetings and Events (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p021_rec_0032"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p021_rec_0032` — [Page 21] 2.3 Key Meetings and Events (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.3 Key Meetings and Events (Part 2)`
 
 Figure: 2.3 Second Annual General Meeting (AGM) of BRIC Society
@@ -1786,8 +1808,8 @@ BRIC ANNUAL REPORT 2025 | 21
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p022_c29_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p022_c29_01` — [Page 22] 3.2 Finance Committee Meeting and General Body Meeting of B
+<a id="NIPGR_BRIC_Annual_Report_2025_p022_rec_0033"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p022_rec_0033` — [Page 22] 3.2 Finance Committee Meeting and General Body Meeting of B
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `3.2 Finance Committee Meeting and General Body Meeting of B`
 
 2.3.2 
@@ -1820,8 +1842,8 @@ the fiscal year 2024-25 for all BRIC institutes.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p022_c30_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p022_c30_01` — [Page 22] 3.3 CHINTAN SHIVIRS The Department of Biotechnology held iB
+<a id="NIPGR_BRIC_Annual_Report_2025_p022_rec_0034"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p022_rec_0034` — [Page 22] 3.3 CHINTAN SHIVIRS The Department of Biotechnology held iB
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `3.3 CHINTAN SHIVIRS The Department of Biotechnology held iB`
 
 3.3 CHINTAN SHIVIRS
@@ -1852,8 +1874,8 @@ Figure 2.4: Celebration of 2nd Foundation day of BRIC; #MyBRICMOMENT
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p023_c31_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p023_c31_01` — [Page 23] BRIC including Virtual Units of Excellence (vUoEs),
+<a id="NIPGR_BRIC_Annual_Report_2025_p023_rec_0035"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p023_rec_0035` — [Page 23] BRIC including Virtual Units of Excellence (vUoEs),
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC including Virtual Units of Excellence (vUoEs),`
 
 BRIC including Virtual Units of Excellence (vUoEs), 
@@ -1917,8 +1939,8 @@ BRIC ANNUAL REPORT 2025 | 23
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p024_c32_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p024_c32_01` — [Page 24] RESEARCH AT iBRIC (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p024_rec_0036"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p024_rec_0036` — [Page 24] RESEARCH AT iBRIC (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `RESEARCH AT iBRIC (Part 1)`
 
 RESEARCH AT iBRIC
@@ -2012,8 +2034,8 @@ In this direction, BRIC institutions are actively
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p024_c32_02"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p024_c32_02` — [Page 24] RESEARCH AT iBRIC (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p024_rec_0037"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p024_rec_0037` — [Page 24] RESEARCH AT iBRIC (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `RESEARCH AT iBRIC (Part 2)`
 
 human gut microbiota structure and function 
@@ -2026,6 +2048,12 @@ endogamous agrarian population of the Meitei
 community in Manipur, India. The indigenous
 
 24 | BRIC ANNUAL REPORT 2025
+
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p025_rec_0038"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p025_rec_0038` — [Page 25] RESEARCH AT iBRIC (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `RESEARCH AT iBRIC (Part 2)`
 
 traditional knowledge of preferring different 
 fermented foods during summer and winter 
@@ -2064,8 +2092,8 @@ BRIC ANNUAL REPORT 2025 | 25
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p026_c33_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p026_c33_01` — [Page 26] peptides help in lowering blood pressure, reducing
+<a id="NIPGR_BRIC_Annual_Report_2025_p026_rec_0039"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p026_rec_0039` — [Page 26] peptides help in lowering blood pressure, reducing
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `peptides help in lowering blood pressure, reducing`
 
 (b) Scientists at BRIC-NABI have also looked into
@@ -2093,8 +2121,8 @@ peptides with potential nutraceutical and therapeutic applications.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p027_c34_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p027_c34_01` — [Page 27] including
+<a id="NIPGR_BRIC_Annual_Report_2025_p027_rec_0040"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p027_rec_0040` — [Page 27] including
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `including`
 
 (C) The wild edible mushroom, Termitomyces
@@ -2140,8 +2168,8 @@ BRIC ANNUAL REPORT 2025 | 27
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p028_c35_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p028_c35_01` — [Page 28] II Smart Green Growth: Building a Resilient Agricultural Future
+<a id="NIPGR_BRIC_Annual_Report_2025_p028_rec_0041"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p028_rec_0041` — [Page 28] II Smart Green Growth: Building a Resilient Agricultural Future
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `II Smart Green Growth: Building a Resilient Agricultural Future`
 
 II Smart Green Growth: Building a Resilient Agricultural Future
@@ -2190,8 +2218,8 @@ Figure 3.4: Predicted redox homeostasis involving OsDUF2488.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p029_c36_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p029_c36_01` — [Page 29] diminished quality of seeds also makes it less
+<a id="NIPGR_BRIC_Annual_Report_2025_p029_rec_0042"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p029_rec_0042` — [Page 29] diminished quality of seeds also makes it less
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `diminished quality of seeds also makes it less`
 
 (b) Research conducted by BRIC-NABI showed
@@ -2225,8 +2253,8 @@ BRIC ANNUAL REPORT 2025 | 29
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p030_c37_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p030_c37_01` — [Page 30] c) Availability of biofortified foods and superfoods
+<a id="NIPGR_BRIC_Annual_Report_2025_p030_rec_0043"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p030_rec_0043` — [Page 30] c) Availability of biofortified foods and superfoods
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `c) Availability of biofortified foods and superfoods`
 
 c) Availability of biofortified foods and superfoods
@@ -2260,8 +2288,8 @@ cancer-preventive, GLUCORAPHANIN.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p031_c38_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p031_c38_01` — [Page 31] 30 | BRIC ANNUAL REPORT 2025 & High-Performance Thin-Layer Chromatogra
+<a id="NIPGR_BRIC_Annual_Report_2025_p031_rec_0044"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p031_rec_0044` — [Page 31] 30 | BRIC ANNUAL REPORT 2025 & High-Performance Thin-Layer Chromatogra
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `30 | BRIC ANNUAL REPORT 2025 & High-Performance Thin-Layer Chromatogra`
 
 d) The anthocyanins offer great health benefits.
@@ -2287,8 +2315,8 @@ BRIC ANNUAL REPORT 2025 | 31
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p032_c39_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p032_c39_01` — [Page 32] III.
+<a id="NIPGR_BRIC_Annual_Report_2025_p032_rec_0045"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p032_rec_0045` — [Page 32] III.
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `III.`
 
 III. 
@@ -2350,8 +2378,8 @@ host actin nucleator complex protein to limit epithelial innate immunity
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p033_c40_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p033_c40_01` — [Page 33] 32 | BRIC ANNUAL REPORT 2025 & Cep72 (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p033_rec_0046"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p033_rec_0046` — [Page 33] 32 | BRIC ANNUAL REPORT 2025 & Cep72 (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `32 | BRIC ANNUAL REPORT 2025 & Cep72 (Part 1)`
 
 has categorized C. glabrata fungal pathogen 
@@ -2402,8 +2430,8 @@ formation
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p033_c41_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p033_c41_01` — [Page 33] 32 | BRIC ANNUAL REPORT 2025 & Cep72 (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p033_rec_0047"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p033_rec_0047` — [Page 33] 32 | BRIC ANNUAL REPORT 2025 & Cep72 (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `32 | BRIC ANNUAL REPORT 2025 & Cep72 (Part 2)`
 
 A BRIC-CDFD group works on WiedemannSteiner Syndrome (WSS), a rare congenital 
@@ -2458,8 +2486,8 @@ cells by inducing pyroptosis
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p033_c42_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p033_c42_01` — [Page 33] 32 | BRIC ANNUAL REPORT 2025 & Cep72 (Part 3)
+<a id="NIPGR_BRIC_Annual_Report_2025_p033_rec_0048"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p033_rec_0048` — [Page 33] 32 | BRIC ANNUAL REPORT 2025 & Cep72 (Part 3)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `32 | BRIC ANNUAL REPORT 2025 & Cep72 (Part 3)`
 
 This study from BRIC-ILS looked at Docetaxel 
@@ -2485,8 +2513,8 @@ BRIC ANNUAL REPORT 2025 | 33
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p034_c43_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p034_c43_01` — [Page 34] Cep72 & 34 | BRIC ANNUAL REPORT 2025
+<a id="NIPGR_BRIC_Annual_Report_2025_p034_rec_0049"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p034_rec_0049` — [Page 34] Cep72 & 34 | BRIC ANNUAL REPORT 2025
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Cep72 & 34 | BRIC ANNUAL REPORT 2025`
 
 indicates that ablation of NEK9 upregulates 
@@ -2532,8 +2560,8 @@ were found to be expressed aberrantly in
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p035_c44_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p035_c44_01` — [Page 35] 3 (Bnip3)-3’UTR and stabilizes its expression.
+<a id="NIPGR_BRIC_Annual_Report_2025_p035_rec_0050"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p035_rec_0050` — [Page 35] 3 (Bnip3)-3’UTR and stabilizes its expression.
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `3 (Bnip3)-3’UTR and stabilizes its expression.`
 
 3 (Bnip3)-3’UTR and stabilizes its expression. 
@@ -2563,8 +2591,8 @@ BRIC ANNUAL REPORT 2025 | 35
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p036_c45_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p036_c45_01` — [Page 36] quickly and are fully reversible. Using yeast as
+<a id="NIPGR_BRIC_Annual_Report_2025_p036_rec_0051"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p036_rec_0051` — [Page 36] quickly and are fully reversible. Using yeast as
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `quickly and are fully reversible. Using yeast as`
 
 (E) Mitochondria change shape in response to
@@ -2623,8 +2651,8 @@ lar redox state can explain changes in mitochondrial morphology.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p037_c46_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p037_c46_01` — [Page 37] expressing scavenger receptors including Mrc1,
+<a id="NIPGR_BRIC_Annual_Report_2025_p037_rec_0052"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p037_rec_0052` — [Page 37] expressing scavenger receptors including Mrc1,
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `expressing scavenger receptors including Mrc1,`
 
 (F) BRIC-inStem creates single cell map revealing
@@ -2706,8 +2734,8 @@ BRIC ANNUAL REPORT 2025 | 37
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p038_c47_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p038_c47_01` — [Page 38] Regulates (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p038_rec_0053"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p038_rec_0053` — [Page 38] Regulates (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Regulates (Part 1)`
 
 (G)PARP-16 
@@ -2780,8 +2808,8 @@ differentiation of osteoblasts
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p038_c48_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p038_c48_01` — [Page 38] Regulates (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p038_rec_0054"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p038_rec_0054` — [Page 38] Regulates (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Regulates (Part 2)`
 
 It is known that the immune system plays a role 
@@ -2831,8 +2859,8 @@ Understanding the role of viral protein (Orf6) of
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p039_c49_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p039_c49_01` — [Page 39] Figure3.13: Mitochondriaassociated functions that
+<a id="NIPGR_BRIC_Annual_Report_2025_p039_rec_0055"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p039_rec_0055` — [Page 39] Figure3.13: Mitochondriaassociated functions that
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Figure3.13: Mitochondriaassociated functions that`
 
 Figure3.13: Mitochondriaassociated functions that 
@@ -2853,8 +2881,8 @@ BRIC ANNUAL REPORT 2025 | 39
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p040_c49_02"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p040_c49_02` — [Page 40] with translational applications, this research
+<a id="NIPGR_BRIC_Annual_Report_2025_p040_rec_0056"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p040_rec_0056` — [Page 40] with translational applications, this research
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `with translational applications, this research`
 
 (K) Oocyte reserve, female reproductive ageing
@@ -2925,6 +2953,12 @@ axis. However, in asynchronously growing cells,
 
 40 | BRIC ANNUAL REPORT 2025
 
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p041_rec_0057"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p041_rec_0057` — [Page 41] with translational applications, this research
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `with translational applications, this research`
+
 bind with p130/p107 independently of their 
 phosphorylation status. In contrast, the two 
 most common p53 mutants in cancer chelate 
@@ -2974,8 +3008,8 @@ BRIC ANNUAL REPORT 2025 | 41
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p042_c50_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p042_c50_01` — [Page 42] silently reshapes gut health at the microbial
+<a id="NIPGR_BRIC_Annual_Report_2025_p042_rec_0058"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p042_rec_0058` — [Page 42] silently reshapes gut health at the microbial
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `silently reshapes gut health at the microbial`
 
 silently reshapes gut health at the microbial 
@@ -3041,8 +3075,8 @@ epicentre. In 2024 alone, over 14 million cases and
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p043_c51_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p043_c51_01` — [Page 43] 42 | BRIC ANNUAL REPORT 2025 & B12 (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p043_rec_0059"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p043_rec_0059` — [Page 43] 42 | BRIC ANNUAL REPORT 2025 & B12 (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `42 | BRIC ANNUAL REPORT 2025 & B12 (Part 1)`
 
 worsen infection instead of protecting against 
@@ -3107,8 +3141,8 @@ Communication to Promote Longevity
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p043_c52_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p043_c52_01` — [Page 43] 42 | BRIC ANNUAL REPORT 2025 & B12 (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p043_rec_0060"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p043_rec_0060` — [Page 43] 42 | BRIC ANNUAL REPORT 2025 & B12 (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `42 | BRIC ANNUAL REPORT 2025 & B12 (Part 2)`
 
 Researchers 
@@ -3177,8 +3211,8 @@ BRIC ANNUAL REPORT 2025 | 43
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p044_c53_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p044_c53_01` — [Page 44] Nature & Antioxidant
+<a id="NIPGR_BRIC_Annual_Report_2025_p044_rec_0061"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p044_rec_0061` — [Page 44] Nature & Antioxidant
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Nature & Antioxidant`
 
 linking diet, brain activity, and behavior. Worms 
@@ -3239,8 +3273,8 @@ Gene Expression
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p045_c54_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p045_c54_01` — [Page 45] localization (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p045_rec_0062"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p045_rec_0062` — [Page 45] localization (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `localization (Part 1)`
 
 (R) Protein 
@@ -3282,8 +3316,8 @@ breast cancer in a better regulated manner.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p045_c55_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p045_c55_01` — [Page 45] localization (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p045_rec_0063"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p045_rec_0063` — [Page 45] localization (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `localization (Part 2)`
 
 Breast cancer is the most frequently diagnosed 
@@ -3317,8 +3351,8 @@ BRIC ANNUAL REPORT 2025 | 45
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p046_c56_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p046_c56_01` — [Page 46] BRIC-National Institute of Immunology (BRIC-NII): (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p046_rec_0064"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p046_rec_0064` — [Page 46] BRIC-National Institute of Immunology (BRIC-NII): (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-National Institute of Immunology (BRIC-NII): (Part 1)`
 
 BRIC-National Institute of Immunology (BRIC-NII):
@@ -3390,8 +3424,8 @@ epigenetic modulator KDM6B.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p046_c57_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p046_c57_01` — [Page 46] BRIC-National Institute of Immunology (BRIC-NII): (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p046_rec_0065"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p046_rec_0065` — [Page 46] BRIC-National Institute of Immunology (BRIC-NII): (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-National Institute of Immunology (BRIC-NII): (Part 2)`
 
 This study at BRIC-THSTI investigated the role 
@@ -3423,8 +3457,8 @@ tumor size, supporting its role in the bacterialdriven pathology.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p047_c58_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p047_c58_01` — [Page 47] IV. Computational, Machine learning, Informatics
+<a id="NIPGR_BRIC_Annual_Report_2025_p047_rec_0066"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p047_rec_0066` — [Page 47] IV. Computational, Machine learning, Informatics
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `IV. Computational, Machine learning, Informatics`
 
 IV. Computational, Machine learning, Informatics
@@ -3481,8 +3515,8 @@ BRIC ANNUAL REPORT 2025 | 47
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p048_c59_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p048_c59_01` — [Page 48] subjected to whole genome sequencing. In silico
+<a id="NIPGR_BRIC_Annual_Report_2025_p048_rec_0067"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p048_rec_0067` — [Page 48] subjected to whole genome sequencing. In silico
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `subjected to whole genome sequencing. In silico`
 
 (B)BRIC-NBRC lab has conducted two major
@@ -3548,8 +3582,8 @@ Figure 3.21. Diversity in immune cell types and states
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p049_c60_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p049_c60_01` — [Page 49] Section (Page 49)
+<a id="NIPGR_BRIC_Annual_Report_2025_p049_rec_0068"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p049_rec_0068` — [Page 49] Section (Page 49)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Section (Page 49)`
 
 Figure 3.22: Genome map of Staphylococcus phage NHSP6. The outermost arrow 
@@ -3561,8 +3595,8 @@ BRIC ANNUAL REPORT 2025 | 49
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p050_c61_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p050_c61_01` — [Page 50] genomic regions involved in polygenic adaptation. (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p050_rec_0069"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p050_rec_0069` — [Page 50] genomic regions involved in polygenic adaptation. (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `genomic regions involved in polygenic adaptation. (Part 1)`
 
 genomic regions involved in polygenic adaptation. 
@@ -3620,8 +3654,8 @@ bioproduct development.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p050_c62_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p050_c62_01` — [Page 50] genomic regions involved in polygenic adaptation. (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p050_rec_0070"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p050_rec_0070` — [Page 50] genomic regions involved in polygenic adaptation. (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `genomic regions involved in polygenic adaptation. (Part 2)`
 
 The team at BRIC-RGCB focused on creating 
@@ -3642,8 +3676,8 @@ ion conductance, particularly for potassium and
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p051_c63_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p051_c63_01` — [Page 51] Figure 3.24. Cytotoxic mirror image nano pores promising (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p051_rec_0071"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p051_rec_0071` — [Page 51] Figure 3.24. Cytotoxic mirror image nano pores promising (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Figure 3.24. Cytotoxic mirror image nano pores promising (Part 1)`
 
 Figure 3.24. Cytotoxic mirror image nano pores promising
@@ -3695,8 +3729,8 @@ compound, MMV001014, was discovered to
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p051_c64_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p051_c64_01` — [Page 51] Figure 3.24. Cytotoxic mirror image nano pores promising (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p051_rec_0072"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p051_rec_0072` — [Page 51] Figure 3.24. Cytotoxic mirror image nano pores promising (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Figure 3.24. Cytotoxic mirror image nano pores promising (Part 2)`
 
 In summary, the work is a critical advancement 
@@ -3717,8 +3751,8 @@ BRIC ANNUAL REPORT 2025 | 51
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p052_c65_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p052_c65_01` — [Page 52] Figure 3.25. MMV Pandemic Response Box
+<a id="NIPGR_BRIC_Annual_Report_2025_p052_rec_0073"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p052_rec_0073` — [Page 52] Figure 3.25. MMV Pandemic Response Box
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Figure 3.25. MMV Pandemic Response Box`
 
 Figure 3.25. MMV Pandemic Response Box
@@ -3787,8 +3821,8 @@ biotechnological landscape.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p053_c66_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p053_c66_01` — [Page 53] RESEARCH
+<a id="NIPGR_BRIC_Annual_Report_2025_p053_rec_0074"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p053_rec_0074` — [Page 53] RESEARCH
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `RESEARCH`
 
 RESEARCH 
@@ -3869,8 +3903,8 @@ BRIC ANNUAL REPORT 2025 | 53
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p054_c67_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p054_c67_01` — [Page 54] ABI 3500 Genetic Analyzer
+<a id="NIPGR_BRIC_Annual_Report_2025_p054_rec_0075"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p054_rec_0075` — [Page 54] ABI 3500 Genetic Analyzer
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `ABI 3500 Genetic Analyzer`
 
 The ABI 3500 Genetic Analyzer at BRIC-IBSD (Institute of Bioresources and Sustainable Development), BRICNABI (National Agri-Food Biotechnology Institute) supports targeted DNA analysis and SNP genotyping.
@@ -3896,9 +3930,9 @@ genomics applications.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p055_c68_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p055_c68_01` — [Page 55] BRIC
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC`
+<a id="NIPGR_BRIC_Annual_Report_2025_p055_rec_0076"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p055_rec_0076` — [Page 55] NGGF
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `NGGF`
 
 BRIC
 DBT Organization
@@ -3930,8 +3964,8 @@ BRIC ANNUAL REPORT 2025 | 55
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p056_c69_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p056_c69_01` — [Page 56] Targeted
+<a id="NIPGR_BRIC_Annual_Report_2025_p056_rec_0077"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p056_rec_0077` — [Page 56] Targeted
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Targeted`
 
 Targeted 
@@ -3994,8 +4028,8 @@ EVO LS 10 of Carl Zeiss NTS, Germany
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p057_c70_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p057_c70_01` — [Page 57] Confocal LASER Scanning Microscope
+<a id="NIPGR_BRIC_Annual_Report_2025_p057_rec_0078"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p057_rec_0078` — [Page 57] Confocal LASER Scanning Microscope
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Confocal LASER Scanning Microscope`
 
 Confocal LASER Scanning Microscope
@@ -4024,8 +4058,8 @@ BRIC ANNUAL REPORT 2025 | 57
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p058_c71_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p058_c71_01` — [Page 58] 4. Flow Cytometry and Cell Analysis
+<a id="NIPGR_BRIC_Annual_Report_2025_p058_rec_0079"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p058_rec_0079` — [Page 58] 4. Flow Cytometry and Cell Analysis
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `4. Flow Cytometry and Cell Analysis`
 
 4. Flow Cytometry and Cell Analysis
@@ -4061,8 +4095,8 @@ BD FACS ARIA
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p059_c72_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p059_c72_01` — [Page 59] 5. Structural Biology and Analytical Instruments
+<a id="NIPGR_BRIC_Annual_Report_2025_p059_rec_0080"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p059_rec_0080` — [Page 59] 5. Structural Biology and Analytical Instruments
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `5. Structural Biology and Analytical Instruments`
 
 5. Structural Biology and Analytical Instruments
@@ -4117,8 +4151,8 @@ BRIC ANNUAL REPORT 2025 | 59
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p060_c73_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p060_c73_01` — [Page 60] Biorepository
+<a id="NIPGR_BRIC_Annual_Report_2025_p060_rec_0081"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p060_rec_0081` — [Page 60] Biorepository
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Biorepository`
 
 Biorepository 
@@ -4193,8 +4227,8 @@ benchtop
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p061_c74_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p061_c74_01` — [Page 61] 60 | BRIC ANNUAL REPORT 2025 & CELLINK BIO X6
+<a id="NIPGR_BRIC_Annual_Report_2025_p061_rec_0082"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p061_rec_0082` — [Page 61] 60 | BRIC ANNUAL REPORT 2025 & CELLINK BIO X6
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `60 | BRIC ANNUAL REPORT 2025 & CELLINK BIO X6`
 
 bioreactors (7L and 14L) at BRIC-THSTI for mammalian 
@@ -4241,8 +4275,8 @@ BRIC ANNUAL REPORT 2025 | 61
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p062_c75_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p062_c75_01` — [Page 62] TECHNOLOGIES
+<a id="NIPGR_BRIC_Annual_Report_2025_p062_rec_0083"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p062_rec_0083` — [Page 62] TECHNOLOGIES
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `TECHNOLOGIES`
 
 TECHNOLOGIES 
@@ -4288,8 +4322,8 @@ the BCG vaccine to induce high IL-12/IL-10
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p063_c76_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p063_c76_01` — [Page 63] BRIC- IBSD
+<a id="NIPGR_BRIC_Annual_Report_2025_p063_rec_0084"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p063_rec_0084` — [Page 63] BRIC- IBSD
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- IBSD`
 
 BRIC- IBSD
@@ -4363,8 +4397,8 @@ BRIC ANNUAL REPORT 2025 | 63
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p064_c77_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p064_c77_01` — [Page 64] Rhododendron & Time
+<a id="NIPGR_BRIC_Annual_Report_2025_p064_rec_0085"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p064_rec_0085` — [Page 64] Rhododendron & Time
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Rhododendron & Time`
 
 in minimum space. Optimized intermittently 
@@ -4420,9 +4454,9 @@ The formulation combines bioactive chemically
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p065_c78_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p065_c78_01` — [Page 65] BRIC
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC`
+<a id="NIPGR_BRIC_Annual_Report_2025_p065_rec_0086"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p065_rec_0086` — [Page 65] chemically characterized topical formulation | muscle pain:
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `chemically characterized topical formulation | muscle pain:`
 
 BRIC
 DBT Organization
@@ -4433,13 +4467,15 @@ A process for the preparation of Traditional knowledge inspired anti-arthritic f
 Traditionab Healthcare Knowledge | Cymbopogon citratus Zingiber zerumbet Ricinus communis | Extraction of oil by
 of Maiba-Maibi | Hydro-distillation | Developed formulations
 Therapeutic validation by In-vitro & In-vivo model | Chemical validation
-In-vivo | In-vitro
-scnum | ofhFke (lg1 jplnt trsuo
+| In-vivo | In-vitro |
+| --- | --- |
+| scnum | ofhFke (lg1 jplnt trsuo |
 9
 Freund'$ adjuvant-induced serum level of Cenbamale Contd emde TNF-a and NFKB | Inhibition of Albumin Denaturation Inhibition assay | 1 L 1
-Nonl Ccnoltak Contoifcmak | L 1
-Ge Fal Fetan | 1
-Pressure application measurement for PAIN | COX-1 & COX-2 inhibition Assay
+| Nonl Ccnoltak Contoifcmak | L 1 |
+| --- | --- |
+| Ge Fal Fetan | 1 |
+| Pressure application measurement for PAIN | COX-1 & COX-2 inhibition Assay |
 BRIC-ILS
 BRIC-Institute of Life Sciences
 Major Technologies developed
@@ -4454,13 +4490,15 @@ Tuberculosis (TB) is one of the world's deadliest | vaccine is composed of novel
 infectious diseases and the currently available | subunit protein, designed to more effectively
 BCG vaccine, developed a century ago, offers | target Mycobacterium tuberculosis. This
 limited protection primarily to infantsand does | vaccine addresses the limitations of BCG by
-not sufficiently protect adolescents and adults | triggering a more robust, targeted, and longfrom pulmonary TB. This next-generation | lasting immune response:
-BRIC ANNUAL REPORT 2025 | 65
+not sufficiently protect adolescents and adults | triggering a more robust, targeted, and long-
+| from pulmonary TB. This next-generation | lasting immune response: |
+| --- | --- |
+| BRIC ANNUAL REPORT 2025 | 65 |
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p066_c78_02"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p066_c78_02` — [Page 66] 19.62 HM and This invention reports the development
+<a id="NIPGR_BRIC_Annual_Report_2025_p066_rec_0087"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p066_rec_0087` — [Page 66] 19.62 HM and This invention reports the development
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `19.62 HM and This invention reports the development`
 
 BRIC
@@ -4469,14 +4507,16 @@ Protein Subunit Vaccine Composition against Mycobacterium tuberculosis
 Toxicity assessment | Structural stability Proteolytic degradability
 C-tennina ieqidn | Mmelo
 Less stable | More
-Tomnino | CNsalllr Domaini CD) SCGK | Hsp16.3 WT | degradable
-Temine | Cnstalllne Domainiecl SFGK | Hsplc 34C4 | 1
+| Tomnino | CNsalllr Domaini CD) SCGK | Hsp16.3 WT | degradable |
+| --- | --- | --- | --- |
+| Temine | Cnstalllne Domainiecl SFGK | Hsplc 34C4 | 1 |
 THP-| deined Macrophages
 Hsp16.34C4
 No toxicity
 In-vitro | In-ViYO | Urea denaturation assay Urea concenintion (M) | Trypsin digestion assay | Key Preclinical Findings
-Vaccine regimen | Antigen specific cellularand humoral immune response | Promising results from successful preclinical evaluation
-BCG | Hsp16.34C4 | IFN-Y IL-2 | IFN-Y
+| Category | Vaccine regimen | Antigen specific cellularand humoral immune response | Promising results from successful preclinical evaluation |
+| --- | --- | --- | --- |
+| BCG | Hsp16.34C4 | IFN-Y IL-2 | IFN-Y |
 Th] resnanse | CDB | Robust IFN-Y & IL-2 mediated Thl response
 AnCCk day week 0 week 2 week 4
 Enhanced Cellular & Humoral response
@@ -4509,10 +4549,17 @@ of cinnamic acid-derived N-heterocyclic | respectively, indicating potent inhibi
 compounds with a thiadiazole moiety, namely | replication: The compounds were synthesized
 TF and TPDM, that exhibit strong antiviral activity | using a novel microwave irradiation method,
 against SARS- CoV-2. While cinnamic acid itself | which proved eco-friendly and highly efficient:
-lacks efficacy against SARS-CoV-2, derivatization | Compared to conventional methods (reflux:
-with thiadiazole generated novel compounds | 47%, stirring: 59%) , the microwave approach
-that significantly reduced viral copy numbers | achieved a higher yield (72%), reduced solvent
-66 | BRIC ANNUAL REPORT 2025
+| lacks efficacy against SARS-CoV-2, derivatization | Compared to conventional methods (reflux: |
+| --- | --- |
+| with thiadiazole generated novel compounds | 47%, stirring: 59%) , the microwave approach |
+| that significantly reduced viral copy numbers | achieved a higher yield (72%), reduced solvent |
+| 66 | BRIC ANNUAL REPORT 2025 |
+
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p067_rec_0088"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p067_rec_0088` — [Page 67] 19.62 HM and This invention reports the development
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `19.62 HM and This invention reports the development`
 
 use (2 mL ethanol), and shortened reaction time 
 (11 minutes). The purity of the final products 
@@ -4529,24 +4576,9 @@ for therapeutic development.
 C. Salicylic acid derived carbon dots (SA-CDS) inhibiting SARS-COV-2 infection 
 and its method of preparation
 
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p067_c79_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p067_c79_01` — [Page 67] 66 | BRIC ANNUAL REPORT 2025 (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `66 | BRIC ANNUAL REPORT 2025 (Contd.)`
-
-### Table: 66 | BRIC ANNUAL REPORT 2025 (Contd.)
 | Name of the patent | : | Salicylic acid derived carbon dots (SA-CDS) inhibiting SARS-COV-2 infection and its method of preparation |
 | --- | --- | --- |
-| Inventor |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p067_c80_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p067_c80_01` — [Page 67] 66 | BRIC ANNUAL REPORT 2025 (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `66 | BRIC ANNUAL REPORT 2025 (Contd.)`
-
-: | Soma Chattopadhyay, Bharat Bhusan Subudhi, Tompe Krishna Vitthalrao, Koustav Chatterjee, Ipsita Mohant and Soumyajit Ghosh |
+| Inventor | : | Soma Chattopadhyay, Bharat Bhusan Subudhi, Tompe Krishna Vitthalrao, Koustav Chatterjee, Ipsita Mohant and Soumyajit Ghosh |
 | Patent Application Number | : | 202531031962 |
 
 Summary of the technology:
@@ -4567,8 +4599,8 @@ BRIC ANNUAL REPORT 2025 | 67
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p068_c81_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p068_c81_01` — [Page 68] against SARS-CoV-2, thereby offering a
+<a id="NIPGR_BRIC_Annual_Report_2025_p068_rec_0089"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p068_rec_0089` — [Page 68] against SARS-CoV-2, thereby offering a
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `against SARS-CoV-2, thereby offering a`
 
 against SARS-CoV-2, thereby offering a 
@@ -4579,24 +4611,9 @@ which demonstrate potent antiviral activity
 
 D. Triptolide and composition thereof for inducing insulin production.
 
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p068_c82_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p068_c82_01` — [Page 68] against SARS-CoV-2, thereby offering a
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `against SARS-CoV-2, thereby offering a`
-
-### Table: against SARS-CoV-2, thereby offering a
 | Name of the patent | : | Triptolide and composition thereof for inducing insul production |
 | --- | --- | --- |
-| Inventor |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p068_c83_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p068_c83_01` — [Page 68] against SARS-CoV-2, thereby offering a
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `against SARS-CoV-2, thereby offering a`
-
-: | Amaresh Chandra Panda and Susovan Sadhukhan |
+| Inventor | : | Amaresh Chandra Panda and Susovan Sadhukhan |
 | Patent Application Number | : | 202531047374 |
 
 Summary of the technology:
@@ -4629,26 +4646,17 @@ as a global transcription blocker, we discovered its
 
 68 | BRIC ANNUAL REPORT 2025
 
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p069_rec_0090"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p069_rec_0090` — [Page 69] against SARS-CoV-2, thereby offering a
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `against SARS-CoV-2, thereby offering a`
+
 E. A biomimetic polymeric nanoformulation for management of osteosarcoma.
 
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p069_c84_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p069_c84_01` — [Page 69] against SARS-CoV-2, thereby offering a (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `against SARS-CoV-2, thereby offering a (Contd.)`
-
-### Table: against SARS-CoV-2, thereby offering a (Contd.)
 | Name of the patent | : | A biomimetic polymeric nanoformulation for management osteosarcoma |
 | --- | --- | --- |
-| Inventor |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p069_c85_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p069_c85_01` — [Page 69] against SARS-CoV-2, thereby offering a (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `against SARS-CoV-2, thereby offering a (Contd.)`
-
-: | Mamoni Dash and Pratigyan Dash |
+| Inventor | : | Mamoni Dash and Pratigyan Dash |
 | Patent Application Number | : | 202531048304 |
 
 Summary of the technology:
@@ -4680,26 +4688,17 @@ damage to healthy tissues. This invention
 
 BRIC ANNUAL REPORT 2025 | 69
 
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p070_rec_0091"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p070_rec_0091` — [Page 70] against SARS-CoV-2, thereby offering a
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `against SARS-CoV-2, thereby offering a`
+
 F. Infectious clones of chikungunya virus.
 
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p070_c86_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p070_c86_01` — [Page 70] against SARS-CoV-2, thereby offering a (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `against SARS-CoV-2, thereby offering a (Contd.)`
-
-### Table: against SARS-CoV-2, thereby offering a (Contd.)
 | Name of the patent | : | Infectious clones of chikungunya virus |
 | --- | --- | --- |
-| Inventor |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p070_c87_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p070_c87_01` — [Page 70] against SARS-CoV-2, thereby offering a (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `against SARS-CoV-2, thereby offering a (Contd.)`
-
-: | Soma Chattopadhyay, Eshna Laha, and Sharad Singh |
+| Inventor | : | Soma Chattopadhyay, Eshna Laha, and Sharad Singh |
 | Patent Application Number | : | 202531053475 |
 
 Summary of the technology:
@@ -4749,31 +4748,16 @@ with
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p071_c88_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p071_c88_01` — [Page 71] Notably,
+<a id="NIPGR_BRIC_Annual_Report_2025_p071_rec_0092"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p071_rec_0092` — [Page 71] Notably,
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Notably,`
 
 G. Pharmaceutical compositions comprising sertaconazole or oxiconazole as efflux 
 pump inhibitors for treating multidrug-resistant Staphylococcus aureus infections.
 
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p071_c89_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p071_c89_01` — [Page 71] Notably,
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Notably,`
-
-### Table: Notably,
 | Name of the patent | : | Pharmaceutical compositions comprising sertaconazole or Oxiconazole as efflux pump inhibitors for treating multidrug-resistant Staphylococcus aureus infections |
 | --- | --- | --- |
-| Inventor |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p071_c90_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p071_c90_01` — [Page 71] Notably,
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Notably,`
-
-: | Tushar Kant Beuria and Suvendu Ojha |
+| Inventor | : | Tushar Kant Beuria and Suvendu Ojha |
 | Patent Application Number | : | 202531053455 |
 
 Summary of the technology:
@@ -4840,32 +4824,17 @@ inhibitory concentrations (MICs) and marked
 H. A kit-based method for evaluating and monitoring the efficacy of tuberculosis 
 treatment to develop personalized therapy
 
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p071_c91_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p071_c91_01` — [Page 71] Notably,
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Notably,`
-
-### Table: Notably,
 | Name of the patent | : | A kit-based method for evaluating and monitoring the efficacy tuberculosis treatment to develop personalized therapy |
 | --- | --- | --- |
-| Inventor |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p071_c92_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p071_c92_01` — [Page 71] Notably,
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Notably,`
-
-: | Sunil Kumar Raghav, Subhasish Prusty and R. Divya |
+| Inventor | : | Sunil Kumar Raghav, Subhasish Prusty and R. Divya |
 | Patent Application Number | : | 202531072431 |
 
 BRIC ANNUAL REPORT 2025 | 71
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p072_c93_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p072_c93_01` — [Page 72] Summary of the technology:
+<a id="NIPGR_BRIC_Annual_Report_2025_p072_rec_0093"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p072_rec_0093` — [Page 72] Summary of the technology:
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Summary of the technology:`
 
 Summary of the technology:
@@ -4916,8 +4885,8 @@ plates) for stem cell and organoid research: BRIC-
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p073_c94_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p073_c94_01` — [Page 73] BRIC-NABI
+<a id="NIPGR_BRIC_Annual_Report_2025_p073_rec_0094"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p073_rec_0094` — [Page 73] BRIC-NABI
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-NABI`
 
 BRIC-NABI
@@ -4980,8 +4949,8 @@ BRIC ANNUAL REPORT 2025 | 73
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p074_c94_02"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p074_c94_02` — [Page 74] BRIC-NBRC
+<a id="NIPGR_BRIC_Annual_Report_2025_p074_rec_0095"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p074_rec_0095` — [Page 74] BRIC-NBRC
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-NBRC`
 
 BRIC-NBRC
@@ -5029,6 +4998,12 @@ Use: Patent granted in India
 
 74 | BRIC ANNUAL REPORT 2025
 
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p075_rec_0096"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p075_rec_0096` — [Page 75] BRIC-NBRC
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-NBRC`
+
 • 
 A Novel Anti-Cancer Combination and a Method of Therapy Using the Combination: Patent granted 
 by EPO (Germany, France, UK)
@@ -5037,8 +5012,8 @@ BRIC ANNUAL REPORT 2025 | 75
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p076_c95_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p076_c95_01` — [Page 76] BRIC-NIAB
+<a id="NIPGR_BRIC_Annual_Report_2025_p076_rec_0097"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p076_rec_0097` — [Page 76] BRIC-NIAB
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-NIAB`
 
 • 
@@ -5080,8 +5055,8 @@ Cathepsin B (CatB), a lysosomal protease that
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p077_c96_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p077_c96_01` — [Page 77] delay ovarian aging, and boost breeding outcomes!
+<a id="NIPGR_BRIC_Annual_Report_2025_p077_rec_0098"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p077_rec_0098` — [Page 77] delay ovarian aging, and boost breeding outcomes!
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `delay ovarian aging, and boost breeding outcomes!`
 
 Cathepsin B regulates ovarian reserve quality and quantity via mitophagy by 
@@ -5099,8 +5074,8 @@ BRIC ANNUAL REPORT 2025 | 77
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p078_c97_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p078_c97_01` — [Page 78] 3 Multi-epitope protein-based vaccine candidates
+<a id="NIPGR_BRIC_Annual_Report_2025_p078_rec_0099"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p078_rec_0099` — [Page 78] 3 Multi-epitope protein-based vaccine candidates
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `3 Multi-epitope protein-based vaccine candidates`
 
 3 Multi-epitope protein-based vaccine candidates 
@@ -5163,8 +5138,8 @@ AF007 is a low-cost vaccine adjuvant formulation
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p079_c98_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p079_c98_01` — [Page 79] 5. In-house developed microwells for 3D cultures:
+<a id="NIPGR_BRIC_Annual_Report_2025_p079_rec_0100"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p079_rec_0100` — [Page 79] 5. In-house developed microwells for 3D cultures:
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `5. In-house developed microwells for 3D cultures:`
 
 5. In-house developed microwells for 3D cultures:
@@ -5235,8 +5210,8 @@ BRIC ANNUAL REPORT 2025 | 79
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p080_c99_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p080_c99_01` — [Page 80] adipose-derived
+<a id="NIPGR_BRIC_Annual_Report_2025_p080_rec_0101"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p080_rec_0101` — [Page 80] adipose-derived
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `adipose-derived`
 
 adipose-derived 
@@ -5284,8 +5259,8 @@ leading to improper heterodimerization and
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p081_c100_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p081_c100_01` — [Page 81] 8. Recombinant Virus-Like Particles (VLP) of Porcine
+<a id="NIPGR_BRIC_Annual_Report_2025_p081_rec_0102"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p081_rec_0102` — [Page 81] 8. Recombinant Virus-Like Particles (VLP) of Porcine
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `8. Recombinant Virus-Like Particles (VLP) of Porcine`
 
 8. Recombinant Virus-Like Particles (VLP) of Porcine 
@@ -5342,8 +5317,8 @@ BRIC ANNUAL REPORT 2025 | 81
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p082_c101_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p082_c101_01` — [Page 82] 10. Single-Stranded Oligonucleotides as Antivenoms (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p082_rec_0103"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p082_rec_0103` — [Page 82] 10. Single-Stranded Oligonucleotides as Antivenoms (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `10. Single-Stranded Oligonucleotides as Antivenoms (Part 1)`
 
 10. Single-Stranded Oligonucleotides as Antivenoms 
@@ -5413,8 +5388,8 @@ through the rapid on-site detection of NEB.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p082_c102_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p082_c102_01` — [Page 82] 10. Single-Stranded Oligonucleotides as Antivenoms (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p082_rec_0104"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p082_rec_0104` — [Page 82] 10. Single-Stranded Oligonucleotides as Antivenoms (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `10. Single-Stranded Oligonucleotides as Antivenoms (Part 2)`
 
 Point-of-care (POC) diagnostics for rapid 
@@ -5444,8 +5419,8 @@ laboratory facilities. Moreover, the targeted
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p083_c103_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p083_c103_01` — [Page 83] BRIC- NIBMG
+<a id="NIPGR_BRIC_Annual_Report_2025_p083_rec_0105"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p083_rec_0105` — [Page 83] BRIC- NIBMG
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NIBMG`
 
 BRIC- NIBMG
@@ -5476,8 +5451,8 @@ BRIC ANNUAL REPORT 2025 | 83
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p084_c104_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p084_c104_01` — [Page 84] BRIC- NIBMG & BRIC- NII
+<a id="NIPGR_BRIC_Annual_Report_2025_p084_rec_0106"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p084_rec_0106` — [Page 84] BRIC- NIBMG & BRIC- NII
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NIBMG & BRIC- NII`
 
 • 
@@ -5515,8 +5490,8 @@ which enables parasite spread via mosquitoes.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p085_c105_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p085_c105_01` — [Page 85] 84 | BRIC ANNUAL REPORT 2025 & Plasmodium (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p085_rec_0107"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p085_rec_0107` — [Page 85] 84 | BRIC ANNUAL REPORT 2025 & Plasmodium (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `84 | BRIC ANNUAL REPORT 2025 & Plasmodium (Part 1)`
 
 aims to achieve both infection-blocking and 
@@ -5592,8 +5567,8 @@ trials.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p085_c106_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p085_c106_01` — [Page 85] 84 | BRIC ANNUAL REPORT 2025 & Plasmodium (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p085_rec_0108"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p085_rec_0108` — [Page 85] 84 | BRIC ANNUAL REPORT 2025 & Plasmodium (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `84 | BRIC ANNUAL REPORT 2025 & Plasmodium (Part 2)`
 
 • 
@@ -5640,8 +5615,8 @@ BRIC ANNUAL REPORT 2025 | 85
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p086_c107_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p086_c107_01` — [Page 86] PCT & BRIC- RGCB (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p086_rec_0109"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p086_rec_0109` — [Page 86] PCT & BRIC- RGCB (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `PCT & BRIC- RGCB (Part 1)`
 
 patents have been filed. The US Application 
@@ -5714,8 +5689,8 @@ patients with severe skin injuries.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p086_c108_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p086_c108_01` — [Page 86] PCT & BRIC- RGCB (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p086_rec_0110"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p086_rec_0110` — [Page 86] PCT & BRIC- RGCB (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `PCT & BRIC- RGCB (Part 2)`
 
 Dr. G S Vinodkumar’s laboratory at BRICRGCB has developed an advanced sprayable, 
@@ -5745,8 +5720,8 @@ In a groundbreaking study on bacterial porins, Dr.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p087_c109_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p087_c109_01` — [Page 87] K R Mahendran and his team from BRIC-RGCB, (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p087_rec_0111"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p087_rec_0111` — [Page 87] K R Mahendran and his team from BRIC-RGCB, (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `K R Mahendran and his team from BRIC-RGCB, (Part 1)`
 
 K R Mahendran and his team from BRIC-RGCB, 
@@ -5816,8 +5791,8 @@ Regulatory SNPs in Neurological Disorders:
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p087_c110_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p087_c110_01` — [Page 87] K R Mahendran and his team from BRIC-RGCB, (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p087_rec_0112"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p087_rec_0112` — [Page 87] K R Mahendran and his team from BRIC-RGCB, (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `K R Mahendran and his team from BRIC-RGCB, (Part 2)`
 
 Neur Ally is a deep learning model developed 
@@ -5871,8 +5846,8 @@ BRIC ANNUAL REPORT 2025 | 87
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p088_c111_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p088_c111_01` — [Page 88] Major Technologies transferred (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p088_rec_0113"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p088_rec_0113` — [Page 88] Major Technologies transferred (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Part 1)`
 
 Major Technologies transferred
@@ -5917,24 +5892,9 @@ of diabetic wounds and burns.
 BRIC- Translational Health Science and Technology Institute
 Major Technologies developed
 
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p088_c112_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p088_c112_01` — [Page 88] Major Technologies transferred (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Part 1)`
-
-### Table: Major Technologies transferred (Part 1)
 | S. No. | Technology | Patent Application No. | Filing Date | Inventors |
 | --- | --- | --- | --- | --- |
-| 1. |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p088_c113_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p088_c113_01` — [Page 88] Major Technologies transferred (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Part 1)`
-
-AN ENGINEERED POLYPEPTIDE COMPLEX FOR GENERATING PROTECTIVE IMMUNE RESPONSES AGAINST CRIMEAN-CONGO HEMORRHAGIC FEVER VIRUS (CCHFV) | 202511071862 | 29.07.2025 | Sweety Samal, Shubbir Ahmed, Amit Awasthi |
+| 1. | AN ENGINEERED POLYPEPTIDE COMPLEX FOR GENERATING PROTECTIVE IMMUNE RESPONSES AGAINST CRIMEAN-CONGO HEMORRHAGIC FEVER VIRUS (CCHFV) | 202511071862 | 29.07.2025 | Sweety Samal, Shubbir Ahmed, Amit Awasthi |
 
 BRIC 
 THSTI 
@@ -5956,8 +5916,8 @@ Gc ectodomain to a self-assembling NSP10
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p088_c114_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p088_c114_01` — [Page 88] Major Technologies transferred (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p088_rec_0114"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p088_rec_0114` — [Page 88] Major Technologies transferred (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Part 2)`
 
 nanoscaffold and a potent neutralizing epitope. 
@@ -5973,22 +5933,13 @@ toward an affordable CCHFV vaccine.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p089_c115_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p089_c115_01` — [Page 89] Major Technologies transferred (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Contd.)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p089_rec_0115"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p089_rec_0115` — [Page 89] Major Technologies transferred (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Part 2)`
 
-### Table: Major Technologies transferred (Contd.)
 | S. No. | Technology | Patent Application No. | Filing Date | Inventors |
 | --- | --- | --- | --- | --- |
-| 2. |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p089_c116_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p089_c116_01` — [Page 89] Major Technologies transferred (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Contd.)`
-
-GENETICALLY DEFINED CONSORTIUM OF LACTOBACILLUS PARAGASSERI STRAINS WITH ANTIMICROBIAL, ANTI-STEATOSIS, CARDIOPROTECTIVE PROPERTIES AND DEVELOPMENT METHOD | 202511069724 | 22.07.2025 | Bhabatosh Das, Lekshmi N, Nitya Wadhwa, Sanjay Banerjee |
+| 2. | GENETICALLY DEFINED CONSORTIUM OF LACTOBACILLUS PARAGASSERI STRAINS WITH ANTIMICROBIAL, ANTI-STEATOSIS, CARDIOPROTECTIVE PROPERTIES AND DEVELOPMENT METHOD | 202511069724 | 22.07.2025 | Bhabatosh Das, Lekshmi N, Nitya Wadhwa, Sanjay Banerjee |
 
 A genetically defined consortium of Lactobacillus 
 paragasseri strains isolated from the reproductive 
@@ -6030,22 +5981,13 @@ BRIC ANNUAL REPORT 2025 | 89
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p090_c117_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p090_c117_01` — [Page 90] Major Technologies transferred (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Contd.)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p090_rec_0116"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p090_rec_0116` — [Page 90] Major Technologies transferred (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Part 2)`
 
-### Table: Major Technologies transferred (Contd.)
 | S. No. | Technology | Patent Application No. | Filing Date | Inventors |
 | --- | --- | --- | --- | --- |
-| 3. |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p090_c118_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p090_c118_01` — [Page 90] Major Technologies transferred (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Contd.)`
-
-GENETICALLY ENGINEERED LIVE BIOTHERAPEUTICS WITH PROPHYLACTIC AND THERAPEUTIC APPLICATIONS AND A METHOD OF PREPARING THE SAME THERE OF | 202511067807 | 16.07.2025 | Bhabatosh Das, Deepjyoti Paul, Manjari Gupta, Lekshmi N, Dinesh Mahajan, Prajwal S. Gowda |
+| 3. | GENETICALLY ENGINEERED LIVE BIOTHERAPEUTICS WITH PROPHYLACTIC AND THERAPEUTIC APPLICATIONS AND A METHOD OF PREPARING THE SAME THERE OF | 202511067807 | 16.07.2025 | Bhabatosh Das, Deepjyoti Paul, Manjari Gupta, Lekshmi N, Dinesh Mahajan, Prajwal S. Gowda |
 
 Genetically engineered live biotherapeutics 
 are designed for targeted prophylactic and 
@@ -6074,22 +6016,13 @@ next-generation biologics.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p091_c119_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p091_c119_01` — [Page 91] Major Technologies transferred (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Contd.)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p091_rec_0117"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p091_rec_0117` — [Page 91] Major Technologies transferred (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Part 2)`
 
-### Table: Major Technologies transferred (Contd.)
 | S. No. | Technology | Patent Application No. | Filing Date | Inventors |
 | --- | --- | --- | --- | --- |
-| 4. |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p091_c120_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p091_c120_01` — [Page 91] Major Technologies transferred (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Contd.)`
-
-PRODRUGS OF ISONIAZID WITH ENHANCED PLASMA EXPOSURE AND METHOD OF DEVELOPMENT THEREOF | 202511000544 | 2.01.2025 | Dinesh Mahajan, Jishnu Sankar |
+| 4. | PRODRUGS OF ISONIAZID WITH ENHANCED PLASMA EXPOSURE AND METHOD OF DEVELOPMENT THEREOF | 202511000544 | 2.01.2025 | Dinesh Mahajan, Jishnu Sankar |
 
 Tuberculosis treatment relies heavily on INH, but 
 the drug’s effectiveness is limited by how fast 
@@ -6111,22 +6044,13 @@ BRIC ANNUAL REPORT 2025 | 91
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p092_c121_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p092_c121_01` — [Page 92] Major Technologies transferred (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Contd.)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p092_rec_0118"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p092_rec_0118` — [Page 92] Major Technologies transferred (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Part 2)`
 
-### Table: Major Technologies transferred (Contd.)
 | S. No. | Technology | Patent Application No. | Filing Date | Inventors |
 | --- | --- | --- | --- | --- |
-| 5. |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p092_c122_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p092_c122_01` — [Page 92] Major Technologies transferred (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred (Contd.)`
-
-BIS(BENZYLISOQUINOLINE) ALKALOIDS AS TLR4 AGONIST | 202411088715 | 16.11.2024 | Srikanth Sadhu, Rajdeep Dalal, Deepak Salunke, Aashima Batra, Amit Awasthi |
+| 5. | BIS(BENZYLISOQUINOLINE) ALKALOIDS AS TLR4 AGONIST | 202411088715 | 16.11.2024 | Srikanth Sadhu, Rajdeep Dalal, Deepak Salunke, Aashima Batra, Amit Awasthi |
 Antimicrobial resistance (AMR) threatens global
 health by reducing antibiotic effectiveness
 and making infections harder to treat. Tolllike receptor 4 (TLR4) plays a key role in
@@ -6151,37 +6075,21 @@ to combat AMR infections.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p092_c123_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p092_c123_01` — [Page 92] Major Technologies transferred
+<a id="NIPGR_BRIC_Annual_Report_2025_p092_rec_0119"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p092_rec_0119` — [Page 92] Major Technologies transferred
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred`
 
 Major Technologies transferred
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p092_c124_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p092_c124_01` — [Page 92] Major Technologies transferred
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred`
-
-### Table: Major Technologies transferred
 | Technology transferred | Name of company |
 | --- | --- |
-| cleverCUP – Midstream Urine Collecting Device for Women (Indian Patent Application No. 202311085431) |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p092_c125_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p092_c125_01` — [Page 92] Major Technologies transferred
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Major Technologies transferred`
-
-Arundhati Healthcare Pvt. Ltd |
+| cleverCUP – Midstream Urine Collecting Device for Women (Indian Patent Application No. 202311085431) | Arundhati Healthcare Pvt. Ltd |
 | Composition of Lactobacillus Crispatus for nutraceutical uses (Indian Patent Application No. 202411066896) | Sundyota Numandis Probioceutical Pvt. Ltd. |
 92 | BRIC ANNUAL REPORT 2025
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p093_c126_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p093_c126_01` — [Page 93] 1.1 Overview of Global Partnerships BRIC
+<a id="NIPGR_BRIC_Annual_Report_2025_p093_rec_0120"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p093_rec_0120` — [Page 93] 1.1 Overview of Global Partnerships BRIC
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `1.1 Overview of Global Partnerships BRIC`
 
 iBRIC COLLABORATIONS
@@ -6243,8 +6151,8 @@ BRIC ANNUAL REPORT 2025 | 93
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p094_c127_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p094_c127_01` — [Page 94] 1.2 Geographic Distribution of Collaborators The geographic
+<a id="NIPGR_BRIC_Annual_Report_2025_p094_rec_0121"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p094_rec_0121` — [Page 94] 1.2 Geographic Distribution of Collaborators The geographic
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `1.2 Geographic Distribution of Collaborators The geographic`
 
 1.2 Geographic Distribution of Collaborators
@@ -6261,8 +6169,8 @@ and the UK represent secondary hubs with 6 and 5 partners respectively.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p094_c128_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p094_c128_01` — [Page 94] 1.3 Key International Collaborations by Institute
+<a id="NIPGR_BRIC_Annual_Report_2025_p094_rec_0122"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p094_rec_0122` — [Page 94] 1.3 Key International Collaborations by Institute
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `1.3 Key International Collaborations by Institute`
 
 1.3 Key International Collaborations by Institute
@@ -6291,8 +6199,8 @@ International Partner: University of Freiburg
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p095_c129_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p095_c129_01` — [Page 95] BRIC-INSTEM (Institute of Stem Cell Biology and
+<a id="NIPGR_BRIC_Annual_Report_2025_p095_rec_0123"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p095_rec_0123` — [Page 95] BRIC-INSTEM (Institute of Stem Cell Biology and
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-INSTEM (Institute of Stem Cell Biology and`
 
 BRIC-INSTEM (Institute of Stem Cell Biology and 
@@ -6434,8 +6342,8 @@ BRIC ANNUAL REPORT 2025 | 95
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p096_c130_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p096_c130_01` — [Page 96] 1.4 Thematic Areas of International Collaboration The
+<a id="NIPGR_BRIC_Annual_Report_2025_p096_rec_0124"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p096_rec_0124` — [Page 96] 1.4 Thematic Areas of International Collaboration The
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `1.4 Thematic Areas of International Collaboration The`
 
 BRIC-NIBMG (National Institute of Biomedical 
@@ -6576,8 +6484,8 @@ Health and Infectious Disease Research
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p097_c131_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p097_c131_01` — [Page 97] 2.1 Breadth and Depth of Academic Partnerships
+<a id="NIPGR_BRIC_Annual_Report_2025_p097_rec_0125"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p097_rec_0125` — [Page 97] 2.1 Breadth and Depth of Academic Partnerships
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.1 Breadth and Depth of Academic Partnerships`
 
 Figure 6.2: BRIC Research Thematic areas
@@ -6612,8 +6520,8 @@ Agricultural Universities and Research Stations
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p097_c132_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p097_c132_01` — [Page 97] 2.2 National Academic Collaborations by Institute
+<a id="NIPGR_BRIC_Annual_Report_2025_p097_rec_0126"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p097_rec_0126` — [Page 97] 2.2 National Academic Collaborations by Institute
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.2 National Academic Collaborations by Institute`
 
 2.2 National Academic Collaborations by Institute
@@ -6634,8 +6542,8 @@ BRIC ANNUAL REPORT 2025 | 97
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p098_c133_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p098_c133_01` — [Page 98] 2.3 Institutional Strategic Partnerships
+<a id="NIPGR_BRIC_Annual_Report_2025_p098_rec_0127"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p098_rec_0127` — [Page 98] 2.3 Institutional Strategic Partnerships
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.3 Institutional Strategic Partnerships`
 
 Major National Collaborations:
@@ -6774,22 +6682,13 @@ BRIC-NIBMG
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p099_c134_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p099_c134_01` — [Page 99] 2.3 Institutional Strategic Partnerships (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.3 Institutional Strategic Partnerships (Contd.)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p099_rec_0128"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p099_rec_0128` — [Page 99] 2.3 Institutional Strategic Partnerships
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.3 Institutional Strategic Partnerships`
 
-### Table: 2.3 Institutional Strategic Partnerships (Contd.)
 | BRIC Institute | Core Institutional Partner | Type of Support |
 | --- | --- | --- |
-| BRIC-INSTEM |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p099_c135_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p099_c135_01` — [Page 99] 2.3 Institutional Strategic Partnerships (Contd.)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.3 Institutional Strategic Partnerships (Contd.)`
-
-NCBS & C-CAMP | Facility sharing; training programs |
+| BRIC-INSTEM | NCBS & C-CAMP | Facility sharing; training programs |
 | BRIC-NCCS | IISER Pune, DBT | Model organism resources; funding |
 | BRIC-NIPGR | Agricultural Universities | Germplasm exchange; field trials |
 | BRIC-NIBMG | CSIR-IGIB, AIIMS Network | Genomic analysis; clinical samples |
@@ -6905,8 +6804,8 @@ BRIC ANNUAL REPORT 2025 | 99
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p100_c136_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p100_c136_01` — [Page 100] 3.2 Commercialization and IP Outcomes Key technology
+<a id="NIPGR_BRIC_Annual_Report_2025_p100_rec_0129"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p100_rec_0129` — [Page 100] 3.2 Commercialization and IP Outcomes Key technology
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `3.2 Commercialization and IP Outcomes Key technology`
 
 diagnostics
@@ -7066,8 +6965,8 @@ Biotechnology
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p101_c137_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p101_c137_01` — [Page 101] 6.1 Deepening Existing Collaborations Climate
+<a id="NIPGR_BRIC_Annual_Report_2025_p101_rec_0130"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p101_rec_0130` — [Page 101] 6.1 Deepening Existing Collaborations Climate
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `6.1 Deepening Existing Collaborations Climate`
 
 6. 
@@ -7213,8 +7112,8 @@ BRIC ANNUAL REPORT 2025 | 101
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p102_c138_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p102_c138_01` — [Page 102] 7. CONCLUSION
+<a id="NIPGR_BRIC_Annual_Report_2025_p102_rec_0131"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p102_rec_0131` — [Page 102] 7. CONCLUSION
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `7. CONCLUSION`
 
 7. CONCLUSION
@@ -7275,8 +7174,8 @@ impact.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p103_c139_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p103_c139_01` — [Page 103] 102 | BRIC ANNUAL REPORT 2025 & OUTREACH ACTIVITIES
+<a id="NIPGR_BRIC_Annual_Report_2025_p103_rec_0132"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p103_rec_0132` — [Page 103] 102 | BRIC ANNUAL REPORT 2025 & OUTREACH ACTIVITIES
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `102 | BRIC ANNUAL REPORT 2025 & OUTREACH ACTIVITIES`
 
 iBRIC EVENTS & 
@@ -7344,8 +7243,8 @@ BRIC ANNUAL REPORT 2025 | 103
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p104_c140_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p104_c140_01` — [Page 104] BRIC-NABI organized a One-Week Advanced Entrepreneurship and
+<a id="NIPGR_BRIC_Annual_Report_2025_p104_rec_0133"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p104_rec_0133` — [Page 104] BRIC-NABI organized a One-Week Advanced Entrepreneurship and
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-NABI organized a One-Week Advanced Entrepreneurship and`
 
 BRIC-NABI organized a One-Week Advanced Entrepreneurship and
@@ -7406,8 +7305,8 @@ to review several flagship initiatives shaping India’s
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p105_c141_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p105_c141_01` — [Page 105] 104 | BRIC ANNUAL REPORT 2025 & Shubhanshu Shukla.
+<a id="NIPGR_BRIC_Annual_Report_2025_p105_rec_0134"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p105_rec_0134` — [Page 105] 104 | BRIC ANNUAL REPORT 2025 & Shubhanshu Shukla.
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `104 | BRIC ANNUAL REPORT 2025 & Shubhanshu Shukla.`
 
 in regenerative medicine and cell & gene therapy.
@@ -7496,8 +7395,8 @@ BRIC ANNUAL REPORT 2025 | 105
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p106_c142_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p106_c142_01` — [Page 106] of Science & Technology inaugurated the Dholpur Science Centre
+<a id="NIPGR_BRIC_Annual_Report_2025_p106_rec_0135"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p106_rec_0135` — [Page 106] of Science & Technology inaugurated the Dholpur Science Centre
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `of Science & Technology inaugurated the Dholpur Science Centre`
 
 Dr. Jitendra Singh, Hon’ble Minister of State (Independent Charge), Ministry
@@ -7542,8 +7441,8 @@ Facility at BRIC-NII, New Delhi
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p107_c143_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p107_c143_01` — [Page 107] Designed to support research on high-risk and highly (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p107_rec_0136"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p107_rec_0136` — [Page 107] Designed to support research on high-risk and highly (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Designed to support research on high-risk and highly (Part 1)`
 
 Designed to support research on high-risk and highly 
@@ -7642,16 +7541,16 @@ talent.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p107_c144_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p107_c144_01` — [Page 107] Designed to support research on high-risk and highly (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p107_rec_0137"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p107_rec_0137` — [Page 107] Designed to support research on high-risk and highly (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Designed to support research on high-risk and highly (Part 2)`
 
 BRIC ANNUAL REPORT 2025 | 107
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p108_c145_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p108_c145_01` — [Page 108] B. SKILL BUILDING IN EMERGING BIOTECHNOLOGY
+<a id="NIPGR_BRIC_Annual_Report_2025_p108_rec_0138"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p108_rec_0138` — [Page 108] B. SKILL BUILDING IN EMERGING BIOTECHNOLOGY
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `B. SKILL BUILDING IN EMERGING BIOTECHNOLOGY`
 
 B. SKILL BUILDING IN EMERGING BIOTECHNOLOGY
@@ -7727,8 +7626,8 @@ updates in developmental and disease biology.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p109_c146_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p109_c146_01` — [Page 109] BRIC–NABI
+<a id="NIPGR_BRIC_Annual_Report_2025_p109_rec_0139"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p109_rec_0139` — [Page 109] BRIC–NABI
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC–NABI`
 
 BRIC–NABI
@@ -7802,8 +7701,8 @@ BRIC ANNUAL REPORT 2025 | 109
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p110_c147_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p110_c147_01` — [Page 110] BRIC–NBRC
+<a id="NIPGR_BRIC_Annual_Report_2025_p110_rec_0140"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p110_rec_0140` — [Page 110] BRIC–NBRC
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC–NBRC`
 
 BRIC–NBRC
@@ -7919,8 +7818,8 @@ and faculty from various institutions.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p111_c148_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p111_c148_01` — [Page 111] BRIC–NIBMG
+<a id="NIPGR_BRIC_Annual_Report_2025_p111_rec_0141"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p111_rec_0141` — [Page 111] BRIC–NIBMG
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC–NIBMG`
 
 BRIC–NIBMG
@@ -8017,8 +7916,8 @@ BRIC ANNUAL REPORT 2025 | 111
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p112_c149_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p112_c149_01` — [Page 112] C. CELEBRATING BIOE3 AND PROMOTING ENTREPRENEURSHIP
+<a id="NIPGR_BRIC_Annual_Report_2025_p112_rec_0142"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p112_rec_0142` — [Page 112] C. CELEBRATING BIOE3 AND PROMOTING ENTREPRENEURSHIP
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `C. CELEBRATING BIOE3 AND PROMOTING ENTREPRENEURSHIP`
 
 C. CELEBRATING BIOE3 AND
@@ -8123,8 +8022,8 @@ BioE3 policy and featured showcases from studentled start-ups.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p113_c150_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p113_c150_01` — [Page 113] BRIC-NABI
+<a id="NIPGR_BRIC_Annual_Report_2025_p113_rec_0143"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p113_rec_0143` — [Page 113] BRIC-NABI
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-NABI`
 
 BRIC-NABI
@@ -8243,8 +8142,8 @@ BRIC ANNUAL REPORT 2025 | 113
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p114_c151_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p114_c151_01` — [Page 114] D. CELEBRATING SCIENCE AND INNOVATION
+<a id="NIPGR_BRIC_Annual_Report_2025_p114_rec_0144"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p114_rec_0144` — [Page 114] D. CELEBRATING SCIENCE AND INNOVATION
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `D. CELEBRATING SCIENCE AND INNOVATION`
 
 D. CELEBRATING SCIENCE AND INNOVATION
@@ -8315,8 +8214,8 @@ scientists and educators.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p115_c152_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p115_c152_01` — [Page 115] BRIC-NCCS
+<a id="NIPGR_BRIC_Annual_Report_2025_p115_rec_0145"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p115_rec_0145` — [Page 115] BRIC-NCCS
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-NCCS`
 
 BRIC-NCCS
@@ -8398,8 +8297,8 @@ BRIC ANNUAL REPORT 2025 | 115
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p116_c153_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p116_c153_01` — [Page 116] E. STUDENT VISITS AND PUBLIC ENGAGEMENT
+<a id="NIPGR_BRIC_Annual_Report_2025_p116_rec_0146"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p116_rec_0146` — [Page 116] E. STUDENT VISITS AND PUBLIC ENGAGEMENT
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `E. STUDENT VISITS AND PUBLIC ENGAGEMENT`
 
 E. STUDENT VISITS AND PUBLIC ENGAGEMENT
@@ -8480,8 +8379,8 @@ and biomedical research.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p117_c154_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p117_c154_01` — [Page 117] BRIC-NABI
+<a id="NIPGR_BRIC_Annual_Report_2025_p117_rec_0147"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p117_rec_0147` — [Page 117] BRIC-NABI
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-NABI`
 
 BRIC-NABI
@@ -8542,8 +8441,8 @@ BRIC ANNUAL REPORT 2025 | 117
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p118_c155_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p118_c155_01` — [Page 118] BRIC-NIAB & BRIC-NIBMG
+<a id="NIPGR_BRIC_Annual_Report_2025_p118_rec_0148"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p118_rec_0148` — [Page 118] BRIC-NIAB & BRIC-NIBMG
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-NIAB & BRIC-NIBMG`
 
 together livestock farmers, postgraduate students, 
@@ -8627,8 +8526,8 @@ drive at the Akkulam campus.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p119_c156_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p119_c156_01` — [Page 119] BRIC-THSTI
+<a id="NIPGR_BRIC_Annual_Report_2025_p119_rec_0149"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p119_rec_0149` — [Page 119] BRIC-THSTI
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-THSTI`
 
 BRIC-THSTI
@@ -8665,8 +8564,8 @@ BRIC ANNUAL REPORT 2025 | 119
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p120_c157_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p120_c157_01` — [Page 120] STARTUP CATALYSTS:
+<a id="NIPGR_BRIC_Annual_Report_2025_p120_rec_0150"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p120_rec_0150` — [Page 120] STARTUP CATALYSTS:
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `STARTUP CATALYSTS:`
 
 STARTUP CATALYSTS: 
@@ -8721,8 +8620,8 @@ Rajesh S. Gokhale, the Secretary of the Department
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p121_c158_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p121_c158_01` — [Page 121] 120 | BRIC ANNUAL REPORT 2025 & Awareness
+<a id="NIPGR_BRIC_Annual_Report_2025_p121_rec_0151"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p121_rec_0151` — [Page 121] 120 | BRIC ANNUAL REPORT 2025 & Awareness
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `120 | BRIC ANNUAL REPORT 2025 & Awareness`
 
 of Biotechnology (DBT), on DBT Foundation Day, 
@@ -8788,8 +8687,8 @@ BRIC ANNUAL REPORT 2025 | 121
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p122_c159_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p122_c159_01` — [Page 122] BRIC-NCCS
+<a id="NIPGR_BRIC_Annual_Report_2025_p122_rec_0152"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p122_rec_0152` — [Page 122] BRIC-NCCS
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-NCCS`
 
 BRIC-NCCS
@@ -8804,24 +8703,9 @@ Rendezvous with Leaders from the Industry”: Aimed
 at creating awareness about entrepreneurship as 
 a career opportunity, and the strategies to address
 
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p122_c160_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p122_c160_01` — [Page 122] BRIC-NCCS
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-NCCS`
-
-### Table: BRIC-NCCS
 | Speaker | Affiliation | Seminar Date | Talk Title |
 | --- | --- | --- | --- |
-| Dr. Vilas P. Sinkar |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p122_c161_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p122_c161_01` — [Page 122] BRIC-NCCS
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-NCCS`
-
-Former Vice President, Unilever Strategic Science, and Head of Unilever R&D, Bengaluru | 07 March 2025 | Career opportunities for PhD students |
+| Dr. Vilas P. Sinkar | Former Vice President, Unilever Strategic Science, and Head of Unilever R&D, Bengaluru | 07 March 2025 | Career opportunities for PhD students |
 | Dr. Umesh Shaligarm | Director, R&D, Serum Institute of India Pvt. Ltd. | 17 April 2025 | Vaccine development |
 | Prof. Pramod Wangikar | Professor and Head of the Department, Chemical Engineering, IIT Bombay | 07 April 2025 | Harnessing metabolomics for precision health, bioprocess optimization, and metabolic engineering |
 | Dr. Murali Ramachandra | CEO, Aurigene Oncology Limited, Bengaluru | 15 May 2025 | Opportunities for targeting immune checkpoint proteins in cancer therapy using small molecule inhibitors |
@@ -8859,8 +8743,8 @@ discussed.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p123_c162_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p123_c162_01` — [Page 123] 2.0 Award for their development of a water testing kit
+<a id="NIPGR_BRIC_Annual_Report_2025_p123_rec_0153"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p123_rec_0153` — [Page 123] 2.0 Award for their development of a water testing kit
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.0 Award for their development of a water testing kit`
 
 BRIC-RGCB
@@ -8928,24 +8812,9 @@ significant
 
 BRIC-THSTI
 
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p123_c163_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p123_c163_01` — [Page 123] 2.0 Award for their development of a water testing kit
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.0 Award for their development of a water testing kit`
-
-### Table: 2.0 Award for their development of a water testing kit
 | Name of the SiB fellow | Name of the Start-up |
 | --- | --- |
-| Ms. Devhuti Palan |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p123_c164_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p123_c164_01` — [Page 123] 2.0 Award for their development of a water testing kit
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2.0 Award for their development of a water testing kit`
-
-Arundhati Healthcare Pvt. Ltd. |
+| Ms. Devhuti Palan | Arundhati Healthcare Pvt. Ltd. |
 | Dr Jayanti Kumari | Astraeus Innovus Pvt. Ltd |
 | Mr Kumar Nischaya | Nidaan Scientific Pvt. Ltd. |
 
@@ -8962,8 +8831,8 @@ BRIC ANNUAL REPORT 2025 | 123
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p124_c165_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p124_c165_01` — [Page 124] BRIC-THSTI & RECOGNITIONS
+<a id="NIPGR_BRIC_Annual_Report_2025_p124_rec_0154"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p124_rec_0154` — [Page 124] BRIC-THSTI & RECOGNITIONS
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-THSTI & RECOGNITIONS`
 
 iBRIC AWARDS AND 
@@ -9061,8 +8930,8 @@ Molecular Life Sciences and PeerJ.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p125_c166_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p125_c166_01` — [Page 125] 124 | BRIC ANNUAL REPORT 2025 & Dr. Amol Ratnakar Suryawanshi: Life Me (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p125_rec_0155"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p125_rec_0155` — [Page 125] 124 | BRIC ANNUAL REPORT 2025 & Dr. Amol Ratnakar Suryawanshi: Life Me (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `124 | BRIC ANNUAL REPORT 2025 & Dr. Amol Ratnakar Suryawanshi: Life Me (Part 1)`
 
 • 
@@ -9178,8 +9047,8 @@ Research Grant
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p125_c167_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p125_c167_01` — [Page 125] 124 | BRIC ANNUAL REPORT 2025 & Dr. Amol Ratnakar Suryawanshi: Life Me (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p125_rec_0156"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p125_rec_0156` — [Page 125] 124 | BRIC ANNUAL REPORT 2025 & Dr. Amol Ratnakar Suryawanshi: Life Me (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `124 | BRIC ANNUAL REPORT 2025 & Dr. Amol Ratnakar Suryawanshi: Life Me (Part 2)`
 
 • 
@@ -9191,8 +9060,8 @@ BRIC ANNUAL REPORT 2025 | 125
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p126_c168_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p126_c168_01` — [Page 126] BRIC- NATIONAL AGRI-FOOD BIOTECHNOLOGY (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p126_rec_0157"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p126_rec_0157` — [Page 126] BRIC- NATIONAL AGRI-FOOD BIOTECHNOLOGY (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL AGRI-FOOD BIOTECHNOLOGY (Part 1)`
 
 BRIC- NATIONAL AGRI-FOOD BIOTECHNOLOGY
@@ -9276,8 +9145,8 @@ Academy (INSA), 2025.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p126_c169_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p126_c169_01` — [Page 126] BRIC- NATIONAL AGRI-FOOD BIOTECHNOLOGY (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p126_rec_0158"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p126_rec_0158` — [Page 126] BRIC- NATIONAL AGRI-FOOD BIOTECHNOLOGY (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL AGRI-FOOD BIOTECHNOLOGY (Part 2)`
 
 • 
@@ -9311,8 +9180,8 @@ NBRC
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p127_c170_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p127_c170_01` — [Page 127] BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS) (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p127_rec_0159"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p127_rec_0159` — [Page 127] BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS) (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS) (Part 1)`
 
 BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS)
@@ -9414,8 +9283,8 @@ of Sciences (TAS)
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p127_c171_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p127_c171_01` — [Page 127] BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS) (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p127_rec_0160"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p127_rec_0160` — [Page 127] BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS) (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS) (Part 2)`
 
 • 
@@ -9440,8 +9309,8 @@ BRIC ANNUAL REPORT 2025 | 127
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p128_c172_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p128_c172_01` — [Page 128] BRIC- NATIONAL INSTITUTE OF BIOMEDICAL GENOMICS (BRIC- NIBMG)
+<a id="NIPGR_BRIC_Annual_Report_2025_p128_rec_0161"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p128_rec_0161` — [Page 128] BRIC- NATIONAL INSTITUTE OF BIOMEDICAL GENOMICS (BRIC- NIBMG)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE OF BIOMEDICAL GENOMICS (BRIC- NIBMG)`
 
 BRIC- NATIONAL INSTITUTE OF BIOMEDICAL GENOMICS (BRIC- NIBMG)
@@ -9532,8 +9401,8 @@ of Plant Science.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p129_c173_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p129_c173_01` — [Page 129] BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB) (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p129_rec_0162"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p129_rec_0162` — [Page 129] BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB) (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB) (Part 1)`
 
 BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB)
@@ -9606,8 +9475,8 @@ TECHNOLOGY INSTITUTE (BRIC- THSTI)
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p129_c174_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p129_c174_01` — [Page 129] BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB) (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p129_rec_0163"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p129_rec_0163` — [Page 129] BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB) (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB) (Part 2)`
 
 • 
@@ -9656,31 +9525,16 @@ BRIC ANNUAL REPORT 2025 | 129
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p130_c175_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p130_c175_01` — [Page 130] RTI & GRIEVANCES
+<a id="NIPGR_BRIC_Annual_Report_2025_p130_rec_0164"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p130_rec_0164` — [Page 130] RTI & GRIEVANCES
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `RTI & GRIEVANCES`
 
 RTI & GRIEVANCES
 10
 
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p130_c176_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p130_c176_01` — [Page 130] RTI & GRIEVANCES
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `RTI & GRIEVANCES`
-
-### Table: RTI & GRIEVANCES
 | | | | | | |
 | --- | --- | --- | --- | --- | --- |
-| S. No. |
-
----
-
-<a id="NIPGR_BRIC_Annual_Report_2025_p130_c177_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p130_c177_01` — [Page 130] RTI & GRIEVANCES
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `RTI & GRIEVANCES`
-
-iBRIC | RTI | | GRIEVANCES | |
+| S. No. | iBRIC | RTI | | GRIEVANCES | |
 | | | RECEIVED | DISPOSED OFF | RECEIVED | DISPOSED OFF |
 | 1. | BRIC-CDFD | 57 | 53 | 08 | 08 |
 | 2. | BRIC-IBSD | 4 | 4 | NIL | NA |
@@ -9701,9 +9555,9 @@ iBRIC | RTI | | GRIEVANCES | |
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p131_c178_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p131_c178_01` — [Page 131] ANNEXURES (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `ANNEXURES (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p131_rec_0165"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p131_rec_0165` — [Page 131] ANNEXURES
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `ANNEXURES`
 
 BRIC PUBLICATIONS
 
@@ -9840,9 +9694,9 @@ with the GenomeIndia project. Nat Genet.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p131_c179_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p131_c179_01` — [Page 131] ANNEXURES (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `ANNEXURES (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p131_rec_0166"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p131_rec_0166` — [Page 131] ANNEXURES
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `ANNEXURES`
 
 11. 
 Dhar K, Jena KK, Mehto S, Chauhan S, 
@@ -9853,9 +9707,9 @@ BRIC ANNUAL REPORT 2025 | 131
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p132_c180_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p132_c180_01` — [Page 132] Bhattacharyya C, Subramanian K, Uppili B, & PMID: 39724778. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Bhattacharyya C, Subramanian K, Uppili B, & PMID: 39724778. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p132_rec_0167"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p132_rec_0167` — [Page 132] ANNEXURES
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `ANNEXURES`
 
 and regeneration. EMBO J. 2025;44(19):5244-
 89. 
@@ -9975,8 +9829,22 @@ doi:
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p132_c181_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p132_c181_01` — [Page 132] Bhattacharyya C, Subramanian K, Uppili B, & PMID: 39724778. (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_roster_anchor_131_132"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_roster_anchor_131_132` — [Page 131] Table Summary: ANNEXURES
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Table Summary: ANNEXURES`
+
+[Table Summary & Roster Anchor | Page Span: 131–132 | Section: ANNEXURES]
+Document: NIPGR_BRIC_Annual_Report_2025.pdf | Pages: 131–132
+Summary: Complete multi-page roster of 'ANNEXURES' spanning Pages 131–132.
+Total Count: 89 total entries/researchers (numbered serially 1 through 89).
+Range: 1 to 89 (Starts on Page 131, completes on Page 132).
+First Item: BRIC PUBLICATIONS  BRIC-CENTER FOR DNA FINGERPRINTING AND DIAGNOSTICS (BRIC-CDFD )  1.  Alkhalaf LM, Arrowsmith C, Balsk
+Last Item: rt  with  multisystemic  manifestations.  J  Neuromuscul  Dis.  2025;12(4):513-22.  doi:  10.1177/22143602251325795. PubMed PMID:  39724776.
+
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p132_rec_0169"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p132_rec_0169` — [Page 132] Bhattacharyya C, Subramanian K, Uppili B, & PMID: 39724778. (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Bhattacharyya C, Subramanian K, Uppili B, & PMID: 39724778. (Part 2)`
 
 23. 
@@ -10015,8 +9883,8 @@ cytokinesis. J Cell Sci. 2025 Sep 17:jcs.263622.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p133_c182_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p133_c182_01` — [Page 133] 132 | BRIC ANNUAL REPORT 2025 & PMID: (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p133_rec_0170"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p133_rec_0170` — [Page 133] 132 | BRIC ANNUAL REPORT 2025 & PMID: (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `132 | BRIC ANNUAL REPORT 2025 & PMID: (Part 1)`
 
 doi: 
@@ -10130,8 +9998,8 @@ femsyr/foaf025. PubMed PMID: 39724796.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p133_c183_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p133_c183_01` — [Page 133] 132 | BRIC ANNUAL REPORT 2025 & PMID: (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p133_rec_0171"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p133_rec_0171` — [Page 133] 132 | BRIC ANNUAL REPORT 2025 & PMID: (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `132 | BRIC ANNUAL REPORT 2025 & PMID: (Part 2)`
 
 30. 
@@ -10190,8 +10058,8 @@ BRIC ANNUAL REPORT 2025 | 133
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p134_c184_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p134_c184_01` — [Page 134] Pandiyan A, Mallikarjun J, Maheshwari H, & Pareek (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p134_rec_0172"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p134_rec_0172` — [Page 134] Pandiyan A, Mallikarjun J, Maheshwari H, & Pareek (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Pandiyan A, Mallikarjun J, Maheshwari H, & Pareek (Part 1)`
 
 is ordinarily terminated by Rho. Nucleic Acids 
@@ -10322,8 +10190,8 @@ PMID:
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p134_c185_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p134_c185_01` — [Page 134] Pandiyan A, Mallikarjun J, Maheshwari H, & Pareek (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p134_rec_0173"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p134_rec_0173` — [Page 134] Pandiyan A, Mallikarjun J, Maheshwari H, & Pareek (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Pandiyan A, Mallikarjun J, Maheshwari H, & Pareek (Part 2)`
 
 44. 
@@ -10347,8 +10215,8 @@ characterization of the nuclear and nucleolar
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p135_c186_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p135_c186_01` — [Page 135] BRIC- INSTITUTE OF BIORESOURCES AND (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p135_rec_0174"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p135_rec_0174` — [Page 135] BRIC- INSTITUTE OF BIORESOURCES AND (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- INSTITUTE OF BIORESOURCES AND (Part 1)`
 
 BRIC- INSTITUTE OF BIORESOURCES AND
@@ -10439,9 +10307,9 @@ phymed.2025.156797
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p135_c187_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p135_c187_01` — [Page 135] BRIC- INSTITUTE OF BIORESOURCES AND (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- INSTITUTE OF BIORESOURCES AND (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p135_rec_0175"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p135_rec_0175` — [Page 135] BRIC- INSTITUTE OF BIORESOURCES AND
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- INSTITUTE OF BIORESOURCES AND`
 
 10. 
 Borah JL, Tampha S, Jose RC, Chaudhary SK, 
@@ -10493,9 +10361,9 @@ BRIC ANNUAL REPORT 2025 | 135
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p136_c188_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p136_c188_01` — [Page 136] N, Hallan V. Prevalence, Genetic Diversity, & DOI: 10.1080/14786419.20 (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `N, Hallan V. Prevalence, Genetic Diversity, & DOI: 10.1080/14786419.20 (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p136_rec_0176"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p136_rec_0176` — [Page 136] BRIC- INSTITUTE OF BIORESOURCES AND
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- INSTITUTE OF BIORESOURCES AND`
 
 high performance thin layer chromatography 
 (HPTLC). Natural Product Research. 2025; 
@@ -10603,8 +10471,22 @@ https://doi.org/10.1007/s11240-025-
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p136_c189_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p136_c189_01` — [Page 136] N, Hallan V. Prevalence, Genetic Diversity, & DOI: 10.1080/14786419.20 (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_roster_anchor_135_136"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_roster_anchor_135_136` — [Page 135] Table Summary: BRIC- INSTITUTE OF BIORESOURCES AND
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Table Summary: BRIC- INSTITUTE OF BIORESOURCES AND`
+
+[Table Summary & Roster Anchor | Page Span: 135–136 | Section: BRIC- INSTITUTE OF BIORESOURCES AND]
+Document: NIPGR_BRIC_Annual_Report_2025.pdf | Pages: 135–136
+Summary: Complete multi-page roster of 'BRIC- INSTITUTE OF BIORESOURCES AND' spanning Pages 135–136.
+Total Count: 20 total entries/researchers (numbered serially 1 through 20).
+Range: 1 to 20 (Starts on Page 135, completes on Page 136).
+First Item: 10.  Borah JL, Tampha S, Jose RC, Chaudhary SK,  Chetia SK, TamulyA, Sharma N, Mukherjee  PK, Bhardwaj PK. A Validated M
+Last Item: netic stability using ISSR markers. Plant  cell Tissue and Organ Culture (PCTOC). 2025.  162:56  https://doi.org/10.1007/s11240-025- 03079-2
+
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p136_rec_0178"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p136_rec_0178` — [Page 136] N, Hallan V. Prevalence, Genetic Diversity, & DOI: 10.1080/14786419.20 (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `N, Hallan V. Prevalence, Genetic Diversity, & DOI: 10.1080/14786419.20 (Part 2)`
 
 15. 
@@ -10657,8 +10539,8 @@ endangered orchid, Pelatantheriainsectifera
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p137_c190_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p137_c190_01` — [Page 137] 136 | BRIC ANNUAL REPORT 2025 & Ningthoukhongjam (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p137_rec_0179"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p137_rec_0179` — [Page 137] 136 | BRIC ANNUAL REPORT 2025 & Ningthoukhongjam (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `136 | BRIC ANNUAL REPORT 2025 & Ningthoukhongjam (Part 1)`
 
 using scot and ISSR. Vegetos. 2025: https://
@@ -10793,8 +10675,8 @@ prenap.2025.100178.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p137_c191_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p137_c191_01` — [Page 137] 136 | BRIC ANNUAL REPORT 2025 & Ningthoukhongjam (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p137_rec_0180"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p137_rec_0180` — [Page 137] 136 | BRIC ANNUAL REPORT 2025 & Ningthoukhongjam (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `136 | BRIC ANNUAL REPORT 2025 & Ningthoukhongjam (Part 2)`
 
 33. 
@@ -10833,9 +10715,9 @@ BRIC ANNUAL REPORT 2025 | 137
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p138_c192_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p138_c192_01` — [Page 138] 35. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `35. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p138_rec_0181"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p138_rec_0181` — [Page 138] Chanu NM, Langkan P, Khanganba TN, (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Chanu NM, Langkan P, Khanganba TN, (Part 1)`
 
 35. 
 Chanu NM, Langkan P, Khanganba TN, 
@@ -10948,9 +10830,9 @@ impaired mice. Metabolic Brain Disease. 2025;
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p138_c193_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p138_c193_01` — [Page 138] 35. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `35. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p138_rec_0182"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p138_rec_0182` — [Page 138] Chanu NM, Langkan P, Khanganba TN, (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Chanu NM, Langkan P, Khanganba TN, (Part 2)`
 
 40. 
 Das B, Ojit SK, Chanu TB, Pathaw N, Rai 
@@ -10980,8 +10862,8 @@ N, Haldar PK. UPLC-QTOF-MS/MS driven
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p139_c194_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p139_c194_01` — [Page 139] BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS) (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p139_rec_0183"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p139_rec_0183` — [Page 139] BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS) (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS) (Part 1)`
 
 BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS)
@@ -11083,9 +10965,9 @@ doi:10.1016/j.gene.2024.148882.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p139_c195_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p139_c195_01` — [Page 139] BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS) (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS) (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p139_rec_0184"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p139_rec_0184` — [Page 139] BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS)`
 
 5. 
 Saha S, Barik D, Biswas D. AMPs as hostdirected immunomodulatory agents against 
@@ -11125,9 +11007,9 @@ BRIC ANNUAL REPORT 2025 | 139
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p140_c196_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p140_c196_01` — [Page 140] J. Physiological responses to acute heat (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `J. Physiological responses to acute heat (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p140_rec_0185"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p140_rec_0185` — [Page 140] BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS)`
 
 J. Physiological responses to acute heat 
 stress in Rohu, Labeo rohita: Insights from 
@@ -11244,8 +11126,22 @@ Stress.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p140_c197_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p140_c197_01` — [Page 140] J. Physiological responses to acute heat (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_roster_anchor_139_140"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_roster_anchor_139_140` — [Page 139] Table Summary: BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Table Summary: BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS)`
+
+[Table Summary & Roster Anchor | Page Span: 139–140 | Section: BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS)]
+Document: NIPGR_BRIC_Annual_Report_2025.pdf | Pages: 139–140
+Summary: Complete multi-page roster of 'BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS)' spanning Pages 139–140.
+Total Count: 24 total entries/researchers (numbered serially 1 through 24).
+Range: 1 to 24 (Starts on Page 139, completes on Page 140).
+First Item: 5.  Saha S, Barik D, Biswas D. AMPs as hostdirected immunomodulatory agents against  skin infections caused by opportuni
+Last Item:  stress  tolerance  through  ABA-MeJA  mediated  transcriptional  regulation.  Plant  Stress.  2025;100814. doi:10.1016/j.stress.2025.100814
+
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p140_rec_0187"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p140_rec_0187` — [Page 140] J. Physiological responses to acute heat (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `J. Physiological responses to acute heat (Part 2)`
 
 18. 
@@ -11294,8 +11190,8 @@ with reactive arthritis and undifferentiated
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p141_c198_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p141_c198_01` — [Page 141] 140 | BRIC ANNUAL REPORT 2025 & Ojha S, Sinsinwar S, Chatterjee P, Bis (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p141_rec_0188"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p141_rec_0188` — [Page 141] 140 | BRIC ANNUAL REPORT 2025 & Ojha S, Sinsinwar S, Chatterjee P, Bis (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `140 | BRIC ANNUAL REPORT 2025 & Ojha S, Sinsinwar S, Chatterjee P, Bis (Part 1)`
 
 peripheral spondyloarthritis. Rheumatology 
@@ -11396,8 +11292,8 @@ jsb.2025.108203
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p141_c199_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p141_c199_01` — [Page 141] 140 | BRIC ANNUAL REPORT 2025 & Ojha S, Sinsinwar S, Chatterjee P, Bis (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p141_rec_0189"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p141_rec_0189` — [Page 141] 140 | BRIC ANNUAL REPORT 2025 & Ojha S, Sinsinwar S, Chatterjee P, Bis (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `140 | BRIC ANNUAL REPORT 2025 & Ojha S, Sinsinwar S, Chatterjee P, Bis (Part 2)`
 
 36. 
@@ -11454,8 +11350,8 @@ BRIC ANNUAL REPORT 2025 | 141
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p142_c200_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p142_c200_01` — [Page 142] Jobichen C, Saharan K, Samal A, Choong & Int (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p142_rec_0190"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p142_rec_0190` — [Page 142] Jobichen C, Saharan K, Samal A, Choong & Int (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Jobichen C, Saharan K, Samal A, Choong & Int (Part 1)`
 
 of rice (Oryza sativa L.) ClpB1 AAA+ ATPase. 
@@ -11548,8 +11444,8 @@ India. Sci Rep. 2025. doi:10.1038/s41598-025-
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p142_c201_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p142_c201_01` — [Page 142] Jobichen C, Saharan K, Samal A, Choong & Int (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p142_rec_0191"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p142_rec_0191` — [Page 142] Jobichen C, Saharan K, Samal A, Choong & Int (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Jobichen C, Saharan K, Samal A, Choong & Int (Part 2)`
 
 41. 
@@ -11594,8 +11490,8 @@ Dalei A, Acharya N. Enzymatic and structural
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p143_c202_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p143_c202_01` — [Page 143] 142 | BRIC ANNUAL REPORT 2025 & Microbiol. (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p143_rec_0192"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p143_rec_0192` — [Page 143] 142 | BRIC ANNUAL REPORT 2025 & Microbiol. (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `142 | BRIC ANNUAL REPORT 2025 & Microbiol. (Part 1)`
 
 circulating in Odisha in 2024. Indian J Med 
@@ -11684,8 +11580,8 @@ for targeted gene therapy. Biomater Sci.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p143_c203_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p143_c203_01` — [Page 143] 142 | BRIC ANNUAL REPORT 2025 & Microbiol. (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p143_rec_0193"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p143_rec_0193` — [Page 143] 142 | BRIC ANNUAL REPORT 2025 & Microbiol. (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `142 | BRIC ANNUAL REPORT 2025 & Microbiol. (Part 2)`
 
 53. 
@@ -11703,8 +11599,8 @@ BRIC ANNUAL REPORT 2025 | 143
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p144_c204_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p144_c204_01` — [Page 144] REVIEWS AND BOOK CHAPTERS (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p144_rec_0194"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p144_rec_0194` — [Page 144] REVIEWS AND BOOK CHAPTERS (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `REVIEWS AND BOOK CHAPTERS (Part 1)`
 
 REVIEWS AND BOOK CHAPTERS
@@ -11821,8 +11717,8 @@ by lncRNAs. In: Methods Mol Biol. 2025:343-
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p144_c205_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p144_c205_01` — [Page 144] REVIEWS AND BOOK CHAPTERS (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p144_rec_0195"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p144_rec_0195` — [Page 144] REVIEWS AND BOOK CHAPTERS (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `REVIEWS AND BOOK CHAPTERS (Part 2)`
 
 7. 
@@ -11837,8 +11733,8 @@ Management.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p145_c206_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p145_c206_01` — [Page 145] BRIC- INSTITUTE FOR STEM CELL SCIENCE AND (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p145_rec_0196"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p145_rec_0196` — [Page 145] BRIC- INSTITUTE FOR STEM CELL SCIENCE AND (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- INSTITUTE FOR STEM CELL SCIENCE AND (Part 1)`
 
 BRIC- INSTITUTE FOR STEM CELL SCIENCE AND
@@ -11938,9 +11834,9 @@ PMID: 39565581
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p145_c207_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p145_c207_01` — [Page 145] BRIC- INSTITUTE FOR STEM CELL SCIENCE AND (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- INSTITUTE FOR STEM CELL SCIENCE AND (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p145_rec_0197"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p145_rec_0197` — [Page 145] BRIC- INSTITUTE FOR STEM CELL SCIENCE AND
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- INSTITUTE FOR STEM CELL SCIENCE AND`
 
 10. 
 George A, Sadanandan P, Ravi NS, Vaishnavi 
@@ -11980,9 +11876,9 @@ BRIC ANNUAL REPORT 2025 | 145
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p146_c208_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p146_c208_01` — [Page 146] S. Polymeric Microneedles for Transdermal (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `S. Polymeric Microneedles for Transdermal (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p146_rec_0198"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p146_rec_0198` — [Page 146] BRIC- INSTITUTE FOR STEM CELL SCIENCE AND
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- INSTITUTE FOR STEM CELL SCIENCE AND`
 
 S. Polymeric Microneedles for Transdermal 
 Delivery of Human Placental Tissue for the 
@@ -12094,8 +11990,22 @@ PMID:
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p146_c209_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p146_c209_01` — [Page 146] S. Polymeric Microneedles for Transdermal (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_roster_anchor_145_146"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_roster_anchor_145_146` — [Page 145] Table Summary: BRIC- INSTITUTE FOR STEM CELL SCIENCE AND
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Table Summary: BRIC- INSTITUTE FOR STEM CELL SCIENCE AND`
+
+[Table Summary & Roster Anchor | Page Span: 145–146 | Section: BRIC- INSTITUTE FOR STEM CELL SCIENCE AND]
+Document: NIPGR_BRIC_Annual_Report_2025.pdf | Pages: 145–146
+Summary: Complete multi-page roster of 'BRIC- INSTITUTE FOR STEM CELL SCIENCE AND' spanning Pages 145–146.
+Total Count: 19 total entries/researchers (numbered serially 1 through 19).
+Range: 1 to 19 (Starts on Page 145, completes on Page 146).
+First Item: 10.  George A, Sadanandan P, Ravi NS, Vaishnavi  B, Marepally S, Thangavel S, Velayudhan  SR, Srivastava A, Mohankumar K
+Last Item: or Global  Regulatory  Convergence.  Biomedicines.  March  2025;  13(3):758.  https://doi. org/10.3390/biomedicines13030758  PMID:  40149734
+
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p146_rec_0200"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p146_rec_0200` — [Page 146] S. Polymeric Microneedles for Transdermal (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `S. Polymeric Microneedles for Transdermal (Part 2)`
 
 20. 
@@ -12136,9 +12046,9 @@ s13287-024-041170. PMID: 39736768
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p147_c210_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p147_c210_01` — [Page 147] 22. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `22. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p147_rec_0201"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p147_rec_0201` — [Page 147] Koodamvetty A and Thangavel S. Advancing (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Koodamvetty A and Thangavel S. Advancing (Part 1)`
 
 22. 
 Koodamvetty A and Thangavel S. Advancing 
@@ -12263,9 +12173,9 @@ in Immunology.;16:1545549. https://doi.org/
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p147_c211_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p147_c211_01` — [Page 147] 22. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `22. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p147_rec_0202"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p147_rec_0202` — [Page 147] Koodamvetty A and Thangavel S. Advancing (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Koodamvetty A and Thangavel S. Advancing (Part 2)`
 
 27. 
 Selina A, Kandagaddala M, Thomas N, 
@@ -12312,8 +12222,8 @@ BRIC ANNUAL REPORT 2025 | 147
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p148_c212_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p148_c212_01` — [Page 148] Rudhira-mediated (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p148_rec_0203"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p148_rec_0203` — [Page 148] Rudhira-mediated (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Rudhira-mediated (Part 1)`
 
 Rudhira-mediated 
@@ -12413,8 +12323,8 @@ PMID: 40101501
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p148_c213_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p148_c213_01` — [Page 148] Rudhira-mediated (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p148_rec_0204"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p148_rec_0204` — [Page 148] Rudhira-mediated (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Rudhira-mediated (Part 2)`
 
 45. 
@@ -12458,9 +12368,9 @@ https://doi.org/10.34763/jmotherandchild.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p149_c214_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p149_c214_01` — [Page 149] 47. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `47. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p149_rec_0205"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p149_rec_0205` — [Page 149] Borot F, Humbert O, Ehmsen JT, Fields (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Borot F, Humbert O, Ehmsen JT, Fields (Part 1)`
 
 47. 
 Borot F, Humbert O, Ehmsen JT, Fields 
@@ -12563,9 +12473,9 @@ tyrosination causing hypertrophy in patientspecific and CRISPR gene-edited iPSCc
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p149_c215_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p149_c215_01` — [Page 149] 47. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `47. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p149_rec_0206"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p149_rec_0206` — [Page 149] Borot F, Humbert O, Ehmsen JT, Fields (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Borot F, Humbert O, Ehmsen JT, Fields (Part 2)`
 
 56. 
 Bhattacharyya, S., Mahapatra, B.B., Palakodeti, 
@@ -12618,8 +12528,8 @@ BRIC ANNUAL REPORT 2025 | 149
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p150_c216_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p150_c216_01` — [Page 150] 2025.116296 PMID
+<a id="NIPGR_BRIC_Annual_Report_2025_p150_rec_0207"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p150_rec_0207` — [Page 150] 2025.116296 PMID
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2025.116296 PMID`
 
 58. 
@@ -12743,8 +12653,8 @@ JAHA.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p150_c217_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p150_c217_01` — [Page 150] 125.04129 PMID
+<a id="NIPGR_BRIC_Annual_Report_2025_p150_rec_0208"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p150_rec_0208` — [Page 150] 125.04129 PMID
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `125.04129 PMID`
 
 125.04129 PMID: 40932142
@@ -12783,8 +12693,8 @@ chondroprogenitor viability and molecular
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p151_c218_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p151_c218_01` — [Page 151] 09.001 PMID
+<a id="NIPGR_BRIC_Annual_Report_2025_p151_rec_0209"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p151_rec_0209` — [Page 151] 09.001 PMID
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `09.001 PMID`
 
 69. 
@@ -12880,8 +12790,8 @@ Research. https://doi.org/10.1080/03008207
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p151_c219_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p151_c219_01` — [Page 151] 2025.2548271 PMID
+<a id="NIPGR_BRIC_Annual_Report_2025_p151_rec_0210"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p151_rec_0210` — [Page 151] 2025.2548271 PMID
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2025.2548271 PMID`
 
 2025.2548271 PMID: 40838294
@@ -12904,8 +12814,8 @@ BRIC ANNUAL REPORT 2025 | 151
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p152_c220_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p152_c220_01` — [Page 152] BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p152_rec_0211"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p152_rec_0211` — [Page 152] BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING (Part 1)`
 
 BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING
@@ -13000,9 +12910,9 @@ https://doi.org/10.1016/j.foodres.2024.115651.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p152_c221_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p152_c221_01` — [Page 152] BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p152_rec_0212"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p152_rec_0212` — [Page 152] BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING`
 
 5. 
 Badghaiya D, Gautam R, Saravanamurugan 
@@ -13048,9 +12958,9 @@ Bhuva B, Sakure AA, Mankad PM, Ramanuj K,
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p153_c222_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p153_c222_01` — [Page 153] 13. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `13. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p153_rec_0213"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p153_rec_0213` — [Page 153] BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING`
 
 13. 
 Gautam R, Saravanamurugan S. Bifunctional 
@@ -13164,9 +13074,23 @@ org/10.1039/D5SU00311C.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p153_c223_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p153_c223_01` — [Page 153] 13. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `13. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_roster_anchor_152_153"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_roster_anchor_152_153` — [Page 152] Table Summary: BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Table Summary: BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING`
+
+[Table Summary & Roster Anchor | Page Span: 152–153 | Section: BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING]
+Document: NIPGR_BRIC_Annual_Report_2025.pdf | Pages: 152–153
+Summary: Complete multi-page roster of 'BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING' spanning Pages 152–153.
+Total Count: 24 total entries/researchers (numbered serially 1 through 24).
+Range: 1 to 24 (Starts on Page 152, completes on Page 153).
+First Item: 5.  Badghaiya D, Gautam R, Saravanamurugan  S, Parikh JK, Parikha PA. Synergistic effect  of ZrO2/M-ZSM-5 with enhanced 
+Last Item: duction of Bioplastic  Precursors from Agricultural Fatty Acids. RSC  Sustainability.2025;9:3910-3914.  https://doi. org/10.1039/D5SU00311C.
+
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p153_rec_0215"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p153_rec_0215` — [Page 153] Gautam R, Saravanamurugan S. Bifunctional (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Gautam R, Saravanamurugan S. Bifunctional (Part 2)`
 
 18. 
 Khan S, Ali U, Verma S, Kumar V, Tiwari S. 
@@ -13210,8 +13134,8 @@ BRIC ANNUAL REPORT 2025 | 153
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p154_c224_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p154_c224_01` — [Page 154] 2025;DOI:10.1111/jnc.16125 (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p154_rec_0216"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p154_rec_0216` — [Page 154] 2025;DOI:10.1111/jnc.16125 (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2025;DOI:10.1111/jnc.16125 (Part 1)`
 
 2025;DOI:10.1111/jnc.16125
@@ -13311,8 +13235,8 @@ bacterial phylum Zhuqueibacterota. iMeta.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p154_c225_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p154_c225_01` — [Page 154] 2025;DOI:10.1111/jnc.16125 (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p154_rec_0217"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p154_rec_0217` — [Page 154] 2025;DOI:10.1111/jnc.16125 (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2025;DOI:10.1111/jnc.16125 (Part 2)`
 
 38. 
@@ -13354,9 +13278,9 @@ remediation using enhanced performance
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p155_c226_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p155_c226_01` — [Page 155] 40. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `40. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p155_rec_0218"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p155_rec_0218` — [Page 155] Rana AK, Bhatt B, Gusain C, Biswal SN, Das (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Rana AK, Bhatt B, Gusain C, Biswal SN, Das (Part 1)`
 
 40. 
 Rana AK, Bhatt B, Gusain C, Biswal SN, Das 
@@ -13476,9 +13400,9 @@ org/10.1111/pce.15289.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p155_c227_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p155_c227_01` — [Page 155] 40. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `40. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p155_rec_0219"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p155_rec_0219` — [Page 155] Rana AK, Bhatt B, Gusain C, Biswal SN, Das (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Rana AK, Bhatt B, Gusain C, Biswal SN, Das (Part 2)`
 
 45. 
 Rutz A, Probst D, Aguilar C, Akiyama DY, Alberti 
@@ -13512,9 +13436,9 @@ BRIC ANNUAL REPORT 2025 | 155
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p156_c228_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p156_c228_01` — [Page 156] 52. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `52. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p156_rec_0220"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p156_rec_0220` — [Page 156] Sharma N, Gautam R, Saini K, Li H, (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Sharma N, Gautam R, Saini K, Li H, (Part 1)`
 
 52. 
 Sharma N, Gautam R, Saini K, Li H, 
@@ -13632,9 +13556,9 @@ Macromolecules. 2025;145644.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p156_c229_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p156_c229_01` — [Page 156] 52. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `52. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p156_rec_0221"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p156_rec_0221` — [Page 156] Sharma N, Gautam R, Saini K, Li H, (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Sharma N, Gautam R, Saini K, Li H, (Part 2)`
 
 56. 
 Shaw R, Mazumder K, Roy RK, Chaudhuri P, 
@@ -13682,9 +13606,9 @@ insights from gut microbiota modulation.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p157_c230_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p157_c230_01` — [Page 157] 64.
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `64.`
+<a id="NIPGR_BRIC_Annual_Report_2025_p157_rec_0222"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p157_rec_0222` — [Page 157] Tripathi S, Dabral S, Kundu S, Saini DK,
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Tripathi S, Dabral S, Kundu S, Saini DK,`
 
 64. 
 Tripathi S, Dabral S, Kundu S, Saini DK, 
@@ -13787,8 +13711,8 @@ BRIC ANNUAL REPORT 2025 | 157
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p158_c231_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p158_c231_01` — [Page 158] BRIC- NATIONAL BRAIN RESEARCH CENTRE (BRIC-NBRC) (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p158_rec_0223"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p158_rec_0223` — [Page 158] BRIC- NATIONAL BRAIN RESEARCH CENTRE (BRIC-NBRC) (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL BRAIN RESEARCH CENTRE (BRIC-NBRC) (Part 1)`
 
 BRIC- NATIONAL BRAIN RESEARCH CENTRE (BRIC-NBRC)
@@ -13896,8 +13820,8 @@ https://doi.org/10.1080/10715762.2025.25484
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p158_c232_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p158_c232_01` — [Page 158] BRIC- NATIONAL BRAIN RESEARCH CENTRE (BRIC-NBRC) (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p158_rec_0224"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p158_rec_0224` — [Page 158] BRIC- NATIONAL BRAIN RESEARCH CENTRE (BRIC-NBRC) (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL BRAIN RESEARCH CENTRE (BRIC-NBRC) (Part 2)`
 
 12. 
@@ -13936,8 +13860,8 @@ Sk U. H. Synthesis and characterization of
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p159_c233_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p159_c233_01` — [Page 159] 158 | BRIC ANNUAL REPORT 2025 & PMID: 41000358 (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p159_rec_0225"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p159_rec_0225` — [Page 159] 158 | BRIC ANNUAL REPORT 2025 & PMID: 41000358 (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `158 | BRIC ANNUAL REPORT 2025 & PMID: 41000358 (Part 1)`
 
 https://doi.org/10.3389/fnhum.2025.1642615. 
@@ -14029,8 +13953,8 @@ s41419-025-07743-5. PMID: 40730554
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p159_c234_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p159_c234_01` — [Page 159] 158 | BRIC ANNUAL REPORT 2025 & PMID: 41000358 (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p159_rec_0226"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p159_rec_0226` — [Page 159] 158 | BRIC ANNUAL REPORT 2025 & PMID: 41000358 (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `158 | BRIC ANNUAL REPORT 2025 & PMID: 41000358 (Part 2)`
 
 18. 
@@ -14082,9 +14006,9 @@ BRIC ANNUAL REPORT 2025 | 159
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p160_c235_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p160_c235_01` — [Page 160] 25. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `25. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p160_rec_0227"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p160_rec_0227` — [Page 160] Chakraborty D., Borthakur S., Sarkar R. and (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Chakraborty D., Borthakur S., Sarkar R. and (Part 1)`
 
 25. 
 Chakraborty D., Borthakur S., Sarkar R. and 
@@ -14180,9 +14104,9 @@ bbrc.2024.151160 PMID: 39689643
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p160_c236_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p160_c236_01` — [Page 160] 25. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `25. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p160_rec_0228"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p160_rec_0228` — [Page 160] Chakraborty D., Borthakur S., Sarkar R. and (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Chakraborty D., Borthakur S., Sarkar R. and (Part 2)`
 
 34. 
 A S. S., Singh A. K., P R. J., Bhatt R., Mishra P., 
@@ -14200,8 +14124,8 @@ PMID: 39317967
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p161_c237_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p161_c237_01` — [Page 161] BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS) (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p161_rec_0229"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p161_rec_0229` — [Page 161] BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS) (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS) (Part 1)`
 
 BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS)
@@ -14321,9 +14245,9 @@ PMID: 39826696
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p161_c238_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p161_c238_01` — [Page 161] BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS) (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS) (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p161_rec_0230"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p161_rec_0230` — [Page 161] BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS)`
 
 5. 
 Bharti P, Assaiya A, Dawath BK, Kumar 
@@ -14368,9 +14292,9 @@ BRIC ANNUAL REPORT 2025 | 161
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p162_c239_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p162_c239_01` — [Page 162] 12. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `12. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p162_rec_0231"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p162_rec_0231` — [Page 162] BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS)`
 
 12. 
 Dixit A, Ahmed A, Singh A, Inamdar M, Chavan 
@@ -14460,9 +14384,23 @@ org/10.1093/jimmun/vkaf180. PMID: 40847478
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p162_c240_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p162_c240_01` — [Page 162] 12. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `12. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_roster_anchor_161_162"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_roster_anchor_161_162` — [Page 161] Table Summary: BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Table Summary: BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS)`
+
+[Table Summary & Roster Anchor | Page Span: 161–162 | Section: BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS)]
+Document: NIPGR_BRIC_Annual_Report_2025.pdf | Pages: 161–162
+Summary: Complete multi-page roster of 'BRIC- NATIONAL CENTRE FOR CELL SCIENCE (BRIC-NCCS)' spanning Pages 161–162.
+Total Count: 22 total entries/researchers (numbered serially 1 through 22).
+Range: 1 to 22 (Starts on Page 161, completes on Page 162).
+First Item: 5.  Bharti P, Assaiya A, Dawath BK, Kumar  J. Cornichons: Evolution, AMPA receptor  modulation, and emerging roles beyon
+Last Item: nd prevents  ovariectomy-induced osteoporosis. Journal  of Immunolgy. 2025; vkaf180. https://doi. org/10.1093/jimmun/vkaf180. PMID: 40847478
+
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p162_rec_0233"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p162_rec_0233` — [Page 162] Dixit A, Ahmed A, Singh A, Inamdar M, Chavan (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Dixit A, Ahmed A, Singh A, Inamdar M, Chavan (Part 2)`
 
 23. 
 Sharma A, Lodha T. Genomic insights into 
@@ -14506,9 +14444,9 @@ high-grade serous ovarian cancer in response
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p163_c241_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p163_c241_01` — [Page 163] 25. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `25. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p163_rec_0234"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p163_rec_0234` — [Page 163] Keer A, Oza Y, Mongad D, Ramakrishnan D, (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Keer A, Oza Y, Mongad D, Ramakrishnan D, (Part 1)`
 
 25. 
 Keer A, Oza Y, Mongad D, Ramakrishnan D, 
@@ -14631,9 +14569,9 @@ PMID: 41038071
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p163_c242_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p163_c242_01` — [Page 163] 25. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `25. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p163_rec_0235"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p163_rec_0235` — [Page 163] Keer A, Oza Y, Mongad D, Ramakrishnan D, (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Keer A, Oza Y, Mongad D, Ramakrishnan D, (Part 2)`
 
 35. 
 Mondal A, Barik GK, Sarkar S, Shivpuje U, 
@@ -14670,8 +14608,8 @@ BRIC ANNUAL REPORT 2025 | 163
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p164_c243_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p164_c243_01` — [Page 164] 2025; 223: 120129. https://doi.org/10.1016/j. (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p164_rec_0236"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p164_rec_0236` — [Page 164] 2025; 223: 120129. https://doi.org/10.1016/j. (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2025; 223: 120129. https://doi.org/10.1016/j. (Part 1)`
 
 2025; 223: 120129. https://doi.org/10.1016/j.
@@ -14795,8 +14733,8 @@ https://doi.org/10.1007/s11627-024-
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p164_c244_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p164_c244_01` — [Page 164] 2025; 223: 120129. https://doi.org/10.1016/j. (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p164_rec_0237"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p164_rec_0237` — [Page 164] 2025; 223: 120129. https://doi.org/10.1016/j. (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2025; 223: 120129. https://doi.org/10.1016/j. (Part 2)`
 
 41. 
@@ -14838,9 +14776,9 @@ Nadodkar SD, Karande M, Pawar MG, Dhume
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p165_c245_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p165_c245_01` — [Page 165] 48. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `48. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p165_rec_0238"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p165_rec_0238` — [Page 165] Oza Y, Sharma SS, Karande M, Khanal (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Oza Y, Sharma SS, Karande M, Khanal (Part 1)`
 
 48. 
 Oza Y, Sharma SS, Karande M, Khanal 
@@ -14948,9 +14886,9 @@ s00438-025-02285-z. PMID: 40905999
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p165_c246_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p165_c246_01` — [Page 165] 48. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `48. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p165_rec_0239"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p165_rec_0239` — [Page 165] Oza Y, Sharma SS, Karande M, Khanal (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Oza Y, Sharma SS, Karande M, Khanal (Part 2)`
 
 52. 
 Prasad R, Prerna K, Temgire M, Banerjee P, 
@@ -14993,8 +14931,8 @@ BRIC ANNUAL REPORT 2025 | 165
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p166_c247_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p166_c247_01` — [Page 166] Tramontano E, Mitra D, Singh UP. Design and (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p166_rec_0240"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p166_rec_0240` — [Page 166] Tramontano E, Mitra D, Singh UP. Design and (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Tramontano E, Mitra D, Singh UP. Design and (Part 1)`
 
 Tramontano E, Mitra D, Singh UP. Design and 
@@ -15109,8 +15047,8 @@ PMID: 41065371
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p166_c248_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p166_c248_01` — [Page 166] Tramontano E, Mitra D, Singh UP. Design and (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p166_rec_0241"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p166_rec_0241` — [Page 166] Tramontano E, Mitra D, Singh UP. Design and (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Tramontano E, Mitra D, Singh UP. Design and (Part 2)`
 
 63. 
@@ -15151,8 +15089,8 @@ zones and crop varieties. Plant and Soil. 2025;
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p167_c249_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p167_c249_01` — [Page 167] REVIEWS (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p167_rec_0242"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p167_rec_0242` — [Page 167] REVIEWS (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `REVIEWS (Part 1)`
 
 1. 
@@ -15274,8 +15212,8 @@ pharmthera.2025.108805. PMID: 39908660
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p167_c250_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p167_c250_01` — [Page 167] REVIEWS (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p167_rec_0243"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p167_rec_0243` — [Page 167] REVIEWS (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `REVIEWS (Part 2)`
 
 13. 
@@ -15312,9 +15250,9 @@ BRIC ANNUAL REPORT 2025 | 167
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p168_c251_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p168_c251_01` — [Page 168] 14.
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `14.`
+<a id="NIPGR_BRIC_Annual_Report_2025_p168_rec_0244"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p168_rec_0244` — [Page 168] Sharma S, Das J, Subramanyam D. Traffic
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Sharma S, Das J, Subramanyam D. Traffic`
 
 14. 
 Sharma S, Das J, Subramanyam D. Traffic 
@@ -15444,8 +15382,8 @@ Cell-based Immunotherapies for Cancer.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p169_c252_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p169_c252_01` — [Page 169] BRIC- NATIONAL INSTITUTE OF ANIMAL BIOTECHNOLOGY (BRIC-NIAB) (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p169_rec_0245"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p169_rec_0245` — [Page 169] BRIC- NATIONAL INSTITUTE OF ANIMAL BIOTECHNOLOGY (BRIC-NIAB) (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE OF ANIMAL BIOTECHNOLOGY (BRIC-NIAB) (Part 1)`
 
 BRIC- NATIONAL INSTITUTE OF ANIMAL BIOTECHNOLOGY (BRIC-NIAB)
@@ -15544,8 +15482,8 @@ journal.pone.0314516. PMID: 39625902
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p169_c253_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p169_c253_01` — [Page 169] BRIC- NATIONAL INSTITUTE OF ANIMAL BIOTECHNOLOGY (BRIC-NIAB) (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p169_rec_0246"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p169_rec_0246` — [Page 169] BRIC- NATIONAL INSTITUTE OF ANIMAL BIOTECHNOLOGY (BRIC-NIAB) (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE OF ANIMAL BIOTECHNOLOGY (BRIC-NIAB) (Part 2)`
 
 10. 
@@ -15587,8 +15525,8 @@ BRIC ANNUAL REPORT 2025 | 169
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p170_c254_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p170_c254_01` — [Page 170] Biotechnology (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p170_rec_0247"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p170_rec_0247` — [Page 170] Biotechnology (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Biotechnology (Part 1)`
 
 Biotechnology 
@@ -15719,8 +15657,8 @@ actatropica.2025.107644. PMID: 40345638
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p170_c255_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p170_c255_01` — [Page 170] Biotechnology (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p170_rec_0248"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p170_rec_0248` — [Page 170] Biotechnology (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Biotechnology (Part 2)`
 
 22. 
@@ -15749,8 +15687,8 @@ Joshi S, Shanmugam D. Identification of
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p171_c256_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p171_c256_01` — [Page 171] 170 | BRIC ANNUAL REPORT 2025 & PMID: 40679975 (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p171_rec_0249"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p171_rec_0249` — [Page 171] 170 | BRIC ANNUAL REPORT 2025 & PMID: 40679975 (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `170 | BRIC ANNUAL REPORT 2025 & PMID: 40679975 (Part 1)`
 
 genetic variations linked to buparvaquone 
@@ -15912,8 +15850,8 @@ https://doi.org/10.1038/s41538-
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p171_c257_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p171_c257_01` — [Page 171] 170 | BRIC ANNUAL REPORT 2025 & PMID: 40679975 (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p171_rec_0250"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p171_rec_0250` — [Page 171] 170 | BRIC ANNUAL REPORT 2025 & PMID: 40679975 (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `170 | BRIC ANNUAL REPORT 2025 & PMID: 40679975 (Part 2)`
 
 28. 
@@ -15934,8 +15872,8 @@ BRIC ANNUAL REPORT 2025 | 171
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p172_c258_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p172_c258_01` — [Page 172] Srivastava & PMID: (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p172_rec_0251"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p172_rec_0251` — [Page 172] Srivastava & PMID: (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Srivastava & PMID: (Part 1)`
 
 based electrochemical sensing platform for 
@@ -16043,8 +15981,8 @@ S42690-024-01412-4
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p172_c259_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p172_c259_01` — [Page 172] Srivastava & PMID: (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p172_rec_0252"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p172_rec_0252` — [Page 172] Srivastava & PMID: (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Srivastava & PMID: (Part 2)`
 
 37. 
@@ -16086,9 +16024,9 @@ chemosphere.2024.143997. PMID: 39708952
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p173_c260_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p173_c260_01` — [Page 173] 44.
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `44.`
+<a id="NIPGR_BRIC_Annual_Report_2025_p173_rec_0253"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p173_rec_0253` — [Page 173] Abraham
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Abraham`
 
 44. 
 Abraham 
@@ -16191,8 +16129,8 @@ BRIC ANNUAL REPORT 2025 | 173
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p174_c261_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p174_c261_01` — [Page 174] REVIEWS
+<a id="NIPGR_BRIC_Annual_Report_2025_p174_rec_0254"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p174_rec_0254` — [Page 174] REVIEWS
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `REVIEWS`
 
 REVIEWS
@@ -16334,8 +16272,8 @@ and
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p175_c262_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p175_c262_01` — [Page 175] Prakashan D, Shah M, Kolhe P, Gandhi S. Utility
+<a id="NIPGR_BRIC_Annual_Report_2025_p175_rec_0255"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p175_rec_0255` — [Page 175] Prakashan D, Shah M, Kolhe P, Gandhi S. Utility
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Prakashan D, Shah M, Kolhe P, Gandhi S. Utility`
 
 4. 
@@ -16412,8 +16350,8 @@ BRIC ANNUAL REPORT 2025 | 175
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p176_c263_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p176_c263_01` — [Page 176] BRIC- NATIONAL INSTITUTE OF BIOMEDICAL GENOMICS (BRIC- NIBMG) (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p176_rec_0256"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p176_rec_0256` — [Page 176] BRIC- NATIONAL INSTITUTE OF BIOMEDICAL GENOMICS (BRIC- NIBMG) (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE OF BIOMEDICAL GENOMICS (BRIC- NIBMG) (Part 1)`
 
 BRIC- NATIONAL INSTITUTE OF BIOMEDICAL GENOMICS (BRIC- NIBMG)
@@ -16515,8 +16453,8 @@ PMC11896959, PMID: 40067551
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p176_c264_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p176_c264_01` — [Page 176] BRIC- NATIONAL INSTITUTE OF BIOMEDICAL GENOMICS (BRIC- NIBMG) (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p176_rec_0257"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p176_rec_0257` — [Page 176] BRIC- NATIONAL INSTITUTE OF BIOMEDICAL GENOMICS (BRIC- NIBMG) (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE OF BIOMEDICAL GENOMICS (BRIC- NIBMG) (Part 2)`
 
 10. 
@@ -16561,8 +16499,8 @@ S, Bagchi S, Das S, Saha S, Mahapatra
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p177_c265_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p177_c265_01` — [Page 177] 176 | BRIC ANNUAL REPORT 2025 & PMID: (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p177_rec_0258"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p177_rec_0258` — [Page 177] 176 | BRIC ANNUAL REPORT 2025 & PMID: (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `176 | BRIC ANNUAL REPORT 2025 & PMID: (Part 1)`
 
 oral squamous cell carcinoma. Journal of 
@@ -16650,8 +16588,8 @@ org/10.1002/ctm2.70386 PMID: 40621643
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p177_c266_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p177_c266_01` — [Page 177] 176 | BRIC ANNUAL REPORT 2025 & PMID: (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p177_rec_0259"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p177_rec_0259` — [Page 177] 176 | BRIC ANNUAL REPORT 2025 & PMID: (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `176 | BRIC ANNUAL REPORT 2025 & PMID: (Part 2)`
 
 14. 
@@ -16707,8 +16645,8 @@ BRIC ANNUAL REPORT 2025 | 177
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p178_c267_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p178_c267_01` — [Page 178] Chowdhury, A., & Majumder, P. P. Analysis & Inoue, G., Kojima, M., . . (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p178_rec_0260"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p178_rec_0260` — [Page 178] Chowdhury, A., & Majumder, P. P. Analysis & Inoue, G., Kojima, M., . . (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Chowdhury, A., & Majumder, P. P. Analysis & Inoue, G., Kojima, M., . . (Part 1)`
 
 org/10.1080/08830185.2024.2443420, PMID: 
@@ -16811,8 +16749,8 @@ PMID:
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p178_c268_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p178_c268_01` — [Page 178] Chowdhury, A., & Majumder, P. P. Analysis & Inoue, G., Kojima, M., . . (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p178_rec_0261"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p178_rec_0261` — [Page 178] Chowdhury, A., & Majumder, P. P. Analysis & Inoue, G., Kojima, M., . . (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Chowdhury, A., & Majumder, P. P. Analysis & Inoue, G., Kojima, M., . . (Part 2)`
 
 31. 
@@ -16859,8 +16797,8 @@ Chantaraamporn, J., Furukawa, S., Ghosh, S.,
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p179_c269_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p179_c269_01` — [Page 179] Experimental and Clinical Cancer Research. (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p179_rec_0262"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p179_rec_0262` — [Page 179] Experimental and Clinical Cancer Research. (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Experimental and Clinical Cancer Research. (Part 1)`
 
 Experimental and Clinical Cancer Research. 
@@ -16944,8 +16882,8 @@ jmedchem.5c01150,
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p179_c270_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p179_c270_01` — [Page 179] Experimental and Clinical Cancer Research. (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p179_rec_0263"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p179_rec_0263` — [Page 179] Experimental and Clinical Cancer Research. (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Experimental and Clinical Cancer Research. (Part 2)`
 
 41. 
@@ -17006,8 +16944,8 @@ BRIC ANNUAL REPORT 2025 | 179
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p180_c271_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p180_c271_01` — [Page 180] Sengupta, S., Kumar, S., Chakravarty, T., & (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p180_rec_0264"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p180_rec_0264` — [Page 180] Sengupta, S., Kumar, S., Chakravarty, T., & (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Sengupta, S., Kumar, S., Chakravarty, T., & (Part 1)`
 
 Sengupta, S., Kumar, S., Chakravarty, T., & 
@@ -17110,8 +17048,8 @@ PMID:
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p180_c272_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p180_c272_01` — [Page 180] Sengupta, S., Kumar, S., Chakravarty, T., & (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p180_rec_0265"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p180_rec_0265` — [Page 180] Sengupta, S., Kumar, S., Chakravarty, T., & (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Sengupta, S., Kumar, S., Chakravarty, T., & (Part 2)`
 
 48. 
@@ -17133,8 +17071,8 @@ ygeno.2025.111063, PMID: 40456421
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p181_c273_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p181_c273_01` — [Page 181] BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII) (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p181_rec_0266"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p181_rec_0266` — [Page 181] BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII) (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII) (Part 1)`
 
 BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)
@@ -17232,9 +17170,9 @@ PMID:
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p181_c274_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p181_c274_01` — [Page 181] BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII) (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII) (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p181_rec_0267"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p181_rec_0267` — [Page 181] BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)`
 
 5. 
 Ansari MN, Jha SK, Khan A, Rajput K, Pandey 
@@ -17271,9 +17209,9 @@ BRIC ANNUAL REPORT 2025 | 181
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p182_c275_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p182_c275_01` — [Page 182] M, Malik T, Kumar A, Mohan A Unravelling (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `M, Malik T, Kumar A, Mohan A Unravelling (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p182_rec_0268"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p182_rec_0268` — [Page 182] BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)`
 
 M, Malik T, Kumar A, Mohan A Unravelling 
 herbicide stress and its impact on metabolite 
@@ -17367,8 +17305,22 @@ mad.2025.112069
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p182_c276_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p182_c276_01` — [Page 182] M, Malik T, Kumar A, Mohan A Unravelling (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_roster_anchor_181_182"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_roster_anchor_181_182` — [Page 181] Table Summary: BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Table Summary: BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)`
+
+[Table Summary & Roster Anchor | Page Span: 181–182 | Section: BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)]
+Document: NIPGR_BRIC_Annual_Report_2025.pdf | Pages: 181–182
+Summary: Complete multi-page roster of 'BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)' spanning Pages 181–182.
+Total Count: 21 total entries/researchers (numbered serially 1 through 21).
+Range: 1 to 21 (Starts on Page 181, completes on Page 182).
+First Item: 5.  Ansari MN, Jha SK, Khan A, Rajput K, Pandey  N, Jain D, Tripathi R, Medatwal N, Sharma P,  Datta S, Kar A, Pani T, A
+Last Item: h PC. Role of stem cells in ageing and  age-related diseases. Mech Ageing Dev.  2025; 225:112069. https://doi.org/10.1016/j. mad.2025.112069
+
+---
+
+<a id="NIPGR_BRIC_Annual_Report_2025_p182_rec_0270"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p182_rec_0270` — [Page 182] M, Malik T, Kumar A, Mohan A Unravelling (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `M, Malik T, Kumar A, Mohan A Unravelling (Part 2)`
 
 22. 
@@ -17406,8 +17358,8 @@ Mol Ther Nucleic Acids. 2025; 36:102480.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p183_c277_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p183_c277_01` — [Page 183] 182 | BRIC ANNUAL REPORT 2025 & PMID: 40104113 (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p183_rec_0271"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p183_rec_0271` — [Page 183] 182 | BRIC ANNUAL REPORT 2025 & PMID: 40104113 (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `182 | BRIC ANNUAL REPORT 2025 & PMID: 40104113 (Part 1)`
 
 https://doi.org/10.1016/j.omtn.2025.102480 
@@ -17508,8 +17460,8 @@ PMID: 39781515
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p183_c278_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p183_c278_01` — [Page 183] 182 | BRIC ANNUAL REPORT 2025 & PMID: 40104113 (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p183_rec_0272"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p183_rec_0272` — [Page 183] 182 | BRIC ANNUAL REPORT 2025 & PMID: 40104113 (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `182 | BRIC ANNUAL REPORT 2025 & PMID: 40104113 (Part 2)`
 
 28. 
@@ -17554,8 +17506,8 @@ BRIC ANNUAL REPORT 2025 | 183
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p184_c279_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p184_c279_01` — [Page 184] IK, Majumdar T . Protocol for designing (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p184_rec_0273"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p184_rec_0273` — [Page 184] IK, Majumdar T . Protocol for designing (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `IK, Majumdar T . Protocol for designing (Part 1)`
 
 IK, Majumdar T . Protocol for designing 
@@ -17666,8 +17618,8 @@ PMID:
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p184_c280_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p184_c280_01` — [Page 184] IK, Majumdar T . Protocol for designing (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p184_rec_0274"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p184_rec_0274` — [Page 184] IK, Majumdar T . Protocol for designing (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `IK, Majumdar T . Protocol for designing (Part 2)`
 
 46. 
@@ -17706,8 +17658,8 @@ Mandal S, Nag S, Mukherjee O, Das N,
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p185_c281_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p185_c281_01` — [Page 185] 2025.111983 PMID
+<a id="NIPGR_BRIC_Annual_Report_2025_p185_rec_0275"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p185_rec_0275` — [Page 185] 2025.111983 PMID
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2025.111983 PMID`
 
 48. 
@@ -17755,8 +17707,8 @@ org/10.1117/
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p185_c282_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p185_c282_01` — [Page 185] 12.2255802 PMID
+<a id="NIPGR_BRIC_Annual_Report_2025_p185_rec_0276"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p185_rec_0276` — [Page 185] 12.2255802 PMID
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `12.2255802 PMID`
 
 12.2255802 PMID: 39546504
@@ -17804,8 +17756,8 @@ https://doi.org/10.1016/j.vaccine.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p185_c283_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p185_c283_01` — [Page 185] 2025.126993 PMID
+<a id="NIPGR_BRIC_Annual_Report_2025_p185_rec_0277"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p185_rec_0277` — [Page 185] 2025.126993 PMID
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2025.126993 PMID`
 
 2025.126993 
@@ -17822,8 +17774,8 @@ doi.org/10.1016/j.jceh.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p185_c284_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p185_c284_01` — [Page 185] 2024.102491 PMID
+<a id="NIPGR_BRIC_Annual_Report_2025_p185_rec_0278"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p185_rec_0278` — [Page 185] 2024.102491 PMID
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `2024.102491 PMID`
 
 2024.102491 
@@ -17865,8 +17817,8 @@ BRIC ANNUAL REPORT 2025 | 185
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p186_c285_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p186_c285_01` — [Page 186] Prakash G, Ujjainiya R, Chitkara S, Nair T, & Sharma V, Pal J, Dashora (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p186_rec_0279"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p186_rec_0279` — [Page 186] Prakash G, Ujjainiya R, Chitkara S, Nair T, & Sharma V, Pal J, Dashora (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Prakash G, Ujjainiya R, Chitkara S, Nair T, & Sharma V, Pal J, Dashora (Part 1)`
 
 acs.nanolett.5c02012 PMID: 40553438
@@ -17943,8 +17895,8 @@ org/10.1016/j.isci.2025.111802 PMID: 39967874
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p186_c286_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p186_c286_01` — [Page 186] Prakash G, Ujjainiya R, Chitkara S, Nair T, & Sharma V, Pal J, Dashora (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p186_rec_0280"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p186_rec_0280` — [Page 186] Prakash G, Ujjainiya R, Chitkara S, Nair T, & Sharma V, Pal J, Dashora (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Prakash G, Ujjainiya R, Chitkara S, Nair T, & Sharma V, Pal J, Dashora (Part 2)`
 
 67. 
@@ -17994,9 +17946,9 @@ PMID: 40441521
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p187_c287_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p187_c287_01` — [Page 187] 70. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `70. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p187_rec_0281"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p187_rec_0281` — [Page 187] Yadav M, Gupta A, Mathew B, Tripathi G, Dalal (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Yadav M, Gupta A, Mathew B, Tripathi G, Dalal (Part 1)`
 
 70. 
 Yadav M, Gupta A, Mathew B, Tripathi G, Dalal 
@@ -18091,9 +18043,9 @@ ncbi.nlm.nih.gov/39676876/ PMID: 39676876
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p187_c288_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p187_c288_01` — [Page 187] 70. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `70. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p187_rec_0282"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p187_rec_0282` — [Page 187] Yadav M, Gupta A, Mathew B, Tripathi G, Dalal (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Yadav M, Gupta A, Mathew B, Tripathi G, Dalal (Part 2)`
 
 8. 
 Sharma P, Saurav S, Tabassum Z, Sood 
@@ -18121,8 +18073,8 @@ BRIC ANNUAL REPORT 2025 | 187
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p188_c289_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p188_c289_01` — [Page 188] BRIC- NATIONAL INSTITUTE OF PLANT GENOME RESEARCH (BRIC- NIPGR) (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p188_rec_0283"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p188_rec_0283` — [Page 188] BRIC- NATIONAL INSTITUTE OF PLANT GENOME RESEARCH (BRIC- NIPGR) (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE OF PLANT GENOME RESEARCH (BRIC- NIPGR) (Part 1)`
 
 BRIC- NATIONAL INSTITUTE OF PLANT GENOME RESEARCH (BRIC- NIPGR)
@@ -18231,8 +18183,8 @@ femsle/fnaf049. PMid:40388313.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p188_c290_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p188_c290_01` — [Page 188] BRIC- NATIONAL INSTITUTE OF PLANT GENOME RESEARCH (BRIC- NIPGR) (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p188_rec_0284"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p188_rec_0284` — [Page 188] BRIC- NATIONAL INSTITUTE OF PLANT GENOME RESEARCH (BRIC- NIPGR) (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE OF PLANT GENOME RESEARCH (BRIC- NIPGR) (Part 2)`
 
 6. 
@@ -18268,8 +18220,8 @@ https://doi.org/10.1007/
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p189_c291_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p189_c291_01` — [Page 189] 188 | BRIC ANNUAL REPORT 2025 & Plant (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p189_rec_0285"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p189_rec_0285` — [Page 189] 188 | BRIC ANNUAL REPORT 2025 & Plant (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `188 | BRIC ANNUAL REPORT 2025 & Plant (Part 1)`
 
 of diverse chimeric peptides in a eukaryotic 
@@ -18377,8 +18329,8 @@ doi.org/10.1007/s11105-024-01471-4.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p189_c292_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p189_c292_01` — [Page 189] 188 | BRIC ANNUAL REPORT 2025 & Plant (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p189_rec_0286"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p189_rec_0286` — [Page 189] 188 | BRIC ANNUAL REPORT 2025 & Plant (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `188 | BRIC ANNUAL REPORT 2025 & Plant (Part 2)`
 
 19. 
@@ -18428,8 +18380,8 @@ BRIC ANNUAL REPORT 2025 | 189
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p190_c293_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p190_c293_01` — [Page 190] Branched DNA processing by a thermostable (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p190_rec_0287"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p190_rec_0287` — [Page 190] Branched DNA processing by a thermostable (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Branched DNA processing by a thermostable (Part 1)`
 
 Branched DNA processing by a thermostable 
@@ -18564,8 +18516,8 @@ PMid:40695873.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p190_c294_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p190_c294_01` — [Page 190] Branched DNA processing by a thermostable (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p190_rec_0288"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p190_rec_0288` — [Page 190] Branched DNA processing by a thermostable (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Branched DNA processing by a thermostable (Part 2)`
 
 41. 
@@ -18590,8 +18542,8 @@ Revisiting rice transformation for a fail-safe
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p191_c295_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p191_c295_01` — [Page 191] 190 | BRIC ANNUAL REPORT 2025 & Environ. (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p191_rec_0289"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p191_rec_0289` — [Page 191] 190 | BRIC ANNUAL REPORT 2025 & Environ. (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `190 | BRIC ANNUAL REPORT 2025 & Environ. (Part 1)`
 
 protocol and its application for various gene 
@@ -18709,8 +18661,8 @@ s44187-025-00322-9.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p191_c296_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p191_c296_01` — [Page 191] 190 | BRIC ANNUAL REPORT 2025 & Environ. (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p191_rec_0290"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p191_rec_0290` — [Page 191] 190 | BRIC ANNUAL REPORT 2025 & Environ. (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `190 | BRIC ANNUAL REPORT 2025 & Environ. (Part 2)`
 
 48. 
@@ -18749,9 +18701,9 @@ Mohanty JK, Yadav A, Narnoliya L, et al. A nextBRIC ANNUAL REPORT 2025 | 191
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p192_c297_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p192_c297_01` — [Page 192] 56. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `56. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p192_rec_0291"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p192_rec_0291` — [Page 192] Pandey M, Verma L, Kohli PS, Singh B, Kochi (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Pandey M, Verma L, Kohli PS, Singh B, Kochi (Part 1)`
 
 56. 
 Pandey M, Verma L, Kohli PS, Singh B, Kochi 
@@ -18877,9 +18829,9 @@ https://doi.org/10.1007/s40502-023-00753-5.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p192_c298_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p192_c298_01` — [Page 192] 56. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `56. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p192_rec_0292"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p192_rec_0292` — [Page 192] Pandey M, Verma L, Kohli PS, Singh B, Kochi (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Pandey M, Verma L, Kohli PS, Singh B, Kochi (Part 2)`
 
 70. 
 Singh A, Mathan J, Dwivedi A, Rani R, 
@@ -18903,9 +18855,9 @@ pce.15420. PMid:39910701.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p193_c299_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p193_c299_01` — [Page 193] 71. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `71. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p193_rec_0293"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p193_rec_0293` — [Page 193] Singh G, Manivannan A, Pandey V, Bhatia (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Singh G, Manivannan A, Pandey V, Bhatia (Part 1)`
 
 71. 
 Singh G, Manivannan A, Pandey V, Bhatia 
@@ -19025,9 +18977,9 @@ https://doi.org/10.1007/s13562-024-00917-w.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p193_c300_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p193_c300_01` — [Page 193] 71. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `71. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p193_rec_0294"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p193_rec_0294` — [Page 193] Singh G, Manivannan A, Pandey V, Bhatia (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Singh G, Manivannan A, Pandey V, Bhatia (Part 2)`
 
 76. 
 Sinha S, Sardar A, Rai D, Tripathi AK, Kothari 
@@ -19065,8 +19017,8 @@ BRIC ANNUAL REPORT 2025 | 193
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p194_c301_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p194_c301_01` — [Page 194] Sonkar K, Kamali S, Kumar A, Deepika D, & J Biomol Struct Dyn. 2024;42 (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p194_rec_0295"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p194_rec_0295` — [Page 194] Sonkar K, Kamali S, Kumar A, Deepika D, & J Biomol Struct Dyn. 2024;42 (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Sonkar K, Kamali S, Kumar A, Deepika D, & J Biomol Struct Dyn. 2024;42 (Part 1)`
 
 s13562-024-00943-8.
@@ -19191,8 +19143,8 @@ database/baae115. PMid:39514415.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p194_c302_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p194_c302_01` — [Page 194] Sonkar K, Kamali S, Kumar A, Deepika D, & J Biomol Struct Dyn. 2024;42 (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p194_rec_0296"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p194_rec_0296` — [Page 194] Sonkar K, Kamali S, Kumar A, Deepika D, & J Biomol Struct Dyn. 2024;42 (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Sonkar K, Kamali S, Kumar A, Deepika D, & J Biomol Struct Dyn. 2024;42 (Part 2)`
 
 90. 
@@ -19208,8 +19160,8 @@ https://doi.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p195_c303_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p195_c303_01` — [Page 195] BOOK CHAPTERS(PUBLISHED):
+<a id="NIPGR_BRIC_Annual_Report_2025_p195_rec_0297"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p195_rec_0297` — [Page 195] BOOK CHAPTERS(PUBLISHED):
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BOOK CHAPTERS(PUBLISHED):`
 
 BOOK CHAPTERS(PUBLISHED):
@@ -19276,8 +19228,8 @@ BRIC ANNUAL REPORT 2025 | 195
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p196_c304_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p196_c304_01` — [Page 196] BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB) (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p196_rec_0298"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p196_rec_0298` — [Page 196] BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB) (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB) (Part 1)`
 
 BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB)
@@ -19360,8 +19312,8 @@ jer/2024/44262.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p196_c305_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p196_c305_01` — [Page 196] BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB) (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p196_rec_0299"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p196_rec_0299` — [Page 196] BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB) (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- RAJIV GANDHI CENTRE FOR BIOTECHNOLOGY (BRIC- RGCB) (Part 2)`
 
 3. 
@@ -19421,8 +19373,8 @@ chromatin remodeler DEK3 for its interaction
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p197_c306_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p197_c306_01` — [Page 197] 196 | BRIC ANNUAL REPORT 2025 & Vadivelu K, Chandrasekar M, Das P, Kal (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p197_rec_0300"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p197_rec_0300` — [Page 197] 196 | BRIC ANNUAL REPORT 2025 & Vadivelu K, Chandrasekar M, Das P, Kal (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `196 | BRIC ANNUAL REPORT 2025 & Vadivelu K, Chandrasekar M, Das P, Kal (Part 1)`
 
 csbj.2024.05.037. PMID: 38882678.
@@ -19524,8 +19476,8 @@ fmicb.2024.1418816. PMID: 39624727.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p197_c307_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p197_c307_01` — [Page 197] 196 | BRIC ANNUAL REPORT 2025 & Vadivelu K, Chandrasekar M, Das P, Kal (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p197_rec_0301"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p197_rec_0301` — [Page 197] 196 | BRIC ANNUAL REPORT 2025 & Vadivelu K, Chandrasekar M, Das P, Kal (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `196 | BRIC ANNUAL REPORT 2025 & Vadivelu K, Chandrasekar M, Das P, Kal (Part 2)`
 
 21. 
@@ -19581,9 +19533,9 @@ BRIC ANNUAL REPORT 2025 | 197
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p198_c308_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p198_c308_01` — [Page 198] 23. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `23. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p198_rec_0302"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p198_rec_0302` — [Page 198] Sharavanakkumar SK, Majumdar BB, Vikraman (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Sharavanakkumar SK, Majumdar BB, Vikraman (Part 1)`
 
 23. 
 Sharavanakkumar SK, Majumdar BB, Vikraman 
@@ -19674,9 +19626,9 @@ PMID:
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p198_c309_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p198_c309_01` — [Page 198] 23. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `23. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p198_rec_0303"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p198_rec_0303` — [Page 198] Sharavanakkumar SK, Majumdar BB, Vikraman (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Sharavanakkumar SK, Majumdar BB, Vikraman (Part 2)`
 
 32. 
 Jobichen C, Saharan K, Samal A, Choong 
@@ -19737,8 +19689,8 @@ Deciphering ETS2: An indispensable conduit
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p199_c310_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p199_c310_01` — [Page 199] 198 | BRIC ANNUAL REPORT 2025 & PMID: (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p199_rec_0304"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p199_rec_0304` — [Page 199] 198 | BRIC ANNUAL REPORT 2025 & PMID: (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `198 | BRIC ANNUAL REPORT 2025 & PMID: (Part 1)`
 
 to cancer. Biochimica et Biophysica Acta 
@@ -19845,8 +19797,8 @@ RSC Advances. 2025;15(25):19546–20354. doi:
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p199_c311_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p199_c311_01` — [Page 199] 198 | BRIC ANNUAL REPORT 2025 & PMID: (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p199_rec_0305"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p199_rec_0305` — [Page 199] 198 | BRIC ANNUAL REPORT 2025 & PMID: (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `198 | BRIC ANNUAL REPORT 2025 & PMID: (Part 2)`
 
 39. 
@@ -19896,8 +19848,8 @@ BRIC ANNUAL REPORT 2025 | 199
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p200_c312_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p200_c312_01` — [Page 200] Kalimuthu K, Balamurugan N, Subramanian & Response (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p200_rec_0306"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p200_rec_0306` — [Page 200] Kalimuthu K, Balamurugan N, Subramanian & Response (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Kalimuthu K, Balamurugan N, Subramanian & Response (Part 1)`
 
 organ in biomedical research: a review. 
@@ -20010,8 +19962,8 @@ ess24168. PMID: 39880640.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p200_c313_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p200_c313_01` — [Page 200] Kalimuthu K, Balamurugan N, Subramanian & Response (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p200_rec_0307"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p200_rec_0307` — [Page 200] Kalimuthu K, Balamurugan N, Subramanian & Response (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Kalimuthu K, Balamurugan N, Subramanian & Response (Part 2)`
 
 55. 
@@ -20063,9 +20015,9 @@ s00232-024-00331-2.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p201_c314_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p201_c314_01` — [Page 201] 57. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `57. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p201_rec_0308"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p201_rec_0308` — [Page 201] Tiwari SK, Chandrasekharan A, Lupitha SS, (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Tiwari SK, Chandrasekharan A, Lupitha SS, (Part 1)`
 
 57. 
 Tiwari SK, Chandrasekharan A, Lupitha SS, 
@@ -20202,9 +20154,9 @@ ACS Applied Nano Materials. 2025;8:11717–
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p201_c315_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p201_c315_01` — [Page 201] 57. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `57. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p201_rec_0309"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p201_rec_0309` — [Page 201] Tiwari SK, Chandrasekharan A, Lupitha SS, (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Tiwari SK, Chandrasekharan A, Lupitha SS, (Part 2)`
 
 67. 
 Bhattacharyya C, Subramanian K, Uppili B, 
@@ -20242,8 +20194,8 @@ BRIC ANNUAL REPORT 2025 | 201
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p202_c316_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p202_c316_01` — [Page 202] Thangaraj K, Sowpati DT, Faruq M, Basu A, (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p202_rec_0310"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p202_rec_0310` — [Page 202] Thangaraj K, Sowpati DT, Faruq M, Basu A, (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Thangaraj K, Sowpati DT, Faruq M, Basu A, (Part 1)`
 
 Thangaraj K, Sowpati DT, Faruq M, Basu A, 
@@ -20375,8 +20327,8 @@ doi: 10.1002/9781119792192.ch14.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p202_c317_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p202_c317_01` — [Page 202] Thangaraj K, Sowpati DT, Faruq M, Basu A, (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p202_rec_0311"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p202_rec_0311` — [Page 202] Thangaraj K, Sowpati DT, Faruq M, Basu A, (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Thangaraj K, Sowpati DT, Faruq M, Basu A, (Part 2)`
 
 72. 
@@ -20426,8 +20378,8 @@ antigens
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p203_c318_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p203_c318_01` — [Page 203] 202 | BRIC ANNUAL REPORT 2025 & PMID: (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p203_rec_0312"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p203_rec_0312` — [Page 203] 202 | BRIC ANNUAL REPORT 2025 & PMID: (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `202 | BRIC ANNUAL REPORT 2025 & PMID: (Part 1)`
 
 cells14171359. PMID: 40018376.
@@ -20534,8 +20486,8 @@ Journal of Peptide Research and Therapeutics.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p203_c319_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p203_c319_01` — [Page 203] 202 | BRIC ANNUAL REPORT 2025 & PMID: (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p203_rec_0313"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p203_rec_0313` — [Page 203] 202 | BRIC ANNUAL REPORT 2025 & PMID: (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `202 | BRIC ANNUAL REPORT 2025 & PMID: (Part 2)`
 
 84. 
@@ -20575,8 +20527,8 @@ BRIC ANNUAL REPORT 2025 | 203
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p204_c320_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p204_c320_01` — [Page 204] Biological Chemistry. 2025 Apr;301(4):108379. & 4. PMID: 40049416. (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p204_rec_0314"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p204_rec_0314` — [Page 204] Biological Chemistry. 2025 Apr;301(4):108379. & 4. PMID: 40049416. (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Biological Chemistry. 2025 Apr;301(4):108379. & 4. PMID: 40049416. (Part 1)`
 
 doi: 10.1016/j.jbc.2025.108379. Epub 2025 Mar 
@@ -20688,8 +20640,8 @@ ISBN: 978-0-7503-4985-7.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p204_c321_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p204_c321_01` — [Page 204] Biological Chemistry. 2025 Apr;301(4):108379. & 4. PMID: 40049416. (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p204_rec_0315"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p204_rec_0315` — [Page 204] Biological Chemistry. 2025 Apr;301(4):108379. & 4. PMID: 40049416. (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Biological Chemistry. 2025 Apr;301(4):108379. & 4. PMID: 40049416. (Part 2)`
 
 97. 
@@ -20732,9 +20684,9 @@ mucins and gut microbiota in gastrointestinal
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p205_c322_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p205_c322_01` — [Page 205] 105. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `105. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p205_rec_0316"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p205_rec_0316` — [Page 205] Christian Y, Redkar AS, Kumar N, Jancy (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Christian Y, Redkar AS, Kumar N, Jancy (Part 1)`
 
 105. 
 Christian Y, Redkar AS, Kumar N, Jancy 
@@ -20874,9 +20826,9 @@ neutralization assays. BMC Microbiology.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p205_c323_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p205_c323_01` — [Page 205] 105. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `105. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p205_rec_0317"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p205_rec_0317` — [Page 205] Christian Y, Redkar AS, Kumar N, Jancy (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Christian Y, Redkar AS, Kumar N, Jancy (Part 2)`
 
 115. 
 Kalishwaralal K, Patil P, Mali A. Ferroptosistargeting 
@@ -20919,9 +20871,9 @@ BRIC ANNUAL REPORT 2025 | 205
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p206_c324_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p206_c324_01` — [Page 206] 117.
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `117.`
+<a id="NIPGR_BRIC_Annual_Report_2025_p206_rec_0318"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p206_rec_0318` — [Page 206] Ahalya S, Karthika CL, Sreelakshmi BJ,
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Ahalya S, Karthika CL, Sreelakshmi BJ,`
 
 117. 
 Ahalya S, Karthika CL, Sreelakshmi BJ, 
@@ -20947,8 +20899,8 @@ Oct 15. doi: 10.1021/ acs. jcim.5c01458.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p207_c325_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p207_c325_01` — [Page 207] BRIC- TRANSLATIONAL HEALTH SCIENCE AND (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p207_rec_0319"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p207_rec_0319` — [Page 207] BRIC- TRANSLATIONAL HEALTH SCIENCE AND (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- TRANSLATIONAL HEALTH SCIENCE AND (Part 1)`
 
 BRIC- TRANSLATIONAL HEALTH SCIENCE AND
@@ -21082,8 +21034,8 @@ https://doi.org/10.1016/j.jceh.2024.102463.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p207_c326_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p207_c326_01` — [Page 207] BRIC- TRANSLATIONAL HEALTH SCIENCE AND (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p207_rec_0320"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p207_rec_0320` — [Page 207] BRIC- TRANSLATIONAL HEALTH SCIENCE AND (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- TRANSLATIONAL HEALTH SCIENCE AND (Part 2)`
 
 13. 
@@ -21103,8 +21055,8 @@ BRIC ANNUAL REPORT 2025 | 207
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p208_c327_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p208_c327_01` — [Page 208] 617.2 vaccine candidate, induces potent humoral and Th
+<a id="NIPGR_BRIC_Annual_Report_2025_p208_rec_0321"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p208_rec_0321` — [Page 208] 617.2 vaccine candidate, induces potent humoral and Th
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `617.2 vaccine candidate, induces potent humoral and Th`
 
 journal.ppat.1012816.
@@ -21161,8 +21113,8 @@ in mice and protects against B.1.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p208_c328_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p208_c328_01` — [Page 208] 617.2 strain challenge in Syrian hamsters
+<a id="NIPGR_BRIC_Annual_Report_2025_p208_rec_0322"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p208_rec_0322` — [Page 208] 617.2 strain challenge in Syrian hamsters
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `617.2 strain challenge in Syrian hamsters`
 
 617.2 strain 
@@ -21272,8 +21224,8 @@ and
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p209_c329_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p209_c329_01` — [Page 209] 208 | BRIC ANNUAL REPORT 2025 & KDM6B. (Part 1)
+<a id="NIPGR_BRIC_Annual_Report_2025_p209_rec_0323"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p209_rec_0323` — [Page 209] 208 | BRIC ANNUAL REPORT 2025 & KDM6B. (Part 1)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `208 | BRIC ANNUAL REPORT 2025 & KDM6B. (Part 1)`
 
 contributes to gallbladder carcinogenesis 
@@ -21406,8 +21358,8 @@ doi.org/10.1007/s12026-025-09657-y.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p209_c330_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p209_c330_01` — [Page 209] 208 | BRIC ANNUAL REPORT 2025 & KDM6B. (Part 2)
+<a id="NIPGR_BRIC_Annual_Report_2025_p209_rec_0324"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p209_rec_0324` — [Page 209] 208 | BRIC ANNUAL REPORT 2025 & KDM6B. (Part 2)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `208 | BRIC ANNUAL REPORT 2025 & KDM6B. (Part 2)`
 
 30. 
@@ -21454,9 +21406,9 @@ BRIC ANNUAL REPORT 2025 | 209
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p210_c331_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p210_c331_01` — [Page 210] 38. (Part 1)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `38. (Part 1)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p210_rec_0325"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p210_rec_0325` — [Page 210] Madhukalya R, Yadav U, Parray HA, Raj N, (Part 1)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Madhukalya R, Yadav U, Parray HA, Raj N, (Part 1)`
 
 38. 
 Madhukalya R, Yadav U, Parray HA, Raj N, 
@@ -21589,9 +21541,9 @@ doi.org/10.1002/jmv.70636.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p210_c332_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p210_c332_01` — [Page 210] 38. (Part 2)
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `38. (Part 2)`
+<a id="NIPGR_BRIC_Annual_Report_2025_p210_rec_0326"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p210_rec_0326` — [Page 210] Madhukalya R, Yadav U, Parray HA, Raj N, (Part 2)
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Madhukalya R, Yadav U, Parray HA, Raj N, (Part 2)`
 
 43. 
 Bhiman JN, Serwanga J, Ugwu CA, ViganWomas I, Quashie PK, Bhattacharya J, et al. 
@@ -21609,8 +21561,8 @@ S, Kumar Y, et al. Testosterone Suppresses
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p211_c333_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p211_c333_01` — [Page 211] BRIC PATENTS
+<a id="NIPGR_BRIC_Annual_Report_2025_p211_rec_0327"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p211_rec_0327` — [Page 211] BRIC PATENTS
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC PATENTS`
 
 BRIC PATENTS
@@ -21727,8 +21679,8 @@ BRIC ANNUAL REPORT 2025 | 211
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p212_c334_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p212_c334_01` — [Page 212] BRIC- INSTITUTE FOR STEM CELL SCIENCE AND
+<a id="NIPGR_BRIC_Annual_Report_2025_p212_rec_0328"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p212_rec_0328` — [Page 212] BRIC- INSTITUTE FOR STEM CELL SCIENCE AND
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- INSTITUTE FOR STEM CELL SCIENCE AND`
 
 BRIC- INSTITUTE FOR STEM CELL SCIENCE AND
@@ -21855,8 +21807,8 @@ Synthesis of lignosulfonate-based cement
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p213_c335_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p213_c335_01` — [Page 213] Patents Granted
+<a id="NIPGR_BRIC_Annual_Report_2025_p213_rec_0329"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p213_rec_0329` — [Page 213] Patents Granted
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Patents Granted`
 
 Patents Granted
@@ -21932,8 +21884,8 @@ BRIC ANNUAL REPORT 2025 | 213
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p214_c336_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p214_c336_01` — [Page 214] BRIC- NATIONAL INSTITUTE OF ANIMAL BIOTECHNOLOGY (BRIC-NIAB)
+<a id="NIPGR_BRIC_Annual_Report_2025_p214_rec_0330"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p214_rec_0330` — [Page 214] BRIC- NATIONAL INSTITUTE OF ANIMAL BIOTECHNOLOGY (BRIC-NIAB)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE OF ANIMAL BIOTECHNOLOGY (BRIC-NIAB)`
 
 BRIC- NATIONAL INSTITUTE OF ANIMAL BIOTECHNOLOGY (BRIC-NIAB)
@@ -22038,8 +21990,8 @@ breast cancer.
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p215_c337_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p215_c337_01` — [Page 215] BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)
+<a id="NIPGR_BRIC_Annual_Report_2025_p215_rec_0331"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p215_rec_0331` — [Page 215] BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)`
 
 BRIC- NATIONAL INSTITUTE IMMUNOLOGY (BRIC- NII)
@@ -22166,8 +22118,8 @@ BRIC ANNUAL REPORT 2025 | 215
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p216_c338_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p216_c338_01` — [Page 216] Indian Patent No. 227005 Filed on December
+<a id="NIPGR_BRIC_Annual_Report_2025_p216_rec_0332"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p216_rec_0332` — [Page 216] Indian Patent No. 227005 Filed on December
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Indian Patent No. 227005 Filed on December`
 
 2. 
@@ -22283,17 +22235,17 @@ Patent No. 558638, Granted on January 23,
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p217_c339_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p217_c339_01` — [Page 217] Section (Page 217)
+<a id="NIPGR_BRIC_Annual_Report_2025_p217_rec_0333"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p217_rec_0333` — [Page 217] Section (Page 217)
 > **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `Section (Page 217)`
 
 BRIC ANNUAL REPORT 2025 | 217
 
 ---
 
-<a id="NIPGR_BRIC_Annual_Report_2025_p218_c340_01"></a>
-### Chunk `NIPGR_BRIC_Annual_Report_2025_p218_c340_01` — [Page 218] BRIC
-> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `BRIC`
+<a id="NIPGR_BRIC_Annual_Report_2025_p218_rec_0334"></a>
+### Chunk `NIPGR_BRIC_Annual_Report_2025_p218_rec_0334` — [Page 218] INSTITUTE OF
+> **Context Breadcrumb:** `Biotechnology Research and Innovation Council` ➔ `2025` ➔ `INSTITUTE OF`
 
 BRIC
 DBT Organization

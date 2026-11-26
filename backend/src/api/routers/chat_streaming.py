@@ -61,6 +61,18 @@ def _normalize_quality_gate_decision(val: Any) -> str:
     return "unable_to_verify"
 
 
+def _normalize_subgraph(subg: Any) -> Dict[str, List[Any]]:
+    """Guarantee subgraph payload always conforms to {'nodes': [...], 'edges': [...]}."""
+    if not isinstance(subg, dict):
+        return {"nodes": [], "edges": []}
+    nodes = subg.get("nodes") or subg.get("subgraph_nodes") or []
+    edges = subg.get("edges") or subg.get("subgraph_edges") or []
+    return {
+        "nodes": list(nodes) if isinstance(nodes, (list, tuple)) else [],
+        "edges": list(edges) if isinstance(edges, (list, tuple)) else [],
+    }
+
+
 def create_empty_drawer_raw_stream(
     reply: str,
     request: Request,
@@ -170,7 +182,7 @@ def create_cached_sse_stream(
             'suggestions': cached_suggestions,
             'sources': cached.get('sources', []),
             'follow_up_inquiries': cached_suggestions,
-            'subgraph': cached.get('subgraph', {'nodes': [], 'edges': []}),
+            'subgraph': _normalize_subgraph(cached.get('subgraph')),
             'quality_gate_decision': cached.get('quality_gate_decision', 'accept'),
             'traceability_score': cached.get('traceability_score', 0.95),
             'command': cached.get('command'),
@@ -222,6 +234,7 @@ def create_chat_raw_stream(
                     mode=mode,
                     thread_id=session_id,
                     chat_history=req.chat_history,
+                    request_id=request_id,
                 )
             )
 
@@ -329,6 +342,7 @@ def create_chat_sse_stream(
                     mode=mode,
                     thread_id=session_id,
                     chat_history=req.chat_history,
+                    request_id=request_id,
                 )
             )
 
@@ -453,7 +467,9 @@ def create_chat_sse_stream(
                 "follow_up_inquiries": suggestions,
                 "verified_claims": result.get("verified_claims", []) or [],
                 "top_chunks": result.get("top_chunks", []) or [],
-                "subgraph": result.get("subgraph", {"nodes": [], "edges": []}) or {"nodes": [], "edges": []},
+                "subgraph": _normalize_subgraph(result.get("subgraph")),
+                "synthesis_metadata": result.get("synthesis_metadata") or {},
+                "request_id": result.get("request_id") or request_id,
                 "quality_gate_decision": _normalize_quality_gate_decision(result.get("quality_gate_decision", "accept")),
                 "traceability_score": result.get("traceability_score", 0.95),
                 "execution_time": elapsed,
@@ -496,11 +512,15 @@ def create_chat_sse_stream(
             logger.exception(f"[GRAPH-RAG] ❌ SSE Stream Execution Exception ({elapsed_err:.2f}s): {exc}")
 
             if hasattr(exc, "detail") and isinstance(exc.detail, dict):
-                err_payload = {"error": exc.detail}
+                err_detail = dict(exc.detail)
+                err_detail.setdefault("code", "PIPELINE_ERROR")
+                err_detail.setdefault("message", str(exc))
+                err_detail.setdefault("details", str(exc))
+                err_payload = {"success": False, "error": err_detail}
             elif "NO_LLM_CONFIGURED" in str(exc) or "No functional LLM provider" in str(exc):
-                err_payload = {"error": {"code": "NO_LLM_CONFIGURED", "message": str(exc)}}
+                err_payload = {"success": False, "error": {"code": "NO_LLM_CONFIGURED", "message": str(exc), "details": str(exc)}}
             else:
-                err_payload = {"error": {"code": "PIPELINE_ERROR", "message": str(exc)}}
+                err_payload = {"success": False, "error": {"code": "PIPELINE_ERROR", "message": str(exc), "details": str(exc)}}
 
             # Emit compliant event: error payload followed by termination marker
             yield f"event: error\ndata: {json.dumps(err_payload)}\n\n"

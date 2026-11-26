@@ -106,15 +106,24 @@ if sys.platform == "win32":
 
 
 
-from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect, status
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect, status
 
 from fastapi.middleware.cors import CORSMiddleware
 
+from fastapi.responses import FileResponse
+
 from starlette.middleware.gzip import GZipMiddleware
+
+from starlette.responses import JSONResponse
 
 from starlette.websockets import WebSocketState
 import uuid
-from src.core.telemetry_bus import get_telemetry_bus, install_telemetry_hooks
+from src.core.telemetry_bus import (
+    get_telemetry_bus,
+    install_telemetry_hooks,
+    reset_current_request_id,
+    set_current_request_id,
+)
 
 import redis.asyncio as aioredis
 
@@ -833,11 +842,18 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 @app.middleware("http")
 async def telemetry_http_middleware(request: Request, call_next):
-    req_id = request.headers.get("X-Request-Id") or str(uuid.uuid4())[:8]
+    raw_req_id = (
+        request.headers.get("x-request-id")
+        or request.headers.get("X-Request-Id")
+        or request.headers.get("X-Request-ID")
+    )
+    req_id = raw_req_id.strip()[:64] if (raw_req_id and raw_req_id.strip()) else str(uuid.uuid4())[:8]
+    request.state.request_id = req_id
     origin = "TUI" if "RAISE-TUI" in request.headers.get("User-Agent", "") else "BROWSER"
     client_ip = resolve_client_ip(dict(request.scope))
 
     bus = get_telemetry_bus()
+    ctx_token = set_current_request_id(req_id)
     t0 = time.perf_counter()
     bus.emit_http_request(
         method=request.method,
@@ -857,6 +873,7 @@ async def telemetry_http_middleware(request: Request, call_next):
         err_str = str(ex)
         raise
     finally:
+        reset_current_request_id(ctx_token)
         duration_ms = (time.perf_counter() - t0) * 1000
         status_code = response.status_code if response else 500
         payload_bytes = 0
@@ -986,11 +1003,16 @@ async def browser_telemetry_beacon(request: Request):
     except Exception as e:
         return {"status": "error", "message": str(e)}
 
-        ws_session_tokens.pop(websocket, None)
 
-        ws_session_ips.pop(websocket, None)
-
-        logger.info(f"WebSocket disconnected (remaining: {len(active_ws_subscribers)})")
+@app.get("/api/telemetry/stats")
+async def get_telemetry_stats():
+    """Return live TelemetryBus counter snapshot and active WebSocket subscriber count."""
+    snapshot = get_telemetry_bus().get_snapshot()
+    return {
+        **snapshot,
+        "active_ws_subscribers": len(active_ws_subscribers),
+        "timestamp": time.time(),
+    }
 
 
 
@@ -1016,6 +1038,59 @@ async def check_neural_readiness(request: Request):
 async def get_provenance_metadata(mode: Optional[str] = "expert"):
     from src.infrastructure.provenance import build_pipeline_info
     return build_pipeline_info(mode=mode)
+
+
+def _resolve_catalog_file(filename: str) -> Path:
+    from src.core.config import CATALOGS_DIR
+    cat_root = CATALOGS_DIR.resolve()
+    target = (cat_root / filename).resolve()
+    if not target.is_relative_to(cat_root):
+        raise HTTPException(status_code=403, detail="Access denied")
+    return target
+
+
+@app.get("/catalogs/viz", include_in_schema=False)
+@app.get("/catalogs/viz/", include_in_schema=False)
+async def serve_catalogs_viz():
+    from src.core.config import CATALOGS_DIR
+    viz_path = CATALOGS_DIR / "viz.html"
+    idx_path = CATALOGS_DIR / "index.html"
+    okf_files = list(CATALOGS_DIR.glob("*.okf.md")) if CATALOGS_DIR.is_dir() else []
+    latest_okf_mtime = max((f.stat().st_mtime for f in okf_files), default=0.0)
+    needs_regen = okf_files and (not viz_path.is_file() or viz_path.stat().st_mtime < latest_okf_mtime)
+    if needs_regen:
+        try:
+            from src.features.catalog.visualizer import generate_okf_html
+            generate_okf_html(catalog_dir=CATALOGS_DIR, output_path=viz_path)
+            if not idx_path.is_file():
+                generate_okf_html(catalog_dir=CATALOGS_DIR, output_path=idx_path)
+        except Exception as e:
+            logger.warning(f"On-demand OKF catalog HTML generation failed: {e}")
+    for candidate in (viz_path, idx_path):
+        if candidate.is_file():
+            return FileResponse(candidate, media_type="text/html")
+    raise HTTPException(status_code=404, detail="OKF visualization catalog not generated yet.")
+
+
+@app.get("/catalogs", include_in_schema=False)
+@app.get("/catalogs/", include_in_schema=False)
+async def serve_catalogs_index():
+    from src.core.config import CATALOGS_DIR
+    for name in ("index.html", "viz.html"):
+        candidate = CATALOGS_DIR / name
+        if candidate.is_file():
+            return FileResponse(candidate, media_type="text/html")
+    okf_files = sorted(f.name for f in CATALOGS_DIR.glob("*.okf.md")) if CATALOGS_DIR.is_dir() else []
+    return {"catalogs_dir": str(CATALOGS_DIR), "okf_files": okf_files}
+
+
+@app.get("/catalogs/{filename:path}", include_in_schema=False)
+async def serve_catalog_asset(filename: str):
+    target = _resolve_catalog_file(filename)
+    if target.is_file():
+        media = "text/html" if target.suffix == ".html" else ("text/markdown; charset=utf-8" if target.name.endswith(".md") else None)
+        return FileResponse(target, media_type=media)
+    raise HTTPException(status_code=404, detail=f"Catalog asset '{filename}' not found.")
 
 
 # ------------------------------------------------------------------------------
@@ -1167,15 +1242,29 @@ if _dist_dir:
 
     async def serve_spa_frontend(full_path: str):
 
-        # Allow API, WS, Swagger docs and OpenAPI schema to fall through to their handlers
+        # Allow API, WS, catalogs, Swagger docs and OpenAPI schema to fall through with structured JSON 404
 
-        if full_path.startswith(("api/", "api", "ws/", "ws", "docs", "redoc", "openapi.json")):
+        if full_path.startswith(("api/", "api", "ws/", "ws", "catalogs/", "catalogs", "docs", "redoc", "openapi.json")):
 
-            return JSONResponse(status_code=404, content={"detail": "Not Found"})
+            return JSONResponse(
+                status_code=404,
+                content={
+                    "success": False,
+                    "error": {"code": "NOT_FOUND", "message": "Not Found", "details": full_path},
+                    "detail": "Not Found",
+                },
+            )
 
-        # Guard: Do not serve index.html for missing /assets/* static files (prevents browser SyntaxError: Unexpected token \'<\')
+        # Guard: Do not serve index.html for missing /assets/* static files (prevents browser SyntaxError: Unexpected token '<')
         if full_path.startswith("assets/"):
-            return JSONResponse(status_code=404, content={"detail": "Asset not found"})
+            return JSONResponse(
+                status_code=404,
+                content={
+                    "success": False,
+                    "error": {"code": "NOT_FOUND", "message": "Asset not found", "details": full_path},
+                    "detail": "Asset not found",
+                },
+            )
         target_path = _dist_dir / full_path
 
         if full_path and target_path.is_file():

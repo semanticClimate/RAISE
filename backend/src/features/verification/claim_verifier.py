@@ -147,8 +147,9 @@ class ClaimVerifier:
                 decision_reason="Verified via LLM Grounding over retrieved document passages.",
             )
 
-        # 3. Numeric Matching Check (excluding provenance prefix)
-        numbers_in_claim = re.findall(r"[0-9]+(?:\.[0-9]+)?", pure_claim.replace(",", ""))
+        # 3. Numeric Matching Check (excluding provenance prefix and inline citation brackets [1], [1, 2])
+        pure_claim_no_cit = re.sub(r"\[\[?\s*\d+(?:\s*[,;\-–]\s*\d+)*\s*\]?\]", "", pure_claim)
+        numbers_in_claim = re.findall(r"[0-9]+(?:\.[0-9]+)?", pure_claim_no_cit.replace(",", ""))
 
         if numbers_in_claim:
             found_num_match = False

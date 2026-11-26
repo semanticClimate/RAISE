@@ -287,28 +287,38 @@ def extract_pdf_institutional_profile(pdf_identifier: str | Path) -> Dict[str, A
 
         # 6. Dynamic Chunk Analysis for Doctoral Rosters, Mandate, Infrastructure & Finance (Zero Hardcoded Counts/Names)
         chunks = load_document_chunks(pdf_identifier)
-        for c in chunks:
+        # Prioritize complete multi-page Table Summary / Roster Anchor chunks ahead of individual page slices
+        prioritized_chunks = sorted(
+            chunks,
+            key=lambda ch: (
+                0 if ("roster_anchor" in str(ch.get("chunk_id", "")) and "parent_roster_anchor" not in str(ch.get("chunk_id", "")))
+                else (1 if "total count:" in (ch.get("plain_text") or ch.get("text") or "").lower() else 2)
+            ),
+        )
+        for c in prioritized_chunks:
             pt = c.get("plain_text", "") or c.get("text", "")
             lower_pt = pt.lower()
             p_num = int(c.get("primary_page") or 1)
             heading_l = str(c.get("heading") or "").lower()
 
             # Dynamic Doctoral / PhD count extraction from roster anchors, serial lists, or summary prose
-            if "total count:" in lower_pt and ("ph. d." in lower_pt or "ph.d" in lower_pt or "doctoral" in lower_pt):
+            is_phd_roster_text = ("ph. d." in lower_pt or "ph.d" in lower_pt or "doctoral" in lower_pt)
+            is_other_or_award = ("other than ph.d" in lower_pt or "other than ph. d" in lower_pt or "degree awarded" in lower_pt or "research associates" in lower_pt or "project fellows" in lower_pt)
+            if "total count:" in lower_pt and is_phd_roster_text and not is_other_or_award:
                 m_cnt = re.search(r"Total Count:\s*(\d+)", pt, re.IGNORECASE)
                 if m_cnt:
                     cnt_val = int(m_cnt.group(1))
-                    if "enrolled" in lower_pt or "programme" in lower_pt or "admitted" in lower_pt:
-                        if profile["phd_enrolled"] is None:
-                            profile["phd_enrolled"] = cnt_val
-                            profile["phd_page"] = p_num
-                            profile["phd_text"] = f"{cnt_val} Ph.D. scholars recorded in roster ({profile['reporting_year']})"
-                    elif "excluding" in lower_pt or "pursuing" in lower_pt:
+                    if "excluding" in lower_pt or "pursuing" in lower_pt:
                         if profile["phd_total"] is None:
                             profile["phd_total"] = cnt_val
                             if profile["phd_enrolled"] is not None:
                                 profile["phd_continuing"] = max(0, cnt_val - profile["phd_enrolled"])
-            elif "ph. d." in lower_pt or "ph.d" in lower_pt or "doctoral" in lower_pt:
+                    elif "enrolled" in lower_pt or "programme" in lower_pt or "admitted" in lower_pt:
+                        if profile["phd_enrolled"] is None:
+                            profile["phd_enrolled"] = cnt_val
+                            profile["phd_page"] = p_num
+                            profile["phd_text"] = f"{cnt_val} Ph.D. scholars recorded in roster ({profile['reporting_year']})"
+            elif is_phd_roster_text and not is_other_or_award:
                 serial_nums = [int(n) for n in re.findall(r"(?m)^\s*(\d{1,3})\.?(?:\s|$)", pt) if 1 <= int(n) <= 500]
                 if len(serial_nums) >= 5:
                     max_serial = max(serial_nums)
@@ -322,7 +332,7 @@ def extract_pdf_institutional_profile(pdf_identifier: str | Path) -> Dict[str, A
                             profile["phd_total"] = max_serial
                             if profile["phd_enrolled"] is not None:
                                 profile["phd_continuing"] = max(0, max_serial - profile["phd_enrolled"])
-            if profile["phd_enrolled"] is None:
+            if profile["phd_enrolled"] is None and not is_other_or_award:
                 m_stu = re.search(r"(?:total\s+of\s+|enrolled\s+)(\d+)\s+(?:doctoral|ph\.?\s*d\.?)\s+(?:students|scholars)", lower_pt)
                 if not m_stu and ("ph.d" in lower_pt or "doctoral" in lower_pt or "scholars" in lower_pt):
                     m_stu = re.search(r"total\s+of\s+(\d+)\s+students", lower_pt)
