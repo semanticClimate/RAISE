@@ -95,6 +95,68 @@ class QueryAnalyzerMixin:
                 return text[start_idx : start_idx + max_chars]
         return text[:max_chars]
 
+    @staticmethod
+    def _linearize_markdown_table_cells(text: str) -> str:
+        """
+        Annotates Markdown pipe-table data cells (columns 1..N) with their exact
+        column header labels (e.g. `| Overall | Global: 665 | India: 21 |`) so
+        synthesis LLMs cannot transpose adjacent numeric columns across rows.
+        """
+        if not text or "|" not in text:
+            return text
+
+        sep_re = re.compile(r"^\|\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$")
+        lines = text.split("\n")
+        out: List[str] = []
+        active_headers: Optional[List[str]] = None
+        i = 0
+
+        while i < len(lines):
+            line = lines[i]
+            stripped = line.strip()
+
+            if (
+                i + 1 < len(lines)
+                and stripped.startswith("|")
+                and sep_re.match(lines[i + 1].strip())
+            ):
+                headers = [c.strip() for c in stripped.strip("|").split("|")]
+                active_headers = headers
+                out.append(line)
+                out.append(lines[i + 1])
+                i += 2
+                continue
+
+            if active_headers and stripped.startswith("|"):
+                cells = [c.strip() for c in stripped.strip("|").split("|")]
+                if len(cells) == len(active_headers):
+                    labeled = [cells[0]]
+                    for h, val in zip(active_headers[1:], cells[1:]):
+                        h_clean = h.strip()
+                        v_clean = val.strip()
+                        if (
+                            h_clean
+                            and not re.match(r"^-{2,}$", h_clean)
+                            and v_clean
+                            and v_clean not in ("-", "~", "—", "N/A", "Nil")
+                            and not v_clean.lower().startswith(f"{h_clean.lower()}:")
+                        ):
+                            labeled.append(f"{h_clean}: {v_clean}")
+                        else:
+                            labeled.append(v_clean)
+                    out.append("| " + " | ".join(labeled) + " |")
+                    i += 1
+                    continue
+                active_headers = None
+
+            if active_headers and not stripped.startswith("|"):
+                active_headers = None
+
+            out.append(line)
+            i += 1
+
+        return "\n".join(out)
+
     def analyze_query(
         self,
         query: str,
@@ -257,51 +319,62 @@ class QueryAnalyzerMixin:
         kw_tokens = [w for w in re.findall(r"\b[a-zA-Z]{3,}\b", q_lower) if w not in stop_words]
 
         candidates: List[float] = []
+        meta_pfx = (
+            "[table summary", "document:", "pages:", "page span:",
+            "summary:", "range:", "first item:", "last item:", "heading:",
+        )
 
-        # 1. Search markdown table rows containing matching keywords
+        def _extract_row_or_sentence_numbers(snippet: str) -> List[float]:
+            cleaned_s = re.sub(r"\b\d{1,4}\s*[-–—]\s*\d{1,4}\b", " ", snippet)
+            nums: List[float] = []
+            for m in re.finditer(r"(?:Rs\.?|INR|\$)?\s*(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\b", cleaned_s):
+                val_str = m.group(1).replace(",", "")
+                try:
+                    fval = float(val_str)
+                    if 1900 <= fval <= 2099 and "." not in val_str:
+                        continue
+                    nums.append(fval)
+                except ValueError:
+                    continue
+            return nums
+
+        # 1. Search real markdown pipe-table rows containing matching keywords
         for c in chunks:
             text = c.get("text") or ""
-            lines = text.split("\n")
-            for line in lines:
-                if "|" in line:
-                    l_lower = line.lower()
-                    if kw_tokens and any(k in l_lower for k in kw_tokens):
-                        cells = [col.strip() for col in line.split("|") if col.strip()]
-                        eval_cells = cells
-                        if len(cells) >= 3 and cells[0].isdigit() and 1 <= int(cells[0]) <= 30:
-                            eval_cells = cells[1:]
-                        for cell in eval_cells:
-                            for m in re.finditer(r"\b(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\b", cell):
-                                val_str = m.group(1).replace(",", "")
-                                try:
-                                    fval = float(val_str)
-                                    if 1990 <= fval <= 2040 and "." not in val_str:
-                                        continue
-                                    candidates.append(fval)
-                                except ValueError:
-                                    continue
-                        if len(candidates) >= 2:
-                            return candidates, unit
+            for line in text.split("\n"):
+                l_strip = line.strip()
+                l_lower = l_strip.lower()
+                if (
+                    not l_strip.startswith("|")
+                    or l_lower.startswith(meta_pfx)
+                    or re.match(r"^\|\s*:?-{2,}:?", l_strip)
+                ):
+                    continue
+                if kw_tokens and any(k in l_lower for k in kw_tokens):
+                    cells = [col.strip() for col in l_strip.split("|") if col.strip()]
+                    eval_cells = cells
+                    if len(cells) >= 3 and cells[0].isdigit() and 1 <= int(cells[0]) <= 30:
+                        eval_cells = cells[1:]
+                    for cell in eval_cells:
+                        candidates.extend(_extract_row_or_sentence_numbers(cell))
+                    if len(candidates) >= 2:
+                        return candidates, unit
 
-        # 2. Search sentences matching keywords
+        # 2. Search prose sentences matching keywords (skipping anchor metadata & hyphenated year/page spans)
         if len(candidates) < 2:
             candidates.clear()
             for c in chunks:
                 text = c.get("text") or ""
-                sentences = re.split(r"(?<=[.!?])\s+", text)
-                for s in sentences:
-                    s_lower = s.lower()
-                    if kw_tokens and any(k in s_lower for k in kw_tokens):
-                        for m in re.finditer(r"(?:Rs\.?|INR|\$)?\s*(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\b", s):
-                            val_str = m.group(1).replace(",", "")
-                            try:
-                                fval = float(val_str)
-                                if 1990 <= fval <= 2040 and "." not in val_str:
-                                    continue
-                                candidates.append(fval)
-                            except ValueError:
-                                continue
-                        if len(candidates) >= 2:
-                            return candidates, unit
+                for line in text.split("\n"):
+                    l_strip = line.strip()
+                    l_lower = l_strip.lower()
+                    if not l_strip or l_lower.startswith(meta_pfx) or "|" in l_strip:
+                        continue
+                    for s in re.split(r"(?<=[.!?])\s+", l_strip):
+                        s_lower = s.lower()
+                        if kw_tokens and any(k in s_lower for k in kw_tokens):
+                            candidates.extend(_extract_row_or_sentence_numbers(s))
+                            if len(candidates) >= 2:
+                                return candidates, unit
 
         return candidates, unit

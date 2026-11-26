@@ -25,6 +25,22 @@ logger = logging.getLogger("raise.infrastructure.providers.llm")
 class BaseLLMProvider(LLMProvider):
     """Abstract baseline for local and cloud LLM inference providers."""
 
+    @property
+    def is_reasoning_model(self) -> bool:
+        name = str(getattr(self, "model_name", "")).lower()
+        return "r1" in name or "reason" in name or "think" in name or "qwq" in name
+
+    def _build_messages(self, prompt: str, system_prompt: Optional[str] = None) -> list[dict[str, str]]:
+        """Formats chat messages; folds system constraints into user turn for reasoning models (DeepSeek-R1/QwQ)."""
+        if system_prompt:
+            if self.is_reasoning_model:
+                return [{"role": "user", "content": f"{system_prompt.strip()}\n\n{prompt}"}]
+            return [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt},
+            ]
+        return [{"role": "user", "content": prompt}]
+
     def complete(
         self,
         prompt: str,
@@ -64,11 +80,6 @@ class LocalVLLMProvider(BaseLLMProvider):
 
     name = "vllm"
     cost_mode = "LOCAL / NO EXTERNAL API BILLING"
-
-    @property
-    def is_reasoning_model(self) -> bool:
-        name = str(getattr(self, "model_name", "")).lower()
-        return "r1" in name or "reason" in name or "think" in name or "qwq" in name
 
     def __init__(self, base_url: Optional[str] = None, model_name: Optional[str] = None):
         self.base_url = (base_url or os.getenv("VLLM_BASE_URL", "http://localhost:8002/v1")).rstrip("/")
@@ -146,10 +157,7 @@ class LocalVLLMProvider(BaseLLMProvider):
     ) -> AsyncGenerator[str, None]:
         """Stream tokens directly from vLLM server with fast non-blocking SSE."""
         import httpx
-        messages = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
+        messages = self._build_messages(prompt, system_prompt)
 
         payload = {
             "model": self.model_name,
@@ -188,10 +196,7 @@ class LocalVLLMProvider(BaseLLMProvider):
         temperature: float = 0.1,
         **kwargs: Any,
     ) -> str:
-        messages = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
+        messages = self._build_messages(prompt, system_prompt)
 
         payload = {
             "model": self.model_name,
@@ -506,10 +511,7 @@ class CloudOpenAICompatibleProvider(BaseLLMProvider):
         temperature: float = 0.1,
         **kwargs: Any,
     ) -> str:
-        messages = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
+        messages = self._build_messages(prompt, system_prompt)
 
         payload = {
             "model": self.model_name,

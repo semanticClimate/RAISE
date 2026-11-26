@@ -262,6 +262,7 @@ class PlanExecutorMixin:
                     d_page = cit.get("printed_page")
                     heading = cit.get("heading") or f"Section (Page {p_page})"
                     c_text = self._extract_relevant_chunk_text(cit.get("plain_text") or "", plan.query, max_chars=16000)
+                    c_text = self._linearize_markdown_table_cells(c_text)
                     doc_p_str = f", Doc Page {d_page}" if (d_page and str(d_page).strip() != "" and str(d_page) != str(p_page)) else ""
                     s_pages = cit.get("source_pages") or [p_page]
                     page_desc = f"PDF Pages {min(s_pages)}-{max(s_pages)}" if len(s_pages) > 1 and max(s_pages) > min(s_pages) else f"PDF Page {p_page}"
@@ -360,6 +361,18 @@ class PlanExecutorMixin:
                     sys_prompt_path = Path(__file__).resolve().parent.parent.parent.parent / "prompts" / "system_synthesis.md"
                     base_sys_prompt = sys_prompt_path.read_text(encoding="utf-8").strip() if sys_prompt_path.exists() else "You are an audited institutional intelligence system. Answer strictly using only provided document excerpts with [1], [2] citations."
 
+                recency_checklist = (
+                    "IMPORTANT VERIFICATION BEFORE ANSWERING:\n"
+                    "1. Cite every factual point inline with [1], [2].\n"
+                    "2. Table Scope: Match BOTH the exact queried row AND queried column "
+                    "(e.g., Global column = global figure/position even when numerically large; country column = domestic figure/position WITHIN that country "
+                    "- NEVER report a country-column value when Global is queried, and NEVER abstain when the queried table cell is present).\n"
+                    "3. Rankings: Rank #1 (smallest number) is the highest/best position.\n"
+                    "4. Exclusions: If a roster or cohort heading already states an exclusion like '(excluding ...)' "
+                    "or 'other than ...', report its stated count directly - do NOT subtract another cohort from it.\n\n"
+                    "Grounded Answer:"
+                )
+
                 if is_expert:
                     user_prompt = (
                         f"User Query: {plan.query}\n\n"
@@ -370,14 +383,13 @@ class PlanExecutorMixin:
                         f"3. Institutional Context & Relationships: Incorporate relevant background context, related faculty, programs, or entity relationships from the excerpts and knowledge graph.\n"
                         f"4. Structured Markdown Formatting: Use thematic headings ('### ...'), structured tables or paired bullets, and cite every assertion with [1], [2].\n\n"
                         f"Document Evidence:\n{prompt_evidence}\n\n"
-                        f"Grounded Answer:"
+                        f"{recency_checklist}"
                     )
                 else:
                     user_prompt = (
                         f"User Query: {plan.query}\n\n"
                         f"Document Evidence:\n{prompt_evidence}\n\n"
-                        f"IMPORTANT: Cite every factual point with bracketed citation markers like [1], [2] referencing the document excerpts above.\n\n"
-                        f"Grounded Answer:"
+                        f"{recency_checklist}"
                     )
 
                 # Conservative token estimate (~2.2 chars/token handles dense tabular/numeric rosters cleanly)
@@ -405,20 +417,20 @@ class PlanExecutorMixin:
                         task=InferenceTask.RAG_GENERATION,
                         system_prompt=base_sys_prompt,
                         max_tokens=safe_max_tokens,
-                        temperature=0.1,
+                        temperature=0.0,
                     )
                 except Exception as call_err:
                     err_s = str(call_err).lower()
                     if "413" in err_s or "too large" in err_s or "payload" in err_s or "rate_limit" in err_s:
                         # Compact prompt evidence by half and retry immediately
                         compact_evidence = "\n\n".join(budgeted_evidence[:max(2, len(budgeted_evidence)//2)])
-                        compact_user_prompt = f"User Query: {plan.query}\n\nDocument Evidence:\n{compact_evidence}\n\nIMPORTANT: Cite every factual point with bracketed citation markers like [1], [2].\n\nGrounded Answer:"
+                        compact_user_prompt = f"User Query: {plan.query}\n\nDocument Evidence:\n{compact_evidence}\n\n{recency_checklist}"
                         llm_response = router.complete(
                             prompt=compact_user_prompt,
                             task=InferenceTask.RAG_GENERATION,
                             system_prompt=base_sys_prompt,
                             max_tokens=min(1536, safe_max_tokens),
-                            temperature=0.1,
+                            temperature=0.0,
                         )
                     else:
                         raise

@@ -252,3 +252,61 @@ def test_runtime_gate_includes_graph_and_math_facts():
     # The evaluation succeeds because graph facts are supplied in context
     assert "decision" in res
     assert res["decision"] in ("accept", "retry")
+
+
+# =========================================================================
+# 10. Markdown Table Cell Linearization, Math Guard & Stray Bracket Cleanup
+# =========================================================================
+def test_table_linearization_and_math_metadata_guards():
+    table = (
+        "| Category | Global | India |\n"
+        "| --- | --- | --- |\n"
+        "| Overall | 665 | 21 |\n"
+        "| Category | Global | India |\n"
+        "| --- | --- | --- |\n"
+        "| Earth & environmental sciences | 1893 | 54 |"
+    )
+    linearized = QueryAnalyzerMixin._linearize_markdown_table_cells(table)
+    assert "| Overall | Global: 665 | India: 21 |" in linearized
+    assert "| Earth & environmental sciences | Global: 1893 | India: 54 |" in linearized
+
+    from src.features.verification.math_engine import DeterministicMathEngine
+    assert DeterministicMathEngine.detect_math_intent(
+        "What is the total number of researchers other than Ph.D. students?"
+    ) is None
+    assert DeterministicMathEngine.detect_math_intent("Calculate the total expenditure across departments") == "SUM"
+
+    mixin = QueryAnalyzerMixin()
+    anchor_chunks = [
+        {
+            "text": (
+                "[Table Summary & Parent Roster Anchor | Page Span: 108–110 | Section: Researchers]\n"
+                "Document: Annual_22_23.pdf | Pages: 108–110\n"
+                "Summary: Roster spanning Pages 108–110 for 22-23 researchers."
+            )
+        }
+    ]
+    ops, _ = mixin._extract_math_operands("sum of researchers", anchor_chunks, "SUM")
+    assert ops == []
+
+    from prompts.system_synthesis import deduplicate_citation_brackets
+    assert deduplicate_citation_brackets("• **Global**: 21] [1]\n• **India**: #1]\nKeep [1, 2].") == "• **Global**: 21 [1]\n• **India**: #1\nKeep [1, 2]."
+
+    from src.features.agent.citation_sanitizer import renumber_and_sanitize_citations
+    cleaned_e4, _ = renumber_and_sanitize_citations(
+        "• **Total Count**: 108 students [1].\n\n### Cited Evidence\n• [1]: Cohort info.\n\n### Conclusion\nTotal is **108**.",
+        [{"citation_index": 1, "chunk_id": "doc_p101_0", "primary_page": 101, "pdf_filename": "Doc.pdf", "plain_text": "108 students"}],
+    )
+    assert "### Cited Evidence" not in cleaned_e4
+    assert "Total is **108**" in cleaned_e4
+
+    from src.infrastructure.providers.llm import LocalVLLMProvider, CloudOpenAICompatibleProvider
+    r1_prov = LocalVLLMProvider(model_name="synthetic-r1-test")
+    msgs_r1 = r1_prov._build_messages("User Query: X", system_prompt="SYS_CONTRACT")
+    assert len(msgs_r1) == 1 and msgs_r1[0]["role"] == "user" and "SYS_CONTRACT" in msgs_r1[0]["content"]
+    std_prov = CloudOpenAICompatibleProvider(api_key="k", base_url="http://localhost", model_name="synthetic-instruct-test")
+    msgs_std = std_prov._build_messages("User Query: X", system_prompt="SYS_CONTRACT")
+    assert [m["role"] for m in msgs_std] == ["system", "user"]
+
+    from prompts.system_synthesis import sanitize_rag_text
+    assert "[Doc:" not in sanitize_rag_text("• Total: 31 [1]\n[Doc: Report.pdf, PDF Pages 100-101, Heading: PhD]")

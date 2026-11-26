@@ -52,52 +52,10 @@ def get_instructor_client(base_url: Optional[str] = None, api_key: str = "EMPTY"
         return None
 
 
-def deduplicate_citation_brackets(text: str) -> str:
-    """
-    Cleans and deduplicates inline citation brackets:
-    - [1][1] -> [1]
-    - [1] [1] -> [1]
-    - [1], [1] -> [1]
-    - [1][2] -> [1, 2]
-    - [1] [2] -> [1, 2]
-    - [1, 1] -> [1]
-    - [1, 2, 1] -> [1, 2]
-    - Fixes floating spaces before punctuation: "word . [1]" -> "word. [1]"
-    """
-    if not text:
-        return ""
-
-    result = text
-
-    # 1. Deduplicate inside compound brackets: [1, 1] -> [1], [1, 2, 1] -> [1, 2]
-    def _dedup_compound(m):
-        raw = m.group(1)
-        nums = [int(n) for n in re.findall(r"\d+", raw)]
-        seen = set()
-        unique = [n for n in nums if not (n in seen or seen.add(n))]
-        return f"[{', '.join(str(n) for n in unique)}]"
-
-    result = re.sub(r"\[([0-9\s,\-–]+)\]", _dedup_compound, result)
-
-    # 2. Merge adjacent brackets: [1][2] or [1] [2] or [1], [2] or [1][1]
-    adjacent_pattern = re.compile(r"\[([0-9\s,]+)\](?:[ \t]*,?[ \t]*|;[ \t]*)\[([0-9\s,]+)\]")
-    prev = ""
-    while prev != result:
-        prev = result
-        def _merge_adjacent(m):
-            nums1 = [int(n) for n in re.findall(r"\d+", m.group(1))]
-            nums2 = [int(n) for n in re.findall(r"\d+", m.group(2))]
-            combined = nums1 + nums2
-            seen = set()
-            unique = [n for n in combined if not (n in seen or seen.add(n))]
-            return f"[{', '.join(str(n) for n in unique)}]"
-        result = adjacent_pattern.sub(_merge_adjacent, result)
-
-    # 3. Clean floating spaces before punctuation: "word . [1]" -> "word. [1]"
-    result = re.sub(r"\s+([.,;:!?])(\s*\[)", r"\1\2", result)
-    result = re.sub(r"([A-Za-z0-9\)])\s+\.($|\s)", r"\1.\2", result)
-
-    return result
+try:
+    from prompts.system_synthesis import deduplicate_citation_brackets
+except ImportError:
+    from RAG.prompts.system_synthesis import deduplicate_citation_brackets
 
 
 def build_evidence_citations(
@@ -229,6 +187,12 @@ def renumber_and_sanitize_citations(
         cleaned_answer,
         flags=re.IGNORECASE,
     )
+    cleaned_answer = re.sub(
+        r"\n+#{1,4}\s*(?:Cited Evidence|References|Bibliography|Sources)\b[\s\S]*?(?=\n+#{1,4}\s|\Z)",
+        "",
+        cleaned_answer,
+        flags=re.IGNORECASE,
+    ).strip()
     cleaned_answer = re.sub(r'\s*\(\s*e\.g\.,\s*["\']inSTITUTE AFU L["\']\s*\)', '', cleaned_answer, flags=re.IGNORECASE)
 
     # First pass: Deduplicate compound and adjacent brackets

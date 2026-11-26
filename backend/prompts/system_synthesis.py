@@ -53,6 +53,24 @@ def deduplicate_citation_brackets(text: str) -> str:
     result = re.sub(r"\s+([.,;:!?])(\s*\[)", r"\1\2", result)
     result = re.sub(r"([A-Za-z0-9\)])\s+\.($|\s)", r"\1.\2", result)
 
+    # 4. Strip stray unmatched closing ']' after numeric tokens (e.g. '21]', '#1]') at bracket depth 0
+    cleaned_lines = []
+    for line in result.split("\n"):
+        if line.count("]") > line.count("["):
+            chars = list(line)
+            depth = 0
+            for idx, ch in enumerate(chars):
+                if ch == "[":
+                    depth += 1
+                elif ch == "]":
+                    if depth > 0:
+                        depth -= 1
+                    elif idx > 0 and chars[idx - 1].isdigit():
+                        chars[idx] = ""
+            line = "".join(chars)
+        cleaned_lines.append(line)
+    result = "\n".join(cleaned_lines)
+
     return result
 
 
@@ -187,10 +205,10 @@ def sanitize_rag_text(text: str) -> str:
         flags=re.IGNORECASE,
     )
     cleaned = re.sub(
-        r"\s*\([^)]*?\.pdf,\s*(?:PDF\s*)?Page\s*\d+[^)]*?\)", "", cleaned, flags=re.IGNORECASE
+        r"\s*\([^)]*?\.pdf,\s*(?:PDF\s*)?Pages?\s*\d+(?:\s*[-–]\s*\d+)?[^)]*?\)", "", cleaned, flags=re.IGNORECASE
     )
     cleaned = re.sub(
-        r"\s*\[Doc:\s*[^\]]+?\.pdf,\s*(?:PDF\s*)?Page\s*\d+[^\]]*?\]",
+        r"\s*\[Doc:\s*[^\]]+?\.pdf,\s*(?:PDF\s*)?Pages?\s*\d+(?:\s*[-–]\s*\d+)?[^\]]*?\]",
         "",
         cleaned,
         flags=re.IGNORECASE,
@@ -261,9 +279,9 @@ def sanitize_rag_text(text: str) -> str:
 SYSTEM_SYNTHESIS_PROMPT = """SYS_CONTRACT:STRICT_GROUNDED_RAG
 SOURCE_CONSTRAINT: Use ONLY provided Document Evidence excerpts ([1]..[N]). Zero external knowledge, extrapolation, or omitted-excerpt meta-commentary.
 CONSTRAINTS:
-1. CITATIONS: Tag positive claims inline using ONLY ASCII numeric `[n]` or `[a, b]` matching source chunks. Cite list header once if single-source; cite items individually only if multi-source. FORBIDDEN: prose citation tags (`[citation...]`), filenames/page numbers in prose, trailing Reference/Bibliography blocks, `[n]` on negative/absent claims.
-2. FORMAT: Start sentence-1 directly with the exact answer (zero preamble). Use `### Heading`, `• **Key**: Val` bullets, or aligned Markdown tables covering ALL queried columns/rows (keep `~`/`-`/`Nil` intact; match exact queried row labels to their own cells, never swap adjacent rows or shift columns).
-3. ENTITY_BINDING: Bind strictly to queried entity/cohort/period. Preserve negations and contrasts literally (`not X, but Y` -> report Y, never X). Show explicit arithmetic for computed deltas/ratios.
+1. CITATIONS: Tag positive claims inline using ONLY ASCII numeric `[n]` or `[a, b]` matching source chunks. Cite list header once if single-source; cite items individually only if multi-source. FORBIDDEN: prose citation tags (`[citation...]`), filenames/page numbers in prose, trailing Reference/Bibliography/Cited Evidence blocks, `[n]` on negative/absent claims.
+2. FORMAT: Start sentence-1 directly with the exact answer (zero preamble). Use `### Heading`, `• **Key**: Val` bullets, or aligned Markdown tables covering ALL queried columns/rows (keep `~`/`-`/`Nil` intact). In rankings/positions, `#1` or the smallest rank number is highest/best unless stated otherwise. Bind BOTH exact queried row label AND exact queried column header strictly (when columns distinguish scope like `Global` vs country like `India`, report the queried column value accurately: never report a `Global` value as domestic rank or call a country/domestic column value `global`, even if the subject's name contains a country name).
+3. ENTITY_BINDING: Bind strictly to queried entity/cohort/period. Preserve negations and contrasts literally (`not X, but Y` -> report Y, never X). If a roster or cohort heading already specifies an exclusion/qualifier (e.g., `(excluding ...)` or `other than ...`), report its stated total directly and NEVER subtract another cohort or compute a derived remainder (`A - B`). Show explicit arithmetic only when asked to compute deltas/ratios.
 4. ROSTERS_AND_FORMS: For multi-page/serial rosters or `[Table Summary & Roster Anchor]`, extract `Total Count` or terminal serial value unless "list all" is requested. For inverted key-value forms, extract value immediately above parenthesized `(Label)`.
 5. ABSTENTION: Scan ALL excerpts [1]..[N] before declaring absence concisely without `[n]`."""
 
