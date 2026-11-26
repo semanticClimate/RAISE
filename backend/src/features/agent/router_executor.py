@@ -403,14 +403,17 @@ class PlanExecutorMixin:
                 is_listing_query = any(w in plan.query.lower() for w in ["list", "names", "who are", "achievements", "all", "students", "activities", "workshop", "members", "roster", "describe", "explain", "detail", "details", "programme", "course", "courses"])
                 if is_reasoning:
                     target_cap = 3584
-                    max_ctx = 8000 if is_local_8k else 16000
+                    max_ctx = 8000 if is_local_8k else 32768
                     safe_max_tokens = min(target_cap, max(512, max_ctx - est_prompt_tokens))
-                elif is_expert or is_listing_query:
-                    target_cap = 2560
-                    safe_max_tokens = min(target_cap, max(512, 7600 - est_prompt_tokens))
+                elif is_expert:
+                    target_cap = 2560 if is_local_8k else 4096
+                    safe_max_tokens = min(target_cap, max(512, 7600 - est_prompt_tokens)) if is_local_8k else target_cap
+                elif is_listing_query:
+                    target_cap = 2560 if is_local_8k else 3072
+                    safe_max_tokens = min(target_cap, max(512, 7600 - est_prompt_tokens)) if is_local_8k else target_cap
                 else:
-                    target_cap = 1536
-                    safe_max_tokens = min(target_cap, max(512, 7600 - est_prompt_tokens))
+                    target_cap = 1536 if is_local_8k else 2048
+                    safe_max_tokens = min(target_cap, max(512, 7600 - est_prompt_tokens)) if is_local_8k else target_cap
                 try:
                     llm_response = router.complete(
                         prompt=user_prompt,

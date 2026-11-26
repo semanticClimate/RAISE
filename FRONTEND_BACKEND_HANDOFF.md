@@ -114,3 +114,95 @@ All 6 backend recommendations requested earlier are **implemented and verified l
   - Math operand metadata guard (prevents `Pages: 108–110` / `22-23` from triggering bogus deterministic sums).
   - Single-digit EasyOCR table recovery + `<think>` isolation into `reasoning_trace` + `Pages 100-101` `[Doc: ...]` sanitizer cleanup + stray unmatched `]` bracket cleanup.
   - DeepSeek-R1/QwQ `BaseLLMProvider._build_messages()` chat formatting + `temperature=0.0` deterministic synthesis.
+
+---
+
+## 6. Urgent UI Fixes: Screenshot Markdown Splitting, Bullet Merging & `1.` List Numbering Reset
+
+The following 3 UI rendering defects were observed verbatim in the live chat screenshot alongside `22:24` testing on `NIPGR-22-23.pdf`:
+
+### 6.1 Heading Split Inside `"Ph. D."` (`markdownParser.ts`)
+- **Symptom:** `### Students Enrolled for Ph. D. Programme (2022-23)` renders as bold heading **`Students Enrolled for Ph`** followed by separate body text **`D. Programme (2022-23)`**.
+- **Root Cause (`frontend/src/components/chat/markdown/markdownParser.ts`, Lines 110–129):**
+  `sentenceSplit` matches the `(?:\.\s+)` alternation directly at `Ph.` followed by space + `D.`, splitting the academic degree mid-phrase.
+- **Suggestive Fix:** Guard `(?:\.\s+)` with a negative lookbehind so academic/title abbreviations never split heading lines:
+  ```ts
+  // Guard common academic and honorific abbreviations (Ph. D., M. Sc., Dr., Mr., No., Fig., Vol.)
+  // Replace `(?:\.\s+)` inside `sentenceSplit` with:
+  (?<!\b(?:Ph|Dr|Mr|Mrs|Ms|Prof|No|Fig|Vol|Eq|St|Sr|Jr|M|B))\.\s+
+  ```
+
+### 6.2 `• Selected Students:` Swallows `1. Amrutha Laie` Inline (`citationParser.ts` + `markdownParser.ts`)
+- **Symptom:** Renders **`• Selected Students: 1. Amrutha Laie: Dr. Jyothilakshmi Vadassery [1]`** on a single unordered bullet line instead of keeping `1. Amrutha Laie` as item #1 of the numbered list below `Selected Students:`.
+- **Root Causes:**
+  1. **`frontend/src/utils/citationParser.ts` (Lines 348–353):**
+     ```ts
+     /([•-])\s*(\*\*[^*]+\*\*)\s*(\[\d+\])?\s*[:—–-]?\s+/g
+     ```
+     The trailing `\s+` consumes `\n` / `\n\n` after `• **Selected Students**:` and replaces it with `\n  ` (2-space indent), indenting `1. Amrutha Laie...` underneath the unordered bullet.
+  2. **`frontend/src/components/chat/markdown/markdownParser.ts` (Lines 263–269):**
+     The `unordered-list` continuation check treats any indented line (`^\s{2,}\S`) as body continuation without excluding ordered-list items (`!/^\s*\d+\.\s+/.test(currentLine)`).
+- **Suggestive Fix:**
+  1. In `citationParser.ts` (Line 349), restrict trailing whitespace match to horizontal spaces (`[ \t]+`) and skip lines whose continuation starts a numbered item (`(?!\s*\d+\.\s+)`):
+     ```ts
+     text = text.replace(
+       /([•-])\s*(\*\*[^*]+\*\*)\s*(\[\d+\])?\s*[:—–-]?[ \t]+(?!\s*(?:\n|\d+\.\s+))/g,
+       '$1 $2$3:\n  '
+     );
+     ```
+  2. In `markdownParser.ts` (Line 265), guard `unordered-list` continuation so numbered list items always start an `ordered-list` block:
+     ```ts
+     // Exclude numbered items like `  1. Name` from unordered continuation:
+     !/^\s*\d+\.\s+/.test(currentLine)
+     ```
+
+### 6.3 Remaining List Items `2..11` All Restarted at `1.` (`citationParser.ts` + `markdownParser.ts` + `MemoizedMarkdownBlock.tsx`)
+- **Symptom:** Items `2` through `11` (`Anjala K.`, `Atul Bahukhandi`, ..., `Himani Chhatwal`) all display **`1.`** in the UI instead of **`2.`, `3.`, ..., `11.`**.
+- **Root Causes:**
+  1. **`frontend/src/utils/citationParser.ts` (Line 357):**
+     `text = text.replace(/([^\n])\n(\d+\.\s+\*\*)/g, '$1\n\n$2');` inserts blank `\n\n` lines between consecutive numbered list items.
+  2. **`frontend/src/components/chat/markdown/markdownParser.ts` (Lines 219–247):**
+     The `ordered-list` block parser breaks on every blank line, emitting separate single-item `ordered-list` blocks (`[{ num: '2', ... }]`, `[{ num: '3', ... }]`, etc.).
+  3. **`frontend/src/components/chat/markdown/MemoizedMarkdownBlock.tsx` (Lines 52–65):**
+     `<ol className="my-3 pl-6 list-decimal ...">` renders without `start={Number(block.items[0]?.num) || 1}` or `value={Number(item.num) || undefined}`, so HTML resets every `<ol>` back to `1.`.
+- **Suggestive Fixes:**
+  1. In `MemoizedMarkdownBlock.tsx` (Lines 52–65), preserve the parsed item number on `<ol>` and `<li>`:
+     ```tsx
+     <ol
+       start={Number(block.items[0]?.num) || 1}
+       className="my-3 pl-6 list-decimal ..."
+     >
+       {block.items.map((item, idx) => (
+         <li key={idx} value={Number(item.num) || undefined}>
+           ...
+         </li>
+       ))}
+     </ol>
+     ```
+  2. In `citationParser.ts` (Line 357), avoid inserting `\n\n` when the preceding line is already a numbered item:
+     ```ts
+     // Keep consecutive numbered list items together (only separate prose -> first list item)
+     text = text.replace(/([^\n])\n(\d+\.\s+\*\*)/g, (m, prev, next, offset, full) => {
+       const lineStart = full.lastIndexOf('\n', offset) + 1;
+       const prevLine = full.slice(lineStart, offset + 1);
+       return /^\s*\d+\.\s+/.test(prevLine) ? `${prev}\n${next}` : `${prev}\n\n${next}`;
+     });
+     ```
+
+---
+
+## 7. Backend Runtime Fixes Completed & Re-Verified (Nov 26 Evening)
+
+All three backend issues surfaced alongside this screenshot have been resolved and verified on `re-testing`:
+
+1. **Cloud `expert` Mode Mid-Word Truncation (`backend/src/features/agent/router_executor.py`, Lines 405–418 & `gemini.py`, Lines 85–92):**
+   - Separated local 8k context clamping (`7600 - est_prompt_tokens` when `is_local_8k`) from cloud providers (`is_expert -> 4096`, `is_listing_query -> 3072`, standard -> `2048`), and added `MAX_TOKENS` finish-reason logging in `GeminiProvider.complete()`.
+   - **Live Gemini Verification:** Full 31-row Ph.D. table in `expert` mode produced **`2,501` chars (`938` completion tokens, `RETRIES: 0`)** with all `1..31` rows complete.
+2. **Spurious Double Synthesis on `"2001-2002"` (`backend/src/features/evaluation/numerical_verifier.py`, Line 87):**
+   - Removed `-`, `_`, `/` from the OCR digit-fusion regex so hyphenated year ranges (`2001-2002`, `2022-23`) extract individual years instead of fake composite integers (`20012002`).
+   - **Live Gemini Verification:** `"Academic Courses and Training Programmes\nPh. D. Programme"` in `fast` mode completed in **1 synthesis pass (`RETRIES: 0`)** without `RuntimeFaithfulnessQualityGate` false retry.
+3. **CLI Banner ChromaDB Probe (`backend/src/cli/service_runner.py`, Lines 50 & 222–249):**
+   - Imported `settings` and probed `.chromadb*` / `raise_docling*` directories for non-empty vector collections. `_render_status_dashboard()` now reports `Vector Store (ChromaDB)  ✓ ACTIVE    (669 chunks | google/embeddinggemma-2)`.
+4. **Full Regression & Hygiene Gate:**
+   - Full `pytest` (`python -u -W default -m pytest -v -W default`): **`164 passed, 19 warnings in 500.88s`**.
+   - Active ChromaDB count verified exact at **`669`** vectors (`NIPGR-22-23.pdf` `335` + `NIPGR_BRIC_Annual_Report_2025.pdf` `334`); `START_RAISE.bat --check` returned **`[CHECK_OK]`**.

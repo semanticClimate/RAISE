@@ -310,3 +310,143 @@ def test_table_linearization_and_math_metadata_guards():
 
     from prompts.system_synthesis import sanitize_rag_text
     assert "[Doc:" not in sanitize_rag_text("• Total: 31 [1]\n[Doc: Report.pdf, PDF Pages 100-101, Heading: PhD]")
+
+
+# =========================================================================
+# 11. Year-Range Hyphen Guard, Cloud Expert Max-Tokens & Chroma Banner
+# =========================================================================
+def test_numerical_verifier_does_not_fuse_year_ranges():
+    from src.features.evaluation.numerical_verifier import NumericalClaimVerifier
+
+    claim = "• Total Students Registered (Since Academic Year 2001-2002): 382 students [1]"
+    nums = NumericalClaimVerifier.extract_numbers(claim)
+    assert "20012002" not in nums
+    assert "2001" in nums and "2002" in nums and "382" in nums
+
+    # Evidence wraps '2001-\n2002' across a newline — claim '2001-2002' must still validate cleanly
+    evidence = "Since Academic Year 2001-\n2002, total 382 students enrolled and 195 awarded Ph.D."
+    ok, matched, unmatched = NumericalClaimVerifier.verify_numbers(claim, evidence)
+    assert ok is True
+    assert unmatched == []
+    assert "382" in matched
+
+    # Short year span 2022-23 must not fuse into 202223, while legitimate OCR tokens still normalize
+    assert "202223" not in NumericalClaimVerifier.extract_numbers("Session 2022-23 enrolled 31 scholars")
+    assert "15000" in NumericalClaimVerifier.extract_numbers("Grant amount: 1S,000")
+
+
+def test_cloud_expert_mode_does_not_clamp_max_tokens_to_8k_budget():
+    from types import SimpleNamespace
+    from src.features.agent.router_executor import PlanExecutorMixin
+    from src.features.agent.router_models import AgentExecutionPlan
+
+    class DummyAgent(PlanExecutorMixin, QueryAnalyzerMixin):
+        def __init__(self):
+            self.verifier = MagicMock()
+            contract = MagicMock(grounding_score=1.0, claims=[])
+            contract.to_dict.return_value = {"grounding_score": 1.0, "claims": []}
+            self.verifier.create_answer_contract.return_value = contract
+
+    agent = DummyAgent()
+    recorded_max_tokens = []
+
+    class FakeProv:
+        def __init__(self, name, model_name):
+            self.name = name
+            self.model_name = model_name
+            self.is_reasoning_model = False
+
+    class FakeRouter:
+        def __init__(self, prov):
+            self.prov = prov
+
+        def get_provider_for_task(self, task):
+            return self.prov
+
+        def complete(self, prompt, task=None, system_prompt="", max_tokens=1024, temperature=0.0):
+            recorded_max_tokens.append(max_tokens)
+            return "• Total count: 31 students [1]"
+
+        def get_last_synthesis_metadata(self):
+            return {"provider": self.prov.name, "model": self.prov.model_name, "usage": {}}
+
+    # Large chunk simulating ~1500+ words (which previously choked 7600 - est_prompt_tokens down to 512)
+    long_text = " ".join(["word"] * 1500) + " Total students 31"
+    pre_chunks = [
+        {
+            "id": "c1",
+            "chunk_id": "c1",
+            "text": long_text,
+            "plain_text": long_text,
+            "cross_encoder_score": 0.95,
+            "metadata": {"chunk_id": "c1", "pdf_filename": "Doc.pdf", "primary_page": 100},
+        }
+    ]
+
+    with patch("src.features.agent.router_executor.generate_follow_up_inquiries", return_value=[]):
+        # 1. Expert mode on cloud provider should use full 4096 cap (never 8k clamped to 512)
+        router_cloud = FakeRouter(FakeProv("gemini", "cloud-flash-test"))
+        plan_expert = AgentExecutionPlan(
+            query="List all PhD students enrolled",
+            query_type="SIMPLE_FACT",
+            selected_tools=[],
+            retrieved_evidence={"chunks": list(pre_chunks), "mode": "expert"},
+        )
+        with patch("src.infrastructure.providers.router.get_provider_router", return_value=router_cloud):
+            agent.execute_plan(plan_expert, active_docs=["Doc.pdf"])
+        assert recorded_max_tokens[-1] == 4096
+
+        # 2. Fast-mode listing query on cloud should get 3072
+        plan_fast = AgentExecutionPlan(
+            query="List all PhD students enrolled",
+            query_type="SIMPLE_FACT",
+            selected_tools=[],
+            retrieved_evidence={"chunks": list(pre_chunks), "mode": "fast"},
+        )
+        with patch("src.infrastructure.providers.router.get_provider_router", return_value=router_cloud):
+            agent.execute_plan(plan_fast, active_docs=["Doc.pdf"])
+        assert recorded_max_tokens[-1] == 3072
+
+        # 3. Local 8k provider must still stay inside 7600 - est_prompt_tokens headroom window
+        router_local = FakeRouter(FakeProv("vllm", "local-8k-test"))
+        plan_local = AgentExecutionPlan(
+            query="List all PhD students enrolled",
+            query_type="SIMPLE_FACT",
+            selected_tools=[],
+            retrieved_evidence={"chunks": list(pre_chunks), "mode": "expert"},
+        )
+        with patch("src.infrastructure.providers.router.get_provider_router", return_value=router_local):
+            agent.execute_plan(plan_local, active_docs=["Doc.pdf"])
+        assert recorded_max_tokens[-1] <= 2560
+        assert recorded_max_tokens[-1] < 4096
+
+
+def test_service_runner_banner_reports_active_chromadb(capsys, tmp_path):
+    from src.cli import service_runner
+
+    assert hasattr(service_runner, "settings")
+    fake_col = MagicMock()
+    fake_col.count.return_value = 669
+    fake_client = MagicMock()
+    fake_client.list_collections.return_value = [fake_col]
+
+    fake_chroma_dir = tmp_path / ".chromadb_test"
+    fake_chroma_dir.mkdir()
+    fake_vector_cfg = MagicMock()
+    fake_vector_cfg.persist_directory = str(fake_chroma_dir)
+    fake_vector_cfg.embedding_model = "test-embed-model"
+    fake_settings = MagicMock()
+    fake_settings.vector = fake_vector_cfg
+
+    with patch.object(service_runner, "settings", fake_settings), \
+         patch.object(service_runner, "fetch_json_endpoint", return_value={}), \
+         patch.object(service_runner, "get_synthesizer_status", return_value={"provider": "gemini", "type": "cloud", "display_string": "ACTIVE"}), \
+         patch.object(service_runner, "get_active_documents_list", return_value=[]), \
+         patch.object(service_runner, "is_port_open", return_value=False), \
+         patch("chromadb.PersistentClient", return_value=fake_client):
+        service_runner._render_status_dashboard()
+
+    captured = capsys.readouterr().out
+    assert "669 chunks" in captured
+    assert "ACTIVE" in captured
+    assert "STANDBY EMPTY / OFFLINE" not in captured

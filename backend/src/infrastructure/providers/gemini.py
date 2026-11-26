@@ -82,7 +82,10 @@ class GeminiProvider(LLMProvider):
                     timeout=kwargs.get("timeout", 35.0),
                     max_retries=1,
                 )
-                parts = resp.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                cand = resp.get("candidates", [{}])[0]
+                if cand.get("finishReason") == "MAX_TOKENS":
+                    logger.warning(f"Gemini model {cand_m} stopped at MAX_TOKENS (limit={max_tokens}); response may be truncated.")
+                parts = cand.get("content", {}).get("parts", [])
                 text_parts = [p.get("text", "") for p in parts if "text" in p]
                 if text_parts:
                     self.model_name = cand_m

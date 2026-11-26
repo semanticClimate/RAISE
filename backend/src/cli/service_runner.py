@@ -47,7 +47,7 @@ except Exception:
 from src.cli.renderer import C
 from src.cli.document_manager import get_active_documents_list
 from src.cli.system_launcher import get_synthesizer_status
-from src.core.config import models
+from src.core.config import models, settings
 from src.core.substrate_router import get_substrate_telemetry_summary, get_active_substrate_mode, SubstrateMode
 
 logger = logging.getLogger("RAISE_ServiceRunner")
@@ -219,21 +219,37 @@ def _render_status_dashboard(focused_doc: Optional[str] = None) -> None:
     try:
         import chromadb
         repo_root = BASE_DIR.parent if BASE_DIR.name == "backend" else BASE_DIR
-        active_chroma_dir = getattr(settings.vector, "persist_directory", None) if "settings" in globals() or "settings" in locals() else None
+        settings_obj = globals().get("settings")
+        vector_cfg = getattr(settings_obj, "vector", None) if settings_obj is not None else None
+        active_chroma_dir = getattr(vector_cfg, "persist_directory", None)
         candidates = []
         if active_chroma_dir:
-            candidates.append(Path(active_chroma_dir))
+            p_cfg = Path(active_chroma_dir)
+            if not p_cfg.is_absolute():
+                p_cfg = BASE_DIR / p_cfg
+            candidates.append(p_cfg)
         for search_root in (repo_root / "backend", BASE_DIR, repo_root):
             if search_root.exists():
-                for p in search_root.glob(".chromadb*"):
-                    if p.is_dir() and p not in candidates:
-                        candidates.append(p)
-        target_chroma = next((p for p in candidates if p.exists()), None)
-        if target_chroma:
-            client = chromadb.PersistentClient(path=str(target_chroma))
+                for pattern in (".chromadb*", "raise_docling*"):
+                    for p in search_root.glob(pattern):
+                        if p.is_dir() and p not in candidates:
+                            candidates.append(p)
+        target_chroma = None
+        for cand_dir in candidates:
+            if not cand_dir.exists():
+                continue
+            client = chromadb.PersistentClient(path=str(cand_dir))
             cols = client.list_collections()
-            chroma_count = sum(c.count() for c in cols)
-            chroma_model = getattr(getattr(settings, "vector", None), "embedding_model", None) or os.getenv("EMBEDDING_MODEL", models.EMBEDDING_MODEL_NAME)
+            cnt = sum(c.count() for c in cols)
+            if target_chroma is None:
+                target_chroma = cand_dir
+                chroma_count = cnt
+            if cnt > 0:
+                target_chroma = cand_dir
+                chroma_count = cnt
+                break
+        if target_chroma is not None:
+            chroma_model = getattr(vector_cfg, "embedding_model", None) or os.getenv("EMBEDDING_MODEL", models.EMBEDDING_MODEL_NAME)
             chroma_online = True
     except Exception:
         pass
