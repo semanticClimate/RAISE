@@ -19,6 +19,7 @@ from src.api.context import (
     DOCUMENTS_DIR,
     DOWNLOAD_DIR,
     MANIFEST_FILE,
+    invalidate_documents_cache,
     record_ready_document,
 )
 from src.api.dependencies import get_postgres_manager, get_rag_engine, get_document_service
@@ -48,15 +49,13 @@ async def upload_document_spec(
     extract_tables: Optional[str] = Form(None),
     full_potential: Optional[str] = Form(None),
     mode: Optional[str] = Form(None),
+    background: Optional[str] = Form(None),
     document_service: Any = Depends(get_document_service),
 ):
     """
     Document Upload endpoint matching shared frontend specification.
-    Supports both single 'file' and multi-file 'files' multipart form fields.
-    Honors query and form parameters:
-      parser='docling', engine='docling', mode='expert', full_potential='true', extract_tables='true'
-    Maintains real-time ingestion phase progression:
-      uploading (15%) -> parsing (40%) -> chunking (65%) -> embedding (85%) -> ready (100%)
+    Supports both synchronous mode (default) and non-blocking `background=true` mode,
+    plus single 'file' and multi-file 'files' multipart form fields.
     """
     q_params = request.query_params
     effective_parser = parser or q_params.get("parser") or engine or q_params.get("engine") or "auto"
@@ -64,6 +63,7 @@ async def upload_document_spec(
     effective_library = library or q_params.get("library") or "default"
     effective_full_potential = str(full_potential or q_params.get("full_potential") or "false").lower() in ("true", "1", "yes")
     effective_extract_tables = str(extract_tables or q_params.get("extract_tables") or "true").lower() in ("true", "1", "yes")
+    is_background = str(background or q_params.get("background") or "false").lower() in ("true", "1", "yes")
 
     use_engine = "docling" if (effective_parser.lower() in ("docling", "deep") or effective_full_potential) else ("auto" if effective_mode.lower() == "expert" else "fast")
 
@@ -79,6 +79,69 @@ async def upload_document_spec(
 
     if not upload_list:
         raise HTTPException(status_code=400, detail="No file selected for upload")
+
+    if is_background:
+        staged_list = []
+        for up_file in upload_list:
+            if not up_file.filename:
+                continue
+            staged = await asyncio.to_thread(
+                document_service.stage_uploaded_file,
+                up_file,
+                effective_library,
+            )
+            staged_list.append(staged)
+
+        document_service.enqueue_background_batch(
+            staged_list,
+            session_id=session_id,
+            library=effective_library,
+            engine=use_engine,
+            full_potential=effective_full_potential,
+            extract_tables=effective_extract_tables,
+        )
+        first_staged = staged_list[0] if staged_list else {}
+        return {
+            "status": "processing",
+            "accepted": True,
+            "background": True,
+            "message": "Document(s) uploaded and queued for background processing",
+            "uploaded_count": len(staged_list),
+            "document_id": first_staged.get("doc_id"),
+            "doc_id": first_staged.get("doc_id"),
+            "filename": first_staged.get("filename"),
+            "chunks": 0,
+            "library": effective_library,
+            "reports": [
+                {
+                    "filename": s["filename"],
+                    "doc_id": s["doc_id"],
+                    "document_id": s["doc_id"],
+                    "status": "processing",
+                    "phase": "uploading",
+                    "percent": 15,
+                    "pages_processed": s.get("pages_processed", 0),
+                    "chunks_extracted": 0,
+                    "facts_extracted": 0,
+                    "triples_extracted": 0,
+                }
+                for s in staged_list
+            ],
+            "documents": [
+                {
+                    "doc_id": s["doc_id"],
+                    "document_id": s["doc_id"],
+                    "filename": s["filename"],
+                    "status": "processing",
+                    "phase": "uploading",
+                    "percent": 15,
+                    "chunks": 0,
+                }
+                for s in staged_list
+            ],
+            "total_nodes": 0,
+            "total_edges": 0,
+        }
 
     reports = []
     for up_file in upload_list:
@@ -527,15 +590,22 @@ async def get_document_ingestion_events(
     Stream terminates automatically when phase=='ready' or status=='failed'.
     """
     async def event_generator():
-        last_percent = -1
+        last_state = None
+        missing_ticks = 0
         while True:
             st = document_service.get_document_status(document_id)
             if st:
-                curr_pct = st.get("percent", 0)
-                if curr_pct != last_percent:
-                    last_percent = curr_pct
+                missing_ticks = 0
+                curr_state = (st.get("percent", 0), st.get("phase"), st.get("status"), st.get("detail"))
+                if curr_state != last_state:
+                    last_state = curr_state
                     yield f"data: {json.dumps(st)}\n\n"
-                if st.get("phase") == "ready" or st.get("status") in ("ready", "failed"):
+                if st.get("phase") == "ready" or st.get("status") in ("ready", "failed", "error"):
+                    yield "data: [DONE]\n\n"
+                    break
+            else:
+                missing_ticks += 1
+                if missing_ticks >= 30:
                     yield "data: [DONE]\n\n"
                     break
             await asyncio.sleep(0.5)
@@ -632,9 +702,10 @@ async def ingest_download_folder(
 async def scan_documents_folder(document_service: Any = Depends(get_document_service)):
     """
     On-demand scan of data/documents/ directory.
-    Automatically registers any processed PDFs into the library and returns updated documents list.
+    Invalidates cached payload first so newly dropped files appear immediately.
     """
-    docs_result = document_service.list_library_documents()
+    invalidate_documents_cache()
+    docs_result = await asyncio.to_thread(document_service.list_library_documents, True)
     return {
         "status": "success",
         "message": "Scanned document directory and reconciled library artifacts.",

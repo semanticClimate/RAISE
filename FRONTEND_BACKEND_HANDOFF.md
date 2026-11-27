@@ -206,3 +206,31 @@ All three backend issues surfaced alongside this screenshot have been resolved a
 4. **Full Regression & Hygiene Gate:**
    - Full `pytest` (`python -u -W default -m pytest -v -W default`): **`164 passed, 19 warnings in 500.88s`**.
    - Active ChromaDB count verified exact at **`669`** vectors (`NIPGR-22-23.pdf` `335` + `NIPGR_BRIC_Annual_Report_2025.pdf` `334`); `START_RAISE.bat --check` returned **`[CHECK_OK]`**.
+
+---
+
+## 8. Background Upload, Processing Visibility & Sub-10ms Library Benchmark (`origin/frontend` `464a6fa` + `backend`)
+
+All 4 backend items requested alongside `origin/frontend` (`464a6fa`) have been implemented, verified end-to-end against a clean live build of `464a6fa`, and added to regression tests:
+
+1. **Optional `background=true` on `POST /api/upload` (`documents.py`, `service.py`):**
+   - Accepts `background=true` (via form field or query string), saves the uploaded file to disk immediately (`DocumentService.stage_uploaded_file()`), writes initial `status="processing"`, `phase="uploading"`, `percent=15` via `upsert_document_status()`, invalidates the docs cache, enqueues background parsing/ingestion + `sync_rag_and_graph()` (`enqueue_background_batch()`), and returns HTTP `200` with `status: "processing"`, `accepted: true`, `background: true`, and `reports: [{ doc_id, filename, status: "processing", ... }]`.
+   - When `background` is omitted or `false`, preserves synchronous behavior cleanly.
+2. **In-Progress & Failed `document_status` Rows in `GET /api/documents` (`document_mixin.py`, `context.py`):**
+   - Added `DocumentStoreMixin.list_document_statuses()` (deduplicated across SQL/PostgreSQL and `_memory_doc_status` for FAST MODE compatibility) and `doc_`-prefix fallback in `get_document_status()`.
+   - `get_library_documents()` now includes actively ingesting rows (`status: "processing"`, `is_ingesting: True`, live `phase`, `percent`, `progress_detail`) and unresolved failed rows immediately, bypassing `_CACHED_DOCS_PAYLOAD` whenever any upload is actively processing.
+   - Fixed `/api/documents/{id}/events` SSE generator to track `(percent, phase, status, detail)` tuples so terminal transitions always emit before `data: [DONE]`.
+3. **Cache Invalidation & Startup Sync Priority (`documents.py`, `audit_service.py`, `server.py`):**
+   - `GET`/`POST /api/documents/scan` and `SystemAuditMixin.auto_synchronize_pending_documents()` now call `invalidate_documents_cache()`.
+   - `server.py`'s `_startup_background_tasks` now runs `auto_synchronize_pending_documents()` **before** `warmup_all_neural_models()`.
+4. **Skipped Redundant Multi-MB JSON Re-Parses (`context.py`):**
+   - Added `(mtime, size_bytes)`-keyed `_JSON_COUNT_CACHE` (`_get_json_list_count()`) for `*_chunks.json` / `*_triples.json`, trusts manifest counts on cold start, skips re-opening multi-page PDFs already counted in manifest, and skips already-registered PDFs in `auto_scan_and_reconcile_documents()`.
+5. **Measured End-to-End Benchmark (`origin/frontend` `464a6fa` + `server.py --no-tunnel`, FAST MODE):**
+   - `464a6fa` `npm run typecheck`: **`0.81s`** (`rc=0`) | `npm run build`: **`1.64s`** (`rc=0`)
+   - Startup `GET /api/health` (port bind): **`16.31s`** (`CORS=http://localhost:5173`) | Neural warmup complete: **`24.53s`**
+   - First `GET /api/documents` immediately on bind (during warmup): **`80.3ms`** (`docs=2`)
+   - Warm cached `GET /api/documents` mean: **`2.47ms`** | Uncached `POST /api/documents/scan`: **`3.37ms`**
+   - Live 12-page `POST /api/upload?background=true`: **`20.6ms`** | Immediate `GET /api/documents` processing visibility: **`69.0ms`** (`status="processing"`, `phase="parsing"`, `pct=35`, `is_ingesting=True`)
+   - Live `/api/documents/{doc_id}/events` SSE progression: `chunking:55% -> embedding:90% -> ready:100% -> [DONE]` in **`7.93s`** (`chunks=12`) | Clean `DELETE` restore: `remaining_docs=2` (`CHROMA_FINAL: 669`)
+   - Full `pytest` suite (`python -u -W default -m pytest -v -W default`): **`167 passed, 19 warnings in 422.01s`** | `START_RAISE.bat --check`: **`[CHECK_OK]`**.
+   - **Operational Note for Frontend:** Filenames matching `should_ingest()` evaluation/benchmark exclusion patterns (e.g. `*benchmark*`, `*evaluation*`, `test_*`) are skipped by the corpus Isolation Guard (`status: "excluded"`); normal document filenames ingest and report `chunks_count > 0` cleanly.

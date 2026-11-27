@@ -712,6 +712,13 @@ async def server_lifespan(app: FastAPI):
     app.state.neural_error = None
 
     async def _startup_background_tasks():
+        # Run fast document/metadata sync BEFORE heavy neural model warmup so initial library requests are immediate
+        if hasattr(app.state, "dev_operator") and app.state.dev_operator:
+            try:
+                await asyncio.to_thread(app.state.dev_operator.auto_synchronize_pending_documents)
+            except Exception as exc:
+                logger.warning(f"Startup document synchronization notice in server.py: {exc}")
+
         try:
             logger.info("Starting neural models pre-warming (embeddings, reranker, NLI)...")
             from src.infrastructure.model_warmup import warmup_all_neural_models
@@ -723,12 +730,6 @@ async def server_lifespan(app: FastAPI):
             logger.warning(f"Neural models pre-warming encountered an issue: {exc}")
             app.state.neural_error = str(exc)
             app.state.neural_ready = True
-
-        if hasattr(app.state, "dev_operator") and app.state.dev_operator:
-            try:
-                await asyncio.to_thread(app.state.dev_operator.auto_synchronize_pending_documents)
-            except Exception as exc:
-                logger.warning(f"Startup document synchronization notice in server.py: {exc}")
 
     asyncio.create_task(_startup_background_tasks())
 

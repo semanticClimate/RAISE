@@ -188,3 +188,201 @@ def test_document_library_endpoints(client):
     assert res_man.status_code == 200
     man_data = res_man.json()
     assert isinstance(man_data, (list, dict))
+
+
+def test_background_upload_visibility_and_status_lifecycle(client, tmp_path, monkeypatch):
+    """Verify background=true upload returns immediately and GET /api/documents exposes processing status live."""
+    import json
+    from unittest.mock import patch
+    from src.api import context as ctx
+    from src.api.dependencies import get_document_service
+
+    doc_svc = get_document_service()
+    orig_pg = getattr(doc_svc, "postgres_manager", None)
+    orig_mem_status = dict(getattr(orig_pg, "_memory_doc_status", {})) if orig_pg else {}
+    orig_mem_docs = dict(getattr(orig_pg, "_memory_docs", {})) if orig_pg else {}
+
+    docs_dir = tmp_path / "documents"
+    chunks_dir = tmp_path / "processed" / "chunks"
+    lib_dir = tmp_path / "library"
+    cat_dir = tmp_path / "catalogs"
+    graph_dir = tmp_path / "processed" / "graph_triples"
+    for d in (docs_dir, chunks_dir, lib_dir, cat_dir, graph_dir):
+        d.mkdir(parents=True, exist_ok=True)
+    manifest_file = tmp_path / "processed" / "ingested_manifest.json"
+    manifest_file.write_text('{"ready_documents": [], "deleted_documents": []}', encoding="utf-8")
+
+    monkeypatch.setattr(ctx, "DOCUMENTS_DIR", docs_dir)
+    monkeypatch.setattr(ctx, "CHUNKS_DIR", chunks_dir)
+    monkeypatch.setattr(ctx, "LIBRARY_DIR", lib_dir)
+    monkeypatch.setattr(ctx, "CATALOGS_DIR", cat_dir)
+    monkeypatch.setattr(ctx, "GRAPH_DIR", graph_dir)
+    monkeypatch.setattr(ctx, "MANIFEST_FILE", manifest_file)
+    monkeypatch.setattr(doc_svc, "documents_dir", docs_dir)
+    monkeypatch.setattr(ctx, "_PDF_METADATA_CACHE", {})
+    monkeypatch.setattr(ctx, "_JSON_COUNT_CACHE", {})
+    ctx.invalidate_documents_cache()
+
+    if orig_pg:
+        orig_pg._memory_doc_status.clear()
+        orig_pg._memory_docs.clear()
+
+    enqueued_batches = []
+
+    def fake_enqueue(staged_items, **kwargs):
+        enqueued_batches.append((staged_items, kwargs))
+        return None
+
+    try:
+        with patch.object(doc_svc, "enqueue_background_batch", side_effect=fake_enqueue):
+            res_up = client.post(
+                "/api/upload?background=true",
+                files={"files": ("bg_live_sample.pdf", b"%PDF-1.4\n%fake pdf payload\n", "application/pdf")},
+            )
+        assert res_up.status_code == 200
+        up_json = res_up.json()
+        assert up_json["status"] == "processing"
+        assert up_json["accepted"] is True
+        assert up_json["background"] is True
+        assert up_json["uploaded_count"] == 1
+        assert up_json["reports"][0]["filename"] == "bg_live_sample.pdf"
+        assert up_json["reports"][0]["status"] == "processing"
+        doc_id = up_json["reports"][0]["doc_id"]
+        assert len(enqueued_batches) == 1
+
+        # Immediately verify GET /api/documents surfaces the processing row before completion
+        res_list = client.get("/api/documents")
+        assert res_list.status_code == 200
+        docs = res_list.json()["documents"]
+        assert len(docs) == 1
+        assert docs[0]["filename"] == "bg_live_sample.pdf"
+        assert docs[0]["status"] == "processing"
+        assert docs[0]["is_ingesting"] is True
+        assert docs[0]["percent"] == 15
+
+        # Both doc_id and doc_-prefixed IDs must resolve via /status
+        assert client.get(f"/api/documents/{doc_id}/status").status_code == 200
+        assert client.get(f"/api/documents/doc_{doc_id}/status").status_code == 200
+
+        # Simulate completion of background ingestion and confirm immediate ready visibility + SSE DONE
+        with patch.object(
+            doc_svc.academic_pipeline,
+            "process_pdf",
+            return_value={
+                "pages_processed": 4,
+                "chunks_count": 12,
+                "facts_extracted": 3,
+                "triples_extracted": 5,
+            },
+        ):
+            staged_item = enqueued_batches[0][0][0]
+            rep = doc_svc.ingest_staged_file(staged_item, engine="fast")
+        assert rep["status"] == "ready"
+        assert rep["chunks_extracted"] == 12
+
+        res_ready = client.get("/api/documents")
+        assert res_ready.status_code == 200
+        ready_docs = res_ready.json()["documents"]
+        assert ready_docs[0]["status"] == "ready"
+        assert ready_docs[0]["is_ingesting"] is False
+        assert ready_docs[0]["chunks_count"] == 12
+
+        res_ev = client.get(f"/api/documents/{doc_id}/events")
+        assert res_ev.status_code == 200
+        assert '"ready"' in res_ev.text and "data: [DONE]" in res_ev.text
+    finally:
+        ctx.invalidate_documents_cache()
+        if orig_pg:
+            orig_pg._memory_doc_status.clear()
+            orig_pg._memory_doc_status.update(orig_mem_status)
+            orig_pg._memory_docs.clear()
+            orig_pg._memory_docs.update(orig_mem_docs)
+
+
+def test_scan_cache_invalidation_and_json_parse_cache(client, tmp_path, monkeypatch):
+    """Verify /api/documents/scan invalidates TTL cache and JSON/manifest counts skip redundant json.loads()."""
+    import json
+    from unittest.mock import patch
+    from src.api import context as ctx
+    from src.api.dependencies import get_document_service
+
+    doc_svc = get_document_service()
+    orig_pg = getattr(doc_svc, "postgres_manager", None)
+    orig_mem_status = dict(getattr(orig_pg, "_memory_doc_status", {})) if orig_pg else {}
+    orig_mem_docs = dict(getattr(orig_pg, "_memory_docs", {})) if orig_pg else {}
+    if orig_pg:
+        orig_pg._memory_doc_status.clear()
+        orig_pg._memory_docs.clear()
+
+    docs_dir = tmp_path / "documents"
+    chunks_dir = tmp_path / "processed" / "chunks"
+    lib_dir = tmp_path / "library"
+    cat_dir = tmp_path / "catalogs"
+    graph_dir = tmp_path / "processed" / "graph_triples"
+    for d in (docs_dir, chunks_dir, lib_dir, cat_dir, graph_dir):
+        d.mkdir(parents=True, exist_ok=True)
+    manifest_file = tmp_path / "processed" / "ingested_manifest.json"
+    manifest_file.write_text('{"ready_documents": [], "deleted_documents": []}', encoding="utf-8")
+
+    (docs_dir / "Sample_Report_2025.pdf").write_bytes(b"%PDF-1.4\n")
+    (chunks_dir / "Sample_Report_2025_chunks.json").write_text('[{"id": "1"}, {"id": "2"}, {"id": "3"}]', encoding="utf-8")
+    (graph_dir / "Sample_Report_2025_triples.json").write_text('[{"s": "A"}, {"s": "B"}]', encoding="utf-8")
+
+    monkeypatch.setattr(ctx, "DOCUMENTS_DIR", docs_dir)
+    monkeypatch.setattr(ctx, "CHUNKS_DIR", chunks_dir)
+    monkeypatch.setattr(ctx, "LIBRARY_DIR", lib_dir)
+    monkeypatch.setattr(ctx, "CATALOGS_DIR", cat_dir)
+    monkeypatch.setattr(ctx, "GRAPH_DIR", graph_dir)
+    monkeypatch.setattr(ctx, "MANIFEST_FILE", manifest_file)
+    monkeypatch.setattr(ctx, "_PDF_METADATA_CACHE", {})
+    monkeypatch.setattr(ctx, "_JSON_COUNT_CACHE", {})
+    ctx.invalidate_documents_cache()
+
+    try:
+        # Warm TTL cache while only 1 doc is registered (or empty), then add a new file on disk
+        res_scan1 = client.post("/api/documents/scan")
+        assert res_scan1.status_code == 200
+        assert res_scan1.json()["total_count"] == 1
+        assert res_scan1.json()["documents"][0]["chunks_count"] == 3
+
+        # Add a second PDF + chunks while 20s TTL cache is still fresh; /scan must invalidate cache immediately
+        (docs_dir / "Second_Report_2025.pdf").write_bytes(b"%PDF-1.4\n")
+        (chunks_dir / "Second_Report_2025_chunks.json").write_text('[{"id": "1"}]', encoding="utf-8")
+
+        # Subsequent uncached calls should NOT call json.loads() again on already-cached Sample_Report_2025 JSONs
+        real_loads = json.loads
+        parsed_payloads = []
+
+        def tracking_loads(s, *args, **kwargs):
+            parsed_payloads.append(len(s))
+            return real_loads(s, *args, **kwargs)
+
+        with patch("src.api.context.json.loads", side_effect=tracking_loads):
+            res_scan2 = client.post("/api/documents/scan")
+        assert res_scan2.status_code == 200
+        assert res_scan2.json()["total_count"] == 2
+        ctx.invalidate_documents_cache()
+        parsed_payloads.clear()
+        manifest_len = len(manifest_file.read_text(encoding="utf-8"))
+        with patch("src.api.context.json.loads", side_effect=tracking_loads):
+            res_after = client.get("/api/documents")
+        assert res_after.status_code == 200
+        # Only ingested_manifest.json is read; zero chunk/triple JSON re-parses when (mtime, size) unchanged
+        assert all(sz == manifest_len for sz in parsed_payloads)
+    finally:
+        ctx.invalidate_documents_cache()
+        if orig_pg:
+            orig_pg._memory_doc_status.clear()
+            orig_pg._memory_doc_status.update(orig_mem_status)
+            orig_pg._memory_docs.clear()
+            orig_pg._memory_docs.update(orig_mem_docs)
+
+
+def test_server_startup_schedules_sync_before_warmup():
+    """Verify server.py runs auto_synchronize_pending_documents before warmup_all_neural_models."""
+    from pathlib import Path
+    server_src = (Path(__file__).resolve().parent.parent / "server.py").read_text(encoding="utf-8")
+    sync_pos = server_src.find("auto_synchronize_pending_documents")
+    warmup_pos = server_src.find("warmup_all_neural_models")
+    assert sync_pos != -1 and warmup_pos != -1
+    assert sync_pos < warmup_pos

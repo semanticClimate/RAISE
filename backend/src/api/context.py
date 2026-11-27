@@ -51,6 +51,29 @@ def is_test_document(filename: str) -> bool:
 
 
 _PDF_METADATA_CACHE: Dict[str, Tuple[float, int, float]] = {}  # str(path) -> (mtime, pages, size_mb)
+_JSON_COUNT_CACHE: Dict[str, Tuple[float, int, int]] = {}  # str(path) -> (mtime, size_bytes, item_count)
+
+
+def _get_json_list_count(json_path: Optional[Path], cached_count: int = 0) -> int:
+    """Return len(json_list) cached by (mtime, size_bytes) to skip multi-MB re-parses."""
+    if not json_path or not json_path.exists():
+        return cached_count
+    try:
+        st = json_path.stat()
+        key = str(json_path)
+        entry = _JSON_COUNT_CACHE.get(key)
+        if entry is not None and entry[0] == st.st_mtime and entry[1] == st.st_size:
+            return entry[2]
+        if cached_count and cached_count > 0 and entry is None:
+            # Trust manifest chunk count on cold start without parsing multi-MB JSON
+            _JSON_COUNT_CACHE[key] = (st.st_mtime, st.st_size, int(cached_count))
+            return int(cached_count)
+        data = json.loads(json_path.read_text(encoding="utf-8"))
+        cnt = len(data) if isinstance(data, list) else cached_count
+        _JSON_COUNT_CACHE[key] = (st.st_mtime, st.st_size, cnt)
+        return cnt
+    except Exception:
+        return cached_count
 
 
 def get_pdf_metadata(pdf_path: Path, cached_pages: int = 1, cached_size_mb: float = 1.0) -> Tuple[int, float]:
@@ -66,6 +89,9 @@ def get_pdf_metadata(pdf_path: Path, cached_pages: int = 1, cached_size_mb: floa
             if c_mtime == mtime:
                 return c_pages, c_size
         size_mb = round(st.st_size / (1024 * 1024), 2)
+        if cached_pages and cached_pages > 1:
+            _PDF_METADATA_CACHE[p_str] = (mtime, int(cached_pages), size_mb)
+            return int(cached_pages), size_mb
         pages = cached_pages
         try:
             import pymupdf
@@ -81,9 +107,8 @@ def get_pdf_metadata(pdf_path: Path, cached_pages: int = 1, cached_size_mb: floa
 
 def auto_scan_and_reconcile_documents():
     """
-    Auto-scans DOCUMENTS_DIR for PDFs and reconciles with ingested chunks/catalogs.
-    If a PDF has processed chunks in CHUNKS_DIR or extracted text in LIBRARY_DIR,
-    it automatically registers it into ingested_manifest.json if missing.
+    Auto-scans DOCUMENTS_DIR for unregistered PDFs and reconciles with ingested chunks/catalogs.
+    Skips already-registered documents immediately without re-parsing JSONs.
     """
     if not DOCUMENTS_DIR.exists():
         return
@@ -91,24 +116,15 @@ def auto_scan_and_reconcile_documents():
     registered_files = {d.get("filename") for d in ready_list if d.get("filename")}
 
     for pdf_file in DOCUMENTS_DIR.glob("*.pdf"):
-        if is_test_document(pdf_file.name):
+        if pdf_file.name in registered_files or is_test_document(pdf_file.name):
             continue
         stem = pdf_file.stem
         chunk_file = CHUNKS_DIR / f"{stem}_chunks.json"
         extracted_file = LIBRARY_DIR / f"{stem}_extracted.md"
 
-        real_chunks_count = 0
-        if chunk_file.exists():
-            try:
-                c_data = json.loads(chunk_file.read_text(encoding="utf-8"))
-                if isinstance(c_data, list):
-                    real_chunks_count = len(c_data)
-            except Exception:
-                pass
-
-        real_pages, size_mb = get_pdf_metadata(pdf_file)
-
-        if pdf_file.name not in registered_files and (real_chunks_count > 0 or extracted_file.exists()):
+        real_chunks_count = _get_json_list_count(chunk_file, 0) if chunk_file.exists() else 0
+        if real_chunks_count > 0 or extracted_file.exists():
+            real_pages, size_mb = get_pdf_metadata(pdf_file)
             record_ready_document(
                 filename=pdf_file.name,
                 pages=real_pages,
@@ -500,16 +516,76 @@ def _find_file_for_stem(directory: Path, stem: str, suffix: str) -> Optional[Pat
     return None
 
 
-def get_library_documents(postgres_mgr: Any = None, auto_scan: bool = True) -> Dict[str, Any]:
+def _resolve_doc_artifacts(
+    fn: str,
+    existing_extracted: Dict[str, Path],
+    existing_catalogs: Dict[str, Path],
+    existing_triples: Dict[str, Path],
+    include_triples_count: bool = True,
+) -> Tuple[bool, str, int, bool, str, int, int]:
+    """Resolve extracted markdown, OKF catalog, and cached triples count for a filename."""
+    stem = Path(fn).stem
+    stem_lower = stem.lower()
+
+    extracted_md_file = existing_extracted.get(stem_lower) or _find_file_for_stem(LIBRARY_DIR, stem, "_extracted.md")
+    has_extracted_md = bool(extracted_md_file and extracted_md_file.exists())
+    extracted_md_url = f"/api/documents/{fn}/extracted-markdown" if has_extracted_md else ""
+    extracted_md_size_bytes = extracted_md_file.stat().st_size if has_extracted_md else 0
+
+    okf_catalog_file = existing_catalogs.get(stem_lower) or _find_file_for_stem(CATALOGS_DIR, stem, ".okf.md")
+    has_okf_catalog = bool(okf_catalog_file and okf_catalog_file.exists())
+    okf_catalog_url = f"/api/documents/{fn}/okf-catalog" if has_okf_catalog else ""
+    okf_catalog_size_bytes = okf_catalog_file.stat().st_size if has_okf_catalog else 0
+
+    graph_triples_cnt = 0
+    if include_triples_count:
+        triples_file = existing_triples.get(stem_lower) or _find_file_for_stem(GRAPH_DIR, stem, "_triples.json")
+        if triples_file and triples_file.exists():
+            graph_triples_cnt = _get_json_list_count(triples_file, 0)
+
+    return (
+        has_extracted_md,
+        extracted_md_url,
+        extracted_md_size_bytes,
+        has_okf_catalog,
+        okf_catalog_url,
+        okf_catalog_size_bytes,
+        graph_triples_cnt,
+    )
+
+
+def get_library_documents(postgres_mgr: Any = None, auto_scan: bool = True, force_refresh: bool = False) -> Dict[str, Any]:
     """
-    Consolidated reader for all confirmed ready documents across manifest and PostgreSQL.
-    Auto-reconciles real chunk counts from CHUNKS_DIR, page counts from PDFs, and checks
-    availability of extracted markdown in LIBRARY_DIR and catalogs in CATALOGS_DIR.
-    Uses pre-indexed directory sets and in-memory TTL caching for instant sub-millisecond responses.
+    Consolidated reader for ready and in-progress documents across manifest, document_status, and PostgreSQL.
+    Uses (mtime, size) artifact caches and in-memory TTL caching while bypassing cache whenever jobs are active.
     """
     global _LAST_DOCS_CACHE_TIME, _CACHED_DOCS_PAYLOAD
     now = time.time()
-    if _CACHED_DOCS_PAYLOAD is not None and (now - _LAST_DOCS_CACHE_TIME < _DOCUMENTS_CACHE_TTL):
+
+    status_records = (
+        postgres_mgr.list_document_statuses()
+        if postgres_mgr and hasattr(postgres_mgr, "list_document_statuses")
+        else []
+    )
+    active_statuses: Dict[str, Dict[str, Any]] = {}
+    failed_statuses: Dict[str, Dict[str, Any]] = {}
+    for st_rec in status_records:
+        fn = st_rec.get("filename")
+        if not fn or is_test_document(fn):
+            continue
+        st_val = str(st_rec.get("status", "")).lower().strip()
+        ph_val = str(st_rec.get("phase", "")).lower().strip()
+        if st_val in ("processing", "uploading", "parsing", "chunking", "embedding", "vectorizing", "graph_extraction") or ph_val in ("uploading", "parsing", "chunking", "embedding", "vectorizing", "entity_extraction", "graph_extraction"):
+            active_statuses[fn.lower()] = st_rec
+        elif st_val in ("failed", "error") or ph_val in ("failed", "error"):
+            failed_statuses[fn.lower()] = st_rec
+
+    if (
+        not force_refresh
+        and not active_statuses
+        and _CACHED_DOCS_PAYLOAD is not None
+        and (now - _LAST_DOCS_CACHE_TIME < _DOCUMENTS_CACHE_TTL)
+    ):
         return _CACHED_DOCS_PAYLOAD
 
     if auto_scan:
@@ -530,11 +606,63 @@ def get_library_documents(postgres_mgr: Any = None, auto_scan: bool = True) -> D
     result_docs = []
     seen = set()
 
+    # 1. Surface actively ingesting documents immediately before record_ready_document() finishes
+    for fn_lower, st_rec in active_statuses.items():
+        fn = st_rec.get("filename")
+        if not fn or fn_lower in seen or is_test_document(fn):
+            continue
+        seen.add(fn_lower)
+        stem = Path(fn).stem
+        clean_stem = re.sub(r"[^a-zA-Z0-9_-]", "_", stem)[:40]
+        raw_bytes = int(st_rec.get("file_size_bytes") or 0)
+        size_mb = round(raw_bytes / (1024 * 1024), 2) if raw_bytes > 0 else 0.1
+        pages_cnt = int(st_rec.get("pages_processed") or 1)
+        pdf_path = DOCUMENTS_DIR / fn
+        if pdf_path.exists():
+            pages_cnt, size_mb = get_pdf_metadata(pdf_path, cached_pages=pages_cnt, cached_size_mb=size_mb)
+        phase = str(st_rec.get("phase") or "parsing")
+        pct = int(st_rec.get("percent", st_rec.get("progress_percent", 15)))
+        detail = st_rec.get("detail") or st_rec.get("message") or "Indexing document..."
+        is_prot = bool(st_rec.get("is_protected", False))
+        can_del = bool(st_rec.get("can_delete", not is_prot))
+        result_docs.append({
+            "id": f"doc_{clean_stem}",
+            "doc_id": st_rec.get("doc_id") or clean_stem,
+            "filename": fn,
+            "name": fn,
+            "title": stem.replace("_", " "),
+            "pages": pages_cnt,
+            "size_mb": size_mb,
+            "chunks_count": int(st_rec.get("chunks_extracted") or 0),
+            "chunks": int(st_rec.get("chunks_extracted") or 0),
+            "status": "processing",
+            "phase": phase,
+            "percent": pct,
+            "progress_percent": pct,
+            "progress_stage": phase,
+            "progress_detail": detail,
+            "is_ingesting": True,
+            "is_protected": is_prot,
+            "can_delete": can_del,
+            "deletable": can_del,
+            "owner": st_rec.get("owner", "user"),
+            "uploaded_at": st_rec.get("updated_at") or "",
+            "library": st_rec.get("library", "default"),
+            "has_extracted_md": False,
+            "extracted_md_url": "",
+            "extracted_md_size_bytes": 0,
+            "has_okf_catalog": False,
+            "okf_catalog_url": "",
+            "okf_catalog_size_bytes": 0,
+            "graph_triples_count": 0,
+        })
+
+    # 2. Confirmed ready documents from manifest
     for r in ready_docs:
         fn = r.get("filename")
-        if not fn or fn in seen or is_test_document(fn):
+        if not fn or fn.lower() in seen or is_test_document(fn):
             continue
-        seen.add(fn)
+        seen.add(fn.lower())
         stem = Path(fn).stem
         stem_lower = stem.lower()
         clean_stem = re.sub(r"[^a-zA-Z0-9_-]", "_", stem)[:40]
@@ -542,19 +670,12 @@ def get_library_documents(postgres_mgr: Any = None, auto_scan: bool = True) -> D
         can_del = not is_prot
         owner_val = r.get("uploaded_by", "system" if is_prot else "user")
 
-        # Reconcile true chunk count from pre-indexed chunks
-        chunks_cnt = r.get("chunks_count", 0)
+        chunks_cnt = int(r.get("chunks_count", 0) or 0)
         chunk_file = existing_chunks.get(stem_lower) or _find_file_for_stem(CHUNKS_DIR, stem, "_chunks.json")
         if chunk_file and chunk_file.exists():
-            try:
-                c_data = json.loads(chunk_file.read_text(encoding="utf-8"))
-                if isinstance(c_data, list) and len(c_data) > 0:
-                    chunks_cnt = len(c_data)
-            except Exception:
-                pass
+            chunks_cnt = _get_json_list_count(chunk_file, cached_count=chunks_cnt)
 
-        # Reconcile true page count & size from physical PDF via mtime cache
-        pages_cnt = r.get("pages", 1)
+        pages_cnt = int(r.get("pages", 1) or 1)
         pdf_path = DOCUMENTS_DIR / fn
         if not pdf_path.exists():
             for c in [DOCUMENTS_DIR / fn, settings.data_dir / "documents" / fn]:
@@ -565,28 +686,15 @@ def get_library_documents(postgres_mgr: Any = None, auto_scan: bool = True) -> D
         if pdf_path.exists():
             pages_cnt, size_mb = get_pdf_metadata(pdf_path, cached_pages=pages_cnt, cached_size_mb=size_mb)
 
-        # Check extracted markdown via pre-indexed set
-        extracted_md_file = existing_extracted.get(stem_lower) or _find_file_for_stem(LIBRARY_DIR, stem, "_extracted.md")
-        has_extracted_md = bool(extracted_md_file and extracted_md_file.exists())
-        extracted_md_url = f"/api/documents/{fn}/extracted-markdown" if has_extracted_md else ""
-        extracted_md_size_bytes = extracted_md_file.stat().st_size if has_extracted_md else 0
-
-        # Check OKF catalog via pre-indexed set
-        okf_catalog_file = existing_catalogs.get(stem_lower) or _find_file_for_stem(CATALOGS_DIR, stem, ".okf.md")
-        has_okf_catalog = bool(okf_catalog_file and okf_catalog_file.exists())
-        okf_catalog_url = f"/api/documents/{fn}/okf-catalog" if has_okf_catalog else ""
-        okf_catalog_size_bytes = okf_catalog_file.stat().st_size if has_okf_catalog else 0
-
-        # Check graph entities/triples via pre-indexed set
-        triples_file = existing_triples.get(stem_lower) or _find_file_for_stem(GRAPH_DIR, stem, "_triples.json")
-        graph_triples_cnt = 0
-        if triples_file and triples_file.exists():
-            try:
-                t_data = json.loads(triples_file.read_text(encoding="utf-8"))
-                if isinstance(t_data, list):
-                    graph_triples_cnt = len(t_data)
-            except Exception:
-                pass
+        (
+            has_extracted_md,
+            extracted_md_url,
+            extracted_md_size_bytes,
+            has_okf_catalog,
+            okf_catalog_url,
+            okf_catalog_size_bytes,
+            graph_triples_cnt,
+        ) = _resolve_doc_artifacts(fn, existing_extracted, existing_catalogs, existing_triples, include_triples_count=True)
 
         result_docs.append({
             "id": f"doc_{clean_stem}",
@@ -600,6 +708,7 @@ def get_library_documents(postgres_mgr: Any = None, auto_scan: bool = True) -> D
             "chunks": chunks_cnt,
             "status": "ready",
             "phase": "ready",
+            "is_ingesting": False,
             "is_protected": is_prot,
             "can_delete": can_del,
             "deletable": can_del,
@@ -615,27 +724,27 @@ def get_library_documents(postgres_mgr: Any = None, auto_scan: bool = True) -> D
             "graph_triples_count": graph_triples_cnt,
         })
 
+    # 3. Additional ready documents recorded in PostgreSQL
     for d in pg_docs:
         fn = d.get("filename")
-        if not fn or fn in seen or is_test_document(fn):
+        if not fn or fn.lower() in seen or is_test_document(fn):
             continue
-        seen.add(fn)
+        seen.add(fn.lower())
         stem = Path(fn).stem
         clean_stem = re.sub(r"[^a-zA-Z0-9_-]", "_", stem)[:40]
         is_prot = bool(d.get("is_protected", False))
         can_del = bool(d.get("can_delete", not is_prot))
         owner_val = d.get("owner", "user")
 
-        # Check extracted markdown & okf
-        extracted_md_file = _find_file_for_stem(LIBRARY_DIR, stem, "_extracted.md")
-        has_extracted_md = bool(extracted_md_file and extracted_md_file.exists())
-        extracted_md_url = f"/api/documents/{fn}/extracted-markdown" if has_extracted_md else ""
-        extracted_md_size_bytes = extracted_md_file.stat().st_size if has_extracted_md else 0
-
-        okf_catalog_file = _find_file_for_stem(CATALOGS_DIR, stem, ".okf.md")
-        has_okf_catalog = bool(okf_catalog_file and okf_catalog_file.exists())
-        okf_catalog_url = f"/api/documents/{fn}/okf-catalog" if has_okf_catalog else ""
-        okf_catalog_size_bytes = okf_catalog_file.stat().st_size if has_okf_catalog else 0
+        (
+            has_extracted_md,
+            extracted_md_url,
+            extracted_md_size_bytes,
+            has_okf_catalog,
+            okf_catalog_url,
+            okf_catalog_size_bytes,
+            _,
+        ) = _resolve_doc_artifacts(fn, existing_extracted, existing_catalogs, existing_triples, include_triples_count=False)
 
         result_docs.append({
             "id": d.get("id") or f"doc_{clean_stem}",
@@ -649,6 +758,7 @@ def get_library_documents(postgres_mgr: Any = None, auto_scan: bool = True) -> D
             "chunks": d.get("chunks", 0),
             "status": "ready",
             "phase": "ready",
+            "is_ingesting": False,
             "is_protected": is_prot,
             "can_delete": can_del,
             "deletable": can_del,
@@ -664,7 +774,50 @@ def get_library_documents(postgres_mgr: Any = None, auto_scan: bool = True) -> D
             "graph_triples_count": 0,
         })
 
+    # 4. Failed ingestion status records not yet resolved by a ready version
+    for fn_lower, st_rec in failed_statuses.items():
+        fn = st_rec.get("filename")
+        if not fn or fn_lower in seen or is_test_document(fn):
+            continue
+        seen.add(fn_lower)
+        stem = Path(fn).stem
+        clean_stem = re.sub(r"[^a-zA-Z0-9_-]", "_", stem)[:40]
+        raw_bytes = int(st_rec.get("file_size_bytes") or 0)
+        size_mb = round(raw_bytes / (1024 * 1024), 2) if raw_bytes > 0 else 0.1
+        result_docs.append({
+            "id": f"doc_{clean_stem}",
+            "doc_id": st_rec.get("doc_id") or clean_stem,
+            "filename": fn,
+            "name": fn,
+            "title": stem.replace("_", " "),
+            "pages": int(st_rec.get("pages_processed") or 1),
+            "size_mb": size_mb,
+            "chunks_count": 0,
+            "chunks": 0,
+            "status": "failed",
+            "phase": "failed",
+            "percent": 0,
+            "progress_percent": 0,
+            "progress_stage": "failed",
+            "progress_detail": st_rec.get("error_message") or st_rec.get("detail") or "Ingestion failed",
+            "is_ingesting": False,
+            "is_protected": False,
+            "can_delete": True,
+            "deletable": True,
+            "owner": st_rec.get("owner", "user"),
+            "uploaded_at": st_rec.get("updated_at") or "",
+            "library": st_rec.get("library", "default"),
+            "has_extracted_md": False,
+            "extracted_md_url": "",
+            "extracted_md_size_bytes": 0,
+            "has_okf_catalog": False,
+            "okf_catalog_url": "",
+            "okf_catalog_size_bytes": 0,
+            "graph_triples_count": 0,
+        })
+
     payload = {"documents": result_docs, "total_count": len(result_docs)}
-    _CACHED_DOCS_PAYLOAD = payload
-    _LAST_DOCS_CACHE_TIME = now
+    if not active_statuses:
+        _CACHED_DOCS_PAYLOAD = payload
+        _LAST_DOCS_CACHE_TIME = now
     return payload

@@ -279,8 +279,13 @@ class DocumentStoreMixin:
     def get_document_status(self, doc_id_or_filename: str) -> Optional[Dict[str, Any]]:
         """
         Query real ingestion progress state for a given document.
+        Supports raw doc_id, 'doc_'-prefixed IDs, and filenames.
         """
-        rec = self._memory_doc_status.get(doc_id_or_filename)
+        trimmed_id = doc_id_or_filename[4:] if doc_id_or_filename.startswith("doc_") else doc_id_or_filename
+        rec = (
+            self._memory_doc_status.get(doc_id_or_filename)
+            or self._memory_doc_status.get(trimmed_id)
+        )
 
         if not self.is_connected:
             return rec
@@ -295,10 +300,10 @@ class DocumentStoreMixin:
                        pages_processed, chunks_extracted, file_size_bytes, library, updated_at,
                        is_protected, can_delete, owner
                 FROM documents
-                WHERE id = %s OR filename = %s
+                WHERE id = %s OR id = %s OR filename = %s
                 ORDER BY updated_at DESC
                 LIMIT 1
-            """, (doc_id_or_filename, doc_id_or_filename))
+            """, (doc_id_or_filename, trimmed_id, doc_id_or_filename))
             row = cur.fetchone()
             cur.close()
             if row:
@@ -332,3 +337,79 @@ class DocumentStoreMixin:
             return rec
         finally:
             self._release_connection(conn)
+
+    def list_document_statuses(self, library: Optional[str] = None) -> List[Dict[str, Any]]:
+        """
+        Return deduplicated ingestion status records across memory and PostgreSQL.
+        Used by GET /api/documents to surface in-progress and failed uploads immediately.
+        """
+        merged: Dict[str, Dict[str, Any]] = {}
+
+        if self.is_connected:
+            conn = self._get_connection()
+            if conn:
+                try:
+                    cur = conn.cursor()
+                    if library:
+                        cur.execute("""
+                            SELECT id, filename, phase, progress_percent, status, detail, error_message,
+                                   pages_processed, chunks_extracted, file_size_bytes, library, updated_at,
+                                   is_protected, can_delete, owner
+                            FROM documents
+                            WHERE library = %s
+                            ORDER BY updated_at DESC
+                        """, (library,))
+                    else:
+                        cur.execute("""
+                            SELECT id, filename, phase, progress_percent, status, detail, error_message,
+                                   pages_processed, chunks_extracted, file_size_bytes, library, updated_at,
+                                   is_protected, can_delete, owner
+                            FROM documents
+                            ORDER BY updated_at DESC
+                        """)
+                    rows = cur.fetchall()
+                    cur.close()
+                    for row in rows:
+                        fn = str(row[1] or row[0] or "")
+                        key = fn.lower()
+                        if not key or key in merged:
+                            continue
+                        phase = row[2] or "processing"
+                        percent = int(row[3] or 0)
+                        merged[key] = {
+                            "id": row[0],
+                            "doc_id": row[0],
+                            "filename": fn,
+                            "phase": phase,
+                            "percent": percent,
+                            "progress_percent": percent,
+                            "status": row[4] or "processing",
+                            "detail": row[5] or "",
+                            "message": row[5] or f"{phase.capitalize()} in progress ({percent}%)",
+                            "error_message": row[6],
+                            "pages_processed": int(row[7] or 0),
+                            "chunks_extracted": int(row[8] or 0),
+                            "file_size_bytes": int(row[9] or 0),
+                            "library": row[10] or "default",
+                            "updated_at": row[11].isoformat() if hasattr(row[11], "isoformat") else str(row[11] or ""),
+                            "is_protected": bool(row[12]) if len(row) > 12 and row[12] is not None else False,
+                            "can_delete": bool(row[13]) if len(row) > 13 and row[13] is not None else True,
+                            "owner": row[14] if len(row) > 14 and row[14] else "user",
+                        }
+                except Exception as e:
+                    logger.debug(f"Failed to list document statuses from PostgreSQL: {e}")
+                finally:
+                    self._release_connection(conn)
+
+        for rec in self._memory_doc_status.values():
+            fn = str(rec.get("filename") or rec.get("doc_id") or rec.get("id") or "")
+            if not fn:
+                continue
+            if library and rec.get("library", "default") != library:
+                continue
+            key = fn.lower()
+            existing = merged.get(key)
+            if existing is None or str(rec.get("updated_at", "")) >= str(existing.get("updated_at", "")):
+                merged[key] = dict(rec)
+
+        return list(merged.values())
