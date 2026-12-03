@@ -43,7 +43,7 @@ interface ControlCenterState {
   completeFirstRun: () => void;
 
   // Granular actions for API keys and substrates
-  addApiKey: (initialKey?: string) => void;
+  addApiKey: (initialKey?: string, providerOverride?: string) => string;
   updateApiKey: (id: string, key: string) => void;
   removeApiKey: (id: string) => void;
   setKeyVerification: (id: string, verified: boolean, latencyMs?: number, error?: string) => void;
@@ -103,7 +103,7 @@ export const isConfigDirty = (
   // 4. API Keys: Compare configured keys
   const getKeysSummary = (keys?: CloudApiKeyEntry[]) =>
     (keys || [])
-      .filter((k) => k?.provider && k.provider !== 'unknown')
+      .filter((k) => k?.provider && k.provider !== 'unknown' && k?.key && k.key.trim().length > 0)
       .map((k) => `${k.provider}:${k.key.trim()}`)
       .sort()
       .join(';');
@@ -154,10 +154,14 @@ export const isConfigDirty = (
   if ((current.knowledgeGraph?.password || '') !== (baseline.knowledgeGraph?.password || '')) {
     return true;
   }
-  if ((current.knowledgeGraph?.user || '') !== (baseline.knowledgeGraph?.user || '')) {
+  const curKgUser = current.knowledgeGraph?.user || 'neo4j';
+  const baseKgUser = baseline.knowledgeGraph?.user || 'neo4j';
+  if (curKgUser !== baseKgUser) {
     return true;
   }
-  if ((current.knowledgeGraph?.database || '') !== (baseline.knowledgeGraph?.database || '')) {
+  const curKgDb = current.knowledgeGraph?.database || 'neo4j';
+  const baseKgDb = baseline.knowledgeGraph?.database || 'neo4j';
+  if (curKgDb !== baseKgDb) {
     return true;
   }
   if (
@@ -228,9 +232,9 @@ export const useControlCenterStore = create<ControlCenterState>()(
         targetPlatform: defaultPlatform,
         llmDeployment: 'cloud',
         storageMode: 'fast',
-        embeddingModel: 'google/embeddinggemma-2',
-        rerankerModel: 'BAAI/bge-reranker-v2-m3',
-        nliVerifierModel: 'dleemiller/finecat-nli-ultra-l',
+        embeddingModel: '',
+        rerankerModel: '',
+        nliVerifierModel: '',
         neuralDevice: 'auto',
         huggingfaceToken: '',
         huggingfaceConfigured: false,
@@ -244,7 +248,7 @@ export const useControlCenterStore = create<ControlCenterState>()(
             verified: null,
           },
         ],
-        selectedLocalModel: 'llama3.2:3b',
+        selectedLocalModel: '',
         tunnelUrl: '',
 
         knowledgeGraph: {
@@ -273,10 +277,11 @@ export const useControlCenterStore = create<ControlCenterState>()(
       setOpen: (open, tab) =>
         set((s): Partial<ControlCenterState> => {
           if (open) {
+            const base = JSON.parse(JSON.stringify(s.config)) as ControlCenterConfig;
             return {
               isOpen: true,
               activeTab: tab || s.activeTab || 'platform',
-              baselineConfig: (s.baselineConfig ?? JSON.parse(JSON.stringify(s.config))) as ControlCenterConfig,
+              baselineConfig: base,
               isDirty: false,
             };
           }
@@ -287,12 +292,15 @@ export const useControlCenterStore = create<ControlCenterState>()(
           };
         }),
       openToTab: (tab) =>
-        set((s): Partial<ControlCenterState> => ({
-          isOpen: true,
-          activeTab: tab,
-          baselineConfig: (s.baselineConfig ?? JSON.parse(JSON.stringify(s.config))) as ControlCenterConfig,
-          isDirty: false,
-        })),
+        set((s): Partial<ControlCenterState> => {
+          const base = JSON.parse(JSON.stringify(s.config)) as ControlCenterConfig;
+          return {
+            isOpen: true,
+            activeTab: tab,
+            baselineConfig: base,
+            isDirty: false,
+          };
+        }),
       setActiveTab: (tab) => set({ activeTab: tab }),
 
       markDirty: () => set({ isDirty: true }),
@@ -351,14 +359,18 @@ export const useControlCenterStore = create<ControlCenterState>()(
           isOpen: false,
         })),
 
-      addApiKey: (initialKey = '') => {
+      addApiKey: (initialKey = '', providerOverride) => {
         const id = `key-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
         const detection = detectProviderFromKey(initialKey);
+        const provider = (providerOverride || detection.provider) as CloudApiKeyEntry['provider'];
+        const providerName = providerOverride
+          ? providerOverride.charAt(0).toUpperCase() + providerOverride.slice(1)
+          : detection.displayName;
         const newEntry: CloudApiKeyEntry = {
           id,
           key: initialKey,
-          provider: detection.provider,
-          providerName: detection.displayName,
+          provider,
+          providerName,
           verified: null,
         };
         set((s) => {
@@ -366,12 +378,15 @@ export const useControlCenterStore = create<ControlCenterState>()(
           const updatedConfig: ControlCenterConfig = {
             ...s.config,
             apiKeys: [...currentKeys, newEntry],
+            ...(provider === 'groq' && initialKey ? { groqApiKey: initialKey } : {}),
+            ...(provider === 'gemini' && initialKey ? { geminiApiKey: initialKey } : {}),
           };
           return {
             isDirty: isConfigDirty(updatedConfig, s.baselineConfig),
             config: updatedConfig,
           };
         });
+        return id;
       },
 
       updateApiKey: (id, key) => {
@@ -470,9 +485,16 @@ export const useControlCenterStore = create<ControlCenterState>()(
           if (type === 'cacheAndSignals' && patch.mode) {
             updatedConfig.redisMode = patch.mode;
           }
+          const isConfigChange = Boolean(
+            patch.mode ||
+            patch.uri !== undefined ||
+            patch.password !== undefined ||
+            patch.user !== undefined ||
+            patch.database !== undefined
+          );
           return {
             config: updatedConfig,
-            isDirty: isConfigDirty(updatedConfig, s.baselineConfig),
+            isDirty: isConfigChange ? isConfigDirty(updatedConfig, s.baselineConfig) : s.isDirty,
           };
         });
       },
@@ -553,6 +575,11 @@ export const useControlCenterStore = create<ControlCenterState>()(
               ...s.config,
               apiKeys: updatedApiKeys,
             },
+            baselineConfig: s.isDirty
+              ? s.baselineConfig
+              : s.baselineConfig
+              ? { ...s.baselineConfig, apiKeys: updatedApiKeys }
+              : null,
           };
         });
       },
@@ -573,7 +600,7 @@ export const useControlCenterStore = create<ControlCenterState>()(
           const rawRouting = (routingRes?.data || routingRes) as any;
           const rawOrder = (rawRouting?.fallback_order || rawRouting?.fallback_chain || []).map((x: string) => (x || '').toLowerCase().trim());
           const disabled = (rawRouting?.disabled_providers || []).map((x: string) => (x || '').toLowerCase().trim());
-          const primary = ((rawRouting?.pinned_primary_provider || rawRouting?.primary_provider || rawOrder[0] || 'gemini') as string).toLowerCase().trim();
+          const primary = ((rawRouting?.pinned_primary_provider || rawRouting?.primary_provider || rawOrder[0] || cfg.llm_backend || '') as string).toLowerCase().trim();
           const routingPolicy = rawRouting?.routing_policy || (primary === 'vllm' || primary === 'ollama' ? 'LOCAL_FIRST' : 'CLOUD_FIRST');
 
           const llmMode = String(cfg.llm_mode || '');
@@ -669,15 +696,21 @@ export const useControlCenterStore = create<ControlCenterState>()(
               disabledProviders: disabled,
               primaryProvider: primary,
               routingPolicy: routingPolicy,
+              selectedLocalModel:
+                (cfg.ollama_model as string) ||
+                (cfg.selected_local_model as string) ||
+                (isLocal ? (cfg.llm_model_name as string) : '') ||
+                s.config.selectedLocalModel ||
+                '',
               embeddingModel:
-                (cfg.embedding_model as string) || s.config.embeddingModel || 'google/embeddinggemma-2',
+                (cfg.embedding_model as string) || s.config.embeddingModel || '',
               rerankerModel:
-                (cfg.reranker_model as string) || s.config.rerankerModel || 'BAAI/bge-reranker-v2-m3',
+                (cfg.reranker_model as string) || s.config.rerankerModel || '',
               nliVerifierModel:
                 (cfg.nli_verifier_model as string) ||
                 (cfg.nli_model as string) ||
                 s.config.nliVerifierModel ||
-                'dleemiller/finecat-nli-ultra-l',
+                '',
               neuralDevice:
                 (cfg.neural_device as any) ||
                 (cfg.embedding_device as any) ||
@@ -837,18 +870,14 @@ export const useControlCenterStore = create<ControlCenterState>()(
         ) {
           mergedConfig.targetPlatform = defaultPlatform;
         }
-        if (!mergedConfig.embeddingModel || mergedConfig.embeddingModel === 'BAAI/bge-large-en-v1.5') {
-          mergedConfig.embeddingModel = 'google/embeddinggemma-2';
+        if (!mergedConfig.embeddingModel) {
+          mergedConfig.embeddingModel = '';
         }
-        if (!mergedConfig.rerankerModel || mergedConfig.rerankerModel === 'BAAI/bge-reranker-large' || mergedConfig.rerankerModel === 'jinaai/jina-reranker-v3.5') {
-          mergedConfig.rerankerModel = 'BAAI/bge-reranker-v2-m3';
+        if (!mergedConfig.rerankerModel) {
+          mergedConfig.rerankerModel = '';
         }
-        if (
-          !mergedConfig.nliVerifierModel ||
-          mergedConfig.nliVerifierModel === 'FineCat-NLI-DeBERTa' ||
-          mergedConfig.nliVerifierModel === 'dleemiller/finecat-nli-l'
-        ) {
-          mergedConfig.nliVerifierModel = 'dleemiller/finecat-nli-ultra-l';
+        if (!mergedConfig.nliVerifierModel) {
+          mergedConfig.nliVerifierModel = '';
         }
         if (!mergedConfig.neuralDevice) mergedConfig.neuralDevice = 'auto';
         if (!Array.isArray(mergedConfig.apiKeys) || mergedConfig.apiKeys.length === 0) {

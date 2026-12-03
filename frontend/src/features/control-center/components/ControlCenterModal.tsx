@@ -32,7 +32,6 @@ export const ControlCenterModal: React.FC = () => {
     setActiveTab,
     setHardware,
     config,
-    updateConfig,
     completeFirstRun,
     isDirty,
     resetToBaseline,
@@ -52,9 +51,6 @@ export const ControlCenterModal: React.FC = () => {
     if (isOpen) {
       useModeStore.getState().runCapabilityProbe();
       const hostOS = detectHostOS();
-      if (hostOS && config.targetPlatform !== hostOS && !useControlCenterStore.getState().isDirty) {
-        updateConfig({ targetPlatform: hostOS });
-      }
 
       useControlCenterStore.getState().syncBackendConfig();
       useControlCenterStore.getState().syncEnvCredentials();
@@ -70,15 +66,11 @@ export const ControlCenterModal: React.FC = () => {
           gpuName: hw.gpu?.details || (hw as any).gpu_name || (detected === 'macos' ? 'Apple MPS' : detected === 'windows' ? 'DirectML / NVIDIA' : 'ROCm / NVIDIA / CPU'),
           hasMetalOrCuda: Boolean(hw.has_metal_or_cuda ?? (detected === 'macos' || detected === 'windows')),
         });
-        if (!useControlCenterStore.getState().isDirty) {
-          updateConfig({ targetPlatform: detected });
-        }
       });
     }
   }, [isOpen]);
 
   useScrollLock(isOpen);
-  if (!isOpen) return null;
 
   // Track completion state of each step
   const hasConfiguredKey =
@@ -130,22 +122,17 @@ export const ControlCenterModal: React.FC = () => {
       case 'platform':
         return Boolean(config.targetPlatform);
       case 'models':
-        return true;
       case 'neural':
-        return Boolean(config.embeddingModel && config.rerankerModel);
       case 'databases':
       case 'overview':
       default:
         return true;
     }
-  }, [activeTab, config.targetPlatform, config.embeddingModel, config.rerankerModel]);
+  }, [activeTab, config.targetPlatform]);
 
   const stepBlockReason = useMemo(() => {
-    if (activeTab === 'neural' && (!config.embeddingModel || !config.rerankerModel)) {
-      return 'Select embedding & reranker models';
-    }
     return null;
-  }, [activeTab, config.embeddingModel, config.rerankerModel]);
+  }, []);
 
   const handleNext = () => {
     if (!isCurrentStepReady) {
@@ -205,6 +192,8 @@ export const ControlCenterModal: React.FC = () => {
     };
   }, [activeTab]);
 
+  if (!isOpen) return null;
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/40 backdrop-blur-md p-3 sm:p-5 animate-in fade-in duration-250 ease-[cubic-bezier(0,0,0.2,1)]">
       <div
@@ -225,32 +214,34 @@ export const ControlCenterModal: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {isDirty ? (
+            {isDirty && (
               <button
                 type="button"
                 onClick={resetToBaseline}
-                className="w-8 h-8 rounded-lg text-[#A3A3A3] hover:text-[#FFFFFF] hover:bg-[#171717] transition-colors cursor-pointer flex items-center justify-center border border-[#292929] group"
-                aria-label="Reset Changes"
-                title="Reset all changes to server baseline"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-amber-400 bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20 transition-all cursor-pointer shadow-xs animate-in fade-in duration-150"
+                title="Discard uncommitted edits and revert to server settings"
+                aria-label="Discard Changes"
               >
-                <RotateCcw className="w-4 h-4 transition-transform group-hover:-rotate-45 text-[#FFFFFF]" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  try {
-                    localStorage.setItem('raise_onboarding_completed', 'true');
-                  } catch {}
-                  setOpen(false);
-                }}
-                className="w-8 h-8 rounded-lg text-[#A3A3A3] hover:text-[#FFFFFF] hover:bg-[#171717] transition-colors cursor-pointer flex items-center justify-center border border-transparent hover:border-[#292929]"
-                aria-label="Close Control Center"
-                title="Close Control Center"
-              >
-                <X className="w-4 h-4" />
+                <RotateCcw className="w-3 h-3 text-amber-400" />
+                <span>Discard Edits</span>
               </button>
             )}
+
+            {/* Close button is ALWAYS available */}
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  localStorage.setItem('raise_onboarding_completed', 'true');
+                } catch {}
+                setOpen(false);
+              }}
+              className="w-8 h-8 rounded-lg text-[#A3A3A3] hover:text-[#FFFFFF] hover:bg-[#171717] transition-colors cursor-pointer flex items-center justify-center border border-white/10"
+              aria-label="Close Control Center"
+              title="Close Control Center"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
         </div>
 
