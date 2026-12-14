@@ -450,3 +450,54 @@ def test_service_runner_banner_reports_active_chromadb(capsys, tmp_path):
     assert "669 chunks" in captured
     assert "ACTIVE" in captured
     assert "STANDBY EMPTY / OFFLINE" not in captured
+
+
+def test_offline_extraction_does_not_misclassify_citrate_as_numeric_query():
+    from src.features.agent.router_executor import PlanExecutorMixin
+    from src.features.agent.router_models import AgentExecutionPlan
+
+    class DummyAgent(PlanExecutorMixin, QueryAnalyzerMixin):
+        def __init__(self):
+            self.verifier = MagicMock()
+            contract = MagicMock(grounding_score=1.0, claims=[])
+            contract.to_dict.return_value = {"grounding_score": 1.0, "claims": []}
+            self.verifier.create_answer_contract.return_value = contract
+
+    agent = DummyAgent()
+    pre_chunks = [
+        {
+            "id": "c_bio",
+            "chunk_id": "c_bio",
+            "text": (
+                "A citrate efflux transporter important for mineral distribution belongs to the MATE family. "
+                "We characterized OsCT1 as a rice citrate efflux transporter."
+            ),
+            "plain_text": (
+                "A citrate efflux transporter important for mineral distribution belongs to the MATE family. "
+                "We characterized OsCT1 as a rice citrate efflux transporter."
+            ),
+            "cross_encoder_score": 0.99,
+            "metadata": {"chunk_id": "c_bio", "pdf_filename": "Doc.pdf", "primary_page": 22},
+        },
+        {
+            "id": "c_table",
+            "chunk_id": "c_table",
+            "text": "ANNEXURE TABLE\nReceipt and payment account 2022 10,72,248 for auxin transporter 9,55,713",
+            "plain_text": "ANNEXURE TABLE\nReceipt and payment account 2022 10,72,248 for auxin transporter 9,55,713",
+            "cross_encoder_score": 0.01,
+            "metadata": {"chunk_id": "c_table", "pdf_filename": "Doc.pdf", "primary_page": 246},
+        },
+    ]
+
+    plan = AgentExecutionPlan(
+        query="what is citrate efflux transporter",
+        query_type="SIMPLE_FACT",
+        selected_tools=[],
+        retrieved_evidence={"chunks": list(pre_chunks), "mode": "expert"},
+    )
+    with patch("src.infrastructure.providers.router.get_provider_router", side_effect=RuntimeError("NO_LLM_AVAILABLE")), \
+         patch("src.features.agent.router_executor.generate_follow_up_inquiries", return_value=[]):
+        out = agent.execute_plan(plan, active_docs=["Doc.pdf"])
+
+    assert "OsCT1" in out.grounded_answer or "citrate efflux transporter" in out.grounded_answer.lower()
+    assert "ANNEXURE TABLE" not in out.grounded_answer.splitlines()[0]

@@ -182,6 +182,7 @@ def test_dynamic_audit_corpus_discovery_and_isolated_ingestion(tmp_path):
     if not corpus_dir.is_dir() or not list(corpus_dir.glob("*.pdf")):
         pytest.skip("External multi-report audit corpus directory not present on this host")
 
+    pytest.importorskip("evaluation.run_audit_corpus_harness", reason="monorepo evaluation package not present")
     from evaluation.run_audit_corpus_harness import discover_audit_reports
 
     reports = discover_audit_reports(corpus_dir)

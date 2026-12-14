@@ -16,7 +16,6 @@ for p in (str(BACKEND_DIR), str(REPO_ROOT)):
         sys.path.insert(0, p)
 
 from src.core.config import models
-from evaluation.run_audit_corpus_harness import run_corpus_harness
 from src.chunking.rust_bridge import (
     bm25_search_rust,
     normalize_text_rust,
@@ -123,6 +122,9 @@ def test_rust_ffi_boundary_fuzzing_adversarial_inputs() -> None:
 
 def test_windows_chromadb_isolation_guard_rejects_production_overlap(tmp_path) -> None:
     """Evaluation harness must fail loudly if isolate_dir collides with active backend/data or RAISE_DATA_DIR."""
+    pytest.importorskip("evaluation.run_audit_corpus_harness", reason="monorepo evaluation package not present")
+    from evaluation.run_audit_corpus_harness import run_corpus_harness
+
     corpus_dir = tmp_path / "corpus"
     corpus_dir.mkdir()
 

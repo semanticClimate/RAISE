@@ -22,6 +22,7 @@ if str(BACKEND_DIR) not in sys.path:
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+pytest.importorskip("evaluation.kaggle_nipgr_benchmark", reason="monorepo evaluation package not present")
 from evaluation.benchmark_llm_panel import (
     discover_panel_slots,
     run_llm_panel_benchmark,

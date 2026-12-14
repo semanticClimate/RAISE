@@ -668,7 +668,13 @@ class PlanExecutorMixin:
                     # High-precision semantic sentence extraction fallback
                     stop_words = {"what", "is", "are", "was", "were", "the", "and", "for", "with", "show", "tell", "give", "please", "can", "you", "does", "did", "from", "that", "this", "about", "which", "where", "how", "many", "much"}
                     q_words = set(w.lower() for w in re.findall(r"\b[a-zA-Z]{3,}\b", plan.query) if w.lower() not in stop_words)
-                    is_numeric_query = any(kw in q_lower for kw in ["how many", "how much", "count", "number", "cases", "amount", "fee", "total", "rate", "percentage", "year", "annual"])
+                    # Use strict word boundaries so substrings like "rate" in "citrate" do not falsely trigger numeric boosting
+                    is_numeric_query = bool(
+                        re.search(
+                            r"\b(?:how\s+many|how\s+much|counts?|numbers?|cases|amounts?|fees?|totals?|rates?|percentages?|years?|annual)\b",
+                            q_lower,
+                        )
+                    )
 
                     candidate_sentences = []
                     seen_sentences = set()
@@ -720,8 +726,10 @@ class PlanExecutorMixin:
                             overlap = sum(1 for qw in q_words if qw in s_lower)
                             has_number = bool(re.search(r"(\b\d+(?:[\.,]\d+)?\b|\bmillion\b|\bbillion\b|\blakh\b|\bcrore\b|%)", s_lower))
 
-                            score = overlap
-                            if is_numeric_query and has_number:
+                            coverage_bonus = 1.5 * (overlap / len(q_words)) if q_words else 0.0
+                            rank_bonus = max(0.0, 0.4 - (idx * 0.05))
+                            score = overlap + coverage_bonus + rank_bonus
+                            if is_numeric_query and has_number and overlap > 0:
                                 score += 3.0
 
                             norm_s = re.sub(r"\s+", " ", s.lower())[:80]
