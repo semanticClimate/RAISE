@@ -40,6 +40,8 @@ jobs:
       MALLOC_ARENA_MAX: "2"
       OMP_NUM_THREADS: "2"
       MKL_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_WAIT_POLICY: "PASSIVE"
       TOKENIZERS_PARALLELISM: "false"
       ENABLE_REDIS: "false"
       RAISE_STORAGE_MODE: "fast"
@@ -118,7 +120,7 @@ jobs:
           df -h
           free -m || true
           if [ -d backend ]; then cd backend; fi
-          python -m pytest \
+          for f in \
             tests/test_no_hardcoded_models.py \
             tests/test_abort_resilience.py \
             tests/test_adversarial_nli_and_loop_guards.py \
@@ -146,8 +148,9 @@ jobs:
             tests/test_stage_ledger_and_scrub_env.py \
             tests/test_substrate_router.py \
             tests/test_vision_attachments_and_chat.py \
-            tests/test_vllm_routing_integrity.py \
-            -v --durations=10 -o asyncio_default_fixture_loop_scope=function
+            tests/test_vllm_routing_integrity.py; do
+            python -m pytest "$f" -v --durations=5 -o asyncio_default_fixture_loop_scope=function
+          done
 
       - name: 7b. Run Integration & Auditing Suites
         run: |
