@@ -8,6 +8,7 @@ on:
       - re-testing
     paths:
       - 'backend/**'
+      - 'evaluation/**'
       - 'src/**'
       - 'prompts/**'
       - 'requirements*.txt'
@@ -16,8 +17,10 @@ on:
     branches:
       - main
       - backend
+      - re-testing
     paths:
       - 'backend/**'
+      - 'evaluation/**'
       - 'src/**'
       - 'prompts/**'
       - 'requirements*.txt'
@@ -32,6 +35,27 @@ jobs:
   test:
     name: Backend Test Suite & Health Verification
     runs-on: ubuntu-24.04
+    env:
+      PYTHONFAULTHANDLER: "1"
+      MALLOC_ARENA_MAX: "2"
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_WAIT_POLICY: "PASSIVE"
+      TOKENIZERS_PARALLELISM: "false"
+      ENABLE_REDIS: "false"
+      RAISE_STORAGE_MODE: "fast"
+      EMBEDDING_DEVICE: "cpu"
+      RERANKER_DEVICE: "cpu"
+      NLI_DEVICE: "cpu"
+      TESTING: "1"
+      LOG_LEVEL: "INFO"
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GOOGLE_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - name: Checkout Code
@@ -52,35 +76,135 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install Core Dependencies
+      - name: Install Core & CPU-Safe Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pytest-asyncio pytest-mock httpx orjson fastapi uvicorn pydantic python-dotenv sqlalchemy sqlmodel fakeredis
-          if [ -f backend/requirements-core.txt ]; then
-            pip install -r backend/requirements-core.txt || true
-          elif [ -f requirements-core.txt ]; then
-            pip install -r requirements-core.txt || true
-          fi
+          # Install CPU-only PyTorch + TorchVision first so Ubuntu CI does not download multi-GB CUDA wheels
+          pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          # Install required web, orchestration, storage, PDF, and test dependencies cleanly
+          pip install --no-cache-dir \
+            pytest pytest-asyncio pytest-mock httpx orjson fastapi uvicorn pydantic \
+            pydantic-settings python-dotenv python-multipart jinja2 \
+            sqlalchemy sqlmodel redis fakeredis msgpack neo4j chromadb \
+            pymupdf pypdf pillow numpy pandas networkx duckdb polars structlog \
+            cachetools psutil antlr4-python3-runtime langchain-core langgraph \
+            sse-starlette rich prompt_toolkit textual websockets requests \
+            huggingface-hub hf-transfer sentence-transformers transformers accelerate \
+            openai boto3 botocore
+          # Best-effort optional NLP/GPU/embedded packages (never fail Ubuntu CI if unavailable)
+          for opt_pkg in gliner kuzu flashrank litellm; do
+            pip install --no-cache-dir "$opt_pkg" || echo "Optional package '$opt_pkg' skipped on CPU CI runner"
+          done
 
       - name: Validate Python Syntax (py_compile)
         run: |
-          python -m py_compile $(find backend/src src prompts -name "*.py")
+          py_files=""
+          for d in backend/src backend/prompts evaluation src prompts; do
+            if [ -d "$d" ]; then
+              found=$(find "$d" -name "*.py")
+              if [ -n "$found" ]; then
+                py_files="$py_files $found"
+              fi
+            fi
+          done
+          for f in backend/app.py backend/server.py backend/main.py backend/dev_main.py backend/core_registry.py app.py server.py main.py; do
+            if [ -f "$f" ]; then
+              py_files="$py_files $f"
+            fi
+          done
+          python -m py_compile $py_files
 
-      - name: Run Pytest Test Suite
-        env:
-          ENABLE_REDIS: "false"
-          LOG_LEVEL: "INFO"
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GOOGLE_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 7a. Run Unit, API, CLI & Contract Tests
         run: |
-          if [ -d backend ]; then
-            cd backend
-          fi
-          python -m pytest tests -v --durations=10 -o asyncio_default_fixture_loop_scope=function
+          set -e
+          df -h
+          free -m || true
+          if [ -d backend ]; then cd backend; fi
+          for f in \
+            tests/test_no_hardcoded_models.py \
+            tests/test_abort_resilience.py \
+            tests/test_adversarial_nli_and_loop_guards.py \
+            tests/test_api_sse_lifecycle_and_concurrency.py \
+            tests/test_cli_console_commands.py \
+            tests/test_compare_command.py \
+            tests/test_contrastive_harness.py \
+            tests/test_eval_bundles_and_sweeps.py \
+            tests/test_failover_provider_and_local_discovery.py \
+            tests/test_frontend_backend_connectivity.py \
+            tests/test_frontend_handoff_and_synthesis_fixes.py \
+            tests/test_harness_profile.py \
+            tests/test_ingestion_edge_cases_and_isolation.py \
+            tests/test_kaggle_nipgr_benchmark.py \
+            tests/test_modular_dispatchers.py \
+            tests/test_nginx_proxy_and_ip_resolver.py \
+            tests/test_provider_router_resilience.py \
+            tests/test_provider_transitions.py \
+            tests/test_reasoning_experience_memory.py \
+            tests/test_router_patch13_resilience.py \
+            tests/test_routing_persistence_and_citations.py \
+            tests/test_routing_storage_parity_and_rust_ffi.py \
+            tests/test_security_and_singleton_invariants.py \
+            tests/test_server_spa_mount.py \
+            tests/test_stage_ledger_and_scrub_env.py \
+            tests/test_substrate_router.py \
+            tests/test_vision_attachments_and_chat.py \
+            tests/test_vllm_routing_integrity.py; do
+            python -m pytest "$f" -v --durations=5 -o asyncio_default_fixture_loop_scope=function
+          done
+
+      - name: 7b. Run Integration & Auditing Suites
+        run: |
+          set -e
+          free -m || true
+          if [ -d backend ]; then cd backend; fi
+          python -m pytest tests/test_compare_and_audit_nipgr.py -v --durations=5 -o asyncio_default_fixture_loop_scope=function
+          for f in \
+            tests/test_accuracy_bottlenecks_and_workflow_fixes.py \
+            tests/test_chat_streaming_and_synthesis_improvements.py \
+            tests/test_chunking_retrieval_integrity.py \
+            tests/test_control_center_integration.py \
+            tests/test_cross_page_chunking_and_budget.py \
+            tests/test_retrieval_architecture_improvements.py \
+            tests/test_embeddings_and_cache_scope.py \
+            tests/test_evaluation_and_embedding_improvements.py \
+            tests/test_full_system_flow_and_leak_audit.py \
+            tests/test_model_configuration_and_warmup.py; do
+            python -m pytest "$f" -v --durations=5 -o asyncio_default_fixture_loop_scope=function
+          done
+
+      - name: 7c. Run E2E & Corpus Harness Suites
+        run: |
+          set -e
+          df -h
+          free -m || true
+          if [ -d backend ]; then cd backend; fi
+          for f in \
+            tests/test_e2e_pipeline_ingest_and_query.py \
+            tests/test_production_harness_and_corpus.py; do
+            python -m pytest "$f" -v --durations=5 -o asyncio_default_fixture_loop_scope=function
+          done
+
+      - name: 7d. Run Embedding & Multimodal Neural Suites
+        run: |
+          set -e
+          free -m || true
+          if [ -d backend ]; then cd backend; fi
+          for f in \
+            tests/test_embeddinggemma2_chunking_and_ingestion.py \
+            tests/test_multimodal_encoder_and_reranker.py; do
+            python -m pytest "$f" -v --durations=5 -o asyncio_default_fixture_loop_scope=function
+          done
+
+      - name: 7e. Run NIPGR Live Benchmarks
+        run: |
+          set -e
+          free -m || true
+          if [ -d backend ]; then cd backend; fi
+          for f in \
+            tests/test_nipgr_22_23_benchmarks.py \
+            tests/test_nipgr_annual_report_benchmarks.py; do
+            python -m pytest "$f" -v --durations=5 -o asyncio_default_fixture_loop_scope=function
+          done
 
       - name: Clean intermediate test artifacts
         if: always()

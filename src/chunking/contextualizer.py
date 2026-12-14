@@ -10,10 +10,13 @@ Supports optional Bounded Late Chunking (token-level contextual pooling) within 
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+import logging
+from typing import Any, Dict, List, Optional, Tuple
 
 from .config import ChunkingConfig
 from .models import AdaptiveChunk
+
+logger = logging.getLogger("raise.chunking.contextualizer")
 
 
 class Contextualizer:
@@ -52,20 +55,10 @@ class Contextualizer:
             parent_words = parent_chunk.plain_text.split()
             if len(parent_words) > 40:
                 summary_excerpt = " ".join(parent_words[:40]) + "..."
-                parent_ctx = f"Section Context: {summary_excerpt}\n"
+                parent_ctx = f"[Section Context: {summary_excerpt}] "
 
-        breadcrumb = f"[Document: {doc_name} | Section: {heading} | Page: {page_str}]"
-        prefix = (
-            f"{breadcrumb}\n"
-            f"Institution: {university}\n"
-            f"Document: {doc_name}\n"
-            f"Period: {reporting_period}\n"
-            f"Page: {page_str}\n"
-            f"Heading: {heading}\n"
-            f"{parent_ctx}"
-        ).strip()
-
-        chunk.contextualized_content = f"{prefix}\nContent:\n{chunk.plain_text}"
+        title_slot = f"{doc_name} | {university} ({reporting_period}) | {heading} | Page {page_str}"
+        chunk.contextualized_content = f"title: {title_slot} | text: {parent_ctx}{chunk.plain_text}"
         if chunk.metadata is None:
             chunk.metadata = {}
         chunk.metadata["parent_chunk_id"] = chunk.parent_chunk_id
@@ -110,7 +103,7 @@ class Contextualizer:
 
 class BoundedLateChunker:
     """
-    Late Chunking: Context-Preserving Embedding Stage (Section 19).
+    True Bounded Late Chunking: Context-Preserving Embedding Stage (Section 19).
     Encodes full section window with transformer model, then pools token embeddings
     corresponding to each chunk span to produce context-sensitive chunk embeddings.
     Adheres strictly to configured GPU / CPU memory limits (bounded max tokens).
@@ -126,24 +119,133 @@ class BoundedLateChunker:
         embed_model: Any = None,
     ) -> Dict[str, List[float]]:
         """
-        Computes late-chunked embeddings for child chunks over the parent window.
-        Falls back safely to standard chunk-level encoding if model does not expose token embeddings.
+        Computes true late-chunked embeddings for child chunks over the parent window.
+        - Assembles the parent context window with children.
+        - Tokenizes once with return_offsets_mapping=True up to max_late_chunk_tokens.
+        - Runs one forward pass through module[0] under torch.inference_mode().
+        - Mean-pools token spans for each child chunk.
+        - Passes through post-pooling SentenceTransformer modules + L2 normalization.
+        - Falls back safely to standard contextualized single-chunk encoding if limits are exceeded.
         """
         results: Dict[str, List[float]] = {}
-        if not embed_model or not hasattr(embed_model, "encode"):
+        if not child_chunks or not embed_model:
             return results
 
-        try:
-            # Check if SentenceTransformer model supports token embeddings
-            full_context = parent_chunk.plain_text
-            # If length is within window, compute token representations
-            if len(full_context.split()) <= self.config.max_late_chunk_tokens:
-                # Fast path: fallback standard contextual embeddings if custom tokenizer pooling not available
-                child_texts = [c.contextualized_content or c.plain_text for c in child_chunks]
-                embeddings = embed_model.encode(child_texts, normalize_embeddings=True)
-                for c, emb in zip(child_chunks, embeddings):
-                    results[c.chunk_id] = emb.tolist() if hasattr(emb, "tolist") else list(emb)
-        except Exception:
-            pass
+        actual_model = embed_model
+        if hasattr(embed_model, "_get_embedding_model"):
+            actual_model = embed_model._get_embedding_model() or embed_model
+        elif hasattr(embed_model, "embed_model") and embed_model.embed_model is not None:
+            actual_model = embed_model.embed_model
 
+        if not hasattr(actual_model, "encode"):
+            return results
+
+        tokenizer = getattr(actual_model, "tokenizer", None)
+        if tokenizer is None and hasattr(actual_model, "_modules") and "0" in actual_model._modules:
+            tokenizer = getattr(actual_model._modules["0"], "tokenizer", None)
+
+        if tokenizer is None:
+            logger.info("Tokenizer not exposed on embed_model; falling back to contextualized single-chunk encoding.")
+            return self._fallback_encode(child_chunks, actual_model)
+
+        import torch
+        import torch.nn.functional as F
+
+        title_pfx = f"title: {parent_chunk.heading} | text: "
+        child_spans: List[Tuple[AdaptiveChunk, int, int]] = []
+        full_parts = [title_pfx]
+        cur_pos = len(title_pfx)
+
+        for idx, child in enumerate(child_chunks):
+            c_text = child.plain_text.strip()
+            if not c_text:
+                continue
+            if idx > 0:
+                full_parts.append("\n\n")
+                cur_pos += 2
+            start_pos = cur_pos
+            full_parts.append(c_text)
+            cur_pos += len(c_text)
+            end_pos = cur_pos
+            child_spans.append((child, start_pos, end_pos))
+
+        if not child_spans:
+            return results
+
+        full_text = "".join(full_parts)
+        max_tokens = getattr(self.config, "max_late_chunk_tokens", 6144)
+
+        try:
+            device = getattr(actual_model, "device", "cuda" if torch.cuda.is_available() else "cpu")
+            inputs = tokenizer(
+                full_text,
+                return_offsets_mapping=True,
+                truncation=True,
+                max_length=max_tokens,
+                return_tensors="pt",
+            ).to(device)
+
+            offset_mapping = inputs.pop("offset_mapping")[0]
+            seq_len = inputs["input_ids"].shape[1]
+
+            if seq_len >= max_tokens:
+                logger.info(
+                    "Parent window exceeds max_late_chunk_tokens (%d); falling back to contextualized single-chunk encoding.",
+                    max_tokens,
+                )
+                return self._fallback_encode(child_chunks, actual_model)
+
+            transformer_module = actual_model[0] if hasattr(actual_model, "__getitem__") else None
+            if transformer_module is None or not hasattr(transformer_module, "auto_model"):
+                return self._fallback_encode(child_chunks, actual_model)
+
+            with torch.inference_mode():
+                out = transformer_module(inputs)
+                token_embeddings = out["token_embeddings"]
+
+                post_modules = []
+                found_pooling = False
+                for mod in actual_model:
+                    if found_pooling:
+                        post_modules.append(mod)
+                    elif "pooling" in type(mod).__name__.lower():
+                        found_pooling = True
+
+                truncate_dim = getattr(self.config, "embedding_truncate_dim", None)
+
+                for child, c_start, c_end in child_spans:
+                    tok_indices = [
+                        t_idx for t_idx, (s, e) in enumerate(offset_mapping)
+                        if e > c_start and s < c_end and (e - s > 0)
+                    ]
+                    if not tok_indices:
+                        emb = actual_model.encode([child.contextualized_content or child.plain_text], normalize_embeddings=True)
+                        results[child.chunk_id] = emb[0].tolist() if hasattr(emb[0], "tolist") else list(emb[0])
+                        continue
+
+                    span_tokens = token_embeddings[0, tok_indices, :]
+                    pooled = span_tokens.mean(dim=0, keepdim=True)
+                    features = {"sentence_embedding": pooled}
+                    for p_mod in post_modules:
+                        features = p_mod(features)
+                    final_tensor = features["sentence_embedding"]
+
+                    if truncate_dim is not None and final_tensor.shape[-1] >= truncate_dim:
+                        final_tensor = final_tensor[:, :truncate_dim]
+
+                    final_tensor = F.normalize(final_tensor, p=2, dim=-1)
+                    results[child.chunk_id] = final_tensor[0].cpu().float().tolist()
+
+        except Exception as e:
+            logger.info("Late chunking forward pass exception (%s); falling back to single-chunk encoding.", e)
+            return self._fallback_encode(child_chunks, actual_model)
+
+        return results
+
+    def _fallback_encode(self, child_chunks: List[AdaptiveChunk], embed_model: Any) -> Dict[str, List[float]]:
+        results: Dict[str, List[float]] = {}
+        child_texts = [c.contextualized_content or c.plain_text for c in child_chunks]
+        embeddings = embed_model.encode(child_texts, normalize_embeddings=True)
+        for c, emb in zip(child_chunks, embeddings):
+            results[c.chunk_id] = emb.tolist() if hasattr(emb, "tolist") else list(emb)
         return results

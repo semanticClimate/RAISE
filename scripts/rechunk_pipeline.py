@@ -23,6 +23,14 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.core.config import DOCUMENTS_DIR, PROCESSED_DIR
 from src.parsers.document_parser import SmartDocumentParser
+from src.parsers.stitcher import (
+    stitch_and_chunk_sections,
+    build_stitched_chunks,
+    chunk_parsed_sections,
+    chunk_sections,
+)
+chunk_document_sections = stitch_and_chunk_sections
+create_chunks = stitch_and_chunk_sections
 from src.chunking.pipeline import AdaptiveChunkingPipeline
 from src.features.ingestion.institution_resolver import identify_institution
 from src.features.ingestion.manifest_manager import update_manifest_entry

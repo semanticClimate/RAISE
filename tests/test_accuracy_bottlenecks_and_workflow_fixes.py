@@ -252,3 +252,252 @@ def test_runtime_gate_includes_graph_and_math_facts():
     # The evaluation succeeds because graph facts are supplied in context
     assert "decision" in res
     assert res["decision"] in ("accept", "retry")
+
+
+# =========================================================================
+# 10. Markdown Table Cell Linearization, Math Guard & Stray Bracket Cleanup
+# =========================================================================
+def test_table_linearization_and_math_metadata_guards():
+    table = (
+        "| Category | Global | India |\n"
+        "| --- | --- | --- |\n"
+        "| Overall | 665 | 21 |\n"
+        "| Category | Global | India |\n"
+        "| --- | --- | --- |\n"
+        "| Earth & environmental sciences | 1893 | 54 |"
+    )
+    linearized = QueryAnalyzerMixin._linearize_markdown_table_cells(table)
+    assert "| Overall | Global: 665 | India: 21 |" in linearized
+    assert "| Earth & environmental sciences | Global: 1893 | India: 54 |" in linearized
+
+    from src.features.verification.math_engine import DeterministicMathEngine
+    assert DeterministicMathEngine.detect_math_intent(
+        "What is the total number of researchers other than Ph.D. students?"
+    ) is None
+    assert DeterministicMathEngine.detect_math_intent("Calculate the total expenditure across departments") == "SUM"
+
+    mixin = QueryAnalyzerMixin()
+    anchor_chunks = [
+        {
+            "text": (
+                "[Table Summary & Parent Roster Anchor | Page Span: 108–110 | Section: Researchers]\n"
+                "Document: Annual_22_23.pdf | Pages: 108–110\n"
+                "Summary: Roster spanning Pages 108–110 for 22-23 researchers."
+            )
+        }
+    ]
+    ops, _ = mixin._extract_math_operands("sum of researchers", anchor_chunks, "SUM")
+    assert ops == []
+
+    from prompts.system_synthesis import deduplicate_citation_brackets
+    assert deduplicate_citation_brackets("• **Global**: 21] [1]\n• **India**: #1]\nKeep [1, 2].") == "• **Global**: 21 [1]\n• **India**: #1\nKeep [1, 2]."
+
+    from src.features.agent.citation_sanitizer import renumber_and_sanitize_citations
+    cleaned_e4, _ = renumber_and_sanitize_citations(
+        "• **Total Count**: 108 students [1].\n\n### Cited Evidence\n• [1]: Cohort info.\n\n### Conclusion\nTotal is **108**.",
+        [{"citation_index": 1, "chunk_id": "doc_p101_0", "primary_page": 101, "pdf_filename": "Doc.pdf", "plain_text": "108 students"}],
+    )
+    assert "### Cited Evidence" not in cleaned_e4
+    assert "Total is **108**" in cleaned_e4
+
+    from src.infrastructure.providers.llm import LocalVLLMProvider, CloudOpenAICompatibleProvider
+    r1_prov = LocalVLLMProvider(model_name="synthetic-r1-test")
+    msgs_r1 = r1_prov._build_messages("User Query: X", system_prompt="SYS_CONTRACT")
+    assert len(msgs_r1) == 1 and msgs_r1[0]["role"] == "user" and "SYS_CONTRACT" in msgs_r1[0]["content"]
+    std_prov = CloudOpenAICompatibleProvider(api_key="k", base_url="http://localhost", model_name="synthetic-instruct-test")
+    msgs_std = std_prov._build_messages("User Query: X", system_prompt="SYS_CONTRACT")
+    assert [m["role"] for m in msgs_std] == ["system", "user"]
+
+    from prompts.system_synthesis import sanitize_rag_text
+    assert "[Doc:" not in sanitize_rag_text("• Total: 31 [1]\n[Doc: Report.pdf, PDF Pages 100-101, Heading: PhD]")
+
+
+# =========================================================================
+# 11. Year-Range Hyphen Guard, Cloud Expert Max-Tokens & Chroma Banner
+# =========================================================================
+def test_numerical_verifier_does_not_fuse_year_ranges():
+    from src.features.evaluation.numerical_verifier import NumericalClaimVerifier
+
+    claim = "• Total Students Registered (Since Academic Year 2001-2002): 382 students [1]"
+    nums = NumericalClaimVerifier.extract_numbers(claim)
+    assert "20012002" not in nums
+    assert "2001" in nums and "2002" in nums and "382" in nums
+
+    # Evidence wraps '2001-\n2002' across a newline — claim '2001-2002' must still validate cleanly
+    evidence = "Since Academic Year 2001-\n2002, total 382 students enrolled and 195 awarded Ph.D."
+    ok, matched, unmatched = NumericalClaimVerifier.verify_numbers(claim, evidence)
+    assert ok is True
+    assert unmatched == []
+    assert "382" in matched
+
+    # Short year span 2022-23 must not fuse into 202223, while legitimate OCR tokens still normalize
+    assert "202223" not in NumericalClaimVerifier.extract_numbers("Session 2022-23 enrolled 31 scholars")
+    assert "15000" in NumericalClaimVerifier.extract_numbers("Grant amount: 1S,000")
+
+
+def test_cloud_expert_mode_does_not_clamp_max_tokens_to_8k_budget():
+    from types import SimpleNamespace
+    from src.features.agent.router_executor import PlanExecutorMixin
+    from src.features.agent.router_models import AgentExecutionPlan
+
+    class DummyAgent(PlanExecutorMixin, QueryAnalyzerMixin):
+        def __init__(self):
+            self.verifier = MagicMock()
+            contract = MagicMock(grounding_score=1.0, claims=[])
+            contract.to_dict.return_value = {"grounding_score": 1.0, "claims": []}
+            self.verifier.create_answer_contract.return_value = contract
+
+    agent = DummyAgent()
+    recorded_max_tokens = []
+
+    class FakeProv:
+        def __init__(self, name, model_name):
+            self.name = name
+            self.model_name = model_name
+            self.is_reasoning_model = False
+
+    class FakeRouter:
+        def __init__(self, prov):
+            self.prov = prov
+
+        def get_provider_for_task(self, task):
+            return self.prov
+
+        def complete(self, prompt, task=None, system_prompt="", max_tokens=1024, temperature=0.0):
+            recorded_max_tokens.append(max_tokens)
+            return "• Total count: 31 students [1]"
+
+        def get_last_synthesis_metadata(self):
+            return {"provider": self.prov.name, "model": self.prov.model_name, "usage": {}}
+
+    # Large chunk simulating ~1500+ words (which previously choked 7600 - est_prompt_tokens down to 512)
+    long_text = " ".join(["word"] * 1500) + " Total students 31"
+    pre_chunks = [
+        {
+            "id": "c1",
+            "chunk_id": "c1",
+            "text": long_text,
+            "plain_text": long_text,
+            "cross_encoder_score": 0.95,
+            "metadata": {"chunk_id": "c1", "pdf_filename": "Doc.pdf", "primary_page": 100},
+        }
+    ]
+
+    with patch("src.features.agent.router_executor.generate_follow_up_inquiries", return_value=[]):
+        # 1. Expert mode on cloud provider should use full 4096 cap (never 8k clamped to 512)
+        router_cloud = FakeRouter(FakeProv("gemini", "cloud-flash-test"))
+        plan_expert = AgentExecutionPlan(
+            query="List all PhD students enrolled",
+            query_type="SIMPLE_FACT",
+            selected_tools=[],
+            retrieved_evidence={"chunks": list(pre_chunks), "mode": "expert"},
+        )
+        with patch("src.infrastructure.providers.router.get_provider_router", return_value=router_cloud):
+            agent.execute_plan(plan_expert, active_docs=["Doc.pdf"])
+        assert recorded_max_tokens[-1] == 4096
+
+        # 2. Fast-mode listing query on cloud should get 3072
+        plan_fast = AgentExecutionPlan(
+            query="List all PhD students enrolled",
+            query_type="SIMPLE_FACT",
+            selected_tools=[],
+            retrieved_evidence={"chunks": list(pre_chunks), "mode": "fast"},
+        )
+        with patch("src.infrastructure.providers.router.get_provider_router", return_value=router_cloud):
+            agent.execute_plan(plan_fast, active_docs=["Doc.pdf"])
+        assert recorded_max_tokens[-1] == 3072
+
+        # 3. Local 8k provider must still stay inside 7600 - est_prompt_tokens headroom window
+        router_local = FakeRouter(FakeProv("vllm", "local-8k-test"))
+        plan_local = AgentExecutionPlan(
+            query="List all PhD students enrolled",
+            query_type="SIMPLE_FACT",
+            selected_tools=[],
+            retrieved_evidence={"chunks": list(pre_chunks), "mode": "expert"},
+        )
+        with patch("src.infrastructure.providers.router.get_provider_router", return_value=router_local):
+            agent.execute_plan(plan_local, active_docs=["Doc.pdf"])
+        assert recorded_max_tokens[-1] <= 2560
+        assert recorded_max_tokens[-1] < 4096
+
+
+def test_service_runner_banner_reports_active_chromadb(capsys, tmp_path):
+    from src.cli import service_runner
+
+    assert hasattr(service_runner, "settings")
+    fake_col = MagicMock()
+    fake_col.count.return_value = 669
+    fake_client = MagicMock()
+    fake_client.list_collections.return_value = [fake_col]
+
+    fake_chroma_dir = tmp_path / ".chromadb_test"
+    fake_chroma_dir.mkdir()
+    fake_vector_cfg = MagicMock()
+    fake_vector_cfg.persist_directory = str(fake_chroma_dir)
+    fake_vector_cfg.embedding_model = "test-embed-model"
+    fake_settings = MagicMock()
+    fake_settings.vector = fake_vector_cfg
+
+    with patch.object(service_runner, "settings", fake_settings), \
+         patch.object(service_runner, "fetch_json_endpoint", return_value={}), \
+         patch.object(service_runner, "get_synthesizer_status", return_value={"provider": "gemini", "type": "cloud", "display_string": "ACTIVE"}), \
+         patch.object(service_runner, "get_active_documents_list", return_value=[]), \
+         patch.object(service_runner, "is_port_open", return_value=False), \
+         patch("chromadb.PersistentClient", return_value=fake_client):
+        service_runner._render_status_dashboard()
+
+    captured = capsys.readouterr().out
+    assert "669 chunks" in captured
+    assert "ACTIVE" in captured
+    assert "STANDBY EMPTY / OFFLINE" not in captured
+
+
+def test_offline_extraction_does_not_misclassify_citrate_as_numeric_query():
+    from src.features.agent.router_executor import PlanExecutorMixin
+    from src.features.agent.router_models import AgentExecutionPlan
+
+    class DummyAgent(PlanExecutorMixin, QueryAnalyzerMixin):
+        def __init__(self):
+            self.verifier = MagicMock()
+            contract = MagicMock(grounding_score=1.0, claims=[])
+            contract.to_dict.return_value = {"grounding_score": 1.0, "claims": []}
+            self.verifier.create_answer_contract.return_value = contract
+
+    agent = DummyAgent()
+    pre_chunks = [
+        {
+            "id": "c_bio",
+            "chunk_id": "c_bio",
+            "text": (
+                "A citrate efflux transporter important for mineral distribution belongs to the MATE family. "
+                "We characterized OsCT1 as a rice citrate efflux transporter."
+            ),
+            "plain_text": (
+                "A citrate efflux transporter important for mineral distribution belongs to the MATE family. "
+                "We characterized OsCT1 as a rice citrate efflux transporter."
+            ),
+            "cross_encoder_score": 0.99,
+            "metadata": {"chunk_id": "c_bio", "pdf_filename": "Doc.pdf", "primary_page": 22},
+        },
+        {
+            "id": "c_table",
+            "chunk_id": "c_table",
+            "text": "ANNEXURE TABLE\nReceipt and payment account 2022 10,72,248 for auxin transporter 9,55,713",
+            "plain_text": "ANNEXURE TABLE\nReceipt and payment account 2022 10,72,248 for auxin transporter 9,55,713",
+            "cross_encoder_score": 0.01,
+            "metadata": {"chunk_id": "c_table", "pdf_filename": "Doc.pdf", "primary_page": 246},
+        },
+    ]
+
+    plan = AgentExecutionPlan(
+        query="what is citrate efflux transporter",
+        query_type="SIMPLE_FACT",
+        selected_tools=[],
+        retrieved_evidence={"chunks": list(pre_chunks), "mode": "expert"},
+    )
+    with patch("src.infrastructure.providers.router.get_provider_router", side_effect=RuntimeError("NO_LLM_AVAILABLE")), \
+         patch("src.features.agent.router_executor.generate_follow_up_inquiries", return_value=[]):
+        out = agent.execute_plan(plan, active_docs=["Doc.pdf"])
+
+    assert "OsCT1" in out.grounded_answer or "citrate efflux transporter" in out.grounded_answer.lower()
+    assert "ANNEXURE TABLE" not in out.grounded_answer.splitlines()[0]

@@ -17,7 +17,7 @@ All ChromaDB collections follow the tripartite formula:
   `{dataset_slug}_{parser_slug}_{model_slug}`
 Examples:
   - `raise_docling_bge_large` (Production RAISE academic index)
-  - `bric_pymupdf_minilm` (Benchmark/experimental index)
+  - `audit_pymupdf_minilm` (Benchmark/experimental index)
 
 How to Update or Extend:
 ------------------------
@@ -149,7 +149,7 @@ class LocalVectorEngine(
 
         Examples:
           - ("raise", "docling", "bge-large-en-v1.5") -> "raise_docling_bge_large"
-          - ("bric", "pymupdf", "all-MiniLM-L6-v2")    -> "bric_pymupdf_minilm"
+          - ("audit", "pymupdf", "all-MiniLM-L6-v2")   -> "audit_pymupdf_minilm"
         """
         def _slugify(val: str) -> str:
             if not val:

@@ -10,7 +10,7 @@ import logging
 from typing import Any, AsyncGenerator, Optional
 
 from src.infrastructure.credentials.manager import get_credential_manager
-from src.infrastructure.providers.base import LLMProvider, ProviderHealth
+from src.infrastructure.providers.base import LLMProvider, ProviderHealth, extract_token_usage
 from src.infrastructure.providers.http_client import safe_http_request, ProviderHTTPError
 from src.core.config import models
 
@@ -79,13 +79,17 @@ class GeminiProvider(LLMProvider):
                     native_url,
                     payload=payload,
                     headers={"x-goog-api-key": key},
-                    timeout=kwargs.get("timeout", 8.0),
+                    timeout=kwargs.get("timeout", 35.0),
                     max_retries=1,
                 )
-                parts = resp.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                cand = resp.get("candidates", [{}])[0]
+                if cand.get("finishReason") == "MAX_TOKENS":
+                    logger.warning(f"Gemini model {cand_m} stopped at MAX_TOKENS (limit={max_tokens}); response may be truncated.")
+                parts = cand.get("content", {}).get("parts", [])
                 text_parts = [p.get("text", "") for p in parts if "text" in p]
                 if text_parts:
                     self.model_name = cand_m
+                    self._last_usage = extract_token_usage(resp)
                     return "".join(text_parts).strip()
             except ProviderHTTPError as pe:
                 last_error = pe
@@ -126,9 +130,10 @@ class GeminiProvider(LLMProvider):
             f"{self.base_url}/chat/completions",
             payload=payload,
             headers=headers,
-            timeout=kwargs.get("timeout", 15.0),
+            timeout=kwargs.get("timeout", 35.0),
             max_retries=1,
         )
+        self._last_usage = extract_token_usage(resp)
         return resp["choices"][0]["message"]["content"]
 
     async def complete_stream(

@@ -44,10 +44,25 @@ try:
 except Exception:
     pass
 
+from src.cli.console_ui import (
+    build_slash_completer,
+    get_active_runtime_summary,
+    handle_assets_command,
+    handle_keys_command,
+    handle_mode_command,
+    handle_model_command,
+    handle_reranker_command,
+    handle_verify_command,
+    render_bottom_toolbar,
+    render_composer_footer,
+    render_session_card,
+    render_slash_help,
+    resolve_browser_flag,
+)
 from src.cli.renderer import C
 from src.cli.document_manager import get_active_documents_list
 from src.cli.system_launcher import get_synthesizer_status
-from src.core.config import models
+from src.core.config import models, settings
 from src.core.substrate_router import get_substrate_telemetry_summary, get_active_substrate_mode, SubstrateMode
 
 logger = logging.getLogger("RAISE_ServiceRunner")
@@ -59,6 +74,7 @@ logger = logging.getLogger("RAISE_ServiceRunner")
 _console_lock = threading.Lock()
 _active_repl_prompt: Optional[str] = None
 _active_prompt_header: Optional[str] = None
+_is_tui_active_global: bool = False
 
 B_DIM = "\033[38;5;240m"
 B_TXT = "\033[38;5;248m"
@@ -78,15 +94,16 @@ def format_stream_row(tag: str, message: str, icon: str = "\u25cf", tag_color: s
 
 def print_supervisor_event(text: str) -> None:
     """
-    Immediately flushes a real-time event above the pinned bottom input bar
-    without breaking or mangling the user's active typing line.
+    Immediately flushes a real-time event cleanly without mangling
+    the terminal buffer or corrupting user typing input.
     """
+    global _is_tui_active_global
+    if _is_tui_active_global:
+        return
+
     with _console_lock:
-        global _active_repl_prompt, _active_prompt_header
-        if _active_repl_prompt and _active_prompt_header:
-            sys.stdout.write(f"\r\033[1A\033[J{text}\n{_active_prompt_header}\n{_active_repl_prompt}")
-            sys.stdout.flush()
-        elif _active_repl_prompt:
+        global _active_repl_prompt
+        if _active_repl_prompt:
             sys.stdout.write(f"\r\033[K{text}\n{_active_repl_prompt}")
             sys.stdout.flush()
         else:
@@ -153,8 +170,15 @@ def fetch_json_endpoint(url: str, timeout: float = 3.0) -> Optional[Dict[str, An
 
 
 def print_banner() -> None:
-    """Renders the top-level RAISE banner."""
-    print(f"\n  {C.TITLE}RAISE ACADEMIC GRAPHRAG STUDIO{C.RESET} {B_DIM}//{C.RESET} {C.CYAN}MONOREPO PLATFORM{C.RESET}")
+    """Renders the top-level RAISE Studio card."""
+    no_browser = not resolve_browser_flag(sys.argv)
+    browser_mode = "HEADLESS" if no_browser else "LIVE"
+    try:
+        docs_count = len(get_active_documents_list())
+    except Exception:
+        docs_count = 0
+    print()
+    print(render_session_card(browser_mode=browser_mode, docs_count=docs_count))
     print(f"  {C.MUTED}Backend API : http://localhost:8000 (Swagger: /docs)   \u2022   Frontend UI : http://localhost:5173{C.RESET}\n")
 
 
@@ -212,23 +236,42 @@ def _render_status_dashboard(focused_doc: Optional[str] = None) -> None:
     synth = get_synthesizer_status()
 
     chroma_count = 0
-    chroma_model = models.EMBEDDING_MODEL_NAME
+    chroma_model = os.getenv("EMBEDDING_MODEL", models.EMBEDDING_MODEL_NAME)
     chroma_online = False
     try:
         import chromadb
         repo_root = BASE_DIR.parent if BASE_DIR.name == "backend" else BASE_DIR
-        candidates = [
-            repo_root / "backend" / ".chromadb_embeddinggemma_2",
-            repo_root / "backend" / ".chromadb_bge_large",
-            BASE_DIR / ".chromadb_embeddinggemma_2",
-            BASE_DIR / ".chromadb_bge_large",
-        ]
-        target_chroma = next((p for p in candidates if p.exists()), None)
-        if target_chroma:
-            client = chromadb.PersistentClient(path=str(target_chroma))
+        settings_obj = globals().get("settings")
+        vector_cfg = getattr(settings_obj, "vector", None) if settings_obj is not None else None
+        active_chroma_dir = getattr(vector_cfg, "persist_directory", None)
+        candidates = []
+        if active_chroma_dir:
+            p_cfg = Path(active_chroma_dir)
+            if not p_cfg.is_absolute():
+                p_cfg = BASE_DIR / p_cfg
+            candidates.append(p_cfg)
+        for search_root in (repo_root / "backend", BASE_DIR, repo_root):
+            if search_root.exists():
+                for pattern in (".chromadb*", "raise_docling*"):
+                    for p in search_root.glob(pattern):
+                        if p.is_dir() and p not in candidates:
+                            candidates.append(p)
+        target_chroma = None
+        for cand_dir in candidates:
+            if not cand_dir.exists():
+                continue
+            client = chromadb.PersistentClient(path=str(cand_dir))
             cols = client.list_collections()
-            chroma_count = sum(c.count() for c in cols)
-            chroma_model = models.EMBEDDING_MODEL_NAME if models.EMBEDDING_MODEL_KEYWORD in target_chroma.name else models.EMBEDDING_FALLBACK_MODEL_NAME
+            cnt = sum(c.count() for c in cols)
+            if target_chroma is None:
+                target_chroma = cand_dir
+                chroma_count = cnt
+            if cnt > 0:
+                target_chroma = cand_dir
+                chroma_count = cnt
+                break
+        if target_chroma is not None:
+            chroma_model = getattr(vector_cfg, "embedding_model", None) or os.getenv("EMBEDDING_MODEL", models.EMBEDDING_MODEL_NAME)
             chroma_online = True
     except Exception:
         pass
@@ -318,6 +361,7 @@ def run_system_doctor() -> None:
     checks = [
         ("Backend Gateway (:8000)", "http://127.0.0.1:8000/api/health"),
         ("Neural Stack Readiness", "http://127.0.0.1:8000/api/ready"),
+        ("Preflight Readiness API", "http://127.0.0.1:8000/api/preflight"),
         ("Hardware Telemetry API", "http://127.0.0.1:8000/api/system/hardware"),
         ("System Configuration API", "http://127.0.0.1:8000/api/system/config"),
         ("Document Catalog API", "http://127.0.0.1:8000/api/documents"),
@@ -359,21 +403,18 @@ def run_system_doctor() -> None:
 
 def print_help_cheatsheet() -> None:
     """Displays command reference cheatsheet in card style."""
+    print()
+    print(render_slash_help())
     print(f"\n  {B_DIM}╭{'─' * W_WIDTH}╮{C.RESET}")
-    print(f"  {B_DIM}│{C.RESET} {C.TITLE}📖 RAISE INTERACTIVE TERMINAL CHEATSHEET{C.RESET}{' ' * 35}{B_DIM}│{C.RESET}")
+    print(f"  {B_DIM}│{C.RESET} {C.TITLE}📖 RAISE ADDITIONAL CONSOLE COMMANDS{C.RESET}{' ' * 39}{B_DIM}│{C.RESET}")
     print(f"  {B_DIM}├{'─' * W_WIDTH}┤{C.RESET}")
     print(f"  {B_DIM}│{C.RESET}  {B_DIM}├─{C.RESET} {C.ACCENT}<query>{C.RESET}           Run live question through full RAG research pipeline")
-    print(f"  {B_DIM}│{C.RESET}  {B_DIM}├─{C.RESET} {C.NUM}status{C.RESET}            Display live hardware, database & model dashboard")
-    print(f"  {B_DIM}│{C.RESET}  {B_DIM}├─{C.RESET} {C.NUM}doctor{C.RESET} / {C.NUM}diag{C.RESET}     Run forensic diagnostic check across all endpoints")
-    print(f"  {B_DIM}│{C.RESET}  {B_DIM}├─{C.RESET} {C.NUM}docs{C.RESET} / {C.NUM}list{C.RESET}       List all registered PDFs with page/chunk counts")
     print(f"  {B_DIM}│{C.RESET}  {B_DIM}├─{C.RESET} {C.NUM}attach <N|name>{C.RESET}   Focus research scope strictly to document N or name")
     print(f"  {B_DIM}│{C.RESET}  {B_DIM}├─{C.RESET} {C.NUM}detach{C.RESET}            Reset research scope to ALL documents (library-wide)")
     print(f"  {B_DIM}│{C.RESET}  {B_DIM}├─{C.RESET} {C.NUM}logs backend{C.RESET}      View latest 30 lines of raw backend logs")
     print(f"  {B_DIM}│{C.RESET}  {B_DIM}├─{C.RESET} {C.NUM}logs frontend{C.RESET}     View latest 30 lines of raw frontend logs")
-    print(f"  {B_DIM}│{C.RESET}  {B_DIM}├─{C.RESET} {C.NUM}model{C.RESET}             Display active LLM model, backend, and status")
-    print(f"  {B_DIM}│{C.RESET}  {B_DIM}├─{C.RESET} {C.NUM}bench{C.RESET}             Run 3-query evaluation benchmark on active scope")
-    print(f"  {B_DIM}│{C.RESET}  {B_DIM}├─{C.RESET} {C.NUM}clear{C.RESET} / {C.NUM}cls{C.RESET}       Clear console screen and redraw dashboard")
-    print(f"  {B_DIM}│{C.RESET}  {B_DIM}╰─{C.RESET} {C.NUM}exit{C.RESET} / {C.NUM}quit{C.RESET}       Stop both backend and frontend servers and exit")
+    print(f"  {B_DIM}│{C.RESET}  {B_DIM}├─{C.RESET} {C.NUM}bench{C.RESET}             Run scientific evaluation harness on active scope")
+    print(f"  {B_DIM}│{C.RESET}  {B_DIM}╰─{C.RESET} {C.NUM}copy{C.RESET}              Copy forensic debug summary to clipboard")
     print(f"  {B_DIM}╰{'─' * W_WIDTH}╯{C.RESET}\n")
 
 
@@ -417,6 +458,7 @@ class DualProcessSupervisor:
         self.backend_proc: Optional[subprocess.Popen] = None
         self.frontend_proc: Optional[subprocess.Popen] = None
         self.is_shutting_down = False
+        self.is_tui_active = False
 
         self.backend_recent_logs: List[str] = []
         self.frontend_recent_logs: List[str] = []
@@ -629,6 +671,16 @@ class DualProcessSupervisor:
                     or any(kw in log_msg.lower() for kw in ("warning", "warn", "auth_failed", "cooldown"))
                 ) and not is_error
 
+                try:
+                    from src.core.telemetry_bus import get_telemetry_bus
+                    bus = get_telemetry_bus()
+                    if "FRONTEND" in prefix:
+                        bus.emit_browser_event(source="VITE", event_subtype="console", level=log_level, message=log_msg)
+                    else:
+                        bus.emit_backend_log(level=log_level, logger_name=logger_tag, message=log_msg)
+                except Exception:
+                    pass
+
                 if is_error:
                     print_supervisor_event(format_stream_row("ERROR", log_msg, "\u2715", C.DANGER, C.DANGER))
                 elif is_warning:
@@ -743,28 +795,63 @@ class DualProcessSupervisor:
 # Live Research Query Execution
 # ==============================================================================
 
+_ACTIVE_SESSION_ID: Optional[str] = None
+
+
+def _resolve_session_id(requested: Optional[str] = None) -> str:
+    global _ACTIVE_SESSION_ID
+    if requested and requested != "latest":
+        _ACTIVE_SESSION_ID = requested
+        return requested
+    if requested == "latest" or _ACTIVE_SESSION_ID is None:
+        try:
+            req = urllib.request.Request("http://127.0.0.1:8000/api/chat/sessions", headers={"User-Agent": "RAISE-CLI"})
+            with urllib.request.urlopen(req, timeout=2.0) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                sessions = data if isinstance(data, list) else data.get("sessions", [])
+                if sessions:
+                    latest = sessions[0].get("session_id") or sessions[0].get("id")
+                    if latest:
+                        _ACTIVE_SESSION_ID = str(latest)
+                        return _ACTIVE_SESSION_ID
+        except Exception:
+            pass
+    if _ACTIVE_SESSION_ID is None:
+        _ACTIVE_SESSION_ID = f"terminal-{int(time.time())}"
+    return _ACTIVE_SESSION_ID
+
+
 def execute_terminal_query(query: str, focused_doc: Optional[str] = None) -> None:
-    """Sends research query to running backend and renders grounded answer inside cards."""
-    q_clean = query.strip()
+    """Sends research query (plus optional pasted image paths) to backend and renders grounded answer inside cards."""
+    from src.features.agent.vision_attachments import extract_image_refs_from_text
+
+    q_clean, img_refs = extract_image_refs_from_text(query)
     if not q_clean:
         return
 
     print(f"\n  {B_DIM}╭─{C.RESET} {C.CYAN}QUERY EXECUTION{C.RESET} {B_DIM}{'─' * (W_WIDTH - 18)}╮{C.RESET}")
     print(f"  {B_DIM}│{C.RESET} {C.ACCENT}>{C.RESET} {C.WHITE}{q_clean}{C.RESET}")
+    if img_refs:
+        print(f"  {B_DIM}│{C.RESET} 🖼️  {C.ACCENT}Attached Vision Inputs:{C.RESET} {len(img_refs)} image(s)")
     print(f"  {B_DIM}╰{'─' * W_WIDTH}╯{C.RESET}")
     print_supervisor_event(format_stream_row("PIPELINE", "Executing multi-substrate GraphRAG + NLI verification...", "*", C.CYAN, C.MUTED))
 
     t0 = time.perf_counter()
     active_docs = [focused_doc] if focused_doc else None
+    active_mode = os.getenv("RAISE_QUERY_MODE", "fast").strip().lower()
+    if active_mode not in ("fast", "expert"):
+        active_mode = "fast"
 
-    payload = {
+    payload: Dict[str, Any] = {
         "query": q_clean,
-        "mode": "expert",
+        "mode": active_mode,
         "stream": False,
         "active_docs": active_docs,
-        "session_id": f"terminal-{int(time.time())}",
+        "session_id": _resolve_session_id(),
         "request_id": f"req-term-{int(time.time() * 1000)}",
     }
+    if img_refs:
+        payload["query_images"] = img_refs
 
     try:
         data = json.dumps(payload).encode("utf-8")
@@ -818,6 +905,59 @@ def execute_terminal_query(query: str, focused_doc: Optional[str] = None) -> Non
 # Main Interactive Console REPL
 # ==============================================================================
 
+def _start_browser_mirror_thread(supervisor: Any) -> threading.Thread:
+    """Mirror browser Web UI queries and responses cleanly into the terminal log stream."""
+    seen_keys: set[tuple[str, str, str]] = set()
+    try:
+        req = urllib.request.Request("http://127.0.0.1:8000/api/dev/recent-chats?limit=20", headers={"User-Agent": "RAISE-CLI"})
+        with urllib.request.urlopen(req, timeout=1.5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            for row in data.get("chats", []):
+                seen_keys.add((str(row.get("session_id", "")), str(row.get("role", "")), str(row.get("created_at", ""))))
+    except Exception:
+        pass
+
+    def _poll() -> None:
+        while not getattr(supervisor, "is_shutting_down", False):
+            try:
+                req = urllib.request.Request("http://127.0.0.1:8000/api/dev/recent-chats?limit=10", headers={"User-Agent": "RAISE-CLI"})
+                with urllib.request.urlopen(req, timeout=1.5) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    for row in data.get("chats", []):
+                        sid = str(row.get("session_id", ""))
+                        if not sid or sid.startswith("terminal-"):
+                            continue
+                        role = str(row.get("role", "user"))
+                        created = str(row.get("created_at", ""))
+                        sig = (sid, role, created)
+                        if sig in seen_keys:
+                            continue
+                        seen_keys.add(sig)
+                        txt = str(row.get("content", "")).replace("\n", " ").strip()
+                        if not txt:
+                            continue
+                        if role == "user":
+                            print_supervisor_event(
+                                f"\n  {B_DIM}╭─{C.RESET} 🌐 {C.CYAN}BROWSER QUERY [{sid[:16]}]{C.RESET}\n"
+                                f"  {B_DIM}│{C.RESET}  {C.ACCENT}›{C.RESET} {C.WHITE}{txt}{C.RESET}\n"
+                                f"  {B_DIM}╰{'─' * 58}{C.RESET}"
+                            )
+                        else:
+                            mode_used = str(row.get("mode", "fast"))
+                            print_supervisor_event(
+                                f"  {B_DIM}╭─{C.RESET} 🤖 {C.SUCCESS}BROWSER RESPONSE ({mode_used}){C.RESET}\n"
+                                f"  {B_DIM}│{C.RESET}  {C.WHITE}{txt}{C.RESET}\n"
+                                f"  {B_DIM}╰{'─' * 58}{C.RESET}"
+                            )
+            except Exception:
+                pass
+            time.sleep(2.5)
+
+    t = threading.Thread(target=_poll, name="BrowserMirrorThread", daemon=True)
+    t.start()
+    return t
+
+
 def main():
     """Main service supervisor loop."""
     repo_root = BASE_DIR.parent if BASE_DIR.name == "backend" else BASE_DIR
@@ -827,6 +967,17 @@ def main():
     if "--doctor" in sys.argv or "--diag" in sys.argv:
         run_system_doctor()
         return
+
+    if "--verify" in sys.argv:
+        print(handle_verify_command())
+        return
+
+    for idx, arg in enumerate(sys.argv):
+        if arg in ("--prompt", "-p") and idx + 1 < len(sys.argv):
+            execute_terminal_query(sys.argv[idx + 1])
+            return
+        if arg == "--session" and idx + 1 < len(sys.argv):
+            _resolve_session_id(sys.argv[idx + 1])
 
     if "--status" in sys.argv or "-s" in sys.argv:
         print_live_status_dashboard()
@@ -871,10 +1022,10 @@ def main():
     b_dur = round(time.perf_counter() - t_back, 1)
     print_supervisor_event(format_stream_row("SUPVR", f"Backend Gateway is LIVE on http://localhost:8000 ({b_dur}s)", "[OK]", C.SUCCESS, C.SUCCESS))
 
-    # 2. Launch Frontend (Dual Mode: live by default, deferred if --no-browser)
-    no_browser = any(arg in sys.argv for arg in ("--no-browser", "-nb", "--nobrowser"))
+    # 2. Launch Frontend (Dual Mode: live by default or --browser, deferred if --no-browser)
+    no_browser = not resolve_browser_flag(sys.argv)
     use_cdp = "--cdp" in sys.argv
-    use_plain = any(arg in sys.argv for arg in ("--plain", "--no-tui", "--headless-cli"))
+    use_tui = any(arg in sys.argv for arg in ("--tui", "-tui"))
 
     if not no_browser:
         t_front = time.perf_counter()
@@ -890,13 +1041,12 @@ def main():
             f_ms = int((time.perf_counter() - t_front) * 1000)
             print_supervisor_event(format_stream_row("SUPVR", f"Frontend UI is LIVE on http://localhost:5173 ({f_ms}ms)", "[OK]", C.SUCCESS, C.SUCCESS))
 
-        if not use_cdp:
-            target_url = "http://localhost:5173"
-            try:
-                import webbrowser
-                webbrowser.open(target_url)
-            except Exception:
-                pass
+        target_url = "http://localhost:5173"
+        try:
+            import webbrowser
+            webbrowser.open(target_url)
+        except Exception:
+            pass
     else:
         print_supervisor_event(format_stream_row("SUPVR", "Terminal-First Mode: Vite deferred until :open-browser", "[OK]", C.SUCCESS, C.WHITE))
 
@@ -904,9 +1054,12 @@ def main():
 
     focused_doc: Optional[str] = None
 
-    if not use_plain:
+    if use_tui:
         try:
             from src.cli.tui.app import RaiseTuiApp
+            global _is_tui_active_global
+            _is_tui_active_global = True
+            supervisor.is_tui_active = True
             app = RaiseTuiApp(
                 supervisor=supervisor,
                 is_headless=no_browser,
@@ -914,13 +1067,21 @@ def main():
                 focused_doc=focused_doc,
             )
             app.run()
+            _is_tui_active_global = False
+            supervisor.is_tui_active = False
             supervisor.shutdown()
             return
         except Exception as e:
-            logger.error(f"Textual TUI error: {e}. Falling back to plain interactive console.")
+            _is_tui_active_global = False
+            supervisor.is_tui_active = False
+            logger.error(f"Textual TUI error: {e}. Falling back to clean interactive console.")
 
-    # Print Live Status Dashboard
-    print_live_status_dashboard(focused_doc=focused_doc)
+    # Compact single-line readiness summary on boot (full box available on /status or --status)
+    docs_count = len(get_active_documents_list())
+    b_label = "http://localhost:5173" if (not no_browser and supervisor.frontend_proc) else "headless"
+    print(f"  {C.SUCCESS}•{C.RESET} {C.WHITE}Ready{C.RESET} {C.MUTED}(API :8000 · UI {b_label} · {docs_count} docs indexed · type /status for diagnostics){C.RESET}")
+    if not no_browser:
+        _start_browser_mirror_thread(supervisor)
 
     global _active_repl_prompt, _active_prompt_header
 
@@ -930,7 +1091,12 @@ def main():
         from prompt_toolkit import PromptSession
         from prompt_toolkit.patch_stdout import patch_stdout
         from prompt_toolkit.formatted_text import ANSI
-        pt_session = PromptSession()
+        from prompt_toolkit.history import InMemoryHistory
+        from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
+        pt_session = PromptSession(
+            history=InMemoryHistory(),
+            auto_suggest=AutoSuggestFromHistory(),
+        )
         has_pt = True
     except Exception:
         has_pt = False
@@ -938,15 +1104,19 @@ def main():
 
     if has_pt and pt_session is not None:
         try:
+            slash_completer = build_slash_completer()
             with patch_stdout(raw=True):
                 while True:
                     try:
-                        scope_badge = f"{focused_doc}" if focused_doc else "ALL DOCS"
-                        header_str = f"  {B_DIM}╭─{C.RESET} [{C.TITLE}{scope_badge}{C.RESET}] {B_DIM}── Commands: status · doctor · docs · attach <N> · logs · exit ─╮{C.RESET}"
-                        prompt_label = f"  {B_DIM}╰─{C.RESET} {C.ACCENT}RAISE{C.RESET} {B_DIM}>{C.RESET} "
-                        full_prompt = f"{header_str}\n{prompt_label}"
-
-                        user_input = pt_session.prompt(ANSI(full_prompt)).strip()
+                        b_state = "LIVE" if supervisor.frontend_proc else "HEADLESS"
+                        user_input = pt_session.prompt(
+                            ANSI(f"  {C.ACCENT}›{C.RESET} "),
+                            completer=slash_completer,
+                            complete_while_typing=True,
+                            bottom_toolbar=lambda: ANSI(
+                                render_bottom_toolbar(focused_doc=focused_doc, browser_mode=b_state)
+                            ),
+                        ).strip()
                         if not user_input:
                             continue
                         should_exit, focused_doc = dispatch_repl_command(user_input, focused_doc, supervisor)
@@ -964,11 +1134,22 @@ def main():
             has_pt = False
 
     if not has_pt:
+        if not sys.stdin or not sys.stdin.isatty():
+            # Non-interactive / headless environment (e.g. background task, CI, or piped stdin)
+            # Stream logs cleanly without hanging on input()
+            try:
+                while not supervisor.is_shutting_down:
+                    time.sleep(1.0)
+            except KeyboardInterrupt:
+                pass
+            supervisor.shutdown()
+            return
+
         while True:
             try:
-                scope_badge = f"{focused_doc}" if focused_doc else "ALL DOCS"
-                _active_prompt_header = f"  {B_DIM}╭─{C.RESET} [{C.TITLE}{scope_badge}{C.RESET}] {B_DIM}── Commands: status · doctor · docs · attach <N> · logs · exit ─╮{C.RESET}"
-                _active_repl_prompt = f"  {B_DIM}╰─{C.RESET} {C.ACCENT}RAISE{C.RESET} {B_DIM}>{C.RESET} "
+                b_state = "LIVE" if supervisor.frontend_proc else "HEADLESS"
+                _active_prompt_header = render_composer_footer(focused_doc=focused_doc, browser_mode=b_state).rsplit("\n", 1)[0]
+                _active_repl_prompt = f"  {C.ACCENT}›{C.RESET} "
 
                 try:
                     print(_active_prompt_header)
@@ -986,8 +1167,13 @@ def main():
             except KeyboardInterrupt:
                 break
             except EOFError:
-                # Keep background server processes running in headless or piped modes
-                time.sleep(1.0)
+                # Stdin closed or redirected during runtime: maintain service lifetime
+                try:
+                    while not supervisor.is_shutting_down:
+                        time.sleep(1.0)
+                except KeyboardInterrupt:
+                    pass
+                break
             except Exception as err:
                 print(f"{C.DANGER}[ERROR] Console error: {err}{C.RESET}")
                 time.sleep(0.5)
@@ -1004,13 +1190,73 @@ def dispatch_repl_command(
     Dispatches interactive REPL commands.
     Returns (should_exit, updated_focused_doc).
     """
-    cmd_lower = user_input.lower().strip()
+    raw_stripped = user_input.strip()
+    if raw_stripped.startswith("/"):
+        raw_stripped = raw_stripped[1:].strip()
+    cmd_lower = raw_stripped.lower()
     if cmd_lower in ("exit", "quit", "q", ":q"):
         return True, focused_doc
     elif cmd_lower in ("help", "?", "commands"):
         print_help_cheatsheet()
     elif cmd_lower in ("status", "health", "info"):
         print_live_status_dashboard(focused_doc=focused_doc)
+    elif cmd_lower in ("model", "models") or cmd_lower.startswith(("model ", "models ")):
+        parts = raw_stripped.split(None, 1)
+        arg = parts[1].strip() if len(parts) > 1 else ""
+        print(f"\n{handle_model_command(arg, interactive=(not bool(arg)))}\n")
+    elif cmd_lower in ("reranker", "rerank") or cmd_lower.startswith(("reranker ", "rerank ")):
+        parts = raw_stripped.split(None, 1)
+        arg = parts[1].strip() if len(parts) > 1 else ""
+        print(f"\n{handle_reranker_command(arg, interactive=(not bool(arg)))}\n")
+    elif cmd_lower in ("keys", "apikey", "api_key") or cmd_lower.startswith(("keys ", "apikey ", "api_key ")):
+        parts = raw_stripped.split(None, 1)
+        arg = parts[1].strip() if len(parts) > 1 else ""
+        print(f"\n{handle_keys_command(arg)}\n")
+    elif cmd_lower in ("assets", "downloads", "cache"):
+        print(f"\n{handle_assets_command()}\n")
+    elif cmd_lower in ("verify", "check"):
+        print(f"\n{handle_verify_command()}\n")
+    elif cmd_lower in ("sessions", "session") or cmd_lower.startswith("session "):
+        parts = raw_stripped.split(None, 1)
+        arg = parts[1].strip() if len(parts) > 1 else "latest"
+        sid = _resolve_session_id(arg)
+        print(f"\n{C.SUCCESS}💬 Active CLI Session:{C.RESET} {sid}\n")
+    elif cmd_lower in ("browser", "open-browser", ":open-browser"):
+        if not supervisor.frontend_proc:
+            supervisor.start_frontend()
+            supervisor.wait_for_frontend(timeout_sec=25)
+        try:
+            import webbrowser
+            webbrowser.open("http://localhost:5173")
+        except Exception:
+            pass
+        print(f"\n{C.SUCCESS}🌐 Browser UI active at http://localhost:5173{C.RESET}\n")
+    elif cmd_lower in ("no-browser", "nobrowser", "headless", "stop-frontend"):
+        if supervisor.frontend_proc:
+            try:
+                supervisor.frontend_proc.terminate()
+                supervisor.frontend_proc = None
+            except Exception:
+                pass
+        print(f"\n{C.WARN}🖥️  Switched to Terminal-First (--no-browser) mode.{C.RESET}\n")
+    elif cmd_lower in ("mode", "substrate", "profile") or cmd_lower.startswith(("mode ", "substrate ", "profile ")):
+        parts = raw_stripped.split(None, 1)
+        cmd_name = parts[0].lower()
+        arg = parts[1].strip() if len(parts) > 1 else ""
+        if cmd_name in ("substrate", "profile") and arg and not arg.lower().startswith("substrate "):
+            arg = f"substrate {arg}"
+        print(f"\n{handle_mode_command(arg, interactive=(not bool(arg)))}\n")
+    elif cmd_lower in ("copy", "copy-debug", "debug", "dump", "diag", "snapshot"):
+        from src.core.telemetry_bus import get_telemetry_bus
+        bus = get_telemetry_bus()
+        summary = bus.format_system_debug_summary(focused_doc=focused_doc)
+        from src.cli.tui.modal_engine import copy_to_clipboard
+        ok = copy_to_clipboard(summary)
+        print(f"\n{summary}\n")
+        if ok:
+            print(f"{C.SUCCESS}📋 Copied full system diagnostic snapshot to clipboard! (Paste with Ctrl+V){C.RESET}\n")
+        else:
+            print(f"{C.WARN}⚠️  Unable to write directly to system clipboard, but summary is printed above.{C.RESET}\n")
     elif cmd_lower in ("doctor", "diag", "test"):
         run_system_doctor()
     elif cmd_lower in ("clear", "cls"):
@@ -1029,7 +1275,7 @@ def dispatch_repl_command(
             print(f"  [{C.NUM}{idx}{C.RESET}] {C.WHITE}{fn:<40}{C.RESET} | {pgs:>3}p | {chks:>4} chks | {sz:>7}{foc_marker}")
         print("")
     elif cmd_lower.startswith("attach "):
-        target = user_input[7:].strip()
+        target = raw_stripped[7:].strip()
         docs = get_active_documents_list()
         matched = None
         if target.isdigit():
@@ -1061,30 +1307,10 @@ def dispatch_repl_command(
             for l in supervisor.frontend_recent_logs[-30:]:
                 print(f"  {l}")
         print("")
-    elif cmd_lower == "model":
-        synth = get_synthesizer_status()
-        print(f"\n{C.TITLE}🤖 Active Model Configuration:{C.RESET}")
-        print(f"  • Provider : {synth.get('provider', 'unknown')}")
-        print(f"  • Model    : {synth.get('model', 'unknown')}")
-        print(f"  • Status   : {synth.get('display_string')}\n")
     elif cmd_lower == "bench":
         print(f"\n{C.TITLE}Running Benchmark Verification...{C.RESET}")
         print(f"  Execute the full scientific evaluation harness via:")
         print(f"  {C.CYAN}python evaluation/run_ragas_benchmarks.py{C.RESET}\n")
-    elif cmd_lower.startswith("substrate ") or cmd_lower.startswith("profile "):
-        parts = cmd_lower.split(None, 1)
-        if len(parts) > 1 and parts[1].strip() in ("fast", "docker", "cloud"):
-            target_mode = parts[1].strip()
-            os.environ["RAISE_SUBSTRATE_MODE"] = target_mode
-            os.environ["USE_FAKEREDIS"] = "true" if target_mode == "fast" else "false"
-            print_supervisor_event(
-                format_stream_row("SUBSTRATE", f"Switched runtime profile to {target_mode.upper()} MODE", "*", C.SUCCESS, C.SUCCESS)
-            )
-            _render_status_dashboard(focused_doc=focused_doc)
-        else:
-            print_supervisor_event(
-                format_stream_row("SUBSTRATE", "Usage: 'substrate fast' | 'substrate docker' | 'substrate cloud'", "[WARN]", C.WARN, C.WARN)
-            )
     else:
         execute_terminal_query(user_input, focused_doc=focused_doc)
 
@@ -1092,4 +1318,8 @@ def dispatch_repl_command(
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print(f"\n  {C.MUTED}• RAISE Supervisor interrupted; exiting cleanly.{C.RESET}")
+        sys.exit(0)

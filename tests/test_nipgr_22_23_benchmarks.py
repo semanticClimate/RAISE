@@ -113,3 +113,19 @@ def test_scientific_achievements_highlights(rag_pipeline):
     assert ans, "Expected non-empty answer for scientific achievements"
     assert len(ans) > 200, f"Expected detailed multi-sentence answer, got length {len(ans)}"
     assert len(cits) >= 1, "Expected at least 1 citation"
+
+
+def test_phd_students_continuing_excluding_2022_23(rag_pipeline):
+    """Verify that continuing PhD students (108 students) are retrieved across Pages 101-104."""
+    res = rag_pipeline.query_subgraph_graphrag(
+        query="How many students were pursuing Ph. D. at the Institute (excluding those enrolled during 2022-23)?",
+        active_docs=["NIPGR-22-23.pdf"],
+        top_k=8,
+        mode="fast",
+    )
+    ans = res.get("grounded_answer") or res.get("answer") or ""
+    cits = res.get("citations") or []
+
+    assert ans, "Expected non-empty answer for continuing PhD student query"
+    assert "108" in ans, f"Expected 108 continuing PhD students in answer, got: {ans}"
+    assert len(cits) >= 1, "Expected at least 1 citation"

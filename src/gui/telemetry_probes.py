@@ -89,7 +89,7 @@ def get_pipeline_models_health() -> Dict[str, Dict[str, str]]:
         from src.infrastructure.vector.chroma import LocalVectorEngine
         emb_model = settings.vector.embedding_model if settings else models.EMBEDDING_MODEL_NAME
         emb_dim = settings.vector.embedding_dimension if settings else 768
-        emb_dir = str(settings.vector.persist_directory.name) if settings else ".chromadb_embeddinggemma_2"
+        emb_dir = str(settings.vector.persist_directory.name) if (settings and getattr(settings, "vector", None)) else ".chromadb"
         
         v_engine = LocalVectorEngine()
         chunk_count = v_engine.count() if hasattr(v_engine, "count") else 0
@@ -121,24 +121,26 @@ def get_pipeline_models_health() -> Dict[str, Dict[str, str]]:
             "details": f"Fallback: {e}",
         }
 
-    # 3. FineCat-NLI Grounding & Faithfulness Gate
+    # 3. NLI Grounding & Faithfulness Gate
     try:
+        nli_model_name = models.NLI_MODEL_NAME
+        clean_tag = nli_model_name.split("/")[-1].replace("-", "*")
         hf_cache = Path.home() / ".cache" / "huggingface" / "hub"
-        finecat_dirs = list(hf_cache.glob("*finecat*")) if hf_cache.exists() else []
-        if finecat_dirs:
-            results["FineCat-NLI Quality Gate"] = {
+        nli_dirs = list(hf_cache.glob(f"*{clean_tag}*")) if hf_cache.exists() else []
+        if nli_dirs:
+            results["NLI Entailment Quality Gate"] = {
                 "status": "READY",
-                "model": "FineCat-NLI (Local Safetensors)",
+                "model": f"{nli_model_name} (Local Safetensors)",
                 "details": "Hub Cache Verified | Strict Faithfulness Gate (>=0.80 Pass Target)",
             }
         else:
-            results["FineCat-NLI Quality Gate"] = {
+            results["NLI Entailment Quality Gate"] = {
                 "status": "FALLBACK",
-                "model": "Heuristic Entailment NLI",
-                "details": "Safetensors not cached. Using heuristic lexical entailment quality gate.",
+                "model": f"{nli_model_name} (Lexical Fallback)",
+                "details": "Weights not cached locally. Using heuristic lexical entailment quality gate.",
             }
     except Exception as e:
-        results["FineCat-NLI Quality Gate"] = {
+        results["NLI Entailment Quality Gate"] = {
             "status": "FALLBACK",
             "model": "Heuristic Entailment NLI",
             "details": f"Notice: {e}",

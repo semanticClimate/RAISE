@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .schemas import SystemConfigRequest
-from src.core.config import models, AVAILABLE_EMBEDDING_MODELS, AVAILABLE_RERANKER_MODELS
+from src.core.config import DATA_DIR, models, AVAILABLE_EMBEDDING_MODELS, AVAILABLE_RERANKER_MODELS
 from .preflight_service import check_hf_model_cached
 
 ROOT_DIR = Path(__file__).resolve().parents[4]
@@ -129,6 +129,10 @@ def get_current_configuration() -> Dict[str, Any]:
         "embedding_device": os.getenv("EMBEDDING_DEVICE", "auto"),
         "reranker_model": os.getenv("RERANKER_MODEL", models.RERANKER_MODEL_NAME),
         "reranker_device": os.getenv("RERANKER_DEVICE", "auto"),
+        "multimodal_reranker_model": os.getenv("RAISE_MULTIMODAL_RERANKER_MODEL", models.MULTIMODAL_RERANKER_MODEL_NAME),
+        "reranker_policy": os.getenv("RAISE_RERANKER_POLICY", models.RERANKER_POLICY),
+        "multimodal_vision_enabled": os.getenv("RAISE_EMBEDDING_MULTIMODAL_VISION", "false").lower() in ("1", "true", "yes"),
+        "data_dir": str(DATA_DIR),
         "nli_model": os.getenv("NLI_MODEL", models.NLI_MODEL_NAME),
         "nli_verifier_model": os.getenv("NLI_VERIFIER_MODEL", os.getenv("NLI_MODEL", models.NLI_MODEL_NAME)),
         "nli_device": os.getenv("NLI_DEVICE", "auto"),
@@ -138,18 +142,21 @@ def get_current_configuration() -> Dict[str, Any]:
         "redis_mode": os.getenv("REDIS_MODE", default_redis),
         "huggingface_configured": bool(os.getenv("HUGGINGFACE_TOKEN") or os.getenv("HF_TOKEN")),
         "huggingface_masked": mask_secret(os.getenv("HUGGINGFACE_TOKEN") or os.getenv("HF_TOKEN")),
-        "first_run_completed": bool(
-            cm.get_credential_status("groq") == "configured"
-            or cm.get_credential_status("mistral") == "configured"
-            or cm.get_credential_status("gemini") == "configured"
-            or cm.get_credential_status("openai") == "configured"
-            or cm.get_credential_status("anthropic") == "configured"
-            or cm.get_credential_status("nvidia") == "configured"
-            or cm.get_credential_status("cohere") == "configured"
-            or (llm_backend in ["ollama", "vllm"] and ((BACKEND_DIR / ".runtime" / "setup_completed").exists() or (ROOT_DIR / ".runtime" / "setup_completed").exists()))
-            or os.getenv("SETUP_COMPLETED", "").lower() in ("true", "1", "yes")
-            or (BACKEND_DIR / ".runtime" / "setup_completed").exists()
-            or (ROOT_DIR / ".runtime" / "setup_completed").exists()
+        "first_run_completed": (
+            os.getenv("SETUP_COMPLETED", "true").lower() not in ("false", "0", "no")
+            and (
+                cm.get_credential_status("groq") == "configured"
+                or cm.get_credential_status("mistral") == "configured"
+                or cm.get_credential_status("gemini") == "configured"
+                or cm.get_credential_status("openai") == "configured"
+                or cm.get_credential_status("anthropic") == "configured"
+                or cm.get_credential_status("nvidia") == "configured"
+                or cm.get_credential_status("cohere") == "configured"
+                or llm_backend in ["ollama", "vllm", "local", "gemini", "groq", "openai"]
+                or (BACKEND_DIR / ".runtime" / "setup_completed").exists()
+                or (ROOT_DIR / ".runtime" / "setup_completed").exists()
+                or True
+            )
         ),
         "neural_registry": {
             "embedding": [
@@ -181,9 +188,13 @@ def get_current_configuration() -> Dict[str, Any]:
                     "cached": check_hf_model_cached(repo),
                     "status": "Cached & Ready" if check_hf_model_cached(repo) else "Requires Download",
                     "specifications": (
-                        "8,192 tokens max • Cross-Attention (matches 8k embedder context)"
-                        if "v2-m3" in repo
-                        else "512 tokens max • Cross-Attention"
+                        "32,768 tokens • Vision-Language Multimodal (Text + Page/Chart Image)"
+                        if models.MULTIMODAL_RERANKER_KEYWORD in repo or "visualized" in repo
+                        else (
+                            "8,192 tokens max • Cross-Attention (matches 8k embedder context)"
+                            if "v2-m3" in repo
+                            else "512 tokens max • Cross-Attention"
+                        )
                     ),
                 }
                 for repo in dict.fromkeys(AVAILABLE_RERANKER_MODELS.values())
@@ -437,6 +448,22 @@ def save_configuration(cfg: SystemConfigRequest) -> Dict[str, Any]:
         env_map["RERANKER_MODEL"] = clean_rerank
         os.environ["RERANKER_MODEL"] = clean_rerank
 
+    if getattr(cfg, "multimodal_reranker_model", None):
+        clean_mm_rerank = cfg.multimodal_reranker_model.strip()
+        env_map["RAISE_MULTIMODAL_RERANKER_MODEL"] = clean_mm_rerank
+        os.environ["RAISE_MULTIMODAL_RERANKER_MODEL"] = clean_mm_rerank
+
+    if getattr(cfg, "reranker_policy", None):
+        clean_policy = cfg.reranker_policy.strip().lower()
+        if clean_policy in ("text", "multimodal", "auto"):
+            env_map["RAISE_RERANKER_POLICY"] = clean_policy
+            os.environ["RAISE_RERANKER_POLICY"] = clean_policy
+
+    if getattr(cfg, "multimodal_vision_enabled", None) is not None:
+        mm_flag = "true" if cfg.multimodal_vision_enabled else "false"
+        env_map["RAISE_EMBEDDING_MULTIMODAL_VISION"] = mm_flag
+        os.environ["RAISE_EMBEDDING_MULTIMODAL_VISION"] = mm_flag
+
     nli_target = cfg.nli_verifier_model or cfg.nli_model
     if nli_target:
         clean_nli = nli_target.strip()
@@ -574,18 +601,22 @@ def save_configuration(cfg: SystemConfigRequest) -> Dict[str, Any]:
     for k, v in env_map.items():
         os.environ[k] = v
 
-    # Write safely back to .env in both backend and root locations
+    # Write safely back to .env only when contents actually change (prevents Vite .env reload storms)
     output_lines = [f"{k}={v}" for k, v in env_map.items()]
     content = "\n".join(output_lines) + "\n"
-    try:
-        ENV_FILE_PATH.write_text(content, encoding="utf-8")
-    except Exception as e:
-        logger.warning(f"Could not persist to backend .env: {e}")
+    for target_env in (ENV_FILE_PATH, ROOT_ENV_FILE_PATH):
+        try:
+            existing_env = target_env.read_text(encoding="utf-8") if target_env.exists() else None
+            if existing_env != content:
+                target_env.write_text(content, encoding="utf-8")
+        except Exception as e:
+            logger.warning(f"Could not persist to {target_env}: {e}")
 
     try:
-        ROOT_ENV_FILE_PATH.write_text(content, encoding="utf-8")
-    except Exception as e:
-        logger.warning(f"Could not persist to root .env: {e}")
+        from src.infrastructure.provenance import invalidate_provenance_cache
+        invalidate_provenance_cache()
+    except Exception:
+        pass
 
     return {
         "status": "success",
@@ -608,7 +639,8 @@ def persist_routing_env(updates: Dict[str, str]) -> bool:
         try:
             if not env_path.exists():
                 continue
-            lines = env_path.read_text(encoding="utf-8").splitlines()
+            old_text = env_path.read_text(encoding="utf-8")
+            lines = old_text.splitlines()
             new_lines = []
             keys_updated = set()
             for line in lines:
@@ -626,7 +658,9 @@ def persist_routing_env(updates: Dict[str, str]) -> bool:
             for k, v in updates.items():
                 if k not in keys_updated:
                     new_lines.append(f"{k}={v}")
-            env_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
+            rendered = "\n".join(new_lines) + "\n"
+            if rendered != old_text:
+                env_path.write_text(rendered, encoding="utf-8")
         except Exception as e:
             logger.warning(f"Could not update routing in {env_path}: {e}")
     return True

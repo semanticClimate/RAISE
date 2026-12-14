@@ -141,6 +141,12 @@ class SystemAuditMixin:
                     library="default",
                 )
                 synced_count += 1
+        if synced_count > 0:
+            try:
+                from src.api.context import invalidate_documents_cache
+                invalidate_documents_cache()
+            except Exception:
+                pass
         return synced_count
 
     def get_recent_chat_audit(self, limit: int = 10) -> List[Dict[str, Any]]:
