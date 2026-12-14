@@ -155,15 +155,13 @@ jobs:
           free -m || true
           if [ -d backend ]; then cd backend; fi
           python -m pytest tests/test_compare_and_audit_nipgr.py -v --durations=5 -o asyncio_default_fixture_loop_scope=function
-          python -m pytest \
+          for f in \
             tests/test_accuracy_bottlenecks_and_workflow_fixes.py \
             tests/test_chat_streaming_and_synthesis_improvements.py \
             tests/test_chunking_retrieval_integrity.py \
             tests/test_control_center_integration.py \
             tests/test_cross_page_chunking_and_budget.py \
             tests/test_retrieval_architecture_improvements.py \
-            -v --durations=10 -o asyncio_default_fixture_loop_scope=function
-          for f in \
             tests/test_embeddings_and_cache_scope.py \
             tests/test_evaluation_and_embedding_improvements.py \
             tests/test_full_system_flow_and_leak_audit.py \

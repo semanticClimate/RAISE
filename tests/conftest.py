@@ -25,4 +25,22 @@ def pytest_sessionfinish(session, exitstatus) -> None:
     if mod_ch is not None and hasattr(mod_ch, "_GLOBAL_CHROMA_CLIENTS"):
         mod_ch._GLOBAL_CHROMA_CLIENTS.clear()
 
+    try:
+        mod_shared = sys.modules.get("chromadb.api.shared_system_client")
+        if mod_shared is not None:
+            cls_shared = getattr(mod_shared, "SharedSystemClient", None)
+            registry = getattr(cls_shared, "_identifier_to_system", None)
+            if isinstance(registry, dict):
+                for sys_inst in list(registry.values()):
+                    try:
+                        stop_fn = getattr(sys_inst, "stop", None)
+                        if callable(stop_fn):
+                            stop_fn()
+                    except Exception:
+                        pass
+                registry.clear()
+    except Exception:
+        pass
+
+    gc.collect()
     gc.collect()
