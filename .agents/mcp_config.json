@@ -1,0 +1,40 @@
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--autoConnect"
+      ],
+      "env": {
+        "RAISE_FRONTEND_URL": "${RAISE_FRONTEND_URL:-http://localhost:5173}"
+      }
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${RAISE_WORKSPACE_ROOT:-.}"
+      ]
+    },
+    "git": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-git",
+        "--repository",
+        "${RAISE_WORKSPACE_ROOT:-.}"
+      ]
+    },
+    "fetch": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-fetch"
+      ],
+      "env": {
+        "RAISE_API_URL": "${RAISE_API_URL:-http://localhost:8000}"
+      }
+    }
+  }
+}

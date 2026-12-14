@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "timestamp": "2026-12-14 08:41:16",
+  "document": "NIPGR_22_23.pdf",
+  "accuracy_rate_pct": 100.0,
+  "correctness_rate_pct": 100.0,
+  "avg_latency_ms": 25361.11,
+  "test_cases": [
+    {
+      "id": "DYN-01",
+      "query": "Summarize the key quantitative figures and findings reported for generate knowledge plant.",
+      "category": "Dynamic Chunk Grounding Probe",
+      "accuracy": "PASS",
+      "correctness": "PASS",
+      "total_ms": 24232.37,
+      "retrieval_ms": 7.04,
+      "rerank_ms": 3330.49,
+      "synth_ms": 20894.83,
+      "citations": 1,
+      "answer_preview": "### Key Quantitative Figures and Findings for Generating Knowledge in Plant Genomics  \u2022 **Vision and Mission**: Focus on generating new knowledge in plant genomics for social benefits and promoting high-calibre research "
+    },
+    {
+      "id": "DYN-02",
+      "query": "Summarize the key quantitative figures and findings reported for Summary Publications.",
+      "category": "Dynamic Chunk Grounding Probe",
+      "accuracy": "PASS",
+      "correctness": "PASS",
+      "total_ms": 11813.08,
+      "retrieval_ms": 6.13,
+      "rerank_ms": 68.52,
+      "synth_ms": 11738.42,
+      "citations": 1,
+      "answer_preview": "### Summary of Key Quantitative Figures and Findings for Publications  \u2022 **Total Count**: 110 entries/researchers numbered serially from 1 to 110 [1].  \u2022 **Range**: 1 to 110, covering Publications from April 2022 to Marc"
+    },
+    {
+      "id": "DYN-03",
+      "query": "What specific outcomes, initiatives, or facts are reported under Parida Participated delivered Saloni?",
+      "category": "Dynamic Chunk Grounding Probe",
+      "accuracy": "PASS",
+      "correctness": "PASS",
+      "total_ms": 26744.42,
+      "retrieval_ms": 10.28,
+      "rerank_ms": 98.76,
+      "synth_ms": 26635.37,
+      "citations": 2,
+      "answer_preview": "\u2022 **Outcomes/Initiatives**: No specific outcomes, initiatives, or facts are reported under \"Parida Participated delivered Saloni\" in the provided document evidence. [1]"
+    },
+    {
+      "id": "DYN-04",
+      "query": "Summarize the key quantitative figures and findings reported for Academic Courses Training Programmes.",
+      "category": "Dynamic Chunk Grounding Probe",
+      "accuracy": "PASS",
+      "correctness": "PASS",
+      "total_ms": 21283.42,
+      "retrieval_ms": 8.88,
+      "rerank_ms": 98.33,
+      "synth_ms": 21176.21,
+      "citations": 1,
+      "answer_preview": "### Academic Courses and Training Programmes  \u2022 **Total Count**: 139 (31 Ph.D. Programme + 108 Students pursuing Ph.D. at) [1].  \u2022 **Ph.D. Programme**:  \u2022 31 entries.  \u2022 382 students registered since 2001-2002, with 195 "
+    },
+    {
+      "id": "DYN-05",
+      "query": "Summarize the key quantitative figures and findings reported for Repular Subseriplion.",
+      "category": "Dynamic Chunk Grounding Probe",
+      "accuracy": "PASS",
+      "correctness": "PASS",
+      "total_ms": 42732.25,
+      "retrieval_ms": 7.33,
+      "rerank_ms": 68.08,
+      "synth_ms": 42656.84,
+      "citations": 1,
+      "answer_preview": "### Key Quantitative Figures for Repular Subseriplion [1]  \u2022 **Repular Subseriplion/Refund of Advance received**: 70,62,40 and 65,91.S00  \u2022 **Total**: 1,61,62,332  \u2022 **Revenue from Management share & Interest**: 6.1.182 "
+    }
+  ]
+}

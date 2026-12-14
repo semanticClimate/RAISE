@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAISE — Open Knowledge Format (OKF v0.3) Interactive Visualizer</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #app {
+      display: flex;
+      flex: 1;
+      height: 100%;
+      position: relative;
+    }
+    #cy-container {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+    }
+    #cy {
+      width: 100%;
+      height: 100%;
+    }
+    #toolbar {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(30, 41, 59, 0.9);
+      backdrop-filter: blur(8px);
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      z-index: 10;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+    #toolbar input {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+      width: 200px;
+    }
+    #toolbar select, #toolbar button {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    #toolbar button:hover, #toolbar select:hover {
+      border-color: var(--accent);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-machine { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+    .badge-stable { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+    #drawer {
+      width: 440px;
+      height: 100%;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -10px 0 25px rgba(0,0,0,0.4);
+      z-index: 20;
+    }
+    #drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #drawer-header h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    #drawer-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    #drawer-content pre {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+    }
+    #drawer-content h1, #drawer-content h2, #drawer-content h3 {
+      margin: 16px 0 8px 0;
+      color: #e2e8f0;
+    }
+    #drawer-content ul {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+    .legend {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      background: rgba(30, 41, 59, 0.9);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      z-index: 10;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="cy-container">
+      <div id="toolbar">
+        <strong style="color: var(--accent); font-size: 14px;">RAISE OKF Graph</strong>
+        <input type="text" id="search-box" placeholder="Filter entities / docs...">
+        <select id="layout-select">
+          <option value="cose">Force-Directed (cose)</option>
+          <option value="concentric">Concentric</option>
+          <option value="circle">Circle</option>
+          <option value="grid">Grid</option>
+        </select>
+        <button id="btn-fit">Fit View</button>
+      </div>
+
+      <div id="cy"></div>
+
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#3b82f6;"></div> Institution</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#10b981;"></div> Domain</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div> Fiscal Year</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6;"></div> Entity / Gene</div>
+      </div>
+    </div>
+
+    <div id="drawer">
+      <div id="drawer-header">
+        <h2 id="drawer-title">OKF Inspector</h2>
+        <div>
+          <span class="badge badge-machine">OKF v0.3</span>
+          <span class="badge badge-stable">STABLE</span>
+        </div>
+      </div>
+      <div id="drawer-content">
+        <p style="color: var(--text-muted);">Click any node in the knowledge graph to inspect its Open Knowledge Format (OKF) metadata, provenance citations, and Markdown documentation.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const elementsData = {
+  "nodes": [
+    {
+      "data": {
+        "id": "dom_Bio-Manufacturing & Bioeconomy",
+        "label": "Bio-Manufacturing & Bioeconomy",
+        "type": "Domain",
+        "color": "#10b981",
+        "size": 35,
+        "details": "### Academic & Scientific Domain\n\n**Bio-Manufacturing & Bioeconomy**"
+      }
+    },
+    {
+      "data": {
+        "id": "dom_Computer Science & Engineering",
+        "label": "Computer Science & Engineering",
+        "type": "Domain",
+        "color": "#10b981",
+        "size": 35,
+        "details": "### Academic & Scientific Domain\n\n**Computer Science & Engineering**"
+      }
+    },
+    {
+      "data": {
+        "id": "dom_Life Sciences & Biotechnology",
+        "label": "Life Sciences & Biotechnology",
+        "type": "Domain",
+        "color": "#10b981",
+        "size": 35,
+        "details": "### Academic & Scientific Domain\n\n**Life Sciences & Biotechnology**"
+      }
+    },
+    {
+      "data": {
+        "id": "dom_Neuroscience & Cognitive Science",
+        "label": "Neuroscience & Cognitive Science",
+        "type": "Domain",
+        "color": "#10b981",
+        "size": 35,
+        "details": "### Academic & Scientific Domain\n\n**Neuroscience & Cognitive Science**"
+      }
+    },
+    {
+      "data": {
+        "id": "dom_Physics, Chemistry & Materials",
+        "label": "Physics, Chemistry & Materials",
+        "type": "Domain",
+        "color": "#10b981",
+        "size": 35,
+        "details": "### Academic & Scientific Domain\n\n**Physics, Chemistry & Materials**"
+      }
+    },
+    {
+      "data": {
+        "id": "dom_Plant Genomics & Agriculture",
+        "label": "Plant Genomics & Agriculture",
+        "type": "Domain",
+        "color": "#10b981",
+        "size": 35,
+        "details": "### Academic & Scientific Domain\n\n**Plant Genomics & Agriculture**"
+      }
+    },
+    {
+      "data": {
+        "id": "dom_Translational Health & Medicine",
+        "label": "Translational Health & Medicine",
+        "type": "Domain",
+        "color": "#10b981",
+        "size": 35,
+        "details": "### Academic & Scientific Domain\n\n**Translational Health & Medicine**"
+      }
+    },
+    {
+      "data": {
+        "id": "yr_2022",
+        "label": "FY 2022",
+        "type": "FiscalYear",
+        "color": "#f59e0b",
+        "size": 30,
+        "details": "### Fiscal Reporting Period\n\nYear/Period: `2022`"
+      }
+    },
+    {
+      "data": {
+        "id": "yr_2022-23",
+        "label": "FY 2022-23",
+        "type": "FiscalYear",
+        "color": "#f59e0b",
+        "size": 30,
+        "details": "### Fiscal Reporting Period\n\nYear/Period: `2022-23`"
+      }
+    },
+    {
+      "data": {
+        "id": "yr_2023",
+        "label": "FY 2023",
+        "type": "FiscalYear",
+        "color": "#f59e0b",
+        "size": 30,
+        "details": "### Fiscal Reporting Period\n\nYear/Period: `2023`"
+      }
+    },
+    {
+      "data": {
+        "id": "yr_2025",
+        "label": "FY 2025",
+        "type": "FiscalYear",
+        "color": "#f59e0b",
+        "size": 30,
+        "details": "### Fiscal Reporting Period\n\nYear/Period: `2025`"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_A. Genome analysis and molecular breeding - Highlights (PI: Parida Swarup K.)",
+        "label": "A. Genome analysis and molecular breeding - Highlights (PI: Parida Swarup K.)",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** A. Genome analysis and molecular breeding - Highlights (PI: Parida Swarup K.)\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_ANNEXLRE 34",
+        "label": "ANNEXLRE 34",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** ANNEXLRE 34\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_ANNEXREB",
+        "label": "ANNEXREB",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** ANNEXREB\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_ANNEZURE 61",
+        "label": "ANNEZURE 61",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** ANNEZURE 61\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_Academic Committee",
+        "label": "Academic Committee",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** Academic Committee\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_Academic Committee Academic Committee",
+        "label": "Academic Committee Academic Committee",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** Academic Committee Academic Committee\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_Academic Courses and Training Programmes - Students pursuing Ph. D. at",
+        "label": "Academic Courses and Training Programmes - Students pursuing Ph. D. at",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** Academic Courses and Training Programmes - Students pursuing Ph. D. at\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_Activities of the Institute",
+        "label": "Activities of the Institute",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** Activities of the Institute\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_Agarwal Pinky",
+        "label": "Agarwal Pinky",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** Agarwal Pinky\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_Assistant Section Officer",
+        "label": "Assistant Section Officer",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** Assistant Section Officer\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_Associaiships CLQSING BALANCE With Bank",
+        "label": "Associaiships CLQSING BALANCE With Bank",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** Associaiships CLQSING BALANCE With Bank\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_At-SLX1",
+        "label": "At-SLX1",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** At-SLX1\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_Awards and Honours",
+        "label": "Awards and Honours",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** Awards and Honours\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_B. Development and signalling - A C2H2 zinc finger repr (PI: Agarwal Pinky)",
+        "label": "B. Development and signalling - A C2H2 zinc finger repr (PI: Agarwal Pinky)",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** B. Development and signalling - A C2H2 zinc finger repr (PI: Agarwal Pinky)\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_B. Development and signalling - Arabidopsis TOR kinase (PI: Laxmi Ashverya)",
+        "label": "B. Development and signalling - Arabidopsis TOR kinase (PI: Laxmi Ashverya)",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** B. Development and signalling - Arabidopsis TOR kinase (PI: Laxmi Ashverya)\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_B. Development and signalling - Delineating the role of (PI: Bhatia Sabhyata)",
+        "label": "B. Development and signalling - Delineating the role of (PI: Bhatia Sabhyata)",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** B. Development and signalling - Delineating the role of (PI: Bhatia Sabhyata)\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_B. Development and signalling - High ambient temperatur (PI: Ranjan Ashish)",
+        "label": "B. Development and signalling - High ambient temperatur (PI: Ranjan Ashish)",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** B. Development and signalling - High ambient temperatur (PI: Ranjan Ashish)\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_B. Development and signalling - MAP Kinase and Light: P (PI: Sinha Alok Krishna)",
+        "label": "B. Development and signalling - MAP Kinase and Light: P (PI: Sinha Alok Krishna)",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** B. Development and signalling - MAP Kinase and Light: P (PI: Sinha Alok Krishna)\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_B. Development and signalling - Molecular mechanism of (PI: Jewaria Pawan Kumar)",
+        "label": "B. Development and signalling - Molecular mechanism of (PI: Jewaria Pawan Kumar)",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** B. Development and signalling - Molecular mechanism of (PI: Jewaria Pawan Kumar)\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)",
+        "label": "B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_B. Development and signalling - The CaWIP2 gene underly (PI: Chattopadhyay Debasis)",
+        "label": "B. Development and signalling - The CaWIP2 gene underly (PI: Chattopadhyay Debasis)",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** B. Development and signalling - The CaWIP2 gene underly (PI: Chattopadhyay Debasis)\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_B. Development and signalling - a role for the RG-II, a (PI: Kapuganti Jagadis Gupta)",
+        "label": "B. Development and signalling - a role for the RG-II, a (PI: Kapuganti Jagadis Gupta)",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** B. Development and signalling - a role for the RG-II, a (PI: Kapuganti Jagadis Gupta)\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_B.Sc",
+        "label": "B.Sc",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** B.Sc\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_B.Tech",
+        "label": "B.Tech",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** B.Tech\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_B08 CLosig BALANCE With Bank",
+        "label": "B08 CLosig BALANCE With Bank",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** B08 CLosig BALANCE With Bank\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_BALANCE WIth Bank",
+        "label": "BALANCE WIth Bank",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** BALANCE WIth Bank\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_BALANCE Wih Bank",
+        "label": "BALANCE Wih Bank",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** BALANCE Wih Bank\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_BALANCE lwith Bank",
+        "label": "BALANCE lwith Bank",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** BALANCE lwith Bank\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_BUDGET",
+        "label": "BUDGET",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** BUDGET\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "ent_Beport on othec matters;",
+        "label": "Beport on othec matters;",
+        "type": "Entity",
+        "color": "#8b5cf6",
+        "size": 25,
+        "details": "### Key Scientific Entity\n\n- **Name:** Beport on othec matters;\n- **Document References:** 1"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23",
+        "label": "NIPGR\n(2022-23)",
+        "title": "National Institute of Plant Genome Research (NIPGR)",
+        "filename": "NIPGR-22-23.pdf",
+        "type": "InstitutionalProfile",
+        "trust_tier": "machine-confirmed",
+        "status": "stable",
+        "color": "#3b82f6",
+        "size": 50,
+        "pages": 276,
+        "reporting_period": "2022-23",
+        "markdown": "# National Institute of Plant Genome Research (NIPGR) (2022-23)\n\n## 1. Institutional Identity & Context\nThe **National Institute of Plant Genome Research (NIPGR)** (NIPGR) is an autonomous scientific institution reported under document `NIPGR-22-23.pdf`.\nThis Open Knowledge Format (OKF) profile provides agent-ready metadata for zero-hardcoding dynamic routing, temporal disambiguation, and verified citation provenance.\n\n## 2. Research Domains & Academic Scope\n- **Primary Domains:** Life Sciences & Biotechnology, Plant Genomics & Agriculture, Translational Health & Medicine, Computer Science & Engineering, Physics, Chemistry & Materials\n- **Total Monitored Pages:** 276\n- **Document Scope:** 2022-23 (Fiscal Years: 2022, 2022-23, 2023)\n\n## 3. Key Entities & Scientific Assets\n- `A. Genome analysis and molecular breeding - Highlights (PI: Parida Swarup K.)`\n- `ANNEXLRE 34`\n- `ANNEXREB`\n- `ANNEZURE 61`\n- `Academic Committee`\n- `Academic Committee Academic Committee`\n- `Academic Courses and Training Programmes - Students pursuing Ph. D. at`\n- `Activities of the Institute`\n- `Agarwal Pinky`\n- `Assistant Section Officer`\n- `Associaiships CLQSING BALANCE With Bank`\n- `At-SLX1`\n- `Awards and Honours`\n- `B. Development and signalling - A C2H2 zinc finger repr (PI: Agarwal Pinky)`\n- `B. Development and signalling - Arabidopsis TOR kinase (PI: Laxmi Ashverya)`\n- `B. Development and signalling - Delineating the role of (PI: Bhatia Sabhyata)`\n- `B. Development and signalling - High ambient temperatur (PI: Ranjan Ashish)`\n- `B. Development and signalling - MAP Kinase and Light: P (PI: Sinha Alok Krishna)`\n- `B. Development and signalling - Molecular mechanism of (PI: Jewaria Pawan Kumar)`\n- `B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)`\n\n## 4. Key Acronyms & Expanded Nomenclature\n- **NIPGR:** Institute of Plant Genome Research\n- **MDR:** Multidrug resistance\n\n## 5. Major Report Sections & Page Index\n- `NATIONAL` (Page 1)\n- `To generate new knowledge in the area of plant` (Page 5)\n- `Table of Contents` (Page 7)\n- `Mandate` (Page 9)\n- `Preamble` (Page 11)\n- `Preamble (Part 1)` (Page 12)\n- `Preamble (Part 2)` (Page 12)\n- `Section (Page 13) (Part 1)` (Page 13)\n- `Section (Page 13) (Part 2)` (Page 13)\n- `Report. (Part 1)` (Page 14)\n\n## 6. Financial & Tabular Schedules\n- `NATIONAL` (Page 1)\n- `To generate new knowledge in the area of plant` (Page 5)\n- `Table of Contents` (Page 7)\n- `Publications` (Page 33)\n- `Table Summary: Publications` (Page 33)\n- `Independence Day Celebrations (August 13 - 15, 2022) & Independence Da` (Page 84)\n- `Science Setu Webinar Series` (Page 98)\n- `Table Summary: Science Setu Webinar Series` (Page 98)\n\n## 7. Operational & Quantitative Indicators\n- **Metric: 30 Students:** 30 students\n- **Metric: 2 Patents:** 2 patents\n- **Metric: Rs,:** rs,\n- **Metric: Rs,:** rs,\n- **Metric: Rs,:** rs,\n- **Metric: Rs,:** rs,\n- **Metric: Rs,:** rs,\n- **Metric: Rs,:** rs,",
+        "details": "### National Institute of Plant Genome Research (NIPGR)\n- **Document ID:** `NIPGR_22_23`\n- **Source File:** `NIPGR-22-23.pdf`\n- **Reporting Period:** `2022-23`\n- **Trust Tier:** `machine-confirmed` (OKF v0.3)\n- **Monitored Pages:** 276\n- **Domains:** Life Sciences & Biotechnology, Plant Genomics & Agriculture, Translational Health & Medicine, Computer Science & Engineering, Physics, Chemistry & Materials\n- **Fiscal Years:** 2022, 2022-23, 2023\n"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_BRIC_Annual_Report_2025",
+        "label": "BRIC\n(2025)",
+        "title": "Biotechnology Research and Innovation Council",
+        "filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
+        "type": "InstitutionalProfile",
+        "trust_tier": "machine-confirmed",
+        "status": "stable",
+        "color": "#3b82f6",
+        "size": 50,
+        "pages": 218,
+        "reporting_period": "2025",
+        "markdown": "# Biotechnology Research and Innovation Council (2025)\n\n## 1. Institutional Identity & Context\nThe **Biotechnology Research and Innovation Council** (BRIC) is an autonomous scientific institution reported under document `NIPGR_BRIC_Annual_Report_2025.pdf`.\nThis Open Knowledge Format (OKF) profile provides agent-ready metadata for zero-hardcoding dynamic routing, temporal disambiguation, and verified citation provenance.\n\n## 2. Research Domains & Academic Scope\n- **Primary Domains:** Life Sciences & Biotechnology, Plant Genomics & Agriculture, Neuroscience & Cognitive Science, Translational Health & Medicine, Bio-Manufacturing & Bioeconomy, Physics, Chemistry & Materials\n- **Total Monitored Pages:** 218\n- **Document Scope:** 2025 (Fiscal Years: 2025)\n\n## 3. Key Entities & Scientific Assets\n- `ABI 3500 Genetic Analyzer`\n- `ACKNOWLEDGEMENTS`\n- `AS3MT Gene Variant Shows Association`\n- `Abraham`\n- `Ahalya S, Karthika CL, Sreelakshmi BJ,`\n- `American Association`\n- `An independent Review Committee`\n- `Angel Blue Holdings Private Limited`\n- `Annual Meeting of the American Association`\n- `Annual meeting of the Indian Association`\n- `Appointed as Advisory Committee`\n- `Aurigene Oncology Limited`\n- `Aurigene Pharmaceutical Services Ltd`\n- `B. SKILL BUILDING IN EMERGING BIOTECHNOLOGY`\n- `BIOTECHNOLOGY`\n- `BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL`\n- `BOOK CHAPTERS(PUBLISHED):`\n- `BRIC PATENTS`\n- `BRIC including Virtual Units of Excellence (vUoEs),`\n- `BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING`\n\n## 4. Key Acronyms & Expanded Nomenclature\n- **BRIC:** Research \nand \nInnovation \nCouncil\n- **DBT:** Department \nof \nBiotechnology\n- **CDFD:** DNA Fingerprinting and Diagnostics\n- **IBSD:** Sustainable Development\n- **ILS:** BRIC-Institute of Life Sciences\n- **NABI:** Food and Biomanufacturing Institute\n- **NBRC:** BRIC-National Brain Research Centre\n- **NCCS:** RIC-National Centre for Cell Science\n- **NIAB:** Institute of Animal Biotechnology\n- **NIBMG:** Institute of Biomedical Genomics\n- **NII:** RIC-National Institute of Immunology\n- **NIPGR:** Institute of Plant Genome Research\n\n## 5. Major Report Sections & Page Index\n- `BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL` (Page 1)\n- `ACKNOWLEDGEMENTS` (Page 2)\n- `BIOTECHNOLOGY` (Page 3)\n- `Table of Contents` (Page 4)\n- `RAJESH SUDHIR GOKHALE` (Page 5)\n- `Key Achievements and Innovation Frontiers (Part 1)` (Page 6)\n- `Key Achievements and Innovation Frontiers (Part 2)` (Page 6)\n- `iBRIC HIGHLIGHTS` (Page 7)\n- `PEOPLE AT BRIC` (Page 8)\n- `RESEARCH HIGHLIGHTS` (Page 9)\n\n## 6. Financial & Tabular Schedules\n- `BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL` (Page 1)\n- `Table of Contents` (Page 4)\n- `RAJESH SUDHIR GOKHALE` (Page 5)\n- `Key Achievements and Innovation Frontiers (Part 2)` (Page 6)\n- `iBRIC HIGHLIGHTS` (Page 7)\n- `PEOPLE AT BRIC` (Page 8)\n- `RESEARCH HIGHLIGHTS` (Page 9)\n- `INTRODUCTION` (Page 10)\n\n## 7. Operational & Quantitative Indicators\n- **Metric: $300:** $300\n- **Metric: $1:** $1\n- **Metric: $10 Billion:** $10 billion\n- **Metric: $165.7 \nBillion:** $165.7 \nbillion\n- **Metric: 17.9%:** 17.9%\n- **Metric: 4.25%:** 4.25%\n- **Metric: 2023 \nCr:** 2023 \ncr\n- **Unspecified Metric: $300:** $300",
+        "details": "### Biotechnology Research and Innovation Council\n- **Document ID:** `NIPGR_BRIC_Annual_Report_2025`\n- **Source File:** `NIPGR_BRIC_Annual_Report_2025.pdf`\n- **Reporting Period:** `2025`\n- **Trust Tier:** `machine-confirmed` (OKF v0.3)\n- **Monitored Pages:** 218\n- **Domains:** Life Sciences & Biotechnology, Plant Genomics & Agriculture, Neuroscience & Cognitive Science, Translational Health & Medicine, Bio-Manufacturing & Bioeconomy, Physics, Chemistry & Materials\n- **Fiscal Years:** 2025\n"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__dom_Life Sciences & Biotechnology",
+        "source": "doc_NIPGR_22_23",
+        "target": "dom_Life Sciences & Biotechnology",
+        "relation": "IN_DOMAIN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__dom_Plant Genomics & Agriculture",
+        "source": "doc_NIPGR_22_23",
+        "target": "dom_Plant Genomics & Agriculture",
+        "relation": "IN_DOMAIN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__dom_Translational Health & Medicine",
+        "source": "doc_NIPGR_22_23",
+        "target": "dom_Translational Health & Medicine",
+        "relation": "IN_DOMAIN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__dom_Computer Science & Engineering",
+        "source": "doc_NIPGR_22_23",
+        "target": "dom_Computer Science & Engineering",
+        "relation": "IN_DOMAIN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__dom_Physics, Chemistry & Materials",
+        "source": "doc_NIPGR_22_23",
+        "target": "dom_Physics, Chemistry & Materials",
+        "relation": "IN_DOMAIN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__yr_2022",
+        "source": "doc_NIPGR_22_23",
+        "target": "yr_2022",
+        "relation": "REPORTED_IN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__yr_2022-23",
+        "source": "doc_NIPGR_22_23",
+        "target": "yr_2022-23",
+        "relation": "REPORTED_IN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__yr_2023",
+        "source": "doc_NIPGR_22_23",
+        "target": "yr_2023",
+        "relation": "REPORTED_IN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_A. Genome analysis and molecular breeding - Highlights (PI: Parida Swarup K.)",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_A. Genome analysis and molecular breeding - Highlights (PI: Parida Swarup K.)",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_ANNEXLRE 34",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_ANNEXLRE 34",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_ANNEXREB",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_ANNEXREB",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_ANNEZURE 61",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_ANNEZURE 61",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_Academic Committee",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_Academic Committee",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_Academic Committee Academic Committee",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_Academic Committee Academic Committee",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_Academic Courses and Training Programmes - Students pursuing Ph. D. at",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_Academic Courses and Training Programmes - Students pursuing Ph. D. at",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_Activities of the Institute",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_Activities of the Institute",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_Agarwal Pinky",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_Agarwal Pinky",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_Assistant Section Officer",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_Assistant Section Officer",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_Associaiships CLQSING BALANCE With Bank",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_Associaiships CLQSING BALANCE With Bank",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_At-SLX1",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_At-SLX1",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_Awards and Honours",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_Awards and Honours",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_B. Development and signalling - A C2H2 zinc finger repr (PI: Agarwal Pinky)",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_B. Development and signalling - A C2H2 zinc finger repr (PI: Agarwal Pinky)",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_B. Development and signalling - Arabidopsis TOR kinase (PI: Laxmi Ashverya)",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_B. Development and signalling - Arabidopsis TOR kinase (PI: Laxmi Ashverya)",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_B. Development and signalling - Delineating the role of (PI: Bhatia Sabhyata)",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_B. Development and signalling - Delineating the role of (PI: Bhatia Sabhyata)",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_B. Development and signalling - High ambient temperatur (PI: Ranjan Ashish)",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_B. Development and signalling - High ambient temperatur (PI: Ranjan Ashish)",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_B. Development and signalling - MAP Kinase and Light: P (PI: Sinha Alok Krishna)",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_B. Development and signalling - MAP Kinase and Light: P (PI: Sinha Alok Krishna)",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_B. Development and signalling - Molecular mechanism of (PI: Jewaria Pawan Kumar)",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_B. Development and signalling - Molecular mechanism of (PI: Jewaria Pawan Kumar)",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_B. Development and signalling - The CaWIP2 gene underly (PI: Chattopadhyay Debasis)",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_B. Development and signalling - The CaWIP2 gene underly (PI: Chattopadhyay Debasis)",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_B. Development and signalling - a role for the RG-II, a (PI: Kapuganti Jagadis Gupta)",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_B. Development and signalling - a role for the RG-II, a (PI: Kapuganti Jagadis Gupta)",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_B.Sc",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_B.Sc",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_B.Tech",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_B.Tech",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_B08 CLosig BALANCE With Bank",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_B08 CLosig BALANCE With Bank",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_BALANCE WIth Bank",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_BALANCE WIth Bank",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_BALANCE Wih Bank",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_BALANCE Wih Bank",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_BALANCE lwith Bank",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_BALANCE lwith Bank",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_BUDGET",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_BUDGET",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_22_23__ent_Beport on othec matters;",
+        "source": "doc_NIPGR_22_23",
+        "target": "ent_Beport on othec matters;",
+        "relation": "MENTIONS"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_BRIC_Annual_Report_2025__dom_Life Sciences & Biotechnology",
+        "source": "doc_NIPGR_BRIC_Annual_Report_2025",
+        "target": "dom_Life Sciences & Biotechnology",
+        "relation": "IN_DOMAIN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_BRIC_Annual_Report_2025__dom_Plant Genomics & Agriculture",
+        "source": "doc_NIPGR_BRIC_Annual_Report_2025",
+        "target": "dom_Plant Genomics & Agriculture",
+        "relation": "IN_DOMAIN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_BRIC_Annual_Report_2025__dom_Neuroscience & Cognitive Science",
+        "source": "doc_NIPGR_BRIC_Annual_Report_2025",
+        "target": "dom_Neuroscience & Cognitive Science",
+        "relation": "IN_DOMAIN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_BRIC_Annual_Report_2025__dom_Translational Health & Medicine",
+        "source": "doc_NIPGR_BRIC_Annual_Report_2025",
+        "target": "dom_Translational Health & Medicine",
+        "relation": "IN_DOMAIN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_BRIC_Annual_Report_2025__dom_Bio-Manufacturing & Bioeconomy",
+        "source": "doc_NIPGR_BRIC_Annual_Report_2025",
+        "target": "dom_Bio-Manufacturing & Bioeconomy",
+        "relation": "IN_DOMAIN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_BRIC_Annual_Report_2025__dom_Physics, Chemistry & Materials",
+        "source": "doc_NIPGR_BRIC_Annual_Report_2025",
+        "target": "dom_Physics, Chemistry & Materials",
+        "relation": "IN_DOMAIN"
+      }
+    },
+    {
+      "data": {
+        "id": "doc_NIPGR_BRIC_Annual_Report_2025__yr_2025",
+        "source": "doc_NIPGR_BRIC_Annual_Report_2025",
+        "target": "yr_2025",
+        "relation": "REPORTED_IN"
+      }
+    }
+  ]
+};
+
+    const cy = cytoscape({
+      container: document.getElementById('cy'),
+      elements: elementsData,
+      style: [
+        {
+          selector: 'node',
+          style: {
+            'background-color': 'data(color)',
+            'label': 'data(label)',
+            'color': '#f8fafc',
+            'font-size': '11px',
+            'text-valign': 'center',
+            'text-halign': 'center',
+            'width': 'data(size)',
+            'height': 'data(size)',
+            'text-wrap': 'wrap',
+            'text-max-width': '90px',
+            'border-width': 2,
+            'border-color': '#ffffff',
+            'border-opacity': 0.3,
+            'transition-property': 'background-color, line-color, target-arrow-color',
+            'transition-duration': '0.2s'
+          }
+        },
+        {
+          selector: 'node:selected',
+          style: {
+            'border-width': 4,
+            'border-color': '#38bdf8',
+            'border-opacity': 1.0,
+            'shadow-blur': 15,
+            'shadow-color': '#38bdf8',
+            'shadow-opacity': 0.8
+          }
+        },
+        {
+          selector: 'edge',
+          style: {
+            'width': 1.5,
+            'line-color': '#475569',
+            'curve-style': 'bezier',
+            'opacity': 0.6,
+            'label': 'data(relation)',
+            'font-size': '8px',
+            'color': '#64748b',
+            'text-rotation': 'autorotate'
+          }
+        }
+      ],
+      layout: {
+        name: 'cose',
+        animate: false,
+        padding: 50,
+        nodeRepulsion: 450000,
+        idealEdgeLength: 100
+      }
+    });
+
+    // Node selection inspector
+    cy.on('tap', 'node', function(evt) {
+      const node = evt.target;
+      const data = node.data();
+      document.getElementById('drawer-title').innerText = data.label.replace('\n', ' ');
+      
+      let html = '';
+      if (data.details) {
+        html += marked.parse(data.details);
+      }
+      if (data.markdown) {
+        html += '<hr style="margin: 16px 0; border: 0; border-top: 1px solid var(--border);">';
+        html += marked.parse(data.markdown);
+      }
+      document.getElementById('drawer-content').innerHTML = html;
+    });
+
+    // Search filter
+    document.getElementById('search-box').addEventListener('input', function(e) {
+      const q = e.target.value.toLowerCase().trim();
+      if (!q) {
+        cy.elements().style('opacity', 1.0);
+        return;
+      }
+      cy.elements().style('opacity', 0.15);
+      const matches = cy.nodes().filter(n => {
+        const label = (n.data('label') || '').toLowerCase();
+        const title = (n.data('title') || '').toLowerCase();
+        return label.includes(q) || title.includes(q);
+      });
+      matches.style('opacity', 1.0);
+      matches.neighborhood().style('opacity', 0.8);
+    });
+
+    // Layout switcher
+    document.getElementById('layout-select').addEventListener('change', function(e) {
+      cy.layout({ name: e.target.value, animate: true, animationDuration: 400 }).run();
+    });
+
+    // Fit button
+    document.getElementById('btn-fit').addEventListener('click', function() {
+      cy.fit(null, 40);
+    });
+  </script>
+</body>
+</html>

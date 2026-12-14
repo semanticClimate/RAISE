@@ -1,0 +1,80 @@
+# Environment files
+.env
+.env.*
+backend/.env
+backend/.env.*
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Local runtime, vector databases and storage
+.runtime/
+backend/.runtime/
+.chromadb*
+**/.chromadb*
+backend/.chromadb*
+backend/data/.chromadb*
+.pytest_cache/
+backend/.pytest_cache/
+backend/data/**/*.tmp
+*.pdf
+backend/data/documents/*
+data/documents/*
+!backend/data/documents/.gitkeep
+!data/documents/.gitkeep
+!backend/data/documents/*NIPGR*.pdf
+!backend/data/documents/*nipgr*.pdf
+logs/
+backend/logs/
+models/
+backend/models/
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.vite/
+**/vite/
+RAG/
+
+# Rust build artifacts
+target/
+backend/rust/raise_engine/target/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Agent and AI Instructions (Local rules only, not published to git)
+AGENTS.md
+GEMINI.md
+scan_hardcoded_models.py
+backend/scan_hardcoded_models.py
+**/scan_hardcoded_models.py
+
+# Test runtime temporary artifacts
+*test_sample*
+**/test_sample*
+
+# Local reference/inspiration clones (never committed)
+inspiration/
+**/inspiration/
+evaluation/.eval_corpus_cache/
+evaluation/.eval_runtime/
+evaluation/reports/bundles/
+
+
+

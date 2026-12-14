@@ -1,0 +1,263 @@
+"""
+RAISE Infrastructure — Google Gemini Provider Adapter
+Supports Gemini models (gemini-2.0-flash, gemini-1.5-pro) via Google's OpenAI-compatible endpoint.
+"""
+
+from __future__ import annotations
+
+import os
+import logging
+from typing import Any, AsyncGenerator, Optional
+
+from src.infrastructure.credentials.manager import get_credential_manager
+from src.infrastructure.providers.base import LLMProvider, ProviderHealth, extract_token_usage
+from src.infrastructure.providers.http_client import safe_http_request, ProviderHTTPError
+from src.core.config import models
+
+logger = logging.getLogger("raise.infrastructure.providers.gemini")
+
+DEFAULT_GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai"
+DEFAULT_GEMINI_MODEL = models.GEMINI_MODEL_NAME
+
+
+class GeminiProvider(LLMProvider):
+    """Google Gemini model provider adapter."""
+
+    name = "gemini"
+    cost_mode = "CLOUD / USER ACCOUNT"
+
+    def __init__(
+        self,
+        api_key: Optional[str] = None,
+        model_name: Optional[str] = None,
+        base_url: Optional[str] = None,
+    ):
+        self.api_key = api_key
+        self.model_name = model_name or os.getenv("GEMINI_MODEL_NAME", DEFAULT_GEMINI_MODEL)
+        self.base_url = (base_url or os.getenv("GEMINI_BASE_URL", DEFAULT_GEMINI_ENDPOINT)).rstrip("/")
+
+    def _resolve_api_key(self) -> Optional[str]:
+        if self.api_key:
+            return self.api_key
+        return get_credential_manager().get_credential("gemini")
+
+    def complete(
+        self,
+        prompt: str,
+        system_prompt: Optional[str] = None,
+        max_tokens: int = 1024,
+        temperature: float = 0.1,
+        **kwargs: Any,
+    ) -> str:
+        key = self._resolve_api_key()
+        if not key:
+            raise ProviderHTTPError("Gemini API key is not configured.", classification="NOT_CONFIGURED")
+
+        # Try native GenerativeLanguage API first with prioritized models
+        raw_candidates = [
+            self.model_name,
+            models.GEMINI_MODEL_NAME,
+            *models.GEMINI_FALLBACK_CANDIDATES,
+        ]
+        # Deduplicate while preserving order
+        candidate_models = []
+        for m in raw_candidates:
+            if m and m not in candidate_models:
+                candidate_models.append(m)
+
+        full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
+        payload = {
+            "contents": [{"parts": [{"text": full_prompt}]}],
+            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens}
+        }
+
+        last_error = None
+        for cand_m in candidate_models:
+            try:
+                native_url = f"https://generativelanguage.googleapis.com/v1beta/models/{cand_m}:generateContent"
+                resp, _ = safe_http_request(
+                    native_url,
+                    payload=payload,
+                    headers={"x-goog-api-key": key},
+                    timeout=kwargs.get("timeout", 35.0),
+                    max_retries=1,
+                )
+                cand = resp.get("candidates", [{}])[0]
+                if cand.get("finishReason") == "MAX_TOKENS":
+                    logger.warning(f"Gemini model {cand_m} stopped at MAX_TOKENS (limit={max_tokens}); response may be truncated.")
+                parts = cand.get("content", {}).get("parts", [])
+                text_parts = [p.get("text", "") for p in parts if "text" in p]
+                if text_parts:
+                    self.model_name = cand_m
+                    self._last_usage = extract_token_usage(resp)
+                    return "".join(text_parts).strip()
+            except ProviderHTTPError as pe:
+                last_error = pe
+                if pe.status_code in (401, 403):
+                    # Hard auth failure: don't loop on invalid credentials
+                    raise pe
+                if pe.classification == "ENDPOINT_UNREACHABLE" or "timed out" in str(pe).lower():
+                    # Network unreachable or connection timed out: fail fast so router falls back to local vLLM instantly
+                    raise pe
+                # For 404 (deprecated), 503 (high demand), 429 (rate limited on that model): try next model
+                logger.debug(f"Gemini model {cand_m} failed (HTTP {pe.status_code}): {pe}. Falling back to next candidate.")
+                continue
+            except Exception as native_err:
+                last_error = native_err
+                if "timed out" in str(native_err).lower() or isinstance(native_err, TimeoutError):
+                    raise native_err
+                logger.debug(f"Gemini model {cand_m} error: {native_err}. Falling back to next candidate.")
+                continue
+
+        # If candidate models exhausted with error (429 rate limit, 404 deprecated, or timeout), fail fast so router can switch to local vLLM immediately
+        if last_error:
+            raise last_error
+
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+
+        payload = {
+            "model": self.model_name,
+            "messages": messages,
+            "max_tokens": max_tokens,
+            "temperature": temperature,
+        }
+        headers = {"Authorization": f"Bearer {key}"}
+
+        resp, _ = safe_http_request(
+            f"{self.base_url}/chat/completions",
+            payload=payload,
+            headers=headers,
+            timeout=kwargs.get("timeout", 35.0),
+            max_retries=1,
+        )
+        self._last_usage = extract_token_usage(resp)
+        return resp["choices"][0]["message"]["content"]
+
+    async def complete_stream(
+        self,
+        prompt: str,
+        system_prompt: Optional[str] = None,
+        max_tokens: int = 1024,
+        temperature: float = 0.1,
+        **kwargs: Any,
+    ) -> AsyncGenerator[str, None]:
+        # Fallback to single completion chunk for standard compatibility
+        text = self.complete(prompt, system_prompt, max_tokens, temperature, **kwargs)
+        yield text
+
+    def health_check(self, timeout: float = 10.0) -> ProviderHealth:
+        """Perform non-destructive configuration, connectivity, and minimal functional test."""
+        key = self._resolve_api_key()
+        if not key:
+            return ProviderHealth(
+                provider=self.name,
+                configured=False,
+                credential_valid=False,
+                endpoint_reachable=False,
+                model_available=False,
+                functional_test=False,
+                status="NOT_CONFIGURED",
+                error_message="API key missing from environment and Windows Credential Locker",
+                cost_mode=self.cost_mode,
+            )
+
+        # Try native generateContent endpoint first across prioritized models
+        raw_candidates = [
+            self.model_name,
+            models.GEMINI_MODEL_NAME,
+            *models.GEMINI_FALLBACK_CANDIDATES,
+        ]
+        candidate_models = []
+        for m in raw_candidates:
+            if m and m not in candidate_models:
+                candidate_models.append(m)
+
+        for cand_m in candidate_models:
+            try:
+                native_url = f"https://generativelanguage.googleapis.com/v1beta/models/{cand_m}:generateContent"
+                payload_native = {"contents": [{"parts": [{"text": "Hello"}]}], "generationConfig": {"maxOutputTokens": 5}}
+                resp, latency_ms = safe_http_request(native_url, payload=payload_native, headers={"x-goog-api-key": key}, timeout=timeout, max_retries=0)
+                self.model_name = cand_m
+                return ProviderHealth(
+                    provider=self.name,
+                    configured=True,
+                    credential_valid=True,
+                    endpoint_reachable=True,
+                    model_available=True,
+                    functional_test=True,
+                    status="READY",
+                    latency_ms=round(latency_ms, 1),
+                    cost_mode=self.cost_mode,
+                )
+            except ProviderHTTPError as pe:
+                if pe.classification == "AUTH_FAILED" or getattr(pe, "status_code", None) == 403:
+                    return ProviderHealth(
+                        provider=self.name,
+                        configured=True,
+                        credential_valid=False,
+                        endpoint_reachable=True,
+                        model_available=False,
+                        functional_test=False,
+                        status="AUTH_FAILED",
+                        error_message="Gemini API authentication rejected. Please verify your Google AI Studio API key.",
+                        cost_mode=self.cost_mode,
+                    )
+                continue
+            except Exception:
+                continue
+
+        payload = {
+            "model": self.model_name,
+            "messages": [{"role": "user", "content": "Respond exactly with: PROVIDER_TEST_OK"}],
+            "max_tokens": 5,
+            "temperature": 0.0,
+        }
+        headers = {"Authorization": f"Bearer {key}"}
+
+        try:
+            resp, latency_ms = safe_http_request(
+                f"{self.base_url}/chat/completions",
+                payload=payload,
+                headers=headers,
+                timeout=timeout,
+                max_retries=0,
+            )
+            content = resp.get("choices", [{}])[0].get("message", {}).get("content", "")
+            return ProviderHealth(
+                provider=self.name,
+                configured=True,
+                credential_valid=True,
+                endpoint_reachable=True,
+                model_available=True,
+                functional_test="PROVIDER_TEST_OK" in content or len(content) > 0,
+                status="READY",
+                latency_ms=round(latency_ms, 1),
+                cost_mode=self.cost_mode,
+            )
+        except ProviderHTTPError as e:
+            return ProviderHealth(
+                provider=self.name,
+                configured=True,
+                credential_valid=(e.classification != "AUTH_FAILED"),
+                endpoint_reachable=(e.classification != "ENDPOINT_UNREACHABLE"),
+                model_available=(e.classification != "MODEL_UNAVAILABLE"),
+                functional_test=False,
+                status=e.classification,
+                error_message=str(e),
+                cost_mode=self.cost_mode,
+            )
+        except Exception as e:
+            return ProviderHealth(
+                provider=self.name,
+                configured=True,
+                credential_valid=False,
+                endpoint_reachable=False,
+                model_available=False,
+                functional_test=False,
+                status="UNKNOWN",
+                error_message=f"Error: {type(e).__name__}",
+                cost_mode=self.cost_mode,
+            )

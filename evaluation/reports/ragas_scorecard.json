@@ -1,0 +1,98 @@
+{
+  "status": "completed",
+  "timestamp": "2026-12-14 08:44:00",
+  "document": "NIPGR_22_23.pdf",
+  "sweep": {
+    "mode": "parallel",
+    "k": 1,
+    "seed": 42
+  },
+  "embedding_model": "google/embeddinggemma-2",
+  "overall_ragas_score": 0.8817,
+  "metrics": {
+    "faithfulness": 0.7667,
+    "answer_relevancy": 0.7602,
+    "context_precision": 1.0,
+    "context_recall": 1.0,
+    "noise_resilience": 0.8133,
+    "accuracy_pct": 100.0,
+    "average_latency_ms": 29893.3
+  },
+  "queries": [
+    {
+      "id": "RAGAS-DYN-04",
+      "query": "Summarize the key quantitative figures and findings reported for Academic Courses Training Programmes.",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.4769,
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "noise_sensitivity": 1.0,
+      "factual_accuracy": 1.0,
+      "latency_ms": 18125.3,
+      "citations": 2,
+      "answer_preview": "### Academic Courses and Training Programmes Summary  \u2022 **Total Count**: 139 Academic Courses and Training Programmes ([1]).  \u2022 **Ph.D. Programme**: 31 total entries ([1]).  \u2022 **Students pursuing Ph.D.**: 108 total entri",
+      "R_probe_count": 1,
+      "P_proposer_steps": 1
+    },
+    {
+      "id": "RAGAS-DYN-02",
+      "query": "Summarize the key quantitative figures and findings reported for Summary Publications.",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7682,
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "noise_sensitivity": 1.0,
+      "factual_accuracy": 1.0,
+      "latency_ms": 13795.4,
+      "citations": 1,
+      "answer_preview": "### Summary of Key Quantitative Figures and Findings for Publications  \u2022 **Total Count**: 110 entries/researchers numbered serially from 1 to 110 [1].  \u2022 **Range**: 1 to 110, covering Publications from April 2022 to Marc",
+      "R_probe_count": 1,
+      "P_proposer_steps": 1
+    },
+    {
+      "id": "RAGAS-DYN-03",
+      "query": "What specific outcomes, initiatives, or facts are reported under Parida Participated delivered Saloni?",
+      "faithfulness": 0.0,
+      "answer_relevancy": 1.0,
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "noise_sensitivity": 0.2,
+      "factual_accuracy": 1.0,
+      "latency_ms": 31107.9,
+      "citations": 2,
+      "answer_preview": "\u2022 **Outcomes/Initiatives**: No specific outcomes, initiatives, or facts are reported under \"Parida Participated delivered Saloni\" in the provided document evidence. [1]",
+      "R_probe_count": 1,
+      "P_proposer_steps": 1
+    },
+    {
+      "id": "RAGAS-DYN-05",
+      "query": "Summarize the key quantitative figures and findings reported for Repular Subseriplion.",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7682,
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "noise_sensitivity": 1.0,
+      "factual_accuracy": 1.0,
+      "latency_ms": 44756.3,
+      "citations": 1,
+      "answer_preview": "### Key Quantitative Figures for Repular Subseriplion [1]  \u2022 **Repular Subseriplion/Refund of Advance received**: 70,62,40 and 65,91.S00  \u2022 **Total**: 1,61,62,332  \u2022 **Revenue from Management share & Interest**: 6.1.182 ",
+      "R_probe_count": 1,
+      "P_proposer_steps": 1
+    },
+    {
+      "id": "RAGAS-DYN-01",
+      "query": "Summarize the key quantitative figures and findings reported for generate knowledge plant.",
+      "faithfulness": 0.8333,
+      "answer_relevancy": 0.7875,
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "noise_sensitivity": 0.8666,
+      "factual_accuracy": 1.0,
+      "latency_ms": 41681.4,
+      "citations": 1,
+      "answer_preview": "### Key Quantitative Figures and Findings for Generating Knowledge in Plant Genomics  \u2022 **Vision and Mission**: Focus on generating new knowledge in plant genomics for social benefits and promoting high-calibre research ",
+      "R_probe_count": 1,
+      "P_proposer_steps": 1
+    }
+  ]
+}
