@@ -128,16 +128,21 @@ def test_reranker_dynamic_switch_mixed_text_and_image_scoring(tmp_path, monkeypa
             top_n=2,
         )
         assert reranker.last_rerank_mode == "multimodal"
-        assert reranker.active_model_name == models.MULTIMODAL_RERANKER_MODEL_NAME
+        assert reranker.active_model_name in {
+            models.MULTIMODAL_RERANKER_MODEL_NAME,
+            str(resolve_local_model_path(models.MULTIMODAL_RERANKER_MODEL_NAME)),
+        }
         assert out_mm[0]["chunk_id"] == "v1"
         assert out_mm[0]["cross_encoder_score"] > out_mm[1]["cross_encoder_score"]
 
 
-def test_live_jina_reranker_m0_if_cached_locally(tmp_path):
+def test_live_jina_reranker_m0_if_cached_locally(tmp_path, monkeypatch):
     """Run live JinaVLForRanking inference when local weights exist (curing len==1 scalar & image+text)."""
     local_m0 = resolve_local_model_path(models.MULTIMODAL_RERANKER_MODEL_NAME)
     if not Path(local_m0).is_dir():
         pytest.skip("Local jina-reranker-m0 weights not cached on disk")
+
+    monkeypatch.setenv("RAISE_RERANKER_POLICY", "auto")
 
     img_file = _create_chart_png(tmp_path / "live_chart.png")
     reranker = CrossEncoderReranker(model_name=models.MULTIMODAL_RERANKER_MODEL_NAME)
@@ -215,7 +220,10 @@ def test_live_embeddinggemma2_multimodal_vision_encode_and_ingestion(tmp_path, m
         ranked = reranker.rerank("What does Figure 1 research grant chart show?", hits, text_key="text", top_n=2)
         assert ranked
         assert reranker.last_rerank_mode == "multimodal"
-        assert reranker.active_model_name == models.MULTIMODAL_RERANKER_MODEL_NAME
+        assert reranker.active_model_name in {
+            models.MULTIMODAL_RERANKER_MODEL_NAME,
+            str(resolve_local_model_path(models.MULTIMODAL_RERANKER_MODEL_NAME)),
+        }
     finally:
         cat_okf = CATALOGS_DIR / "mm_visual_sample.okf.md"
         if cat_okf.exists():
@@ -307,7 +315,10 @@ def test_auto_escalation_triggers_query_images_and_table_cues(tmp_path, monkeypa
         )
         assert len(out_qimg) == 2
         assert reranker.last_rerank_mode == "multimodal"
-        assert reranker.active_model_name == models.MULTIMODAL_RERANKER_MODEL_NAME
+        assert reranker.active_model_name in {
+            models.MULTIMODAL_RERANKER_MODEL_NAME,
+            str(resolve_local_model_path(models.MULTIMODAL_RERANKER_MODEL_NAME)),
+        }
         assert reranker.vl_escalation_reason == "query_images_attached"
 
         # Trigger (b): existing page_image_path + table cues (without explicit visual query words)
@@ -325,7 +336,10 @@ def test_auto_escalation_triggers_query_images_and_table_cues(tmp_path, monkeypa
             top_n=2,
         )
         assert reranker.last_rerank_mode == "multimodal"
-        assert reranker.active_model_name == models.MULTIMODAL_RERANKER_MODEL_NAME
+        assert reranker.active_model_name in {
+            models.MULTIMODAL_RERANKER_MODEL_NAME,
+            str(resolve_local_model_path(models.MULTIMODAL_RERANKER_MODEL_NAME)),
+        }
         assert reranker.vl_escalation_reason == "table_cues_with_page_images"
         assert out_tbl[0]["chunk_id"] == "tbl_1"
 
@@ -380,7 +394,10 @@ def test_confidence_margin_fallback_escalates_only_on_ambiguity(tmp_path, monkey
         mock_text_model.predict.return_value = [0.53, 0.50]
         out_ambig = reranker.rerank("Summarize division highlights", cands, top_n=2)
         assert reranker.last_rerank_mode == "multimodal"
-        assert reranker.active_model_name == models.MULTIMODAL_RERANKER_MODEL_NAME
+        assert reranker.active_model_name in {
+            models.MULTIMODAL_RERANKER_MODEL_NAME,
+            str(resolve_local_model_path(models.MULTIMODAL_RERANKER_MODEL_NAME)),
+        }
         assert reranker.vl_escalation_reason == "low_confidence_score_margin"
         assert out_ambig[0]["chunk_id"] == "p2"
 

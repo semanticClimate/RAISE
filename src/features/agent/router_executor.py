@@ -198,6 +198,7 @@ class PlanExecutorMixin:
                 candidates=raw_chunks,
                 text_key="text",
                 top_n=8,
+                policy=plan.retrieved_evidence.get("reranker_policy"),
             )
             chunks = hydrate_macro_chunks(chunks, query=plan.query)
 

@@ -127,15 +127,14 @@ def _execute_probe(
     t0 = time.perf_counter()
     reuse_evidence = _only_synthesis_or_reranker_changed(base_profile, profile) and bool(cached_chunks)
 
-    prev_policy = os.getenv("RAISE_RERANKER_POLICY")
     try:
-        os.environ["RAISE_RERANKER_POLICY"] = profile.domain.reranker_policy
         plan = rag_engine.agent_router.analyze_query(query, active_docs=active_docs, doc_filter=doc_filter)
         if doc_filter:
             plan.retrieved_evidence["target_doc_filter"] = doc_filter
         plan.retrieved_evidence["subgraph"] = deepcopy(subgraph or {})
         plan.retrieved_evidence["chunks"] = deepcopy(cached_chunks) if reuse_evidence else list(cached_chunks or [])
         plan.retrieved_evidence["mode"] = mode
+        plan.retrieved_evidence["reranker_policy"] = profile.domain.reranker_policy
         plan.retrieved_evidence["harness_profile"] = profile.to_dict()
         plan.retrieved_evidence["table_column_linearization"] = profile.invariant.table_column_linearization
         plan.retrieved_evidence["chunk_window_chars"] = profile.invariant.chunk_window_chars
@@ -185,11 +184,6 @@ def _execute_probe(
             "duration_ms": round((time.perf_counter() - t0) * 1000.0, 2),
             "error": str(exc),
         }
-    finally:
-        if prev_policy is None:
-            os.environ.pop("RAISE_RERANKER_POLICY", None)
-        else:
-            os.environ["RAISE_RERANKER_POLICY"] = prev_policy
 
 
 def _score_blind_candidate(

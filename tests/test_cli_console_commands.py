@@ -52,7 +52,8 @@ def test_handle_model_and_reranker_and_keys_commands(monkeypatch) -> None:
 
     info_out = console_ui.handle_model_command("")
     assert "Active Provider" in info_out
-    assert models.LLM_MODEL_NAME in info_out
+    expected_active_model = console_ui.get_active_runtime_summary()["model"]
+    assert expected_active_model in info_out
 
     switch_out = console_ui.handle_model_command(f"gemini {models.GEMINI_MODEL_NAME}")
     assert f"gemini:{models.GEMINI_MODEL_NAME}" in switch_out
