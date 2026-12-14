@@ -193,13 +193,19 @@ class PlanExecutorMixin:
         if pre_chunks and len(pre_chunks) > 0 and any("cross_encoder_score" in c for c in raw_chunks):
             chunks = raw_chunks[:8]
         else:
-            chunks = self.reranker.rerank(
-                query=plan.query,
-                candidates=raw_chunks,
-                text_key="text",
-                top_n=8,
-                policy=plan.retrieved_evidence.get("reranker_policy"),
-            )
+            rerank_kwargs: Dict[str, Any] = {
+                "query": plan.query,
+                "candidates": raw_chunks,
+                "text_key": "text",
+                "top_n": 8,
+            }
+            if plan.retrieved_evidence.get("reranker_policy"):
+                rerank_kwargs["policy"] = plan.retrieved_evidence["reranker_policy"]
+            try:
+                chunks = self.reranker.rerank(**rerank_kwargs)
+            except TypeError:
+                rerank_kwargs.pop("policy", None)
+                chunks = self.reranker.rerank(**rerank_kwargs)
             chunks = hydrate_macro_chunks(chunks, query=plan.query)
 
         # For contact/author queries, ensure chunk 1 is prioritized at top if present
