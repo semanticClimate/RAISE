@@ -12,13 +12,18 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-pytest.importorskip("evaluation.sweep_utils", reason="monorepo evaluation package not present")
-from evaluation.sweep_utils import (
-    assert_sweep_ledger_invariants,
-    execute_seeded_sweep,
-    stream_order,
-    write_untruncated_evidence_bundle,
-)
+try:
+    from evaluation.sweep_utils import (
+        assert_sweep_ledger_invariants,
+        execute_seeded_sweep,
+        stream_order,
+        write_untruncated_evidence_bundle,
+    )
+    _HAS_EVALUATION = True
+except ImportError:
+    _HAS_EVALUATION = False
+
+pytestmark = pytest.mark.skipif(not _HAS_EVALUATION, reason="monorepo evaluation package not present")
 
 
 def test_stream_order_and_untruncated_evidence_bundle(tmp_path) -> None:

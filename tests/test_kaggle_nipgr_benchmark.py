@@ -22,19 +22,24 @@ if str(BACKEND_DIR) not in sys.path:
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-pytest.importorskip("evaluation.kaggle_nipgr_benchmark", reason="monorepo evaluation package not present")
-from evaluation.benchmark_llm_panel import (
-    discover_panel_slots,
-    run_llm_panel_benchmark,
-)
-from evaluation.kaggle_nipgr_benchmark import (
-    DEFAULT_SUITE_PATH,
-    KBENCH_BACKEND,
-    AssertionGrader,
-    load_rag_suite,
-    run_kaggle_benchmark_task,
-)
-from evaluation.run_audit_corpus_harness import _default_corpus_dir, discover_audit_reports
+try:
+    from evaluation.benchmark_llm_panel import (
+        discover_panel_slots,
+        run_llm_panel_benchmark,
+    )
+    from evaluation.kaggle_nipgr_benchmark import (
+        DEFAULT_SUITE_PATH,
+        KBENCH_BACKEND,
+        AssertionGrader,
+        load_rag_suite,
+        run_kaggle_benchmark_task,
+    )
+    from evaluation.run_audit_corpus_harness import _default_corpus_dir, discover_audit_reports
+    _HAS_EVALUATION = True
+except ImportError:
+    _HAS_EVALUATION = False
+
+pytestmark = pytest.mark.skipif(not _HAS_EVALUATION, reason="monorepo evaluation package not present")
 from src.core.config import models
 
 
