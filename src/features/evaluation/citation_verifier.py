@@ -12,7 +12,7 @@ Architectural Role & Guarantees:
    - Ensures every citation index cited by the LLM maps to a genuine retrieved chunk in `citations_list`.
    - Flags "hallucinated citations" where an LLM fabricates `[4]` when only 2 chunks were provided.
 3. Active Workspace Enforcement:
-   - When user filters by active documents (e.g. `BRIC-Annual-Report-2025.pdf`), verifies that
+   - When user filters by active documents (e.g. `Annual_Report_2025.pdf`), verifies that
      no citation points to an excluded or inactive PDF.
 4. Grounded Negative Assertions:
    - Gracefully allows negative answers ("The documents do not mention...") when the model correctly

@@ -136,9 +136,12 @@ def test_dynamic_fallback_order_routing_modes():
     """Verify that build_dynamic_fallback_order orders local first when LOCAL_FIRST is set."""
     engine = ModelDiscoveryEngine()
 
-    with patch.object(engine, "_discover_vllm", return_value=["local_vllm_id"]), \
+    with patch.dict("src.infrastructure.llm.model_discovery._DISCOVERY_CACHE", {}, clear=True), \
+         patch.object(engine, "discover_all", return_value={}), \
+         patch.object(engine, "_discover_vllm", return_value=["local_vllm_id"]), \
          patch.object(engine, "_discover_ollama", return_value=[]), \
-         patch.object(engine._cm, "get_credential_status", return_value="configured"):
+         patch.object(engine._cm, "get_credential_status", return_value="configured"), \
+         patch.object(engine._cm, "get_credential", return_value=""):
 
         with patch.dict("os.environ", {"LLM_ROUTING_MODE": "LOCAL_FIRST"}):
             order_local_first = engine.build_dynamic_fallback_order()

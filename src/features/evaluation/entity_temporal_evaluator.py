@@ -110,7 +110,7 @@ class EntityTemporalEvaluator:
         """
         entities: List[str] = []
 
-        # 1. Acronyms & alphanumeric symbols (e.g. BRIC, NII, NIPGR, THSTI, At-SLX1, NVD1, MUR1)
+        # 1. Acronyms & alphanumeric symbols (e.g. ORG1, LAB2, GENE-A, NVD1)
         for m in cls.ENTITY_ACRONYM_PATTERN.findall(text):
             if m not in cls.ENTITY_STOP_WORDS and not m.isdigit() and len(m) >= 2:
                 if m not in entities:

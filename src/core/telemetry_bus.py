@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
+from contextvars import ContextVar, Token
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 import json
@@ -26,6 +27,27 @@ logger = logging.getLogger("RAISE_TelemetryBus")
 # Maximum retained events in memory for instant TUI / WebSocket replay
 MAX_RING_EVENTS = 2000
 MAX_PIPELINE_TRACES = 50
+
+# Request-scoped correlation ID propagated automatically from HTTP middleware into LangGraph stages
+_CURRENT_REQUEST_ID: ContextVar[Optional[str]] = ContextVar("raise_current_request_id", default=None)
+
+
+def set_current_request_id(request_id: Optional[str]) -> Token:
+    """Bind the active HTTP/pipeline correlation ID into the current async/thread context."""
+    return _CURRENT_REQUEST_ID.set(request_id)
+
+
+def reset_current_request_id(token: Token) -> None:
+    """Restore the previous correlation ID context."""
+    try:
+        _CURRENT_REQUEST_ID.reset(token)
+    except Exception:
+        pass
+
+
+def get_current_request_id() -> Optional[str]:
+    """Return the active correlation ID if set by HTTP middleware or caller."""
+    return _CURRENT_REQUEST_ID.get()
 
 
 @dataclass
@@ -328,6 +350,93 @@ class TelemetryBus:
 
         output_path.write_text(json.dumps(bundle, indent=2, default=str), encoding="utf-8")
         return output_path
+
+    def format_system_debug_summary(self, focused_doc: Optional[str] = None) -> str:
+        """
+        Formats a clean, self-contained Markdown forensic diagnostic summary
+        suitable for instant copying to clipboard and pasting into chat/issue reports.
+        Adheres strictly to the zero hardcoded models policy.
+        """
+        from src.core.config import models
+        import platform
+
+        repo_root = Path(__file__).resolve().parents[3]
+        backend_dir = repo_root / "backend"
+
+        # 1. Manifest & Document Catalog
+        manifest_path = backend_dir / "data" / "processed" / "ingested_manifest.json"
+        doc_count = 0
+        doc_names: List[str] = []
+        if manifest_path.exists():
+            try:
+                manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+                doc_count = len(manifest_data)
+                doc_names = list(manifest_data.keys())
+            except Exception:
+                pass
+
+        # 2. Knowledge Graph Triples & Chunks
+        triples_dir = backend_dir / "data" / "processed" / "graph_triples"
+        triple_files = list(triples_dir.glob("*.json")) if triples_dir.exists() else []
+        chunks_dir = backend_dir / "data" / "processed" / "chunks"
+        chunk_files = list(chunks_dir.glob("*_chunks.json")) if chunks_dir.exists() else []
+
+        # 3. Recent Warnings & Errors
+        recent_issues: List[str] = []
+        with self._sub_lock:
+            for ev in list(self._events)[-200:]:
+                ev_type = ev.event_type
+                d = ev.data
+                lvl = str(d.get("level", "")).upper()
+                if "WARN" in lvl or "ERR" in lvl or ev_type in ("error", "fatal"):
+                    msg = d.get("message") or d.get("error") or str(d)[:80]
+                    clean_msg = str(msg).strip().replace("\n", " ")[:120]
+                    recent_issues.append(f"  - `[{lvl or ev_type}]` {clean_msg}")
+        recent_issues_sample = recent_issues[-5:] if recent_issues else ["  - No warnings or errors recorded."]
+
+        # 4. Last Pipeline Trace
+        traces = self.get_all_pipeline_traces()
+        last_trace_info = "  - No queries executed yet in this session."
+        if traces:
+            last_req_id = list(traces.keys())[-1]
+            last_stages = traces[last_req_id]
+            stage_names = [str(s.get("stage", "")) for s in last_stages]
+            total_dur = sum(float(s.get("duration_ms", 0)) for s in last_stages)
+            last_trace_info = f"  - Request `{last_req_id}`: stages=[{', '.join(stage_names)}] | total: {total_dur:.1f}ms"
+
+        # 5. Environment & Substrates
+        active_target = focused_doc if focused_doc else ("ALL DOCUMENTS" if doc_names else "NONE")
+        uptime_s = round(time.time() - self.boot_time, 1)
+
+        summary_lines = [
+            "### 🔍 RAISE System Diagnostic & Debug Snapshot",
+            f"- **Timestamp**: `{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}` | **Uptime**: `{uptime_s}s`",
+            f"- **Platform**: `{platform.system()} {platform.release()}` | Python `{platform.python_version()}`",
+            "",
+            "#### 🤖 Active Model Configuration (Single Source of Truth)",
+            f"- **LLM Provider**: `{models.LLM_PROVIDER}` | **Synthesis Model**: `{models.LLM_MODEL_NAME}`",
+            f"- **Dense Embedding**: `{models.EMBEDDING_MODEL_NAME}` (768-dim)",
+            f"- **Reranker Model**: `{models.RERANKER_MODEL_NAME}` (8,192 context)",
+            f"- **Zero-Shot NER**: `{models.GLINER_MODEL_NAME}`",
+            f"- **NLI Verifier**: `{models.NLI_MODEL_NAME}`",
+            "",
+            "#### 📚 Data Substrates & Scope",
+            f"- **Active Scope Target**: `{active_target}`",
+            f"- **Ingested Documents**: {doc_count} files (`{', '.join(doc_names[:4])}{'...' if len(doc_names) > 4 else ''}`)",
+            f"- **Chunks Collections**: {len(chunk_files)} chunk datasets indexed",
+            f"- **Graph Triples**: {len(triple_files)} relation graphs extracted",
+            "",
+            "#### 📊 Observability Counters",
+            f"- **HTTP Requests**: {self.http_req_count} | **Queries**: {self.query_count}",
+            f"- **Warnings**: {self.warn_count} | **Errors**: {self.err_count}",
+            "",
+            "#### ⚡ Last Pipeline Trace",
+            last_trace_info,
+            "",
+            "#### ⚠️ Recent Diagnostics & Warnings",
+            "\n".join(recent_issues_sample),
+        ]
+        return "\n".join(summary_lines)
 
 
 def get_telemetry_bus() -> TelemetryBus:

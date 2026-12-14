@@ -27,11 +27,42 @@ class ProviderHealth:
         return asdict(self)
 
 
+def extract_token_usage(response_data: Any) -> Dict[str, int]:
+    """Normalize provider token usage payloads (OpenAI/vLLM, Gemini native, Ollama) into standard counts."""
+    if not isinstance(response_data, dict):
+        return {}
+    usage = response_data.get("usage")
+    if isinstance(usage, dict):
+        prompt_t = int(usage.get("prompt_tokens") or usage.get("input_tokens") or 0)
+        comp_t = int(usage.get("completion_tokens") or usage.get("output_tokens") or 0)
+        total_t = int(usage.get("total_tokens") or (prompt_t + comp_t))
+        if prompt_t or comp_t or total_t:
+            return {"prompt_tokens": prompt_t, "completion_tokens": comp_t, "total_tokens": total_t}
+    gemini_meta = response_data.get("usageMetadata")
+    if isinstance(gemini_meta, dict):
+        prompt_t = int(gemini_meta.get("promptTokenCount") or 0)
+        comp_t = int(gemini_meta.get("candidatesTokenCount") or gemini_meta.get("outputTokenCount") or 0)
+        total_t = int(gemini_meta.get("totalTokenCount") or (prompt_t + comp_t))
+        if prompt_t or comp_t or total_t:
+            return {"prompt_tokens": prompt_t, "completion_tokens": comp_t, "total_tokens": total_t}
+    if "prompt_eval_count" in response_data or "eval_count" in response_data:
+        prompt_t = int(response_data.get("prompt_eval_count") or 0)
+        comp_t = int(response_data.get("eval_count") or 0)
+        if prompt_t or comp_t:
+            return {"prompt_tokens": prompt_t, "completion_tokens": comp_t, "total_tokens": prompt_t + comp_t}
+    return {}
+
+
 class LLMProvider:
     """Base abstract provider interface for all local and cloud generative models."""
 
     name: str = "base"
     cost_mode: str = "CLOUD / USER ACCOUNT"
+
+    def get_last_usage(self) -> Dict[str, int]:
+        """Return token counts captured during the most recent completion, if reported by provider."""
+        usage = getattr(self, "_last_usage", None)
+        return dict(usage) if isinstance(usage, dict) else {}
 
     def complete(
         self,

@@ -30,6 +30,12 @@ _PROVENANCE_CACHE: Dict[str, Any] = {"data": None, "timestamp": 0.0, "mode": Non
 _PROVENANCE_TTL: float = 15.0
 
 
+def invalidate_provenance_cache() -> None:
+    """Clears the 15s provenance cache after configuration or routing changes."""
+    global _PROVENANCE_CACHE
+    _PROVENANCE_CACHE = {"data": None, "timestamp": 0.0, "mode": None}
+
+
 def _is_port_online(host: str, port: int, timeout: float = 0.03) -> bool:
     storage_mode = os.getenv("RAISE_STORAGE_MODE", "auto").lower()
     if storage_mode in ("fast", "memory", "test") or os.getenv("TESTING", "").lower() in ("true", "1"):
@@ -82,17 +88,20 @@ def build_pipeline_info(mode: Optional[str] = "expert") -> Dict[str, str]:
     except Exception:
         try:
             import chromadb
-            from src.core.config import BACKEND_DIR
-            candidates = [
-                BACKEND_DIR / ".chromadb_embeddinggemma_2",
-                BACKEND_DIR / ".chromadb_bge_large",
-            ]
+            from src.core.config import BACKEND_DIR, settings
+            candidates = []
+            if getattr(getattr(settings, "vector", None), "persist_directory", None):
+                candidates.append(Path(settings.vector.persist_directory))
+            if BACKEND_DIR.exists():
+                for p in BACKEND_DIR.glob(".chromadb*"):
+                    if p.is_dir() and p not in candidates:
+                        candidates.append(p)
             target_chroma = next((p for p in candidates if p.exists()), None)
             if target_chroma:
                 client = chromadb.PersistentClient(path=str(target_chroma))
                 cols = client.list_collections()
                 chroma_count = sum(c.count() for c in cols)
-                chroma_model = models.EMBEDDING_MODEL_NAME if models.EMBEDDING_MODEL_KEYWORD in target_chroma.name else models.EMBEDDING_FALLBACK_MODEL_NAME
+                chroma_model = getattr(getattr(settings, "vector", None), "embedding_model", None) or os.getenv("EMBEDDING_MODEL", models.EMBEDDING_MODEL_NAME)
         except Exception:
             pass
 
@@ -138,9 +147,14 @@ def build_pipeline_info(mode: Optional[str] = "expert") -> Dict[str, str]:
 
     # 4. Mode-Aware Reranker & NLI Models (Never emit null)
     raw_rerank = os.getenv("RERANKER_MODEL", models.RERANKER_MODEL_NAME)
+    reranker_policy = os.getenv("RAISE_RERANKER_POLICY", models.RERANKER_POLICY).strip().lower()
+    mm_vision_enabled = os.getenv("RAISE_EMBEDDING_MULTIMODAL_VISION", "false").lower() in ("1", "true", "yes")
     try:
         from src.retrieval.reranker import CrossEncoderReranker
         reranker_model = CrossEncoderReranker.AVAILABLE_RERANKERS.get(raw_rerank, raw_rerank)
+        if reranker_policy == "multimodal":
+            raw_mm = os.getenv("RAISE_MULTIMODAL_RERANKER_MODEL", models.MULTIMODAL_RERANKER_MODEL_NAME)
+            reranker_model = CrossEncoderReranker.AVAILABLE_RERANKERS.get(raw_mm, raw_mm)
     except Exception:
         reranker_model = models.RERANKER_MODEL_NAME
     nli_verifier_model = (
@@ -155,6 +169,8 @@ def build_pipeline_info(mode: Optional[str] = "expert") -> Dict[str, str]:
         "llm_model": actual_llm_model,
         "encoder_model": encoder_model,
         "reranker_model": reranker_model,
+        "reranker_policy": reranker_policy,
+        "multimodal_vision_enabled": "true" if mm_vision_enabled else "false",
         "nli_verifier_model": nli_verifier_model,
         "vector_store": vector_desc,
         "graph_database": graph_desc,

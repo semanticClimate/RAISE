@@ -23,6 +23,11 @@ class ReasoningTrajectory:
     confidence_score: float = 0.0
     verification_passed: bool = True
     notes: str = ""
+    domain_archetype: str = "general_report"
+    cue: str = ""
+    lesson: str = ""
+    evidence: str = ""
+    adopted_profile_diff: Dict[str, Any] = field(default_factory=dict)
 
     @property
     def metrics(self) -> List[str]:
@@ -32,6 +37,10 @@ class ReasoningTrajectory:
     @metrics.setter
     def metrics(self, value: List[str]):
         self.key_metrics = value
+
+    def has_experience(self) -> bool:
+        """Return True when this trajectory encodes a concrete reusable cue/lesson/diff."""
+        return bool(self.lesson.strip() or self.cue.strip() or self.adopted_profile_diff)
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -50,7 +59,50 @@ class ReasoningTrajectory:
             confidence_score=data.get("confidence_score", data.get("confidence", 0.0)),
             verification_passed=data.get("verification_passed", data.get("passed", True)),
             notes=data.get("notes", ""),
+            domain_archetype=str(data.get("domain_archetype") or "general_report"),
+            cue=str(data.get("cue") or ""),
+            lesson=str(data.get("lesson") or ""),
+            evidence=str(data.get("evidence") or ""),
+            adopted_profile_diff=dict(data.get("adopted_profile_diff") or {}),
         )
+
+
+GENERIC_DOCUMENT_ARCHETYPES: tuple[str, ...] = (
+    "financial_audit",
+    "tabular_roster",
+    "scanned_ocr_report",
+    "research_compendium",
+    "general_report",
+)
+
+
+def classify_document_archetype(
+    docs_or_chunks: Optional[List[Any]] = None,
+    query: str = "",
+) -> str:
+    """
+    Classify active reports/chunks into a generic structural document archetype
+    strictly independent of any institution name.
+    """
+    parts: List[str] = [str(query or "")]
+    for item in docs_or_chunks or []:
+        if isinstance(item, dict):
+            parts.append(str(item.get("text") or item.get("plain_text") or ""))
+            parts.append(str(item.get("heading") or ""))
+            parts.append(str(item.get("pdf_filename") or ""))
+        else:
+            parts.append(str(item))
+    corpus = " ".join(parts).lower()
+
+    if any(k in corpus for k in ("ocr", "scanned", "image_page", "handwritten", "facsimile")):
+        return "scanned_ocr_report"
+    if any(k in corpus for k in ("balance sheet", "auditor", "audit", "expenditure", "receipts and payments", "crore", "lakh", "budget", "revenue", "deficit")):
+        return "financial_audit"
+    if any(k in corpus for k in ("sl. no", "serial", "roster", "enrolled", "fellows list", "awardees", "| name |", "total count")):
+        return "tabular_roster"
+    if any(k in corpus for k in ("patent", "publication", "grant", "research", "fellowship", "conference", "scientific", "annual report")):
+        return "research_compendium"
+    return "general_report"
 
 
 class ReasoningMemory:
@@ -84,11 +136,18 @@ class ReasoningMemory:
         confidence: float,
         passed: bool,
         notes: str = "",
+        *,
+        domain_archetype: str = "general_report",
+        cue: str = "",
+        lesson: str = "",
+        evidence: str = "",
+        adopted_profile_diff: Optional[Dict[str, Any]] = None,
     ) -> ReasoningTrajectory:
         """
-        Save a completed reasoning trajectory to memory.
+        Save a completed reasoning trajectory and structured archetype experience to memory.
         """
         traj_id = f"traj_{len(self.trajectories)+1:04d}"
+        arch = domain_archetype if domain_archetype in GENERIC_DOCUMENT_ARCHETYPES else "general_report"
         traj = ReasoningTrajectory(
             trajectory_id=traj_id,
             query_pattern=query,
@@ -98,10 +157,58 @@ class ReasoningMemory:
             confidence_score=confidence,
             verification_passed=passed,
             notes=notes,
+            domain_archetype=arch,
+            cue=cue,
+            lesson=lesson,
+            evidence=evidence,
+            adopted_profile_diff=dict(adopted_profile_diff or {}),
         )
         self.trajectories.append(traj)
         self._save()
         return traj
+
+    def has_experience(self, domain_archetype: Optional[str] = None) -> bool:
+        """Return True if validated archetype lessons exist (overall or for a given archetype)."""
+        for t in self.trajectories:
+            if not t.verification_passed or not t.has_experience():
+                continue
+            if domain_archetype is None or t.domain_archetype == domain_archetype:
+                return True
+        return False
+
+    def get_experience_lessons(
+        self,
+        domain_archetype: str,
+        query: str = "",
+        limit: int = 3,
+    ) -> List[Dict[str, Any]]:
+        """Retrieve top verified experience lessons and profile diffs grouped by archetype."""
+        q_tokens = set(re.findall(r"\b[a-zA-Z0-9_]{3,}\b", (query or "").lower()))
+        matches: List[tuple[float, ReasoningTrajectory]] = []
+        for t in reversed(self.trajectories):
+            if not t.verification_passed or not t.has_experience():
+                continue
+            if t.domain_archetype != domain_archetype and domain_archetype != "general_report":
+                continue
+            text_blob = f"{t.cue} {t.lesson} {t.query_pattern}".lower()
+            t_tokens = set(re.findall(r"\b[a-zA-Z0-9_]{3,}\b", text_blob))
+            overlap = len(q_tokens.intersection(t_tokens)) if q_tokens else 0
+            score = float(t.confidence_score or 0.0) + 0.1 * overlap
+            matches.append((score, t))
+
+        matches.sort(key=lambda row: row[0], reverse=True)
+        out: List[Dict[str, Any]] = []
+        for _, traj in matches[: max(1, limit)]:
+            out.append({
+                "trajectory_id": traj.trajectory_id,
+                "domain_archetype": traj.domain_archetype,
+                "cue": traj.cue,
+                "lesson": traj.lesson,
+                "evidence": traj.evidence,
+                "adopted_profile_diff": traj.adopted_profile_diff,
+                "confidence_score": traj.confidence_score,
+            })
+        return out
 
     def find_similar_strategy(self, query: str) -> Optional[ReasoningTrajectory]:
         """

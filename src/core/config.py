@@ -19,16 +19,18 @@ BACKEND_DIR = _file_path.parents[2]
 PROJECT_ROOT = BACKEND_DIR
 REPO_ROOT = BACKEND_DIR
 
-# Canonical data directory inside backend
-DATA_DIR = PROJECT_ROOT / "data"
+# Canonical data directory (configurable via RAISE_DATA_DIR for external database volume isolation)
+_raw_data_dir = os.getenv("RAISE_DATA_DIR", "").strip()
+DATA_DIR = Path(_raw_data_dir).resolve() if _raw_data_dir else (PROJECT_ROOT / "data")
 DOCUMENTS_DIR = DATA_DIR / "documents"
 LIBRARY_DIR = DATA_DIR / "library"
 CATALOGS_DIR = DATA_DIR / "catalogs"
 PROCESSED_DIR = DATA_DIR / "processed"
 CHUNKS_DIR = PROCESSED_DIR / "chunks"
 GRAPH_DIR = PROCESSED_DIR / "graph_triples"
+PAGE_IMAGES_DIR = PROCESSED_DIR / "page_images"
 RUNTIME_DIR = PROJECT_ROOT / ".runtime"
-VECTOR_DB_DIR = RUNTIME_DIR / ".chromadb"
+VECTOR_DB_DIR = (DATA_DIR / ".chromadb_embeddinggemma_2") if _raw_data_dir else (RUNTIME_DIR / ".chromadb")
 UPLOAD_DIR = DOCUMENTS_DIR
 AUDIO_DIR = RUNTIME_DIR / "audio"
 LOG_DIR = PROJECT_ROOT / "logs"
@@ -43,6 +45,7 @@ CATALOGS_DIR.mkdir(parents=True, exist_ok=True)
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 CHUNKS_DIR.mkdir(parents=True, exist_ok=True)
 GRAPH_DIR.mkdir(parents=True, exist_ok=True)
+PAGE_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
 VECTOR_DB_DIR.mkdir(parents=True, exist_ok=True)
 LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -165,6 +168,13 @@ class ModelConfig:
     EMBEDDING_M3_MODEL_NAME: str = os.getenv("EMBEDDING_M3_MODEL", "BAAI/bge-m3")
     RERANKER_MODEL_NAME: str = os.getenv("RAISE_RERANKER_MODEL", os.getenv("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3"))
     RERANKER_FALLBACK_MODEL_NAME: str = os.getenv("RERANKER_FALLBACK_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2")
+    MULTIMODAL_RERANKER_MODEL_NAME: str = os.getenv(
+        "RAISE_MULTIMODAL_RERANKER_MODEL",
+        os.getenv("MULTIMODAL_RERANKER_MODEL", "jinaai/jina-reranker-m0"),
+    )
+    MULTIMODAL_RERANKER_KEYWORD: str = "jina-reranker-m0"
+    MULTIMODAL_VISION_ENABLED: bool = os.getenv("RAISE_EMBEDDING_MULTIMODAL_VISION", "false").lower() in ("1", "true", "yes")
+    RERANKER_POLICY: str = os.getenv("RAISE_RERANKER_POLICY", "auto").strip().lower()
 
     # Ingestion / Entity Extraction
     GLINER_MODEL_NAME: str = os.getenv("RAISE_GLINER_MODEL", os.getenv("GLINER_MODEL", "urchade/gliner_medium-v2.1"))
@@ -262,7 +272,7 @@ class VectorConfig(BaseModel):
             Path(os.getenv("CHROMA_PERSIST_DIRECTORY"))
             if os.getenv("CHROMA_PERSIST_DIRECTORY") and Path(os.getenv("CHROMA_PERSIST_DIRECTORY")).is_absolute()
             else (
-                BACKEND_DIR / ".chromadb_embeddinggemma_2"
+                (DATA_DIR / ".chromadb_embeddinggemma_2" if os.getenv("RAISE_DATA_DIR", "").strip() else BACKEND_DIR / ".chromadb_embeddinggemma_2")
                 if not os.getenv("CHROMA_PERSIST_DIRECTORY") or os.getenv("CHROMA_PERSIST_DIRECTORY").endswith(".chromadb_embeddinggemma_2")
                 else (BACKEND_DIR / os.getenv("CHROMA_PERSIST_DIRECTORY")).resolve()
             )
@@ -325,6 +335,8 @@ class VectorConfig(BaseModel):
 class RerankerConfig(BaseModel):
     """Contextual Cross-Encoder Reranker Configuration."""
     model_name: str = Field(default_factory=lambda: os.getenv("RERANKER_MODEL", models.RERANKER_MODEL_NAME))
+    multimodal_model_name: str = Field(default_factory=lambda: os.getenv("RAISE_MULTIMODAL_RERANKER_MODEL", models.MULTIMODAL_RERANKER_MODEL_NAME))
+    policy: str = Field(default_factory=lambda: os.getenv("RAISE_RERANKER_POLICY", models.RERANKER_POLICY))
     device: str = Field(default_factory=lambda: os.getenv("RERANKER_DEVICE", "cuda"))
     top_n: int = Field(default_factory=lambda: int(os.getenv("RERANKER_TOP_N", "8")))
 
@@ -408,6 +420,7 @@ class Settings(BaseModel):
     processed_dir: Path = PROCESSED_DIR
     chunks_dir: Path = CHUNKS_DIR
     graph_dir: Path = GRAPH_DIR
+    page_images_dir: Path = PAGE_IMAGES_DIR
     vector_db_dir: Path = VECTOR_DB_DIR
     upload_dir: Path = UPLOAD_DIR
     audio_dir: Path = AUDIO_DIR

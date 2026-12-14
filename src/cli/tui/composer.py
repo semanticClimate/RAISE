@@ -14,11 +14,12 @@ from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Input, Static, TextArea
 
+from src.cli.console_ui import format_dynamic_shortcut_bar
 from src.cli.tui.modal_engine import Mode
 
 
 class ComposerDock(Vertical):
-    """Pinned bottom input dock with mode indicator and Nano-style shortcut bar."""
+    """Pinned bottom input dock with mode indicator and dynamic contextual shortcut bar."""
 
     def __init__(
         self,
@@ -36,11 +37,11 @@ class ComposerDock(Vertical):
         with Horizontal(id="composer-container"):
             yield Static("[NORMAL]", id="mode-pill")
             yield Input(
-                placeholder="Type query to run, /command, or press 'i' for insert mode...",
+                placeholder="› Ask RAISE or type / for commands...",
                 id="composer-input",
             )
         yield Static(
-            "i:Insert  ::Cmd  /:Search  1-5:Tabs  ]e:NextErr  b:Drawer  Ctrl+P:Palette  ?:Help",
+            format_dynamic_shortcut_bar(include_tui_keys=True),
             id="shortcut-bar",
         )
 

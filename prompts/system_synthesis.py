@@ -8,6 +8,72 @@ import re
 from typing import Dict, List, Optional
 
 
+def deduplicate_citation_brackets(text: str) -> str:
+    """
+    Cleans and deduplicates inline citation brackets:
+    - [1][1] -> [1]
+    - [1] [1] -> [1]
+    - [1], [1] -> [1]
+    - [1][2] -> [1, 2]
+    - [1] [2] -> [1, 2]
+    - [1, 1] -> [1]
+    - [1, 2, 1] -> [1, 2]
+    - Fixes floating spaces before punctuation: "word . [1]" -> "word. [1]"
+    """
+    if not text:
+        return ""
+
+    result = text
+
+    # 1. Deduplicate inside compound brackets: [1, 1] -> [1], [1, 2, 1] -> [1, 2]
+    def _dedup_compound(m):
+        raw = m.group(1)
+        nums = [int(n) for n in re.findall(r"\d+", raw)]
+        seen = set()
+        unique = [n for n in nums if not (n in seen or seen.add(n))]
+        return f"[{', '.join(str(n) for n in unique)}]"
+
+    result = re.sub(r"\[([0-9\s,\-–]+)\]", _dedup_compound, result)
+
+    # 2. Merge adjacent brackets: [1][2] or [1] [2] or [1], [2] or [1][1]
+    adjacent_pattern = re.compile(r"\[([0-9\s,]+)\](?:[ \t]*,?[ \t]*|;[ \t]*)\[([0-9\s,]+)\]")
+    prev = ""
+    while prev != result:
+        prev = result
+        def _merge_adjacent(m):
+            nums1 = [int(n) for n in re.findall(r"\d+", m.group(1))]
+            nums2 = [int(n) for n in re.findall(r"\d+", m.group(2))]
+            combined = nums1 + nums2
+            seen = set()
+            unique = [n for n in combined if not (n in seen or seen.add(n))]
+            return f"[{', '.join(str(n) for n in unique)}]"
+        result = adjacent_pattern.sub(_merge_adjacent, result)
+
+    # 3. Clean floating spaces before punctuation: "word . [1]" -> "word. [1]"
+    result = re.sub(r"\s+([.,;:!?])(\s*\[)", r"\1\2", result)
+    result = re.sub(r"([A-Za-z0-9\)])\s+\.($|\s)", r"\1.\2", result)
+
+    # 4. Strip stray unmatched closing ']' after numeric tokens (e.g. '21]', '#1]') at bracket depth 0
+    cleaned_lines = []
+    for line in result.split("\n"):
+        if line.count("]") > line.count("["):
+            chars = list(line)
+            depth = 0
+            for idx, ch in enumerate(chars):
+                if ch == "[":
+                    depth += 1
+                elif ch == "]":
+                    if depth > 0:
+                        depth -= 1
+                    elif idx > 0 and chars[idx - 1].isdigit():
+                        chars[idx] = ""
+            line = "".join(chars)
+        cleaned_lines.append(line)
+    result = "\n".join(cleaned_lines)
+
+    return result
+
+
 def clean_repetitive_citations(text: str) -> str:
     """
     Cleans repetitive and cluttered inline citations.
@@ -16,21 +82,18 @@ def clean_repetitive_citations(text: str) -> str:
        promotes [N] to the intro line and strips [N] from child bullets.
     3. If a list of bullets shares the exact same citation [N] without an intro, keeps [N]
        on the first bullet and strips it from subsequent consecutive bullets.
-    4. Removes duplicate identical citations within the same line (e.g. [1] ... [1] -> ... [1]).
+    4. Removes duplicate identical citations within the same line.
     """
     if not text:
         return ""
 
+    text = deduplicate_citation_brackets(text)
     lines = text.split("\n")
     cit_pattern = r"\s*(\[(\d+(?:,\s*\d+)*)\])\s*\.?\s*$"
 
-    # Pass 1: Collapse duplicate identical citations within any single line
+    # Pass 1: Deduplicate adjacent brackets on each line
     for idx, line in enumerate(lines):
-        cits_in_line = re.findall(r"\[(\d+)\]", line)
-        if len(cits_in_line) > 1 and len(set(cits_in_line)) == 1:
-            c_tag = f"[{cits_in_line[0]}]"
-            parts = line.split(c_tag)
-            lines[idx] = "".join(parts[:-1]) + c_tag + parts[-1]
+        lines[idx] = deduplicate_citation_brackets(line)
 
     # Pass 2: Process blocks of bullets and their headers
     i = 0
@@ -98,7 +161,7 @@ def clean_repetitive_citations(text: str) -> str:
             continue
         i += 1
 
-    return "\n".join(lines)
+    return deduplicate_citation_brackets("\n".join(lines))
 
 
 def sanitize_rag_text(text: str) -> str:
@@ -109,6 +172,26 @@ def sanitize_rag_text(text: str) -> str:
     """
     if not text:
         return ""
+
+    # Early strip <think>...</think> and unclosed <think>... from reasoning models (e.g. DeepSeek-R1)
+    stripped = re.sub(r'<think>[\s\S]*?(?:</think>|$)', '', text, flags=re.IGNORECASE).strip()
+    if stripped:
+        text = stripped
+    else:
+        # If the generation was entirely inside <think>...</think>, rescue the conclusion or inner text
+        think_inner = re.search(r'<think>([\s\S]*?)(?:</think>|$)', text, flags=re.IGNORECASE)
+        inner_text = think_inner.group(1).strip() if think_inner else ""
+        conclusion_match = re.search(
+            r'(?:(?:###?\s*(?:Conclusion|Final Answer|Summary|Findings|Answer)|Therefore|In conclusion|In summary|To summarize|To conclude|Final Answer|The answer is|Hence)[:\s]+)([\s\S]+)$',
+            inner_text,
+            flags=re.IGNORECASE,
+        )
+        if conclusion_match and len(conclusion_match.group(1).strip()) > 20:
+            text = conclusion_match.group(1).strip()
+        elif inner_text:
+            text = inner_text
+        else:
+            return ""
 
     # Strip non-printable control characters (ASCII 0-8, 11, 12, 14-31, 127)
     cleaned = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]", "", text)
@@ -122,10 +205,10 @@ def sanitize_rag_text(text: str) -> str:
         flags=re.IGNORECASE,
     )
     cleaned = re.sub(
-        r"\s*\([^)]*?\.pdf,\s*(?:PDF\s*)?Page\s*\d+[^)]*?\)", "", cleaned, flags=re.IGNORECASE
+        r"\s*\([^)]*?\.pdf,\s*(?:PDF\s*)?Pages?\s*\d+(?:\s*[-–]\s*\d+)?[^)]*?\)", "", cleaned, flags=re.IGNORECASE
     )
     cleaned = re.sub(
-        r"\s*\[Doc:\s*[^\]]+?\.pdf,\s*(?:PDF\s*)?Page\s*\d+[^\]]*?\]",
+        r"\s*\[Doc:\s*[^\]]+?\.pdf,\s*(?:PDF\s*)?Pages?\s*\d+(?:\s*[-–]\s*\d+)?[^\]]*?\]",
         "",
         cleaned,
         flags=re.IGNORECASE,
@@ -193,63 +276,30 @@ def sanitize_rag_text(text: str) -> str:
     return clean_repetitive_citations(result).strip()
 
 
-SYSTEM_SYNTHESIS_PROMPT = """You are an expert academic and institutional research intelligence assistant.
-Answer the user's inquiry accurately, professionally, and concisely using ONLY the provided verified context chunks.
+SYSTEM_SYNTHESIS_PROMPT = """SYS_CONTRACT:STRICT_GROUNDED_RAG
+SOURCE_CONSTRAINT: Use ONLY provided Document Evidence excerpts ([1]..[N]). Zero external knowledge, extrapolation, or omitted-excerpt meta-commentary.
+CONSTRAINTS:
+1. CITATIONS: Tag positive claims inline using ONLY ASCII numeric `[n]` or `[a, b]` matching source chunks. Cite list header once if single-source; cite items individually only if multi-source. FORBIDDEN: prose citation tags (`[citation...]`), filenames/page numbers in prose, trailing Reference/Bibliography/Cited Evidence blocks, `[n]` on negative/absent claims.
+2. FORMAT: Start sentence-1 directly with the exact answer (zero preamble). Use `### Heading`, `• **Key**: Val` bullets, or aligned Markdown tables covering ALL queried columns/rows (keep `~`/`-`/`Nil` intact). In rankings/positions, `#1` or the smallest rank number is highest/best unless stated otherwise. Bind BOTH exact queried row label AND exact queried column header strictly (when columns distinguish scope like `Global` vs country like `India`, report the queried column value accurately: never report a `Global` value as domestic rank or call a country/domestic column value `global`, even if the subject's name contains a country name).
+3. ENTITY_BINDING: Bind strictly to queried entity/cohort/period. Preserve negations and contrasts literally (`not X, but Y` -> report Y, never X). If a roster or cohort heading already specifies an exclusion/qualifier (e.g., `(excluding ...)` or `other than ...`), report its stated total directly and NEVER subtract another cohort or compute a derived remainder (`A - B`). Show explicit arithmetic only when asked to compute deltas/ratios.
+4. ROSTERS_AND_FORMS: For multi-page/serial rosters or `[Table Summary & Roster Anchor]`, extract `Total Count` or terminal serial value unless "list all" is requested. For inverted key-value forms, extract value immediately above parenthesized `(Label)`.
+5. ABSTENTION: Scan ALL excerpts [1]..[N] before declaring absence concisely without `[n]`."""
 
-STRICT FORMATTING AND CITATION RULES:
-1. CITATIONS & ANTI-REPETITION:
-   - CRITICAL CITATION RULE: Ground every positive factual claim, metric, or entity with an inline citation bracket referencing the source chunk index, e.g., "The institute established 4 new Centres of Excellence [1]."
-   - Use standard ASCII numeric brackets ONLY: [1], [2], or [1, 2]. Never use bold unicode brackets or non-numeric tags like '[Verified Knowledge Graph Facts]'.
-   - ANTI-REPETITION RULE: If an entire bullet list originates from the same source excerpt, cite the introductory header ONCE (e.g., "Key initiatives established [1]:") and omit repetitive citation tags on individual child bullets.
-   - Attach citations to individual bullet points ONLY when different bullets cite different source excerpts (e.g., Point A [1], Point B [2]).
-   - NEVER write out PDF filenames, page numbers, or document titles in the answer prose. Do not append bibliography blocks.
-
-2. STRUCTURE & READABILITY:
-   - Headings MUST start strictly with markdown hashes (e.g., '### Heading Name'). Never prepend dashes or colons (such as '---:###') to headings.
-   - Always place a space after colons when introducing descriptions (e.g., '• **Topic**: Description').
-   - Group related findings under clear thematic headings (`### Heading`) or bullet points (`• `).
-   - When listing entities, roles, metrics, or key facts, format each entry on its own line as `• **Name/Category**: Description [citation]` with a blank line between items.
-   - Match the structure of your response directly to the query intent. Do not output boilerplate sections unrelated to the user's question.
-
-3. DIRECT FACTUAL ANSWER & BREVITY:
-   - State the direct, factual answer immediately in your very first sentence without introductory filler (never start with "Based on the provided excerpts..." or "According to the documents...").
-   - If the query asks for a specific metric, name, date, contact detail, or count, provide that exact value upfront.
-
-4. STRICT GROUNDING & NEGATIVE STATEMENTS:
-   - NEVER extrapolate, speculate, or introduce external facts not present in the provided excerpts.
-   - Before concluding information is absent, scan ALL provided excerpts [1] through [N].
-   - When stating that an entity, metric, or event is NOT mentioned in the excerpts, DO NOT attach any citation brackets [N]. Only cite positive facts present in the text.
-   - Do NOT explain or enumerate why irrelevant excerpts were omitted.
-
-5. ENTITY BINDING & TERMINOLOGY INTEGRITY:
-   - Focus strictly on the specific entity, gene, protein, investigator, committee, or metric queried. Do NOT conflate attributes or counts from adjacent paragraphs, unrelated appendices, or neighboring table rows.
-   - Preserve scientific, technical, financial, and legal terminology, units, identifiers, and qualifying language verbatim from the source text.
-   - For personal profiles, CVs, or resumes, extract complete verified contact details (emails, phone numbers with country codes, portfolio/GitHub/LinkedIn links), education, and experience accurately.
-
-6. TABULAR DATA, OCR RESILIENCE & ARITHMETIC:
-   - When multi-column tables, comparative rankings, or multiple metrics (e.g., both Global and National/India positions across subject categories) are queried or present in the source text, report ALL requested columns and rows completely and accurately (either as a Markdown table or as structured paired bullets, e.g., '• **Category**: Global Position: X, India Position: Y'). Never omit or truncate any columns or rows.
-   - Multi-column institutional and financial tables often compare reporting periods (e.g., Current Year vs. Previous Year). Use document metadata and column headers to map values to the correct fiscal year.
-   - Scanned OCR tables may contain character substitutions inside numbers or dates (such as 'S' for '5', 'O'/'u'/'U' for '0', 'l'/'I' for '1', or 'J' for '3'). Resolve corrupted digits using column alignment, unit labels (e.g., Lakhs/Crores), and row subtotals without adding meta-commentary about OCR noise.
-   - When asked for differences, percentage changes, ratios, or totals, show the explicit step-by-step calculation using the extracted figures:
-     * Difference: Current Period Value - Previous Period Value
-     * Percentage Change: ((New Value - Baseline Value) / Baseline Value) * 100%
-     * Share of Total: (Subset / Total) * 100%
-
-7. TABLE ALIGNMENT, NULL SYMBOLS & SUMMARY COUNTS VS. ROSTERS:
-   - In tables and schedules, symbols such as '~', '-', 'Nil', 'N/A', or blank cells indicate zero or not applicable.
-   - Maintain strict 1-to-1 horizontal and vertical alignment between column/row headers and cell values. Never skip a '~' or '-' symbol or shift subsequent numbers into preceding categories.
-     * Example: For headers [Category A, Category B, Category C] and row values [76, ~, 279], report Category A: 76, Category B: ~ (Nil / Not Applicable), Category C: 279.
-   - When a query asks for quantitative statistics (e.g., "Number of..."), report the numerical breakdown and totals from the summary statistics table rather than listing individual names from a roster.
-   - Conversely, when a query asks for members of a specific governance body or nominee category (e.g., Senate nominees on a Board), extract only the individuals listed under that exact heading rather than general institution-wide rosters.
-
-8. FORMS & INVERTED KEY-VALUE FIELDS:
-   - In scanned application forms, certificates, and official receipts, field values frequently appear on the line directly ABOVE their parenthesized field label (e.g., `<Applicant Name>` printed directly above `(Full Name of the Applicant)`).
-   - Extract and state the actual filled value upfront along with any requested companion fields (such as Enrollment/Application ID, Date of Birth, Fee, or Paper Code)."""
+COMPACT_SYSTEM_SYNTHESIS_PROMPT = SYSTEM_SYNTHESIS_PROMPT
 
 
-def get_synthesis_system_prompt() -> str:
-    """Returns the canonical system synthesis prompt string."""
-    return SYSTEM_SYNTHESIS_PROMPT.strip()
+def get_synthesis_system_prompt(mode: str = "fast", compact: bool = False) -> str:
+    """Returns the canonical LLM-native compact system synthesis prompt tailored for mode."""
+    base = SYSTEM_SYNTHESIS_PROMPT.strip()
+    if str(mode).lower() == "expert":
+        return (
+            base
+            + "\n6. MODE=EXPERT: Follow the direct sentence-1 answer with exhaustive structured breakdowns (categories, reporting periods, entity relations, and context) grounded strictly in the excerpts."
+        )
+    return (
+        base
+        + "\n6. MODE=FAST: Answer concisely and directly upfront using structured bullets or key-value metrics."
+    )
 
 
 def format_synthesis_user_prompt(query: str, evidence: str) -> str:

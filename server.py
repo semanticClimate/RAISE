@@ -106,15 +106,24 @@ if sys.platform == "win32":
 
 
 
-from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect, status
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect, status
 
 from fastapi.middleware.cors import CORSMiddleware
 
+from fastapi.responses import FileResponse
+
 from starlette.middleware.gzip import GZipMiddleware
+
+from starlette.responses import JSONResponse
 
 from starlette.websockets import WebSocketState
 import uuid
-from src.core.telemetry_bus import get_telemetry_bus, install_telemetry_hooks
+from src.core.telemetry_bus import (
+    get_telemetry_bus,
+    install_telemetry_hooks,
+    reset_current_request_id,
+    set_current_request_id,
+)
 
 import redis.asyncio as aioredis
 
@@ -492,6 +501,25 @@ _POLL_PATHS = {
 _LOCAL_IPS = {"127.0.0.1", "::1", "localhost", "testclient"}
 
 
+_SENSITIVE_PREVIEW_PATHS = (
+    "/api/system/test-connections",
+    "/api/system/config",
+    "/api/v1/auth",
+    "/api/keys",
+)
+
+
+def _redact_preview(path: str, req_body: str) -> str:
+    """Redact credentials, passwords, and tokens before printing request body previews."""
+    if not req_body or req_body == "[MULTIPART_UPLOAD_BYPASS]":
+        return ""
+    if any(path.startswith(p) for p in _SENSITIVE_PREVIEW_PATHS):
+        return "[REDACTED_SENSITIVE_PAYLOAD]"
+    if any(tok in req_body.lower() for tok in ("password", "api_key", "secret", "token", "bearer ")):
+        return "[REDACTED_SENSITIVE_PAYLOAD]"
+    return req_body[:100].replace("\n", " ").strip()
+
+
 def _safe_print_live_edge_monitor(event_data: Dict[str, Any]):
     path = event_data.get("path", "/")
     if not path.startswith("/api"):
@@ -515,10 +543,9 @@ def _safe_print_live_edge_monitor(event_data: Dict[str, Any]):
     ip_disp = "local" if (client_ip in _LOCAL_IPS or client_ip.startswith("127.")) else client_ip
 
     print(f"  \033[90m[{ts}]\033[0m {color}{sym}\033[0m \033[1m{method} {path}\033[0m \033[90m\u2192\033[0m {color}{status_code}\033[0m \033[90m({duration_ms:.1f}ms \u2022 {ip_disp})\033[0m")
-    if req_body and req_body != "[MULTIPART_UPLOAD_BYPASS]":
-        preview = req_body[:100].replace("\n", " ").strip()
-        if preview:
-            print(f"       \033[90m\u2514\u2500 {preview}\033[0m")
+    preview = _redact_preview(path, req_body)
+    if preview and preview != "[REDACTED_SENSITIVE_PAYLOAD]":
+        print(f"       \033[90m\u2514\u2500 {preview}\033[0m")
 
 
 
@@ -567,6 +594,16 @@ async def server_lifespan(app: FastAPI):
     install_telemetry_hooks()
     _forwarder_task = asyncio.create_task(_forward_telemetry_bus_to_websockets())
 
+    # Ensure runtime setup marker is persistent to signal ready state to UI
+    try:
+        runtime_dir = BASE_DIR / ".runtime"
+        runtime_dir.mkdir(parents=True, exist_ok=True)
+        setup_marker = runtime_dir / "setup_completed"
+        if not setup_marker.exists():
+            setup_marker.write_text("true\n", encoding="utf-8")
+    except Exception:
+        pass
+
 
 
     # Mute noisy third-party loggers during model pre-warming and request servicing
@@ -589,9 +626,15 @@ async def server_lifespan(app: FastAPI):
 
 
 
-    # 2. Redis Connection (Fail-fast with 250ms timeout)
+    # 2. Redis Connection (Fail-fast with 250ms timeout; skipped cleanly in fast/FakeRedis mode)
 
-    enable_redis = os.getenv("ENABLE_REDIS", "true").lower() in ("true", "1")
+    storage_mode = os.getenv("RAISE_STORAGE_MODE", "auto").strip().lower()
+    use_fakeredis = os.getenv("USE_FAKEREDIS", "false").strip().lower() in ("true", "1", "yes")
+    enable_redis = (
+        os.getenv("ENABLE_REDIS", "true").lower() in ("true", "1")
+        and storage_mode != "fast"
+        and not use_fakeredis
+    )
 
     if enable_redis:
 
@@ -693,6 +736,13 @@ async def server_lifespan(app: FastAPI):
     app.state.neural_error = None
 
     async def _startup_background_tasks():
+        # Run fast document/metadata sync BEFORE heavy neural model warmup so initial library requests are immediate
+        if hasattr(app.state, "dev_operator") and app.state.dev_operator:
+            try:
+                await asyncio.to_thread(app.state.dev_operator.auto_synchronize_pending_documents)
+            except Exception as exc:
+                logger.warning(f"Startup document synchronization notice in server.py: {exc}")
+
         try:
             logger.info("Starting neural models pre-warming (embeddings, reranker, NLI)...")
             from src.infrastructure.model_warmup import warmup_all_neural_models
@@ -704,12 +754,6 @@ async def server_lifespan(app: FastAPI):
             logger.warning(f"Neural models pre-warming encountered an issue: {exc}")
             app.state.neural_error = str(exc)
             app.state.neural_ready = True
-
-        if hasattr(app.state, "dev_operator") and app.state.dev_operator:
-            try:
-                await asyncio.to_thread(app.state.dev_operator.auto_synchronize_pending_documents)
-            except Exception as exc:
-                logger.warning(f"Startup document synchronization notice in server.py: {exc}")
 
     asyncio.create_task(_startup_background_tasks())
 
@@ -823,11 +867,18 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 @app.middleware("http")
 async def telemetry_http_middleware(request: Request, call_next):
-    req_id = request.headers.get("X-Request-Id") or str(uuid.uuid4())[:8]
+    raw_req_id = (
+        request.headers.get("x-request-id")
+        or request.headers.get("X-Request-Id")
+        or request.headers.get("X-Request-ID")
+    )
+    req_id = raw_req_id.strip()[:64] if (raw_req_id and raw_req_id.strip()) else str(uuid.uuid4())[:8]
+    request.state.request_id = req_id
     origin = "TUI" if "RAISE-TUI" in request.headers.get("User-Agent", "") else "BROWSER"
     client_ip = resolve_client_ip(dict(request.scope))
 
     bus = get_telemetry_bus()
+    ctx_token = set_current_request_id(req_id)
     t0 = time.perf_counter()
     bus.emit_http_request(
         method=request.method,
@@ -847,6 +898,7 @@ async def telemetry_http_middleware(request: Request, call_next):
         err_str = str(ex)
         raise
     finally:
+        reset_current_request_id(ctx_token)
         duration_ms = (time.perf_counter() - t0) * 1000
         status_code = response.status_code if response else 500
         payload_bytes = 0
@@ -976,11 +1028,16 @@ async def browser_telemetry_beacon(request: Request):
     except Exception as e:
         return {"status": "error", "message": str(e)}
 
-        ws_session_tokens.pop(websocket, None)
 
-        ws_session_ips.pop(websocket, None)
-
-        logger.info(f"WebSocket disconnected (remaining: {len(active_ws_subscribers)})")
+@app.get("/api/telemetry/stats")
+async def get_telemetry_stats():
+    """Return live TelemetryBus counter snapshot and active WebSocket subscriber count."""
+    snapshot = get_telemetry_bus().get_snapshot()
+    return {
+        **snapshot,
+        "active_ws_subscribers": len(active_ws_subscribers),
+        "timestamp": time.time(),
+    }
 
 
 
@@ -1006,6 +1063,59 @@ async def check_neural_readiness(request: Request):
 async def get_provenance_metadata(mode: Optional[str] = "expert"):
     from src.infrastructure.provenance import build_pipeline_info
     return build_pipeline_info(mode=mode)
+
+
+def _resolve_catalog_file(filename: str) -> Path:
+    from src.core.config import CATALOGS_DIR
+    cat_root = CATALOGS_DIR.resolve()
+    target = (cat_root / filename).resolve()
+    if not target.is_relative_to(cat_root):
+        raise HTTPException(status_code=403, detail="Access denied")
+    return target
+
+
+@app.get("/catalogs/viz", include_in_schema=False)
+@app.get("/catalogs/viz/", include_in_schema=False)
+async def serve_catalogs_viz():
+    from src.core.config import CATALOGS_DIR
+    viz_path = CATALOGS_DIR / "viz.html"
+    idx_path = CATALOGS_DIR / "index.html"
+    okf_files = list(CATALOGS_DIR.glob("*.okf.md")) if CATALOGS_DIR.is_dir() else []
+    latest_okf_mtime = max((f.stat().st_mtime for f in okf_files), default=0.0)
+    needs_regen = okf_files and (not viz_path.is_file() or viz_path.stat().st_mtime < latest_okf_mtime)
+    if needs_regen:
+        try:
+            from src.features.catalog.visualizer import generate_okf_html
+            generate_okf_html(catalog_dir=CATALOGS_DIR, output_path=viz_path)
+            if not idx_path.is_file():
+                generate_okf_html(catalog_dir=CATALOGS_DIR, output_path=idx_path)
+        except Exception as e:
+            logger.warning(f"On-demand OKF catalog HTML generation failed: {e}")
+    for candidate in (viz_path, idx_path):
+        if candidate.is_file():
+            return FileResponse(candidate, media_type="text/html")
+    raise HTTPException(status_code=404, detail="OKF visualization catalog not generated yet.")
+
+
+@app.get("/catalogs", include_in_schema=False)
+@app.get("/catalogs/", include_in_schema=False)
+async def serve_catalogs_index():
+    from src.core.config import CATALOGS_DIR
+    for name in ("index.html", "viz.html"):
+        candidate = CATALOGS_DIR / name
+        if candidate.is_file():
+            return FileResponse(candidate, media_type="text/html")
+    okf_files = sorted(f.name for f in CATALOGS_DIR.glob("*.okf.md")) if CATALOGS_DIR.is_dir() else []
+    return {"catalogs_dir": str(CATALOGS_DIR), "okf_files": okf_files}
+
+
+@app.get("/catalogs/{filename:path}", include_in_schema=False)
+async def serve_catalog_asset(filename: str):
+    target = _resolve_catalog_file(filename)
+    if target.is_file():
+        media = "text/html" if target.suffix == ".html" else ("text/markdown; charset=utf-8" if target.name.endswith(".md") else None)
+        return FileResponse(target, media_type=media)
+    raise HTTPException(status_code=404, detail=f"Catalog asset '{filename}' not found.")
 
 
 # ------------------------------------------------------------------------------
@@ -1157,15 +1267,29 @@ if _dist_dir:
 
     async def serve_spa_frontend(full_path: str):
 
-        # Allow API, WS, Swagger docs and OpenAPI schema to fall through to their handlers
+        # Allow API, WS, catalogs, Swagger docs and OpenAPI schema to fall through with structured JSON 404
 
-        if full_path.startswith(("api/", "api", "ws/", "ws", "docs", "redoc", "openapi.json")):
+        if full_path.startswith(("api/", "api", "ws/", "ws", "catalogs/", "catalogs", "docs", "redoc", "openapi.json")):
 
-            return JSONResponse(status_code=404, content={"detail": "Not Found"})
+            return JSONResponse(
+                status_code=404,
+                content={
+                    "success": False,
+                    "error": {"code": "NOT_FOUND", "message": "Not Found", "details": full_path},
+                    "detail": "Not Found",
+                },
+            )
 
-        # Guard: Do not serve index.html for missing /assets/* static files (prevents browser SyntaxError: Unexpected token \'<\')
+        # Guard: Do not serve index.html for missing /assets/* static files (prevents browser SyntaxError: Unexpected token '<')
         if full_path.startswith("assets/"):
-            return JSONResponse(status_code=404, content={"detail": "Asset not found"})
+            return JSONResponse(
+                status_code=404,
+                content={
+                    "success": False,
+                    "error": {"code": "NOT_FOUND", "message": "Asset not found", "details": full_path},
+                    "detail": "Asset not found",
+                },
+            )
         target_path = _dist_dir / full_path
 
         if full_path and target_path.is_file():
@@ -1200,7 +1324,15 @@ if __name__ == "__main__":
 
     try:
 
-        uvicorn.run(app, host=APP_HOST, port=APP_PORT, reload=False, log_level="info")
+        uvicorn.run(
+            app,
+            host=APP_HOST,
+            port=APP_PORT,
+            reload=False,
+            log_level="info",
+            proxy_headers=True,
+            forwarded_allow_ips=os.getenv("FORWARDED_ALLOW_IPS", "127.0.0.1"),
+        )
 
     except (KeyboardInterrupt, SystemExit):
 

@@ -24,7 +24,7 @@ from rich.text import Text
 from textual import events
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
-from textual.widgets import TabbedContent, TabPane
+from textual.widgets import Input, TabbedContent, TabPane
 
 from src.cli.tui.theme import TUI_CSS
 from src.cli.tui.modal_engine import Mode, ModeManager, copy_to_clipboard
@@ -78,9 +78,10 @@ class RaiseTuiApp(App):
     ):
         super().__init__(**kwargs)
         self.supervisor = supervisor
-        self.is_headless = is_headless
+        self.browser_headless = is_headless
         self.use_cdp = use_cdp
         self.focused_doc = focused_doc
+        self.query_mode: str = "expert"
         self.bus = get_telemetry_bus()
         self.mode_manager = ModeManager(on_mode_change=self._on_mode_changed)
 
@@ -128,9 +129,23 @@ class RaiseTuiApp(App):
         """Called once TUI application finishes mounting."""
         if self.use_cdp and self.cdp_bridge:
             self._start_cdp_worker()
+        # Immediately focus query composer dock into INSERT mode on boot
+        self.call_after_refresh(self.action_enter_insert)
 
     def _on_mode_changed(self, new_mode: Mode) -> None:
         self.composer.set_mode_display(new_mode)
+
+    def on_input_focused(self, event: Input.Focused) -> None:
+        """Automatically enters INSERT mode whenever composer input receives focus."""
+        if event.input.id == "composer-input":
+            if self.mode_manager.current_mode == Mode.NORMAL:
+                self.mode_manager.set_mode(Mode.INSERT)
+
+    def on_input_blurred(self, event: Input.Blurred) -> None:
+        """Returns to NORMAL mode if input loses focus."""
+        if event.input.id == "composer-input":
+            if self.mode_manager.current_mode in (Mode.INSERT, Mode.COMMAND, Mode.SEARCH):
+                self.mode_manager.set_mode(Mode.NORMAL)
 
     # =========================================================================
     # Keyboard & Modal Input Handling
@@ -139,6 +154,15 @@ class RaiseTuiApp(App):
     def on_key(self, event: events.Key) -> None:
         """Global key event interceptor enforcing modal editing rules."""
         cur_mode = self.mode_manager.current_mode
+
+        # If composer input is focused, treat input as INSERT/COMMAND/SEARCH
+        try:
+            inp = self.composer.query_one("#composer-input", Input)
+            if self.focused == inp and cur_mode == Mode.NORMAL:
+                self.mode_manager.set_mode(Mode.INSERT)
+                cur_mode = Mode.INSERT
+        except Exception:
+            pass
 
         if cur_mode in (Mode.INSERT, Mode.COMMAND, Mode.SEARCH):
             if event.key == "escape":
@@ -156,12 +180,15 @@ class RaiseTuiApp(App):
                 event.prevent_default()
                 event.stop()
                 return
-            # Let normal text insertion proceed in composer input
             return
 
         # NORMAL MODE KEY HANDLING
         if cur_mode == Mode.NORMAL:
-            if event.key == "1":
+            if event.key in ("enter", "space"):
+                self.action_enter_insert()
+                event.prevent_default()
+                return
+            elif event.key == "1":
                 self.switch_tab("pane-boot")
                 event.prevent_default()
             elif event.key == "2":
@@ -199,6 +226,16 @@ class RaiseTuiApp(App):
                 event.prevent_default()
             elif event.key == "q":
                 self.exit_application()
+                event.prevent_default()
+            elif event.character and event.character.isprintable():
+                # Any printable typing in NORMAL mode automatically transitions to INSERT mode
+                self.action_enter_insert()
+                try:
+                    inp = self.composer.query_one("#composer-input", Input)
+                    inp.value = (inp.value or "") + event.character
+                    inp.cursor_position = len(inp.value)
+                except Exception:
+                    pass
                 event.prevent_default()
 
     def action_key_tab_1(self) -> None:
@@ -265,12 +302,31 @@ class RaiseTuiApp(App):
         )
         self.inspector.show_traceback("Keyboard & Command Help", help_text)
 
+    def get_system_debug_summary(self) -> str:
+        """Generates comprehensive system debug snapshot markdown."""
+        return self.bus.format_system_debug_summary(focused_doc=self.focused_doc)
+
     def action_yank_clipboard(self) -> None:
-        copied = copy_to_clipboard(self.inspector.current_content)
-        if copied:
-            self.notify("Copied inspector content to system clipboard", title="Clipboard")
+        """Copies active drawer content or full system debug snapshot to clipboard."""
+        if self.inspector.is_open and self.inspector.current_content:
+            target_text = self.inspector.current_content
+            label = "inspector content"
         else:
-            self.notify("Failed to copy or clipboard empty", title="Clipboard", severity="warning")
+            target_text = self.get_system_debug_summary()
+            label = "full system debug snapshot"
+
+        copied = copy_to_clipboard(target_text)
+        if copied:
+            self.notify(f"Copied {label} to system clipboard! (Paste with Ctrl+V)", title="Clipboard")
+        else:
+            self.notify("Failed to access system clipboard.", title="Clipboard", severity="warning")
+
+    def set_query_mode(self, mode: str) -> None:
+        """Switches research query execution depth (fast vs expert)."""
+        clean_m = mode.lower().strip()
+        if clean_m in ("fast", "expert"):
+            self.query_mode = clean_m
+            self.notify(f"Research query mode set to: {clean_m.upper()}", title="Mode")
 
     def action_toggle_pause_scroll(self) -> None:
         self.notify("Auto-scroll toggle toggled", title="Stream")
@@ -346,7 +402,7 @@ class RaiseTuiApp(App):
             active_docs = [self.focused_doc] if self.focused_doc else None
             payload = {
                 "query": query,
-                "mode": "expert",
+                "mode": self.query_mode,
                 "stream": False,
                 "active_docs": active_docs,
                 "session_id": session_id,

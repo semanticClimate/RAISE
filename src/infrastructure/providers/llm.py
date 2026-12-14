@@ -17,13 +17,29 @@ import urllib.parse
 from typing import Any, AsyncGenerator, Optional
 
 from src.core.config import settings, LLMConfig, models
-from src.infrastructure.providers.base import LLMProvider, ProviderHealth
+from src.infrastructure.providers.base import LLMProvider, ProviderHealth, extract_token_usage
 
 logger = logging.getLogger("raise.infrastructure.providers.llm")
 
 
 class BaseLLMProvider(LLMProvider):
     """Abstract baseline for local and cloud LLM inference providers."""
+
+    @property
+    def is_reasoning_model(self) -> bool:
+        name = str(getattr(self, "model_name", "")).lower()
+        return "r1" in name or "reason" in name or "think" in name or "qwq" in name
+
+    def _build_messages(self, prompt: str, system_prompt: Optional[str] = None) -> list[dict[str, str]]:
+        """Formats chat messages; folds system constraints into user turn for reasoning models (DeepSeek-R1/QwQ)."""
+        if system_prompt:
+            if self.is_reasoning_model:
+                return [{"role": "user", "content": f"{system_prompt.strip()}\n\n{prompt}"}]
+            return [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt},
+            ]
+        return [{"role": "user", "content": prompt}]
 
     def complete(
         self,
@@ -141,10 +157,7 @@ class LocalVLLMProvider(BaseLLMProvider):
     ) -> AsyncGenerator[str, None]:
         """Stream tokens directly from vLLM server with fast non-blocking SSE."""
         import httpx
-        messages = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
+        messages = self._build_messages(prompt, system_prompt)
 
         payload = {
             "model": self.model_name,
@@ -183,10 +196,7 @@ class LocalVLLMProvider(BaseLLMProvider):
         temperature: float = 0.1,
         **kwargs: Any,
     ) -> str:
-        messages = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
+        messages = self._build_messages(prompt, system_prompt)
 
         payload = {
             "model": self.model_name,
@@ -195,9 +205,9 @@ class LocalVLLMProvider(BaseLLMProvider):
             "temperature": temperature,
         }
 
-        # Allow ample timeout for heavy local LLM context prefill and generation (default 60.0s)
+        # Allow ample timeout for heavy local LLM context prefill and generation (default 90.0s)
         caller_timeout = kwargs.get("timeout")
-        timeout = max(float(caller_timeout), 60.0) if caller_timeout else 60.0
+        timeout = max(float(caller_timeout), 90.0) if caller_timeout else 90.0
 
         try:
             req = urllib.request.Request(
@@ -207,6 +217,7 @@ class LocalVLLMProvider(BaseLLMProvider):
             )
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
+                self._last_usage = extract_token_usage(data)
                 return data["choices"][0]["message"]["content"]
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="replace")
@@ -229,12 +240,14 @@ class LocalVLLMProvider(BaseLLMProvider):
                             )
                             with urllib.request.urlopen(retry_req, timeout=timeout) as retry_resp:
                                 data = json.loads(retry_resp.read().decode("utf-8"))
+                                self._last_usage = extract_token_usage(data)
                                 return data["choices"][0]["message"]["content"]
                         except Exception as re_err:
                             logger.warning(f"vLLM auto-retry with max_tokens={avail} failed: {re_err}")
                     else:
                         logger.info("Auto-compacting prompt messages to fit within vLLM max_model_len.")
-                        safe_char_limit = max(500, (max_len - 512) * 3)
+                        shrink_ratio = max(0.2, (max_len - 512) / max(msg_tokens, max_len + 1))
+                        safe_char_limit = max(500, int(len(messages[-1]["content"]) * shrink_ratio))
                         messages[-1]["content"] = messages[-1]["content"][:safe_char_limit] + "\n[Context condensed]"
                         payload["messages"] = messages
                         payload["max_tokens"] = 384
@@ -246,6 +259,7 @@ class LocalVLLMProvider(BaseLLMProvider):
                             )
                             with urllib.request.urlopen(retry_req, timeout=timeout) as retry_resp:
                                 data = json.loads(retry_resp.read().decode("utf-8"))
+                                self._last_usage = extract_token_usage(data)
                                 return data["choices"][0]["message"]["content"]
                         except Exception as re_err:
                             logger.warning(f"vLLM auto-retry with compacted prompt failed: {re_err}")
@@ -422,6 +436,13 @@ class LocalTransformersProvider(BaseLLMProvider):
             generated_ids = [
                 output_ids[len(input_ids):] for input_ids, output_ids in zip(inputs.input_ids, outputs)
             ]
+            in_toks = int(inputs.input_ids.shape[-1]) if hasattr(inputs, "input_ids") else 0
+            out_toks = len(generated_ids[0]) if generated_ids else 0
+            self._last_usage = {
+                "prompt_tokens": in_toks,
+                "completion_tokens": out_toks,
+                "total_tokens": in_toks + out_toks,
+            }
             response = tok.batch_decode(generated_ids, skip_special_tokens=True)[0]
             return response.strip()
         except Exception as e:
@@ -490,10 +511,7 @@ class CloudOpenAICompatibleProvider(BaseLLMProvider):
         temperature: float = 0.1,
         **kwargs: Any,
     ) -> str:
-        messages = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
+        messages = self._build_messages(prompt, system_prompt)
 
         payload = {
             "model": self.model_name,
@@ -514,6 +532,7 @@ class CloudOpenAICompatibleProvider(BaseLLMProvider):
             )
             with urllib.request.urlopen(req, timeout=kwargs.get("timeout", 60.0)) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
+                self._last_usage = extract_token_usage(data)
                 return data["choices"][0]["message"]["content"]
         except Exception as e:
             logger.error(f"Cloud LLM completion failed: {e}")
@@ -642,6 +661,7 @@ class LocalOllamaProvider(BaseLLMProvider):
             )
             with urllib.request.urlopen(req, timeout=kwargs.get("timeout", 60.0)) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
+                self._last_usage = extract_token_usage(data)
                 return data.get("response", "")
         except Exception as e:
             logger.warning(f"Ollama completion failed: {e}")

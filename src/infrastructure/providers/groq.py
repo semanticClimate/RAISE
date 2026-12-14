@@ -10,7 +10,7 @@ import logging
 from typing import Any, AsyncGenerator, Optional
 
 from src.infrastructure.credentials.manager import get_credential_manager
-from src.infrastructure.providers.base import LLMProvider, ProviderHealth
+from src.infrastructure.providers.base import LLMProvider, ProviderHealth, extract_token_usage
 from src.infrastructure.providers.http_client import safe_http_request, ProviderHTTPError
 from src.core.config import models
 
@@ -92,6 +92,7 @@ class GroqProvider(LLMProvider):
                     logger.info(f"Groq auto-updated model to active candidate: {candidate}")
                     self.model_name = candidate
 
+                self._last_usage = extract_token_usage(resp)
                 msg = resp["choices"][0]["message"]
                 content = msg.get("content") or ""
                 if not content:

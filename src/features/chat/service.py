@@ -19,8 +19,70 @@ from src.api.context import (
 )
 from src.api.schemas import ChatMessageRequest
 from src.core.config import models
+from src.features.agent.nodes.synthesis_nodes import _collect_visual_evidence_pages
 
 logger = logging.getLogger("raise.services.chat")
+
+
+def resolve_reranker_telemetry(
+    result: Optional[Dict[str, Any]],
+    rag_engine: Any = None,
+    query_images: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Extract normalized reranker routing telemetry and visual evidence pages from a RAG result."""
+    res = result if isinstance(result, dict) else {}
+    synth_meta = res.get("synthesis_metadata") if isinstance(res.get("synthesis_metadata"), dict) else {}
+
+    reranker_obj = getattr(getattr(rag_engine, "agent_router", None), "reranker", None)
+    raw_mode = res.get("reranker_mode_used") or synth_meta.get("reranker_mode_used")
+    if not isinstance(raw_mode, str) or not raw_mode:
+        cand_mode = getattr(reranker_obj, "last_rerank_mode", None)
+        if isinstance(cand_mode, str) and cand_mode:
+            raw_mode = cand_mode
+        else:
+            env_pol = os.getenv("RAISE_RERANKER_POLICY", models.RERANKER_POLICY).strip().lower()
+            raw_mode = "multimodal" if env_pol == "multimodal" else "text"
+
+    raw_model = res.get("reranker_model_used") or synth_meta.get("reranker_model_used")
+    if not isinstance(raw_model, str) or not raw_model:
+        cand_model = getattr(reranker_obj, "active_model_name", None)
+        if isinstance(cand_model, str) and cand_model:
+            raw_model = cand_model
+        else:
+            raw_model = (
+                models.MULTIMODAL_RERANKER_MODEL_NAME
+                if raw_mode == "multimodal"
+                else models.RERANKER_MODEL_NAME
+            )
+
+    raw_reason = res.get("vl_escalation_reason")
+    if raw_reason is None:
+        raw_reason = synth_meta.get("vl_escalation_reason")
+    if raw_reason is None:
+        cand_reason = getattr(reranker_obj, "vl_escalation_reason", None)
+        if isinstance(cand_reason, str) and cand_reason:
+            raw_reason = cand_reason
+        elif query_images and raw_mode == "multimodal":
+            raw_reason = "query_images_attached"
+    vl_escalation_reason = raw_reason if isinstance(raw_reason, str) and raw_reason else None
+
+    raw_pages = res.get("visual_evidence_pages")
+    if not isinstance(raw_pages, list):
+        raw_pages = synth_meta.get("visual_evidence_pages")
+    if isinstance(raw_pages, list) and raw_pages:
+        visual_evidence_pages = list(raw_pages)
+    else:
+        visual_evidence_pages = _collect_visual_evidence_pages(
+            res.get("top_chunks") or [],
+            res.get("citations") or [],
+        )
+
+    return {
+        "reranker_mode_used": raw_mode,
+        "reranker_model_used": raw_model,
+        "vl_escalation_reason": vl_escalation_reason,
+        "visual_evidence_pages": visual_evidence_pages,
+    }
 
 
 class ChatService:
@@ -138,6 +200,14 @@ class ChatService:
             self.redis_cache.save_session_message(session_id, "user", user_message, mode=mode)
             self.redis_cache.save_session_message(session_id, "assistant", assistant_reply, mode=mode)
 
+    def build_reranker_telemetry(
+        self,
+        result: Optional[Dict[str, Any]],
+        query_images: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """Build reranker routing telemetry and visual evidence page metadata."""
+        return resolve_reranker_telemetry(result, rag_engine=self.rag_engine, query_images=query_images)
+
     def execute_rag_query(
         self,
         message: str,
@@ -148,6 +218,7 @@ class ChatService:
         hops: Optional[int] = None,
         top_k: Optional[int] = None,
         chat_history: Optional[List[Dict[str, Any]]] = None,
+        query_images: Optional[List[str]] = None,
     ) -> Tuple[Dict[str, Any], float]:
         """Executes RAG subgraph query and records telemetry metrics."""
         t_start = time.perf_counter()
@@ -168,7 +239,14 @@ class ChatService:
             mode=mode,
             thread_id=session_id,
             chat_history=chat_history,
+            query_images=query_images,
         )
+        if isinstance(result, dict):
+            telemetry_meta = self.build_reranker_telemetry(result, query_images=query_images)
+            synth_meta = dict(result.get("synthesis_metadata") or {})
+            synth_meta.update(telemetry_meta)
+            result["synthesis_metadata"] = synth_meta
+            result.update(telemetry_meta)
         elapsed = round(time.perf_counter() - t_start, 3)
         record_query_metric(elapsed, success=True)
         return result, elapsed

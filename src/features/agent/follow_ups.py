@@ -63,7 +63,7 @@ def generate_follow_up_inquiries(
             )
             fu_resp = llm_router.complete(
                 prompt=fu_prompt,
-                task=InferenceTask.QUERY_DECOMPOSITION,
+                task=InferenceTask.QUERY_REWRITE,
                 max_tokens=200,
                 temperature=0.2,
             )

@@ -31,9 +31,9 @@ def handle_browser_command(ctx: CommandContext) -> CommandResult:
                 "### 🌐 Browser & Web Intelligence Retrieval\n\n"
                 "Please provide a search topic or web URL to fetch external evidence.\n\n"
                 "**Usage:**\n"
-                "* `/browser https://en.wikipedia.org/wiki/Harvard_University` (Direct URL fetch)\n"
-                "* `/browser NIRF 2024 IIT Madras` (Institutional registry search)\n"
-                "* `/browser QS World University Rankings 2025 MIT` (Benchmark search)"
+                "* `/browser https://en.wikipedia.org/wiki/<Institution>` (Direct URL fetch)\n"
+                "* `/browser NIRF 2024 <Institution>` (Institutional registry search)\n"
+                "* `/browser World University Rankings <Institution>` (Benchmark search)"
             ),
             quality_gate_decision="accept",
             traceability_score=1.0,

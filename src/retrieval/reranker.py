@@ -27,21 +27,84 @@ Key Capabilities:
 
 from __future__ import annotations
 
+import inspect
+import json
 import logging
 import os
 import re
 import math
 import threading
-from typing import Any, Dict, List, Optional, Tuple
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from src.retrieval.entity_filtering import filter_entity_mismatches
-from src.core.config import models, AVAILABLE_RERANKER_MODELS
+from src.core.config import models, AVAILABLE_RERANKER_MODELS, resolve_local_model_path
 
 logger = logging.getLogger("raise.retrieval.reranker")
 
 _CROSS_ENCODER_MODEL_CACHE: Dict[str, Any] = {}
 _RERANKER_LOCK = threading.Lock()
 _GLOBAL_FLASHRANKER: Optional[Any] = None
+
+_VISUAL_QUERY_RE = re.compile(
+    r"\b(figure|fig\.?|chart|graph|plot|diagram|image|photo|illustration|map|schematic|visual|screenshot|scanned|exhibit)\b",
+    re.IGNORECASE,
+)
+_TABLE_QUERY_RE = re.compile(
+    r"\b(table|schedule|tabular|row|rows|column|columns|appendix|annexure|balance\s*sheet|income\s*(?:and|&)\s*expenditure)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_multimodal_vl_reranker(model_id_or_path: str) -> bool:
+    """Detects Vision-Language multimodal rerankers (e.g. JinaVLForRanking / BGE-Visualized)."""
+    low = str(model_id_or_path or "").lower()
+    if models.MULTIMODAL_RERANKER_KEYWORD in low or "bge-visualized" in low:
+        return True
+    try:
+        cfg_file = Path(model_id_or_path) / "config.json"
+        if cfg_file.is_file():
+            cfg = json.loads(cfg_file.read_text(encoding="utf-8", errors="ignore"))
+            if "vision_config" in cfg or any("VL" in str(a) for a in cfg.get("architectures", [])):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def _resolve_existing_image_path(cand: Any) -> Optional[str]:
+    """Extracts an existing local page/figure image path from a candidate dict or Document."""
+    raw_path = None
+    if hasattr(cand, "metadata") and isinstance(cand.metadata, dict):
+        raw_path = cand.metadata.get("page_image_path")
+    elif isinstance(cand, dict):
+        raw_path = cand.get("page_image_path") or (
+            cand.get("metadata", {}).get("page_image_path") if isinstance(cand.get("metadata"), dict) else None
+        )
+    if not raw_path or not isinstance(raw_path, str):
+        return None
+    p = Path(raw_path.strip())
+    if p.is_file():
+        return str(p)
+    if not p.is_absolute():
+        from src.core.config import DATA_DIR, PROCESSED_DIR
+        for base in (PROCESSED_DIR, DATA_DIR):
+            cand_p = base / p
+            if cand_p.is_file():
+                return str(cand_p)
+    return None
+
+
+def _normalize_score_output(raw_scores: Any) -> List[float]:
+    """Normalizes scalar float or iterable model outputs into a clean List[float]."""
+    if isinstance(raw_scores, (int, float)):
+        return [float(raw_scores)]
+    if hasattr(raw_scores, "tolist"):
+        val = raw_scores.tolist()
+        if isinstance(val, (int, float)):
+            return [float(val)]
+        return [float(s) for s in val]
+    return [float(s) for s in raw_scores]
 
 
 def _get_global_flashranker() -> Optional[Any]:
@@ -87,11 +150,16 @@ def is_table_candidate(candidate: Dict[str, Any] | Any) -> bool:
         or "algorithm" in txt_lower
     )
 
+    pipe_numeric_rows = sum(
+        1 for line in txt.splitlines()
+        if " | " in line and re.search(r"\d", line)
+    )
     return (
         "| --- |" in txt
         or "|:---" in txt
         or "| ---:" in txt
         or "### Extracted Table" in txt
+        or pipe_numeric_rows >= 3
         or structural_keywords
         or bool(meta.get("has_table"))
         or bool(meta.get("is_table"))
@@ -107,6 +175,9 @@ class CrossEncoderReranker:
     """
 
     AVAILABLE_RERANKERS = AVAILABLE_RERANKER_MODELS
+    LOW_CONFIDENCE_MARGIN_THRESHOLD: float = 0.08
+    LOW_CONFIDENCE_SPREAD_THRESHOLD: float = 0.10
+    LOW_CONFIDENCE_TOP1_THRESHOLD: float = 0.45
 
     def __init__(self, model_name: Optional[str] = None, device: Optional[str] = None):
         target_name = model_name or os.getenv("RERANKER_MODEL", models.RERANKER_MODEL_NAME)
@@ -114,49 +185,100 @@ class CrossEncoderReranker:
         self.device = device or os.getenv("RERANKER_DEVICE")
         self.model = _CROSS_ENCODER_MODEL_CACHE.get(self.model_name)
         self._loaded = self.model is not None
+        self.active_model_name: str = self.model_name
+        self.last_rerank_mode: str = "multimodal" if _is_multimodal_vl_reranker(self.model_name) else "text"
+        self.vl_escalation_reason: Optional[str] = None
 
-    def _ensure_model_loaded(self):
-        """Thread-safe lazy singleton loader for CrossEncoder / Jina Reranker."""
-        if self.model is not None:
-            return
+    def _resolve_target_device(self) -> str:
+        import torch
+        dev = self.device or os.getenv("RERANKER_DEVICE") or os.getenv("NEURAL_DEVICE")
+        if dev:
+            dev = str(dev).lower()
+            if dev in ("auto", "none", "", "default"):
+                return "cuda" if torch.cuda.is_available() else "cpu"
+            if "cuda" in dev and not torch.cuda.is_available():
+                logger.warning("CUDA requested for reranker (%s) but torch.cuda.is_available() is False. Using CPU.", self.model_name)
+                return "cpu"
+            return dev
+        return "cuda" if torch.cuda.is_available() else "cpu"
+
+    def _load_specific_model(self, requested_name: str) -> Tuple[Optional[Any], str]:
+        """Thread-safe singleton loader supporting both CrossEncoder and Vision-Language AutoModel rerankers."""
+        canonical = self.AVAILABLE_RERANKERS.get(requested_name, requested_name)
+        if canonical in _CROSS_ENCODER_MODEL_CACHE:
+            return _CROSS_ENCODER_MODEL_CACHE[canonical], canonical
+
         with _RERANKER_LOCK:
-            if self.model is not None:
-                return
-            if self.model_name in _CROSS_ENCODER_MODEL_CACHE:
-                self.model = _CROSS_ENCODER_MODEL_CACHE[self.model_name]
-                self._loaded = True
-                return
-            if self._loaded and self.model is None:
-                return
-            self._loaded = True
-        try:
-            from sentence_transformers import CrossEncoder
+            if canonical in _CROSS_ENCODER_MODEL_CACHE:
+                return _CROSS_ENCODER_MODEL_CACHE[canonical], canonical
+
             import torch
-            import warnings
-
-            dev = self.device or os.getenv("RERANKER_DEVICE") or os.getenv("NEURAL_DEVICE")
-            if dev:
-                dev = str(dev).lower()
-                if dev in ("auto", "none", "", "default"):
-                    dev = "cuda" if torch.cuda.is_available() else "cpu"
-                elif "cuda" in dev and not torch.cuda.is_available():
-                    logger.warning("CUDA requested for reranker (%s) but torch.cuda.is_available() is False. Using CPU.", self.model_name)
-                    dev = "cpu"
-            else:
-                dev = "cuda" if torch.cuda.is_available() else "cpu"
-
+            dev = self._resolve_target_device()
             token = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_TOKEN") or os.getenv("HUGGING_FACE_HUB_TOKEN")
-            orig_requested_model = self.model_name
-            try:
-                from src.core.config import resolve_local_model_path
-                resolved_name = resolve_local_model_path(self.model_name)
-                target_model = resolved_name
+            target_model = resolve_local_model_path(canonical)
+            if target_model in _CROSS_ENCODER_MODEL_CACHE:
+                _CROSS_ENCODER_MODEL_CACHE[canonical] = _CROSS_ENCODER_MODEL_CACHE[target_model]
+                return _CROSS_ENCODER_MODEL_CACHE[target_model], target_model
 
-                target_dtype = (
-                    torch.bfloat16
-                    if ("cuda" in dev and torch.cuda.is_bf16_supported())
-                    else (torch.float16 if "cuda" in dev else torch.float32)
-                )
+            target_dtype = (
+                torch.bfloat16
+                if ("cuda" in dev and torch.cuda.is_bf16_supported())
+                else (torch.float16 if "cuda" in dev else torch.float32)
+            )
+
+            loaded_model = None
+            if _is_multimodal_vl_reranker(target_model):
+                from transformers import AutoConfig, AutoModel
+                sf_path = Path(target_model) / "model.safetensors"
+                if sf_path.is_file():
+                    try:
+                        from safetensors.torch import load_file
+                        cfg = AutoConfig.from_pretrained(target_model, trust_remote_code=True, token=token)
+                        raw_sd = load_file(str(sf_path))
+                        remapped_sd: Dict[str, Any] = {}
+                        for k, v in raw_sd.items():
+                            if k == "lm_head.weight":
+                                continue
+                            if k.startswith(("model.layers.", "model.embed_tokens.", "model.norm.")):
+                                remapped_sd["model.language_model." + k[len("model."):]] = v
+                            elif k.startswith("visual."):
+                                remapped_sd["model." + k] = v
+                            else:
+                                remapped_sd[k] = v
+                        try:
+                            loaded_model = AutoModel.from_config(cfg, trust_remote_code=True, dtype=target_dtype)
+                        except TypeError:
+                            loaded_model = AutoModel.from_config(cfg, trust_remote_code=True, torch_dtype=target_dtype)
+                        # Only apply remapped keys if this transformers version nests model.language_model
+                        if any(k.startswith("model.language_model.") for k in loaded_model.state_dict()):
+                            loaded_model.load_state_dict(remapped_sd, strict=False)
+                        else:
+                            loaded_model.load_state_dict(raw_sd, strict=False)
+                        loaded_model.name_or_path = target_model
+                        loaded_model = loaded_model.to(dev)
+                    except Exception as remap_err:
+                        logger.debug("Direct safetensors VL load fallback (%s)", remap_err)
+                        loaded_model = None
+
+                if loaded_model is None:
+                    try:
+                        loaded_model = AutoModel.from_pretrained(
+                            target_model,
+                            trust_remote_code=True,
+                            token=token,
+                            dtype=target_dtype,
+                        ).to(dev)
+                    except TypeError:
+                        loaded_model = AutoModel.from_pretrained(
+                            target_model,
+                            trust_remote_code=True,
+                            token=token,
+                            torch_dtype=target_dtype,
+                        ).to(dev)
+                if hasattr(loaded_model, "eval"):
+                    loaded_model.eval()
+            else:
+                from sentence_transformers import CrossEncoder
                 try:
                     loaded_model = CrossEncoder(
                         target_model,
@@ -166,22 +288,54 @@ class CrossEncoderReranker:
                         model_kwargs={"dtype": target_dtype},
                     )
                 except Exception:
-                    loaded_model = CrossEncoder(
-                        target_model,
-                        device=dev,
-                        token=token,
-                        trust_remote_code=True,
-                    )
+                    try:
+                        from transformers import AutoModel
+                        loaded_model = AutoModel.from_pretrained(
+                            target_model,
+                            trust_remote_code=True,
+                            token=token,
+                            dtype=target_dtype,
+                        ).to(dev)
+                    except Exception:
+                        loaded_model = CrossEncoder(
+                            target_model,
+                            device=dev,
+                            token=token,
+                            trust_remote_code=True,
+                        )
+
+            _CROSS_ENCODER_MODEL_CACHE[target_model] = loaded_model
+            _CROSS_ENCODER_MODEL_CACHE[canonical] = loaded_model
+            logger.info("Cross-Attention Reranker (%s) initialized successfully on %s.", target_model, dev)
+            return loaded_model, target_model
+
+    def _ensure_model_loaded(self):
+        """Thread-safe lazy singleton loader for CrossEncoder / Jina Reranker."""
+        if self.model is not None:
+            return
+        if self.model_name in _CROSS_ENCODER_MODEL_CACHE:
+            self.model = _CROSS_ENCODER_MODEL_CACHE[self.model_name]
+            self._loaded = True
+            return
+        if self._loaded and self.model is None:
+            return
+        self._loaded = True
+        try:
+            orig_requested_model = self.model_name
+            try:
+                loaded_model, target_model = self._load_specific_model(self.model_name)
                 self.model = loaded_model
                 self.model_name = target_model
-                _CROSS_ENCODER_MODEL_CACHE[self.model_name] = loaded_model
+                self.active_model_name = target_model
                 _CROSS_ENCODER_MODEL_CACHE[orig_requested_model] = loaded_model
                 _CROSS_ENCODER_MODEL_CACHE[models.RERANKER_MODEL_NAME] = loaded_model
                 _CROSS_ENCODER_MODEL_CACHE["default"] = loaded_model
-                logger.info("Cross-Attention Reranker (%s) initialized successfully on %s.", target_model, dev)
             except Exception as e:
                 logger.warning("Could not load primary reranker (%s): %s. Attempting fallback.", self.model_name, e)
                 try:
+                    from sentence_transformers import CrossEncoder
+                    dev = self._resolve_target_device()
+                    token = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_TOKEN") or os.getenv("HUGGING_FACE_HUB_TOKEN")
                     fallback_name = models.RERANKER_FALLBACK_MODEL_NAME
                     if fallback_name in _CROSS_ENCODER_MODEL_CACHE:
                         self.model = _CROSS_ENCODER_MODEL_CACHE[fallback_name]
@@ -195,9 +349,9 @@ class CrossEncoderReranker:
                         self.model = loaded_model
                         self.model_name = fallback_name
                         _CROSS_ENCODER_MODEL_CACHE[fallback_name] = loaded_model
-                    # Crucial: Cache under the original requested model key so future queries don't retry & reload
                     _CROSS_ENCODER_MODEL_CACHE[orig_requested_model] = self.model
                     _CROSS_ENCODER_MODEL_CACHE["default"] = self.model
+                    self.active_model_name = self.model_name
                     logger.info("CrossEncoder fallback reranker (%s) loaded.", fallback_name)
                 except Exception as fe:
                     logger.warning("Could not load fallback reranker: %s. Using heuristic cross-scoring.", fe)
@@ -206,6 +360,215 @@ class CrossEncoderReranker:
             logger.warning("Reranker initialization exception: %s", e)
             self.model = None
 
+    @staticmethod
+    def _has_visual_elements_flag(candidate: Any) -> bool:
+        """Returns True if candidate or its metadata marks visual elements."""
+        if hasattr(candidate, "metadata") and isinstance(candidate.metadata, dict):
+            return bool(candidate.metadata.get("has_visual_elements"))
+        if isinstance(candidate, dict):
+            meta = candidate.get("metadata") if isinstance(candidate.get("metadata"), dict) else {}
+            return bool(candidate.get("has_visual_elements") or meta.get("has_visual_elements"))
+        return False
+
+    def _determine_escalation_reason(
+        self,
+        query: str,
+        candidates: List[Dict[str, Any]],
+        policy: Optional[str] = None,
+        query_images: Optional[Sequence[str]] = None,
+    ) -> Optional[str]:
+        """Determines whether upfront VL reranking is required and returns the escalation reason."""
+        pol = (policy or os.getenv("RAISE_RERANKER_POLICY", models.RERANKER_POLICY)).strip().lower()
+        if pol == "text":
+            return None
+        if pol == "multimodal":
+            return "policy_multimodal"
+
+        # Auto policy:
+        # (a) User attached query_images
+        if query_images and any(str(img or "").strip() for img in query_images):
+            return "query_images_attached"
+
+        visual_cands = [c for c in candidates if _resolve_existing_image_path(c) is not None]
+        if not visual_cands:
+            return None
+
+        # (b) Candidate chunks have existing page_image_path + visual/table cues
+        if _VISUAL_QUERY_RE.search(query or ""):
+            return "visual_query_with_page_images"
+        if any(self._has_visual_elements_flag(c) for c in visual_cands):
+            return "visual_elements_with_page_images"
+        if _TABLE_QUERY_RE.search(query or "") or any(is_table_candidate(c) for c in visual_cands):
+            return "table_cues_with_page_images"
+        return None
+
+    def should_use_multimodal_reranker(
+        self,
+        query: str,
+        candidates: List[Dict[str, Any]],
+        policy: Optional[str] = None,
+        query_images: Optional[Sequence[str]] = None,
+    ) -> bool:
+        """Determines whether multimodal VL reranking should be used for the current query/candidates."""
+        return (
+            self._determine_escalation_reason(
+                query=query,
+                candidates=candidates,
+                policy=policy,
+                query_images=query_images,
+            )
+            is not None
+        )
+
+    def _resolve_active_model(
+        self,
+        query: str,
+        candidates: List[Dict[str, Any]],
+        policy: Optional[str] = None,
+        query_images: Optional[Sequence[str]] = None,
+    ) -> Tuple[Optional[Any], bool]:
+        """Selects and lazily loads either the multimodal VL reranker or primary text reranker."""
+        pol = (policy or os.getenv("RAISE_RERANKER_POLICY", models.RERANKER_POLICY)).strip().lower()
+        reason = self._determine_escalation_reason(
+            query=query,
+            candidates=candidates,
+            policy=pol,
+            query_images=query_images,
+        )
+        if reason is not None:
+            mm_target = os.getenv("RAISE_MULTIMODAL_RERANKER_MODEL", models.MULTIMODAL_RERANKER_MODEL_NAME)
+            if _is_multimodal_vl_reranker(self.model_name) and self.model is not None:
+                self.active_model_name = self.model_name
+                self.last_rerank_mode = "multimodal"
+                self.vl_escalation_reason = reason
+                return self.model, True
+            try:
+                mm_model, mm_resolved = self._load_specific_model(mm_target)
+                if mm_model is not None:
+                    self.active_model_name = mm_resolved
+                    self.last_rerank_mode = "multimodal"
+                    self.vl_escalation_reason = reason
+                    return mm_model, True
+            except Exception as exc:
+                logger.warning("Multimodal reranker (%s) unavailable (%s); falling back to %s.", mm_target, exc, self.model_name)
+
+        if pol == "text" and _is_multimodal_vl_reranker(self.model_name):
+            text_target = os.getenv("RERANKER_MODEL", models.RERANKER_MODEL_NAME)
+            try:
+                txt_model, txt_resolved = self._load_specific_model(text_target)
+                if txt_model is not None:
+                    self.active_model_name = txt_resolved
+                    self.last_rerank_mode = "text"
+                    self.vl_escalation_reason = None
+                    return txt_model, False
+            except Exception as exc:
+                logger.warning("Text reranker (%s) unavailable under policy=text (%s).", text_target, exc)
+
+        self._ensure_model_loaded()
+        is_vl = _is_multimodal_vl_reranker(self.model_name) and pol != "text"
+        self.active_model_name = self.model_name
+        self.last_rerank_mode = "multimodal" if is_vl else "text"
+        self.vl_escalation_reason = "configured_multimodal_model" if is_vl else None
+        return self.model, is_vl
+
+    @classmethod
+    def _is_low_confidence_ambiguity(cls, prob_scores: List[float], top_n: int = 8) -> bool:
+        """Detects low-confidence ambiguity from top-k score margin/spread or weak top-1 probability."""
+        if not prob_scores:
+            return False
+        sorted_scores = sorted(prob_scores, reverse=True)
+        if len(sorted_scores) == 1:
+            return sorted_scores[0] < cls.LOW_CONFIDENCE_TOP1_THRESHOLD
+        top1 = sorted_scores[0]
+        top2 = sorted_scores[1]
+        k_idx = min(len(sorted_scores), max(2, top_n)) - 1
+        topk_tail = sorted_scores[k_idx]
+        margin = top1 - top2
+        spread = top1 - topk_tail
+        return (
+            margin < cls.LOW_CONFIDENCE_MARGIN_THRESHOLD
+            or spread < cls.LOW_CONFIDENCE_SPREAD_THRESHOLD
+            or top1 < cls.LOW_CONFIDENCE_TOP1_THRESHOLD
+        )
+
+    def _score_pairs(
+        self,
+        active_model: Optional[Any],
+        all_queries: List[str],
+        all_pairs: List[Tuple[str, str]],
+        pair_image_paths: List[Optional[str]],
+        n_candidates: int,
+    ) -> List[float]:
+        """Scores (query, snippet/image) pairs via CrossEncoder, VL compute_score, or FlashRank/heuristic fallback."""
+        all_scores: List[float] = []
+        if active_model is not None:
+            try:
+                if hasattr(active_model, "predict"):
+                    raw_scores = active_model.predict(all_pairs, batch_size=64, show_progress_bar=False)
+                    cand_scores = _normalize_score_output(raw_scores)
+                    if len(cand_scores) == len(all_pairs):
+                        all_scores = cand_scores
+
+                if not all_scores and hasattr(active_model, "compute_score"):
+                    cs_sig = inspect.signature(active_model.compute_score)
+                    supports_doc_type = "doc_type" in cs_sig.parameters and "query_type" in cs_sig.parameters
+                    img_indices = [i for i, img_p in enumerate(pair_image_paths) if img_p]
+                    txt_indices = [i for i, img_p in enumerate(pair_image_paths) if not img_p]
+
+                    if supports_doc_type and img_indices:
+                        merged = [0.0] * len(all_pairs)
+                        try:
+                            img_pairs = [(all_pairs[i][0], pair_image_paths[i]) for i in img_indices]
+                            img_scores = _normalize_score_output(
+                                active_model.compute_score(img_pairs, query_type="text", doc_type="image")
+                            )
+                            if len(img_scores) == len(img_indices):
+                                for idx_pos, orig_i in enumerate(img_indices):
+                                    merged[orig_i] = img_scores[idx_pos]
+                            else:
+                                txt_indices = list(range(len(all_pairs)))
+                        except Exception as img_err:
+                            logger.debug("Multimodal image scoring fallback to text (%s)", img_err)
+                            txt_indices = list(range(len(all_pairs)))
+
+                        if txt_indices:
+                            txt_pairs = [[all_pairs[i][0], all_pairs[i][1]] for i in txt_indices]
+                            txt_scores = _normalize_score_output(
+                                active_model.compute_score(txt_pairs, query_type="text", doc_type="text")
+                            )
+                            if len(txt_scores) == len(txt_indices):
+                                for idx_pos, orig_i in enumerate(txt_indices):
+                                    merged[orig_i] = txt_scores[idx_pos]
+                        all_scores = merged
+                    else:
+                        pairs_list = [[p[0], p[1]] for p in all_pairs]
+                        raw_scores = active_model.compute_score(pairs_list)
+                        cand_scores = _normalize_score_output(raw_scores)
+                        if len(cand_scores) == len(all_pairs):
+                            all_scores = cand_scores
+
+                if not all_scores and hasattr(active_model, "rerank"):
+                    tmp_scores = []
+                    for q in all_queries:
+                        cand_texts = [p[1] for p in all_pairs if p[0] == q]
+                        if cand_texts:
+                            res = active_model.rerank(q, cand_texts, max_query_length=512, max_length=1024)
+                            q_scores = [0.0] * len(cand_texts)
+                            for r in res:
+                                q_scores[int(r["index"])] = float(r["relevance_score"])
+                            tmp_scores.extend(q_scores)
+                        else:
+                            tmp_scores.extend([0.0] * n_candidates)
+                    if len(tmp_scores) == len(all_pairs):
+                        all_scores = tmp_scores
+            except Exception as score_err:
+                logger.warning("Reranker scoring exception (%s); falling back to FlashRank/heuristic.", score_err)
+                all_scores = []
+
+        if len(all_scores) != len(all_pairs):
+            all_scores = self._score_with_flashrank_or_heuristic(all_pairs)
+        return all_scores
+
     async def arerank(
         self,
         query: str,
@@ -213,6 +576,8 @@ class CrossEncoderReranker:
         text_key: str = "plain_text",
         top_n: int = 8,
         subqueries: Optional[List[str]] = None,
+        query_images: Optional[Sequence[str]] = None,
+        policy: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
         """Asynchronously dispatches reranking to thread executor to keep event loop free."""
         import asyncio
@@ -225,6 +590,8 @@ class CrossEncoderReranker:
                 text_key=text_key,
                 top_n=top_n,
                 subqueries=subqueries,
+                query_images=query_images,
+                policy=policy,
             ),
         )
 
@@ -235,6 +602,8 @@ class CrossEncoderReranker:
         text_key: str = "plain_text",
         top_n: int = 8,
         subqueries: Optional[List[str]] = None,
+        query_images: Optional[Sequence[str]] = None,
+        policy: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
         """
         Computes query-candidate cross-attention relevance scores and filters peripheral neighbors.
@@ -245,7 +614,13 @@ class CrossEncoderReranker:
         if not candidates:
             return []
 
-        self._ensure_model_loaded()
+        pol = (policy or os.getenv("RAISE_RERANKER_POLICY", models.RERANKER_POLICY)).strip().lower()
+        active_model, use_multimodal = self._resolve_active_model(
+            query,
+            candidates,
+            policy=pol,
+            query_images=query_images,
+        )
 
         all_queries = [query]
         if subqueries:
@@ -268,6 +643,10 @@ class CrossEncoderReranker:
         )
 
         all_pairs: List[Tuple[str, str]] = []
+        pair_image_paths: List[Optional[str]] = []
+        cand_resolved_images = [_resolve_existing_image_path(c) for c in candidates]
+        has_visual_candidates = any(p is not None for p in cand_resolved_images)
+
         for q in all_queries:
             q_structural = re.findall(
                 structural_pattern,
@@ -276,7 +655,7 @@ class CrossEncoderReranker:
             )
             q_words = [w for w in re.findall(r"\b[a-zA-Z0-9_\-]{4,}\b", q) if w.lower() not in stop_words]
 
-            for c in candidates:
+            for c_idx, c in enumerate(candidates):
                 if hasattr(c, "page_content"):
                     text = str(c.page_content or "")
                 else:
@@ -304,32 +683,42 @@ class CrossEncoderReranker:
                     snippet = text[start_idx : start_idx + 2500]
 
                 all_pairs.append((q, snippet))
-
-        if self.model is not None:
-            try:
-                if hasattr(self.model, "rerank"):
-                    all_scores = []
-                    for q in all_queries:
-                        cand_texts = [p[1] for p in all_pairs if p[0] == q]
-                        if cand_texts:
-                            res = self.model.rerank(q, cand_texts, max_query_length=512, max_length=1024)
-                            q_scores = [0.0] * len(cand_texts)
-                            for r in res:
-                                q_scores[int(r["index"])] = float(r["relevance_score"])
-                            all_scores.extend(q_scores)
-                        else:
-                            all_scores.extend([0.0] * len(candidates))
-                elif hasattr(self.model, "predict"):
-                    raw_scores = self.model.predict(all_pairs, batch_size=64, show_progress_bar=False)
-                    all_scores = [float(s) for s in raw_scores]
-                else:
-                    all_scores = self._score_with_flashrank_or_heuristic(all_pairs)
-            except Exception:
-                all_scores = self._score_with_flashrank_or_heuristic(all_pairs)
-        else:
-            all_scores = self._score_with_flashrank_or_heuristic(all_pairs)
+                pair_image_paths.append(cand_resolved_images[c_idx] if use_multimodal else None)
 
         n_candidates = len(candidates)
+        all_scores = self._score_pairs(active_model, all_queries, all_pairs, pair_image_paths, n_candidates)
+
+        # (c) Dynamic confidence-margin fallback in auto mode: if text scores show low-confidence ambiguity
+        # and visual page candidates exist, escalate to the VL reranker.
+        if pol != "text" and not use_multimodal and has_visual_candidates:
+            prelim_probs: List[float] = []
+            for idx in range(n_candidates):
+                best_raw = max(all_scores[q_idx * n_candidates + idx] for q_idx in range(len(all_queries)))
+                prob_val = (
+                    1.0 / (1.0 + math.exp(-max(min(best_raw, 10.0), -10.0)))
+                    if (best_raw < 0.0 or best_raw > 1.0)
+                    else best_raw
+                )
+                prelim_probs.append(prob_val)
+            if self._is_low_confidence_ambiguity(prelim_probs, top_n=top_n):
+                mm_target = os.getenv("RAISE_MULTIMODAL_RERANKER_MODEL", models.MULTIMODAL_RERANKER_MODEL_NAME)
+                try:
+                    mm_model, mm_resolved = self._load_specific_model(mm_target)
+                    if mm_model is not None:
+                        mm_pair_images = [
+                            cand_resolved_images[c_idx]
+                            for _ in all_queries
+                            for c_idx in range(n_candidates)
+                        ]
+                        mm_scores = self._score_pairs(mm_model, all_queries, all_pairs, mm_pair_images, n_candidates)
+                        if len(mm_scores) == len(all_pairs):
+                            all_scores = mm_scores
+                            use_multimodal = True
+                            self.active_model_name = mm_resolved
+                            self.last_rerank_mode = "multimodal"
+                            self.vl_escalation_reason = "low_confidence_score_margin"
+                except Exception as exc:
+                    logger.warning("Low-confidence VL escalation failed (%s); keeping text reranker scores.", exc)
         reranked = []
         for idx, c in enumerate(candidates):
             if hasattr(c, "page_content") and hasattr(c, "metadata"):

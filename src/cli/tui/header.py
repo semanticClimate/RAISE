@@ -17,6 +17,7 @@ from textual.containers import Horizontal
 from textual.reactive import reactive
 from textual.widgets import Static
 
+from src.cli.console_ui import get_active_runtime_summary
 from src.core.telemetry_bus import get_telemetry_bus
 from src.core.config import models
 
@@ -63,37 +64,32 @@ class TopStatusHeader(Static):
         self.update(self._render_header_text())
 
     def _render_header_text(self) -> Text:
+        info = get_active_runtime_summary()
         t = Text()
         # Title & Substrate
-        t.append("RAISE ", style="bold #5fd7ff")
+        t.append(">_ RAISE ", style="bold #5fd7ff")
         t.append("// ", style="dim")
         t.append(f"{self.substrate_mode} ", style="bold #af87ff")
         t.append("· ", style="dim")
 
         # FastAPI :8000
         t.append("API :8000 ", style="bold #eeeeee")
-        if self.api_online:
-            t.append("● ", style="bold #87d787")
-        else:
-            t.append("○ ", style="dim #ff5f5f")
+        t.append("● " if self.api_online else "○ ", style="bold #87d787" if self.api_online else "dim #ff5f5f")
         t.append("· ", style="dim")
 
         # Vite :5173
         t.append("VITE :5173 ", style="bold #eeeeee")
-        if self.vite_online:
-            t.append("● ", style="bold #87d787")
-        else:
-            t.append("○ ", style="dim #ffd75f")
+        t.append("● " if self.vite_online else "○ ", style="bold #87d787" if self.vite_online else "dim #ffd75f")
         t.append("· ", style="dim")
 
-        # LLM Synthesizer
-        t.append(f"LLM {self.llm_label} ", style="bold #eeeeee")
-        t.append("● ", style="bold #87d787")
+        # Dynamic LLM & Reranker
+        t.append(f"🤖 {info['provider']}:{info['model']} ", style="bold #eeeeee")
+        t.append(f"🎯 {info['reranker_policy']} ", style="bold #5fd7ff")
         t.append("· ", style="dim")
 
         # Browser state
         b_color = "#87d787" if self.browser_mode in ("LIVE", "BROWSER", "CDP") else "#ffd75f"
-        t.append(f"BROWSER {self.browser_mode} ", style=f"bold {b_color}")
+        t.append(f"🌐 {self.browser_mode} ", style=f"bold {b_color}")
         t.append("│ ", style="dim")
 
         # Warning / Error badges

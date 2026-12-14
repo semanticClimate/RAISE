@@ -33,11 +33,14 @@ except ImportError:
 # Auto-load .env variables if not already loaded
 try:
     from dotenv import load_dotenv
-    _env_path = Path(__file__).resolve().parent.parent / ".env"
-    if _env_path.exists():
-        load_dotenv(dotenv_path=_env_path)
-    else:
-        load_dotenv()
+    for _candidate in (
+        Path(__file__).resolve().parents[3] / ".env",
+        Path(__file__).resolve().parents[3] / "backend" / ".env",
+        Path(__file__).resolve().parent.parent / ".env",
+    ):
+        if _candidate.exists():
+            load_dotenv(dotenv_path=_candidate, override=False)
+    load_dotenv()
 except Exception:
     pass
 
@@ -53,6 +56,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.core.config import models
+from src.core.runmark import config_fingerprint, inputs_fingerprint, is_complete, mark_complete
+from src.core.stage_ledger import StageLedger
 from .academic_extractor import AcademicDomainExtractor, AcademicEntity, AcademicRelation
 from src.infrastructure.graph.neo4j import Neo4jDatabase
 from src.infrastructure.vector.chroma import LocalVectorEngine
@@ -91,13 +97,15 @@ class AcademicPipelineIngestor:
         (self.output_dir / "facts").mkdir(parents=True, exist_ok=True)
         (self.output_dir / "graph_triples").mkdir(parents=True, exist_ok=True)
         (self.output_dir / "neo4j").mkdir(parents=True, exist_ok=True)
+        (self.output_dir / "page_images").mkdir(parents=True, exist_ok=True)
+        (self.output_dir / "markers").mkdir(parents=True, exist_ok=True)
 
         self.extractor = AcademicDomainExtractor()
         self.fact_engine = FactEngine()
         self.neo4j_db = Neo4jDatabase()
         self.vector_engine = LocalVectorEngine()
         self.smart_parser = SmartDocumentParser()
-        self.adaptive_chunker = AdaptiveChunkingPipeline()
+        self.adaptive_chunker = AdaptiveChunkingPipeline(vector_engine=self.vector_engine)
         self.postgres = PostgresManager()
 
     def close(self):
@@ -117,6 +125,72 @@ class AcademicPipelineIngestor:
     def __del__(self):
         self.close()
 
+    def _extract_visual_page_images(
+        self,
+        pdf_path: Path,
+        doc_id: str,
+        chunks: List[Dict[str, Any]],
+        max_pages: int,
+    ) -> int:
+        """
+        Renders visual/chart/figure/table PDF pages to PNG under page_images/<doc_id>/
+        and attaches `page_image_path` & `has_visual_elements` to matching chunks.
+        """
+        if pymupdf is None or not chunks or not pdf_path.exists():
+            return 0
+
+        visual_kw = re.compile(
+            r"\b(figure|fig\.?|chart|graph|diagram|plot|image|exhibit|illustration|table)\b|\|\s*---\s*\|",
+            re.IGNORECASE,
+        )
+        candidate_pages: set[int] = set()
+        for chk in chunks:
+            pno = int(chk.get("primary_page") or 1)
+            if pno < 1 or pno > max_pages:
+                continue
+            txt = str(chk.get("plain_text") or "")
+            if visual_kw.search(txt) or chk.get("has_table") or chk.get("is_table") or len(txt.strip()) < 60:
+                candidate_pages.add(pno)
+
+        rendered = 0
+        out_dir = self.output_dir / "page_images" / doc_id
+        try:
+            pdf_doc = pymupdf.open(str(pdf_path))
+        except Exception as exc:
+            logger.debug("Could not open PDF for visual page rendering: %s", exc)
+            return 0
+
+        page_img_map: Dict[int, str] = {}
+        try:
+            for pno in range(1, min(len(pdf_doc), max_pages) + 1):
+                page = pdf_doc[pno - 1]
+                has_embedded_vis = False
+                try:
+                    has_embedded_vis = bool(page.get_images(full=False)) or len(page.get_drawings()) >= 15
+                except Exception:
+                    pass
+                if pno not in candidate_pages and not has_embedded_vis:
+                    continue
+                out_dir.mkdir(parents=True, exist_ok=True)
+                img_path = out_dir / f"p{pno:03d}.png"
+                if not img_path.exists():
+                    pix = page.get_pixmap(dpi=144, alpha=False)
+                    pix.save(str(img_path))
+                    rendered += 1
+                page_img_map[pno] = str(img_path)
+        except Exception as exc:
+            logger.warning("Visual page image rendering notice for %s: %s", pdf_path.name, exc)
+        finally:
+            pdf_doc.close()
+
+        for chk in chunks:
+            pno = int(chk.get("primary_page") or 1)
+            if pno in page_img_map:
+                chk["page_image_path"] = page_img_map[pno]
+                chk["has_visual_elements"] = True
+
+        return rendered
+
     def identify_institution(self, pdf_path: Path, first_page_text: str) -> Tuple[str, str]:
         """Determine canonical institution name and academic/reporting year."""
         return identify_institution(pdf_path, first_page_text)
@@ -128,6 +202,9 @@ class AcademicPipelineIngestor:
         engine: str = "fast",
         full_potential: bool = False,
         extract_tables: bool = True,
+        doc_id: Optional[str] = None,
+        progress_callback: Optional[Any] = None,
+        skip_if_complete: bool = False,
     ) -> Dict[str, Any]:
         """
         Process a single academic PDF into chunks, entities, and Neo4j nodes.
@@ -148,9 +225,44 @@ class AcademicPipelineIngestor:
                 "facts_count": 0,
             }
 
-        doc_id = re.sub(r"[^a-zA-Z0-9]", "_", pdf_path.stem)[:40]
+        doc_id = doc_id or re.sub(r"[^a-zA-Z0-9]", "_", pdf_path.stem)[:40]
         chunk_file = self.output_dir / "chunks" / f"{doc_id}_chunks.json"
         triple_file = self.output_dir / "graph_triples" / f"{doc_id}_triples.json"
+        markers_dir = self.output_dir / "markers"
+        mm_vision_on = os.getenv("RAISE_EMBEDDING_MULTIMODAL_VISION", "false").lower() in ("1", "true", "yes")
+        in_fp = inputs_fingerprint(pdf_path, max_pages=max_pages)
+        cfg_fp = config_fingerprint(
+            embedding_model=models.EMBEDDING_MODEL_NAME,
+            engine=engine,
+            full_potential=full_potential,
+            extract_tables=extract_tables,
+            multimodal_vision=mm_vision_on,
+        )
+        ledger = StageLedger(run_id=doc_id, pipeline_name="ingestion")
+
+        if skip_if_complete and chunk_file.is_file() and is_complete(
+            markers_dir, run_id=doc_id, inputs_fp=in_fp, config_fp=cfg_fp
+        ):
+            cached_chunks = json.loads(chunk_file.read_text(encoding="utf-8"))
+            ledger.record("cache_reuse", status="completed", cached=True, metrics={"chunks": len(cached_chunks)})
+            return {
+                "document": pdf_path.name,
+                "doc_id": doc_id,
+                "status": "cached",
+                "pages_processed": max_pages or 0,
+                "chunks_count": len(cached_chunks),
+                "entities_count": 0,
+                "relations_count": 0,
+                "facts_extracted": 0,
+                "stage_ledger": ledger.to_dict(),
+            }
+
+        def _report_progress(phase: str, percent: int, detail: str):
+            if progress_callback:
+                try:
+                    progress_callback(phase, percent, detail)
+                except Exception as cb_err:
+                    logger.debug(f"[AcademicPipelineIngestor] Progress callback notice: {cb_err}")
 
         # If PDF is 0 bytes but cached chunks exist, load from disk cache
         if pdf_path.stat().st_size == 0:
@@ -190,6 +302,8 @@ class AcademicPipelineIngestor:
 
         t0 = time.time()
 
+        _report_progress("parsing", 35, f"Extracting document structures with {engine.upper()} parser")
+        t_parse = time.perf_counter()
         parsed_sections = self.smart_parser.parse_pdf(
             pdf_path,
             max_pages=pages_to_process,
@@ -198,24 +312,48 @@ class AcademicPipelineIngestor:
             extract_tables=extract_tables,
         )
         doc.close()
+        ledger.record("parsing", duration_ms=(time.perf_counter() - t_parse) * 1000.0, metrics={"sections": len(parsed_sections), "pages": pages_to_process})
 
         # Determine optimal chunking strategy: if document is large (> 40 pages) and not full_potential,
         # use recursive character chunking to ensure rapid, responsive ingestion without HTTP timeouts
         strat_override = "recursive" if ((total_doc_pages > 40 and not full_potential) or engine.lower() == "fast") else None
 
         # Run Graph-Guided Adaptive Hierarchical Chunking (GGAHC)
-        adaptive_result = self.adaptive_chunker.process_document(
-            parsed_sections=parsed_sections,
-            document_id=doc_id,
-            filename=pdf_path.name,
-            university=institution_name,
-            reporting_period=reporting_period,
-            total_pages=total_doc_pages,
-            strategy_override=strat_override,
-        )
+        _report_progress("chunking", 55, "Context-enriched semantic chunking & hierarchy generation")
+        t_chunk = time.perf_counter()
+        orig_late = getattr(self.adaptive_chunker.config, "enable_late_chunking", False)
+        if full_potential:
+            self.adaptive_chunker.config.enable_late_chunking = True
+        if getattr(self.adaptive_chunker, "vector_engine", None) is None and getattr(self, "vector_engine", None) is not None:
+            self.adaptive_chunker.vector_engine = self.vector_engine
+        try:
+            adaptive_result = self.adaptive_chunker.process_document(
+                parsed_sections=parsed_sections,
+                document_id=doc_id,
+                filename=pdf_path.name,
+                university=institution_name,
+                reporting_period=reporting_period,
+                total_pages=total_doc_pages,
+                strategy_override=strat_override,
+            )
+        finally:
+            self.adaptive_chunker.config.enable_late_chunking = orig_late
         child_chunks = adaptive_result["child_chunks"]
         parent_chunks = adaptive_result["parent_chunks"]
         all_chunks = adaptive_result["legacy_chunks"]
+        ledger.record("chunking", duration_ms=(time.perf_counter() - t_chunk) * 1000.0, metrics={"chunks": len(all_chunks), "parents": len(parent_chunks)})
+
+        # Extract visual page PNGs for multimodal encoding & VL reranking when enabled
+        rerank_policy = os.getenv("RAISE_RERANKER_POLICY", models.RERANKER_POLICY).strip().lower()
+        if full_potential or mm_vision_on or rerank_policy == "multimodal":
+            t_vis = time.perf_counter()
+            vis_count = self._extract_visual_page_images(
+                pdf_path=pdf_path,
+                doc_id=doc_id,
+                chunks=all_chunks,
+                max_pages=pages_to_process,
+            )
+            ledger.record("visual_rendering", duration_ms=(time.perf_counter() - t_vis) * 1000.0, metrics={"images_rendered": vis_count})
 
         # Save Parent Chunks and Diagnostic Report for inspection
         (self.output_dir / "chunks" / f"{doc_id}_parent_chunks.json").write_text(
@@ -229,6 +367,8 @@ class AcademicPipelineIngestor:
         if (total_doc_pages > 40 and not full_potential) or engine.lower() == "fast":
             self.extractor.enable_gliner = False
 
+        _report_progress("entity_extraction", 75, "Extracting academic knowledge and metric facts")
+        t_ent = time.perf_counter()
         try:
             for chunk_record in all_chunks:
                 pno = chunk_record.get("primary_page", 1)
@@ -293,8 +433,11 @@ class AcademicPipelineIngestor:
                 )
         finally:
             self.extractor.enable_gliner = orig_gliner
+        ledger.record("entity_extraction", duration_ms=(time.perf_counter() - t_ent) * 1000.0, metrics={"entities": len(all_entities), "relations": len(all_relations)})
 
         # Persist artifacts and sync ChromaDB, Neo4j, and Postgres
+        _report_progress("embedding", 90, f"{models.EMBEDDING_MODEL_NAME} dense vector indexing and Neo4j graph synchronization")
+        t_sync = time.perf_counter()
         (
             unique_entities,
             unique_relations,
@@ -316,17 +459,35 @@ class AcademicPipelineIngestor:
             reporting_period=reporting_period,
         )
         facts_count = len([e for e in unique_entities.values() if e.label == "MetricFact"])
+        ledger.record("storage_sync", duration_ms=(time.perf_counter() - t_sync) * 1000.0, metrics={"vectors": vector_count, "neo4j_synced": bool(neo4j_res.get("synced", False))})
+        ledger.assert_invariants()
 
-        # Update persistent manifest
+        # Update persistent manifest and write atomic completion marker
         update_manifest_entry(
             output_dir=self.output_dir,
             pdf_path=pdf_path,
             pages_processed=pages_to_process,
             chunks_count=len(all_chunks),
         )
+        mark_complete(
+            markers_dir,
+            run_id=doc_id,
+            inputs_fp=in_fp,
+            config_fp=cfg_fp,
+            extra={
+                "document": pdf_path.name,
+                "institution": institution_name,
+                "period": reporting_period,
+                "chunks_count": len(all_chunks),
+                "vector_count": vector_count,
+            },
+        )
+
+        _report_progress("ready", 100, f"Ingested {len(all_chunks)} chunks, {len(unique_entities)} entities")
 
         return {
             "document": pdf_path.name,
+            "doc_id": doc_id,
             "institution": institution_name,
             "period": reporting_period,
             "pages_processed": pages_to_process,
@@ -342,6 +503,7 @@ class AcademicPipelineIngestor:
             "triples": [r.to_dict() for r in unique_relations.values()],
             "neo4j_synced": neo4j_res.get("synced", False),
             "consistency_audit": consistency_audit,
+            "stage_ledger": ledger.to_dict(),
         }
 
     def process_all_downloads(self, max_pages_per_doc: Optional[int] = None, engine: str = "fast") -> Dict[str, Any]:

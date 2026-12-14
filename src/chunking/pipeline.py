@@ -56,8 +56,9 @@ class AdaptiveChunkingPipeline:
     Master coordinator for Graph-Guided Adaptive Hierarchical Chunking (GGAHC).
     """
 
-    def __init__(self, config: Optional[ChunkingConfig] = None):
+    def __init__(self, config: Optional[ChunkingConfig] = None, vector_engine: Any = None):
         self.config = config or ChunkingConfig()
+        self.vector_engine = vector_engine
         self.structure_extractor = DocumentStructureExtractor()
         self.semantic_segmenter = SemanticSegmenter(self.config)
         self.knowledge_extractor = CandidateKnowledgeExtractor()
@@ -210,6 +211,40 @@ class AdaptiveChunkingPipeline:
             university=university,
             reporting_period=reporting_period,
         )
+
+        # -------------------------------------------------------------
+        # STAGE 19: Bounded Late Chunking (if enabled)
+        # -------------------------------------------------------------
+        embed_engine = self.vector_engine
+        if embed_engine is None:
+            try:
+                from src.infrastructure.vector.chroma import get_vector_engine
+                embed_engine = get_vector_engine()
+            except Exception:
+                embed_engine = None
+
+        if getattr(self.config, "enable_late_chunking", False) and embed_engine is not None and parent_chunks:
+            parent_map = {p.chunk_id: p for p in parent_chunks}
+            from collections import defaultdict
+            parent_to_children: Dict[str, List[AdaptiveChunk]] = defaultdict(list)
+            for c in child_chunks:
+                pid = getattr(c, "parent_chunk_id", None)
+                if pid and pid in parent_map:
+                    parent_to_children[pid].append(c)
+
+            for pid, p_children in parent_to_children.items():
+                p_chunk = parent_map[pid]
+                try:
+                    late_embs = self.late_chunker.pool_chunk_embeddings(
+                        parent_chunk=p_chunk,
+                        child_chunks=p_children,
+                        embed_model=embed_engine,
+                    )
+                    for c in p_children:
+                        if c.chunk_id in late_embs:
+                            c.embedding = late_embs[c.chunk_id]
+                except Exception as ex:
+                    logger.warning("Late chunking pooling notice for parent %s: %s", pid, ex)
 
         # -------------------------------------------------------------
         # STAGE 42 & 43: Diagnostics & ASCII Trace

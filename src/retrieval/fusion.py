@@ -60,6 +60,7 @@ def chunk_to_document(chunk: Dict[str, Any] | Document) -> Document:
         "chunk_id", "id", "pdf_filename", "primary_page", "printed_page",
         "heading", "doc_id", "similarity", "score", "cross_encoder_score",
         "rrf_score", "source", "document", "is_table",
+        "page_image_path", "has_visual_elements",
     ]:
         if key in chunk and key not in metadata:
             metadata[key] = chunk[key]
@@ -153,7 +154,9 @@ def reciprocal_rank_fusion(
                 "table", "schedule", "balance sheet", "revenue", "income", "expenditure",
                 "budget", "profit", "loss", "ebitda", "margin", "ratio", "financial",
                 "statement", "metric", "allocation", "grant", "crore", "lakh", "inr", "$", "%",
-                "figures", "row", "column", "comparison", "compare", "breakdown", "versus", "vs"
+                "figures", "row", "column", "comparison", "compare", "breakdown", "versus", "vs",
+                "overall", "nature index", "rank", "ranking", "rankings", "position", "positions",
+                "category", "categories", "government", "score", "scores",
             )
             if any(cue in q_lower for cue in tabular_cues) or bool(re.search(r"\b\d+(?:\.\d+)?%?\b", query)):
                 is_table_boost_active = True

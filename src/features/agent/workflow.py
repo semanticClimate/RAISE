@@ -3,7 +3,7 @@ RAISE Academic GraphRAG — LangGraph StateGraph Workflow Orchestrator
 ===================================================================
 Coordinates stateful, cyclical multi-node agentic orchestration with:
   1. Empty Workspace Bypass (Guarantees zero LLM/retrieval calls when 0 PDFs active)
-  2. Classification & Routing Node (Qwen 2.5 7B / AgentRouter)
+  2. Classification & Routing Node (Dynamic AgentRouter)
   3. Text-to-Cypher Generation & Execution Nodes
   4. Cypher Repair & Relational Path Critic Nodes
   5. Dense Vector Retrieval & NetworkX Community Summary Nodes
@@ -28,6 +28,7 @@ from langgraph.graph import StateGraph, START, END
 
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, SystemMessage
 
+from src.core.stage_ledger import StageLedger
 from src.features.evaluation.engine import RuntimeFaithfulnessQualityGate
 from src.features.query.intake import QueryIntakeEngine
 
@@ -73,28 +74,89 @@ class AcademicGraphRAGWorkflow(
         self.intake_engine = QueryIntakeEngine(session_manager=getattr(rag_engine, "session_manager", None))
         self.app = self._build_graph()
 
+    def _wrap_ledger_node(self, stage_name: str, fn: Any):
+        """Wrap a LangGraph node to record duration, attempts, fallbacks, and abstentions."""
+        def _wrapped(state: GraphRAGState) -> Any:
+            ledger = state.get("stage_ledger")
+            t_start = time.perf_counter()
+            prior_visits = (
+                sum(1 for e in ledger.entries if e.stage == stage_name)
+                if isinstance(ledger, StageLedger)
+                else 0
+            )
+            # Multi-hop planner/sub-query steps legitimately execute once per hop (not stage retries).
+            is_multihop_step = stage_name in ("iterative_planner", "sub_query_retriever")
+            attempt = (
+                1 + int(state.get("retry_count", 0) or 0)
+                if is_multihop_step
+                else prior_visits + 1
+            )
+            try:
+                res = fn(state)
+            except Exception as exc:
+                if isinstance(ledger, StageLedger):
+                    ledger.record(
+                        stage_name,
+                        status="failed",
+                        duration_ms=(time.perf_counter() - t_start) * 1000.0,
+                        attempts=attempt,
+                        error=str(exc),
+                        metrics={"fell_back": False, "abstained": False, "visit": prior_visits + 1},
+                    )
+                raise
+
+            if isinstance(ledger, StageLedger):
+                res_dict = res if isinstance(res, dict) else {}
+                decision = str(res_dict.get("quality_gate_decision") or "").lower().strip()
+                cypher_status = str(res_dict.get("cypher_status") or "").upper().strip()
+                synth_meta = res_dict.get("synthesis_metadata") or {}
+                abstained = (
+                    decision in ("unable_to_verify", "empty_workspace")
+                    or stage_name in ("unverified_responder", "empty_workspace_responder")
+                )
+                fell_back = (
+                    decision == "retry"
+                    or cypher_status in ("FAILED", "FALLBACK")
+                    or bool(isinstance(synth_meta, dict) and synth_meta.get("fell_back"))
+                )
+                status = "abstained" if abstained else ("fell_back" if fell_back else "completed")
+                ledger.record(
+                    stage_name,
+                    status=status,
+                    duration_ms=(time.perf_counter() - t_start) * 1000.0,
+                    attempts=attempt,
+                    metrics={"fell_back": fell_back, "abstained": abstained, "visit": prior_visits + 1},
+                )
+            return res
+
+        return _wrapped
+
     def _build_graph(self):
         workflow = StateGraph(GraphRAGState)
 
-        # 1. Register All 16 Enterprise Nodes (LangGraph State Machine)
-        workflow.add_node("query_intake", self._query_intake_node)
-        workflow.add_node("general_chat_responder", self._general_chat_responder_node)
-        workflow.add_node("empty_workspace_responder", self._empty_workspace_responder_node)
-        workflow.add_node("classification_and_routing", self._classification_and_routing_node)
-        workflow.add_node("community_summary_retriever", self._community_summary_retriever_node)
-        workflow.add_node("text_to_cypher_generator", self._text_to_cypher_generator_node)
-        workflow.add_node("cypher_executor_and_validator", self._cypher_executor_and_validator_node)
-        workflow.add_node("cypher_repair", self._cypher_repair_node)
-        workflow.add_node("relational_path_critic", self._relational_path_critic_node)
-        workflow.add_node("hybrid_retriever", self._hybrid_retriever_node)
-        workflow.add_node("iterative_planner", self._iterative_planner_node)
-        workflow.add_node("sub_query_retriever", self._sub_query_retriever_node)
-        workflow.add_node("fusion_and_response_synthesis", self._fusion_and_response_synthesis_node)
-        workflow.add_node("runtime_faithfulness_gate", self._runtime_faithfulness_gate_node)
-        workflow.add_node("query_reformulation", self._query_reformulation_node)
-        workflow.add_node("secondary_retrieval", self._secondary_retrieval_node)
-        workflow.add_node("citation_validation", self._citation_validation_node)
-        workflow.add_node("unverified_responder", self._unverified_responder_node)
+        # 1. Register All 18 Enterprise Nodes (LangGraph State Machine)
+        node_map = [
+            ("query_intake", self._query_intake_node),
+            ("general_chat_responder", self._general_chat_responder_node),
+            ("empty_workspace_responder", self._empty_workspace_responder_node),
+            ("classification_and_routing", self._classification_and_routing_node),
+            ("community_summary_retriever", self._community_summary_retriever_node),
+            ("text_to_cypher_generator", self._text_to_cypher_generator_node),
+            ("cypher_executor_and_validator", self._cypher_executor_and_validator_node),
+            ("cypher_repair", self._cypher_repair_node),
+            ("relational_path_critic", self._relational_path_critic_node),
+            ("hybrid_retriever", self._hybrid_retriever_node),
+            ("iterative_planner", self._iterative_planner_node),
+            ("sub_query_retriever", self._sub_query_retriever_node),
+            ("fusion_and_response_synthesis", self._fusion_and_response_synthesis_node),
+            ("runtime_faithfulness_gate", self._runtime_faithfulness_gate_node),
+            ("query_reformulation", self._query_reformulation_node),
+            ("secondary_retrieval", self._secondary_retrieval_node),
+            ("citation_validation", self._citation_validation_node),
+            ("unverified_responder", self._unverified_responder_node),
+        ]
+        for node_name, node_fn in node_map:
+            workflow.add_node(node_name, self._wrap_ledger_node(node_name, node_fn))
 
         # 2. START -> Query Intake & Reformulation Node
         workflow.add_edge(START, "query_intake")
@@ -203,6 +265,8 @@ class AcademicGraphRAGWorkflow(
         thread_id: Optional[str] = None,
         chat_history: Optional[List[Dict[str, str]]] = None,
         mode: Optional[str] = "fast",
+        request_id: Optional[str] = None,
+        query_images: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """Execute stateful GraphRAG query lifecycle through compiled StateGraph."""
         # Fast vs. Expert Mode Parameter Tuning
@@ -230,6 +294,18 @@ class AcademicGraphRAGWorkflow(
                     messages_list.append(ch)
         messages_list.append(HumanMessage(content=query))
 
+        try:
+            from src.core.telemetry_bus import get_current_request_id
+            active_req_id = request_id or get_current_request_id() or f"req_{int(time.time() * 1000) % 1000000:06d}"
+        except Exception:
+            active_req_id = request_id or f"req_{int(time.time() * 1000) % 1000000:06d}"
+
+        stage_ledger = StageLedger(
+            run_id=active_req_id,
+            pipeline_name="graphrag_query",
+            max_retries_per_stage=2,
+        )
+
         initial_state: GraphRAGState = {
             "query": query,
             "original_query": query,
@@ -251,11 +327,16 @@ class AcademicGraphRAGWorkflow(
             "max_hops": effective_hops,
             "is_fully_resolved": False,
             "hop_history": [],
+            "stage_ledger": stage_ledger,
+            "query_images": list(query_images or []),
         }
 
         t0 = time.time()
         final_state = self.app.invoke(initial_state, config={"recursion_limit": 25})
         final_state["execution_time"] = round(time.time() - t0, 3)
+
+        stage_ledger.assert_invariants(allow_duplicate_stages=True)
+        stage_ledger_dict = stage_ledger.to_dict()
 
         # Build structured data lineage audit mapping every citation index directly to chunk provenance
         citations_list = final_state.get("citations", [])
@@ -288,10 +369,12 @@ class AcademicGraphRAGWorkflow(
             timings_dict["vector_retrieval_ms"] = timings_dict.get("vector_retrieval_ms", 0.0)
             timings_dict["bm25_retrieval_ms"] = timings_dict.get("bm25_retrieval_ms", 0.0)
             timings_dict["graph_retrieval_ms"] = timings_dict.get("graph_retrieval_ms", 0.0)
+            timings_dict["hybrid_retrieval_ms"] = timings_dict.get("hybrid_retrieval_ms", 0.0)
             timings_dict["retrieval_ms"] = (
                 timings_dict["vector_retrieval_ms"]
                 + timings_dict["bm25_retrieval_ms"]
                 + timings_dict["graph_retrieval_ms"]
+                + timings_dict.get("hybrid_retrieval_ms", 0.0)
                 + timings_dict.get("fusion_ms", 0.0)
                 + timings_dict.get("reranking_ms", 0.0)
             )
@@ -326,6 +409,7 @@ class AcademicGraphRAGWorkflow(
             "fused_candidates": fused_cnt,
             "top_k": eff_top_k,
             "rerank_improvement_pct": improvement,
+            "stage_ledger": stage_ledger_dict,
         }
 
         ans_text = final_state.get("grounded_answer", "")
@@ -345,9 +429,9 @@ class AcademicGraphRAGWorkflow(
         else:
             norm_qg = "unable_to_verify"
 
-        req_id = f"req_{int(t0 * 1000) % 1000000:06d}"
         try:
             from src.core.telemetry_bus import get_telemetry_bus
+            req_id = active_req_id
             bus = get_telemetry_bus()
             bus.emit_pipeline_stage(
                 request_id=req_id,
@@ -390,20 +474,30 @@ class AcademicGraphRAGWorkflow(
                 payload_preview=f"Top {eff_top_k} reranked chunks",
             )
             synth_meta = final_state.get("synthesis_metadata") or {}
+            synth_ms = float(timings_dict.get("synthesis_ms", 30.0) or 30.0)
+            prompt_toks = int(synth_meta.get("prompt_tokens", 0) or 0)
+            comp_toks = int(
+                synth_meta.get("completion_tokens", 0)
+                or (max(1, len(ans_text.split()) * 4 // 3) if ans_text else 0)
+            )
+            tokens_per_sec = round(comp_toks / max(0.01, synth_ms / 1000.0), 1) if comp_toks > 0 else 0.0
             bus.emit_pipeline_stage(
                 request_id=req_id,
                 stage="llm_synthesis",
                 status="completed",
-                duration_ms=round(float(timings_dict.get("synthesis_ms", 30.0)), 2),
+                duration_ms=round(synth_ms, 2),
                 metrics={
                     "provider": synth_meta.get("provider", "local"),
                     "model": synth_meta.get("model", "default"),
-                    "prompt_tokens": synth_meta.get("prompt_tokens", 0),
+                    "prompt_tokens": prompt_toks,
+                    "completion_tokens": comp_toks,
+                    "tokens_per_sec": tokens_per_sec,
                 },
                 payload_preview=ans_text[:120],
                 raw_payload={"answer": ans_text, "citations": final_state.get("citations", [])},
             )
         except Exception as tel_err:
+            req_id = request_id or f"req_{int(t0 * 1000) % 1000000:06d}"
             logger.debug(f"Telemetry stage emission notice: {tel_err}")
 
         return {
@@ -453,5 +547,6 @@ class AcademicGraphRAGWorkflow(
             "pipeline_stages": stages,
             "timings": timings_dict,
             "telemetry": telemetry_dict,
+            "stage_ledger": stage_ledger_dict,
             "thread_id": final_state.get("thread_id"),
         }

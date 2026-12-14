@@ -23,6 +23,7 @@ class QueryRequest(BaseModel):
     parse_mode: Optional[str] = None
     extract_tables: Optional[Union[bool, str]] = None
     full_potential: Optional[Union[bool, str]] = None
+    query_images: Optional[List[str]] = None
 
 
 class ChatMessageRequest(BaseModel):
@@ -45,6 +46,7 @@ class ChatMessageRequest(BaseModel):
     parse_mode: Optional[str] = None
     extract_tables: Optional[Union[bool, str]] = None
     full_potential: Optional[Union[bool, str]] = None
+    query_images: Optional[List[str]] = None
 
 
 class AbortRequest(BaseModel):
@@ -80,4 +82,61 @@ class ChatHistorySyncRequest(BaseModel):
     sources: Optional[List[Any]] = None
     username: Optional[str] = None
     is_saved: Optional[bool] = None
+
+
+class VisualEvidencePage(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    pdf_filename: str
+    page: int = 1
+    page_image_path: Optional[str] = None
+    page_image_url: Optional[str] = None
+    chunk_id: Optional[str] = None
+    has_visual_elements: bool = False
+
+
+class ChatResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    status: str = "SUCCESS"
+    query: Optional[str] = None
+    answer: str = ""
+    reply: Optional[str] = None
+    grounded_answer: Optional[str] = None
+    thread_id: Optional[str] = None
+    session_id: Optional[str] = None
+    citations: List[Dict[str, Any]] = []
+    suggestions: List[str] = []
+    sources: List[str] = []
+    follow_up_inquiries: List[str] = []
+    verified_claims: List[Dict[str, Any]] = []
+    subgraph: Dict[str, Any] = {"nodes": [], "edges": []}
+    top_chunks: List[Dict[str, Any]] = []
+    quality_gate_decision: str = "accept"
+    quality_gate_report: Optional[Dict[str, Any]] = None
+    stage_ledger: Optional[Dict[str, Any]] = None
+    synthesis_metadata: Optional[Dict[str, Any]] = None
+    multimodal_active: bool = False
+    reranker_mode_used: str = "text"
+    reranker_model_used: Optional[str] = None
+    vl_escalation_reason: Optional[str] = None
+    visual_evidence_pages: List[VisualEvidencePage] = []
+    selected_tools: List[str] = []
+    decomposed_queries: List[str] = []
+    traceability_score: float = 0.95
+    execution_time: float = 0.0
+    latency_sec: float = 0.0
+    durationSec: float = 0.0
+    mode_used: str = "fast"
+    pipeline_info: Optional[Dict[str, Any]] = None
+    storage_used: Optional[str] = None
+    llm_provider: Optional[str] = None
+    llm_model: Optional[str] = None
+    encoder_model: Optional[str] = None
+    reranker_model: Optional[str] = None
+    nli_verifier_model: Optional[str] = None
+    persisted: bool = True
+    saved: bool = True
+    persistence_status: str = "saved"
+    persistence_error: Optional[str] = None
 

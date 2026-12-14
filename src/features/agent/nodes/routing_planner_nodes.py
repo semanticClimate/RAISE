@@ -223,8 +223,10 @@ class RoutingPlannerNodesMixin:
         fused = reciprocal_rank_fusion([dense_chunks, bm25_chunks], k=60, table_boost=True, query=sub_query) if bm25_chunks else dense_chunks
 
         reranked = fused
+        orig_q = state.get("original_query") or state.get("standalone_query") or sub_query
+        if telemetry:
+            telemetry.start_stage("RERANKING")
         if hasattr(self.rag_engine, "agent_router") and hasattr(self.rag_engine.agent_router, "reranker"):
-            orig_q = state.get("original_query") or state.get("standalone_query") or sub_query
             reranked = self.rag_engine.agent_router.reranker.rerank(
                 query=orig_q,
                 candidates=fused,
@@ -232,8 +234,10 @@ class RoutingPlannerNodesMixin:
                 top_n=top_k,
                 subqueries=[sub_query],
             )
+        if telemetry:
+            telemetry.complete_stage("RERANKING", f"Reranked top {len(reranked)} chunks for sub-query")
 
-        hydrated = hydrate_macro_chunks(reranked)
+        hydrated = hydrate_macro_chunks(reranked, query=orig_q)
 
         obs_snippets = []
         for c in hydrated[:2]:
@@ -282,6 +286,58 @@ class RoutingPlannerNodesMixin:
             except Exception as _ge:
                 logger.debug("Neo4j subgraph extraction in sub-query retriever: %s", _ge)
         updated_subgraph = {"nodes": list(nodes_map.values()), "edges": edges_list}
+
+        # In-memory GraphRAG engine fallback (NetworkX with 2,750+ academic triples)
+        if not updated_subgraph.get("nodes"):
+            try:
+                if hasattr(self.rag_engine, "graph_engine") and self.rag_engine.graph_engine and hasattr(self.rag_engine.graph_engine, "graph"):
+                    g = self.rag_engine.graph_engine.graph
+                    if g.number_of_nodes() > 0:
+                        query_lower = (sub_query or state.get("query", "")).lower()
+                        seed_candidates = []
+                        for nid, ndata in g.nodes(data=True):
+                            lbl = str(ndata.get("label", nid)).lower()
+                            nid_str = str(nid).lower()
+                            if (len(lbl) >= 3 and lbl in query_lower) or (len(nid_str) >= 3 and nid_str in query_lower):
+                                seed_candidates.append(nid)
+                            if len(seed_candidates) >= 20:
+                                break
+
+                        if len(seed_candidates) < 10 and hydrated:
+                            for ch in hydrated[:4]:
+                                ch_text = str(ch.get("text", "")).lower()
+                                for nid, ndata in g.nodes(data=True):
+                                    lbl = str(ndata.get("label", nid)).lower()
+                                    if len(lbl) >= 4 and lbl in ch_text and nid not in seed_candidates:
+                                        seed_candidates.append(nid)
+                                        if len(seed_candidates) >= 15:
+                                            break
+
+                        extracted = self.rag_engine.graph_engine.extract_subgraph(
+                            seed_node_ids=seed_candidates,
+                            hops=2,
+                            max_nodes=40,
+                        )
+                        if extracted and (extracted.get("nodes") or extracted.get("edges")):
+                            sub_nodes = []
+                            for n in extracted.get("nodes", []):
+                                sub_nodes.append({
+                                    "id": str(n.get("id")),
+                                    "name": str(n.get("label") or n.get("id")),
+                                    "label": str(n.get("type", "Entity")),
+                                })
+                            sub_edges = []
+                            for e in extracted.get("edges", []):
+                                rel = e.get("type") or e.get("relation") or "RELATES_TO"
+                                sub_edges.append({
+                                    "source": str(e.get("source")),
+                                    "type": rel,
+                                    "relation": rel,
+                                    "target": str(e.get("target")),
+                                })
+                            updated_subgraph = {"nodes": sub_nodes, "edges": sub_edges}
+            except Exception as _nx_err:
+                logger.debug("In-memory GraphRAG engine fallback skipped in sub-query retriever: %s", _nx_err)
 
         if telemetry:
             telemetry.complete_stage("HYBRID_RETRIEVAL", f"Retrieved {len(hydrated)} chunks for sub-query: '{sub_query[:40]}'")
