@@ -6,6 +6,7 @@ Verifies that all HTTP endpoints called by the React frontend
 exist, return valid JSON, and accept the exact payloads sent by the frontend.
 """
 
+import os
 import pytest
 from fastapi.testclient import TestClient
 from app import app
@@ -58,6 +59,8 @@ def test_system_config_lifecycle(client, tmp_path, monkeypatch):
     monkeypatch.setattr(cs, "ENV_FILE_PATH", test_env)
     monkeypatch.setattr(cs, "ROOT_ENV_FILE_PATH", test_root_env)
     monkeypatch.setattr("src.infrastructure.credentials.manager.CredentialManager.set_credential", lambda self, p, s: True)
+    for k in ("LLM_BACKEND", "LLM_PROVIDER", "RAISE_LLM_PROVIDER", "GROQ_API_KEY", "LLM_MODE", "EMBEDDING_DEVICE", "NEURAL_DEVICE"):
+        monkeypatch.setenv(k, os.environ.get(k, "")) if k in os.environ else monkeypatch.delenv(k, raising=False)
 
     # 1. GET /api/system/config
     get_res = client.get("/api/system/config")

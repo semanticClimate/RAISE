@@ -105,6 +105,10 @@ def test_normalize_subgraph_and_token_usage_extraction():
     mock_prov.get_last_usage.return_value = {"prompt_tokens": 300, "completion_tokens": 50, "total_tokens": 350}
     router.providers[mock_prov.name] = mock_prov
     router.disabled_providers.discard(mock_prov.name)
+    router.primary_provider = mock_prov.name
+    if hasattr(router, "pinned_provider"):
+        router.pinned_provider = mock_prov.name
+    router.fallback_chain = [mock_prov.name]
     router.task_policy[InferenceTask.RAG_GENERATION] = mock_prov.name
 
     out = router.complete("Summarize the Nature Index 2025 biological sciences ranking table.", task=InferenceTask.RAG_GENERATION)
