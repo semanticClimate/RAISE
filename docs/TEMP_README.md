@@ -203,7 +203,7 @@ Deploy with `backend/deploy/nginx/docker-compose.nginx.yml` and `backend/deploy/
 ## Contributors
 
 - **Renu Kumari** — Program Manager
-- **Siddharth Tripathi** — Full Stack Dev & LLM Dev ([sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops))
+- **Siddharth Tripathi** — Full Stack & Principal GraphRAG Architect ([sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops))
 
 ---
 
