@@ -1,6 +1,6 @@
 # RAISE Architecture Blueprint
 
-> Visual-first system architecture for **RAISE (Research Assessment Intelligence & Semantic Extraction)** — designed for clean diagram-to-image export (`Mermaid` -> `PNG` / `SVG`).
+> Visual-first LLM system architecture for **RAISE (Research Assessment Intelligence & Semantic Extraction)** compiled by [sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops) — designed for clean diagram-to-image export (`Mermaid` -> `PNG` / `SVG`).
 
 ---
 
