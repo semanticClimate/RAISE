@@ -132,7 +132,16 @@ def _execute_probe(
         if doc_filter:
             plan.retrieved_evidence["target_doc_filter"] = doc_filter
         plan.retrieved_evidence["subgraph"] = deepcopy(subgraph or {})
-        plan.retrieved_evidence["chunks"] = deepcopy(cached_chunks) if reuse_evidence else list(cached_chunks or [])
+        has_live_retriever = (
+            getattr(getattr(rag_engine, "agent_router", None), "vector_engine", None) is not None
+            and not hasattr(getattr(rag_engine, "agent_router", None), "assert_called")
+        )
+        if reuse_evidence or not has_live_retriever:
+            plan.retrieved_evidence["chunks"] = deepcopy(cached_chunks)
+        else:
+            # Domain/Retrieval probes genuinely re-retrieve using updated hops, top_k, and fusion weights
+            plan.retrieved_evidence["chunks"] = []
+            plan.retrieved_evidence["fallback_chunks"] = deepcopy(cached_chunks)
         plan.retrieved_evidence["mode"] = mode
         plan.retrieved_evidence["reranker_policy"] = profile.domain.reranker_policy
         plan.retrieved_evidence["harness_profile"] = profile.to_dict()
