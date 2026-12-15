@@ -35,4 +35,4 @@ All architecture manuals, optimization benchmarks, recurring error playbooks, st
 ## Contributors
 
 - **Renu Kumari** — Program Manager (`@rkclimate20`)
-- **Siddharth Tripathi** — Full Stack Developer & LLM Developer (`@sid0sid-ops`)
+- **Siddharth Tripathi** — Full Stack Developer & Principal GraphRAG Architect ([sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops))

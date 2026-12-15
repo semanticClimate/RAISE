@@ -34,8 +34,37 @@ RAISE is a **zero-hallucination, citation-grounded institutional GraphRAG intell
 | **`origin/backend`** | **Flat root layout** (`src/`, `prompts/`, `tests/`, `app.py`, `server.py`, `requirements*.txt`, `.github/workflows/`) | Isolated backend development. **NO** `backend/` wrapper subfolder, **NO** `evaluation/` directory, **NO** frontend files, **NO** extra `*.md` files (`README.md` only). |
 | **`origin/frontend`** | **Flat root layout** (`src/`, `public/`, `package.json`, `index.html`, `vite.config.ts`) | Isolated React/Vite UI development. **Backend devs/agents must NEVER edit or push to `origin/frontend`.** |
 | **`re-testing`** | **Monorepo integration workbench** (`backend/`, `frontend/`, `evaluation/`, `START_RAISE.bat`) | Combines backend + frontend + evaluation suites for regression testing & benchmarking. **Zero** loose backend files (`src/`, `server.py`) at root; **zero** clutter `.md` files. |
-| **`main`** | **Clean production monorepo** | Updated **only** after 100% pass verification on `re-testing`. |
+| **`main`** | **Clean production monorepo** | Updated **only** after 100% pass verification on `re-testing`. Zero exploratory `.md` or scratch artifacts. |
 | **`handover`** | **Documentation & handover archive** | Dedicated home for extended guides, playbooks, frontend handoff docs, and benchmark reports. |
+
+### 2.1 Code Transfer & Promotion Protocol (`origin/frontend` + `origin/backend` → `re-testing` → `origin/main`)
+
+```text
+origin/frontend (root React/Vite) ──[directory map]──► re-testing/frontend/  ──┐
+                                                                               ├──► [100% Release Gate] ──► origin/main
+origin/backend  (root FastAPI/RAG) ─[directory map]──► re-testing/backend/   ──┘
+```
+
+1. **Stage 1 — Isolated Workstation Development (`origin/frontend` & `origin/backend`)**:
+   - **Frontend engineers** develop strictly at the root of `origin/frontend` (`src/`, `public/`, `package.json`, `vite.config.ts`). Backend developers and automation must **never** commit or open edits directly into `origin/frontend`.
+   - **Backend engineers** develop at the root of `origin/backend` (`src/`, `prompts/`, `tests/`, `app.py`, `server.py`, `requirements*.txt`, `.github/workflows/`), keeping `evaluation/` and `frontend/` strictly excluded.
+2. **Stage 2 — Monorepo Integration on `re-testing`**:
+   - Directory-map `origin/frontend` → `re-testing/frontend/` and `origin/backend` → `re-testing/backend/` while keeping `evaluation/` and root launcher `START_RAISE.bat` at the `re-testing` monorepo root.
+   - When bugfixes originate inside `re-testing/backend/`, sync only clean backend files (`src/`, `prompts/`, `tests/`, `.github/workflows/backend-ci.yml`) back to `origin/backend` in flat-root layout via PR (never pushing `evaluation/` or `frontend/` into `origin/backend`), and guard any monorepo-only `evaluation.*` tests with `pytest.importorskip` / `pytest.mark.skipif` so isolated CI exits `0`.
+   - Verify `git diff --stat origin/frontend HEAD:frontend` remains empty during backend-only iterations.
+3. **Stage 3 — Mandatory Quality Gate on `re-testing` (Before `origin/main`)**:
+   - Zero loose duplicate backend files (`src/`, `server.py`, `main.py`) at `re-testing` root; zero extra exploratory `*.md` files outside canonical `README.md` (place extended docs on `handover`).
+   - Strictly target the canonical NIPGR corpus (`NIPGR-22-23.pdf`, `NIPGR_BRIC_Annual_Report_2025.pdf`) — zero non-NIPGR PDFs or legacy benchmark JSONs.
+   - Pass `python -m py_compile`, `pytest tests/test_no_hardcoded_models.py`, full GitHub Actions CI (`7a`–`7e`), live `/compare` + `/audit` + GraphRAG Q&A, RAGAS evaluation, and live browser smoke checks (`:5173` → `:8000`) with zero broken citations or 5xx errors.
+4. **Stage 4 — Promotion to `origin/main` (Production Release)**:
+   - Only after 100% Stage 3 pass on `re-testing`, promote the clean monorepo tree (`backend/`, `frontend/`, `START_RAISE.bat`, `README.md`, `.gitignore`, `.env.example`, `.github/workflows/`) to `origin/main`, stripping transient evaluation dumps, scratch logs, and debug artifacts.
+
+---
+
+## Contributors
+
+- **Renu Kumari** — Program Manager (`@rkclimate20`)
+- **Siddharth Tripathi** — Full Stack Developer & Principal GraphRAG Architect ([sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops))
 
 ---
 
