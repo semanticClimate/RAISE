@@ -1,6 +1,6 @@
 # Things NOT to Try (Hard-Won Anti-Patterns & Dead Ends)
 
-> Save engineering time and avoid breaking CI, branch topology, or data integrity by avoiding these proven pitfalls.
+> Save LLM engineering time and avoid breaking CI, branch topology, or data integrity by avoiding these proven pitfalls documented by [sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops) during RAISE production hardening.
 
 1. **DO NOT edit `frontend/` or push directly to `origin/frontend` from backend workflows.**
    - Keep frontend requests strictly documented in handoff files (`FRONTEND_FAQ_HANDOFF.md`) rather than mixing frontend changes into backend PRs.

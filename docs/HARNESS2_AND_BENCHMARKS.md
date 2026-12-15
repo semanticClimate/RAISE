@@ -1,6 +1,6 @@
 # Production Harness Architecture & Benchmark Results (`HARNESS2_AND_BENCHMARKS.md`)
 
-> Summary of the two-track **`harness2`** architectural integration inside RAISE, the 6 engineered system bottlenecks (**BN-1 .. BN-6**), dynamic Text ↔ VL reranking, and all verified benchmark & CI outcomes.
+> Summary of the two-track **`harness2`** architectural integration implemented across the RAISE LLM pipeline by [sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops), the 6 engineered system bottlenecks (**BN-1 .. BN-6**), dynamic Text ↔ VL reranking, and all verified benchmark & CI outcomes.
 
 ---
 

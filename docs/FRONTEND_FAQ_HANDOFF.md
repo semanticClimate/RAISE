@@ -1,6 +1,6 @@
 # Frontend Handoff: FAQ Section Spec & Backend API Sync Guide
 
-> **Scope Notice**: Prepared by the **Backend Team**. No files inside `frontend/` were modified. Use this guide to implement the **FAQ** experience in `frontend/` and synchronize UI types, telemetry badges, `/audit` verified claims, `/compare` scope tags, and multimodal image paste with the latest RAISE backend upgrades.
+> **Scope Notice**: Prepared on the backend & LLM engineering side by [sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops). No files inside `frontend/` were modified. Use this guide to implement the **FAQ** experience in `frontend/` and synchronize UI types, telemetry badges, `/audit` verified claims, `/compare` scope tags, and multimodal image paste with the latest RAISE backend upgrades.
 
 ---
 
@@ -17,7 +17,7 @@
 
 #### Category 1: Trust, Accuracy & Guardrails (`"trust"`)
 
-1. **Q: What makes RAISE a "responsible" AI system?**
+1. **Q: What makes RAISE a "responsible" LLM system?**
    - **A:** RAISE enforces **strict source traceability and multi-stage runtime verification** on every answer rather than relying on unverified LLM recall. Each positive claim must tie back to indexed passages with clickable numeric bracket citations (`[1]`, `[2]`), undergoes deterministic numerical/date matching plus neural NLI entailment verification (configurable via `ModelConfig.NLI_MODEL_NAME`, default `dleemiller/finecat-nli-ultra-l`), and passes a `RuntimeFaithfulnessQualityGate` before delivery. In addition, internal reasoning traces (`<think>` blocks) are isolated cleanly, and subprocess diagnostics scrub sensitive API/database environment secrets automatically (`SCRUB_ENV`).
 
 2. **Q: Where does RAISE get its information from?**
@@ -39,7 +39,7 @@
 #### Category 2: How the Pipeline Works (`"pipeline"`)
 
 5. **Q: What is RAG (Retrieval-Augmented Generation) in simple terms?**
-   - **A:** Instead of asking an AI model to answer from hazy training memory, **RAG works like an open-book exam**: first, RAISE searches your uploaded documents to find the exact paragraphs, tables, and relationships related to your question; next, it hands *only* those verified excerpts to the language model to write a cited summary grounded in page-level evidence.
+   - **A:** Instead of asking an LLM model to answer from hazy training memory, **RAG works like an open-book exam**: first, RAISE searches your uploaded documents to find the exact paragraphs, tables, and relationships related to your question; next, it hands *only* those verified excerpts to the language model to write a cited summary grounded in page-level evidence.
 
 6. **Q: How does RAISE search through large documents so quickly?**
    - **A:** During ingestion, PDFs are parsed with structure-aware extractors (PyMuPDF / Docling with adaptive chunking and macro-parent hydration) into compact indexed chunks. At query time, RAISE runs **hybrid multi-channel retrieval** combining dense vector similarity (**ChromaDB**), exact lexical matching (**BM25**), and relational **Neo4j / NetworkX GraphRAG** traversals merged via **Reciprocal Rank Fusion (RRF)** and narrowed down with a policy-driven text/VL cross-encoder reranker—returning the highest-signal evidence in milliseconds even across 1,000+ pages.

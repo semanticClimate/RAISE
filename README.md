@@ -2,7 +2,7 @@
 
 Welcome to the dedicated **`handover`** documentation branch for **RAISE (Research Assessment Intelligence & Semantic Extraction)**.
 
-All architecture manuals, optimization benchmarks, recurring error playbooks, strict repo invariants, and frontend handoff specifications live here so that code branches (**`main`**, **`backend`**, **`frontend`**, **`re-testing`**) remain uncluttered and production-ready.
+All architecture manuals, optimization benchmarks, recurring error playbooks, strict repo invariants, and frontend handoff specifications maintained by [sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops) for the RAISE LLM platform live here so that code branches (**`main`**, **`backend`**, **`frontend`**, **`re-testing`**) remain uncluttered and production-ready.
 
 ---
 
@@ -35,4 +35,4 @@ All architecture manuals, optimization benchmarks, recurring error playbooks, st
 ## Contributors
 
 - **Renu Kumari** — Program Manager (`@rkclimate20`)
-- **Siddharth Tripathi** — Full Stack Developer & AI Developer (`@sid0sid-ops`)
+- **Siddharth Tripathi** — Full Stack Developer & LLM Developer (`@sid0sid-ops`)

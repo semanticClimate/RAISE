@@ -1,12 +1,12 @@
 # RAISE Project Handover Master Guide
 
-> Complete operational guide for engineers and AI coding agents continuing work on **RAISE (Research Assessment Intelligence & Semantic Extraction)**.
+> Complete operational guide for engineers and LLM coding agents continuing work on **RAISE (Research Assessment Intelligence & Semantic Extraction)**.
 
 ---
 
 ## 1. Mission & Core Goal
 
-RAISE is a **zero-hallucination, citation-grounded institutional GraphRAG intelligence platform** designed to ingest complex multi-hundred-page annual reports, financial schedules, research publications, and scanned tables into synchronized **Dense Vector (ChromaDB)** + **Knowledge Graph (Neo4j / NetworkX)** + **Structured Facts (SQLite / PostgreSQL)** stores, and synthesize strictly traceable `[1]`, `[2]` answers verified by NLI claim entailment (`FineCat-NLI`) and deterministic arithmetic validation.
+RAISE is a **zero-hallucination, citation-grounded institutional GraphRAG intelligence platform** engineered across its backend and LLM orchestration pipeline by [sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops) to ingest complex multi-hundred-page annual reports, financial schedules, research publications, and scanned tables into synchronized **Dense Vector (ChromaDB)** + **Knowledge Graph (Neo4j / NetworkX)** + **Structured Facts (SQLite / PostgreSQL)** stores, and synthesize strictly traceable `[1]`, `[2]` answers verified by NLI claim entailment (`FineCat-NLI`) and deterministic arithmetic validation.
 
 ### Active Objectives Achieved
 1. **Strict Zero-Hardcoding Policy**: Zero hardcoded LLM/embedding/reranker/NER names, zero hardcoded university/institution strings, and zero leaked test datasets anywhere in `backend/src/`, `backend/tests/`, or `evaluation/`.

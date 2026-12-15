@@ -1,7 +1,7 @@
 # RAISE — Backend Operational Guide (`TEMP_README.md`)
 
 > **Research Assessment Intelligence & Semantic Extraction (RAISE)**  
-> Multi-hop GraphRAG, layout-aware document ingestion, policy-driven text/VL reranking, and runtime entailment verification engine.
+> Multi-hop GraphRAG, layout-aware document ingestion, policy-driven text/VL reranking, and runtime LLM entailment verification engine maintained by [sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops).
 
 ---
 
@@ -203,7 +203,7 @@ Deploy with `backend/deploy/nginx/docker-compose.nginx.yml` and `backend/deploy/
 ## Contributors
 
 - **Renu Kumari** — Program Manager
-- **Siddharth Tripathi** — Full Stack Dev & AI Dev
+- **Siddharth Tripathi** — Full Stack Dev & LLM Dev ([sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops))
 
 ---
 

@@ -1,6 +1,6 @@
 # RAISE Error & Incident Playbook (`ERROR_PLAYBOOK.md`)
 
-> Every concrete failure mode we hit across Windows (RTX 3090), Linux/Docker, and Ubuntu 24.04 GitHub Actions CI — with exact symptoms, root causes, code fixes, and verification commands.
+> Every concrete failure mode diagnosed and resolved by [sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops) across Windows (RTX 3090), Linux/Docker, and Ubuntu 24.04 GitHub Actions CI for the RAISE LLM backend — with exact symptoms, root causes, code fixes, and verification commands.
 
 ---
 
