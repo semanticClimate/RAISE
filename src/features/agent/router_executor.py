@@ -150,24 +150,34 @@ class PlanExecutorMixin:
         if pre_chunks and len(pre_chunks) > 0:
             raw_chunks = [document_to_chunk(c) for c in pre_chunks]
         else:
+            probe_top_k = max(16, int(plan.retrieved_evidence.get("top_k") or 16))
             raw_chunks = self.vector_engine.search(
                 query=plan.query,
-                top_k=16,
+                top_k=probe_top_k,
                 doc_filter=target_doc,
                 active_docs=active_doc_list,
             )
             bm25_hits = self._get_bm25_search(
                 query=plan.query,
-                top_k=16,
+                top_k=probe_top_k,
                 doc_filter=target_doc,
                 active_docs=active_doc_list,
             )
             if bm25_hits:
+                fw = plan.retrieved_evidence.get("fusion_weights") or {}
+                rrf_weights = (
+                    [float(fw.get("vector", 1.0)), float(fw.get("bm25", 1.0))]
+                    if isinstance(fw, dict) and ("vector" in fw or "bm25" in fw)
+                    else None
+                )
                 raw_chunks = reciprocal_rank_fusion(
                     [raw_chunks, bm25_hits],
                     k=60,
+                    weights=rrf_weights,
                     table_boost=True,
                 )
+            if not raw_chunks and plan.retrieved_evidence.get("fallback_chunks"):
+                raw_chunks = [document_to_chunk(c) for c in plan.retrieved_evidence["fallback_chunks"]]
 
         # If a single document is targeted and has small chunk count, ensure chunk 1 (header/contacts) is included
         if target_doc and raw_chunks:
@@ -268,8 +278,11 @@ class PlanExecutorMixin:
                     p_page = cit.get("primary_page", 1)
                     d_page = cit.get("printed_page")
                     heading = cit.get("heading") or f"Section (Page {p_page})"
-                    c_text = self._extract_relevant_chunk_text(cit.get("plain_text") or "", plan.query, max_chars=16000)
-                    c_text = self._linearize_markdown_table_cells(c_text)
+                    req_window = plan.retrieved_evidence.get("chunk_window_chars")
+                    max_chunk_chars = int(req_window) if req_window and int(req_window) > 0 else 16000
+                    c_text = self._extract_relevant_chunk_text(cit.get("plain_text") or "", plan.query, max_chars=max_chunk_chars)
+                    if plan.retrieved_evidence.get("table_column_linearization", True):
+                        c_text = self._linearize_markdown_table_cells(c_text)
                     doc_p_str = f", Doc Page {d_page}" if (d_page and str(d_page).strip() != "" and str(d_page) != str(p_page)) else ""
                     s_pages = cit.get("source_pages") or [p_page]
                     page_desc = f"PDF Pages {min(s_pages)}-{max(s_pages)}" if len(s_pages) > 1 and max(s_pages) > min(s_pages) else f"PDF Page {p_page}"

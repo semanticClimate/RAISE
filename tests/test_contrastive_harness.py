@@ -109,3 +109,65 @@ def test_contrastive_propose_probe_compose_selects_higher_grounded_candidate() -
     assert any(e.stage == "probe_candidate_grounding" and e.cached is True for e in ledger.entries)
     assert any(e.stage == "probe_candidate_retrieval" and e.cached is False for e in ledger.entries)
     assert any(e.stage == "contrastive_compose" for e in ledger.entries)
+
+
+def test_harness_levers_control_chunk_window_linearization_and_fresh_retrieval() -> None:
+    from unittest.mock import patch
+    from src.features.agent.router_analyzer import QueryAnalyzerMixin
+    from src.features.agent.router_executor import PlanExecutorMixin
+    from src.features.agent.router_models import AgentExecutionPlan
+
+    class _DummyAgent(PlanExecutorMixin, QueryAnalyzerMixin):
+        def __init__(self):
+            self.vector_engine = MagicMock()
+            self.vector_engine.search.return_value = [
+                {
+                    "id": "v1",
+                    "chunk_id": "v1",
+                    "text": "| Metric | Value |\n| Revenue | 245 crore |",
+                    "plain_text": "| Metric | Value |\n| Revenue | 245 crore |",
+                    "metadata": {"chunk_id": "v1", "pdf_filename": "Doc.pdf", "primary_page": 5},
+                }
+            ]
+            self.reranker = MagicMock()
+            self.reranker.rerank.side_effect = lambda query, candidates, text_key="text", top_n=8, **kw: candidates[:top_n]
+            self.verifier = MagicMock()
+            contract = MagicMock(grounding_score=1.0, claims=[])
+            contract.to_dict.return_value = {"grounding_score": 1.0, "claims": []}
+            self.verifier.create_answer_contract.return_value = contract
+
+    agent = _DummyAgent()
+    captured_prompts = []
+
+    class _FakeRouter:
+        def get_provider_for_task(self, task):
+            return SimpleNamespace(name="vllm", model_name="local-test", is_reasoning_model=False)
+
+        def complete(self, prompt, task=None, system_prompt="", max_tokens=1024, temperature=0.0):
+            captured_prompts.append(prompt)
+            return "Revenue was 245 crore [1]."
+
+        def get_last_completion_info(self):
+            return {"provider": "vllm", "model": "local-test"}
+
+    plan = AgentExecutionPlan(
+        query="What is revenue?",
+        query_type="SIMPLE_FACT",
+        selected_tools=[],
+        retrieved_evidence={
+            "chunks": [],
+            "top_k": 24,
+            "fusion_weights": {"vector": 0.35, "bm25": 0.45, "neo4j": 0.20},
+            "chunk_window_chars": 260,
+            "table_column_linearization": False,
+        },
+    )
+    with patch("src.infrastructure.providers.router.get_provider_router", return_value=_FakeRouter()), \
+         patch("src.features.agent.router_executor.generate_follow_up_inquiries", return_value=[]):
+        out = agent.execute_plan(plan, active_docs=["Doc.pdf"])
+
+    agent.vector_engine.search.assert_called_once()
+    assert agent.vector_engine.search.call_args.kwargs["top_k"] == 24
+    assert captured_prompts
+    assert "| Metric | Value |" in captured_prompts[-1]
+    assert "245 crore" in out.grounded_answer
