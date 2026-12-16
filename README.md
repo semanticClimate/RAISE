@@ -30,6 +30,17 @@ All architecture manuals, optimization benchmarks, recurring error playbooks, st
 | [TEMP_README.md](docs/TEMP_README.md) | Local development setup, ingestion pipeline instructions, production deployment (Nginx/Gunicorn/Docker), and known constraints |
 | [FRONTEND_FAQ_HANDOFF.md](docs/FRONTEND_FAQ_HANDOFF.md) | Frontend developer specification for Trust/Pipeline/Language FAQ content, multimodal clipboard image paste (`/api/chat` `query_images`), and dynamic CLI parity |
 
+### Frontend Dev (`docs/frontend-dev/`)
+
+| Document | Purpose |
+| :--- | :--- |
+| [FRONTEND_BACKEND_HANDOFF.md](docs/frontend-dev/FRONTEND_BACKEND_HANDOFF.md) | Frontend-to-backend integration handoff notes and contract details |
+| [FRONTEND_TELEMETRY_HANDOFF.md](docs/frontend-dev/FRONTEND_TELEMETRY_HANDOFF.md) | Frontend telemetry and observability handoff specification |
+| [IMPROVEMENT_FOR_BACKEND.md](docs/frontend-dev/IMPROVEMENT_FOR_BACKEND.md) | Backend improvement requests and notes from frontend development |
+| [NEVER_DO_THESE_MISTAKES.md](docs/frontend-dev/NEVER_DO_THESE_MISTAKES.md) | Common pitfalls and mistakes to avoid during frontend development |
+| [RAISE_RAG_Pipeline_Blog.md](docs/frontend-dev/RAISE_RAG_Pipeline_Blog.md) | Overview/blog write-up of the RAISE RAG pipeline |
+| [RAISE_Recent_Updates_5_Slide_Deck.md](docs/frontend-dev/RAISE_Recent_Updates_5_Slide_Deck.md) | Five-slide summary deck of recent RAISE updates |
+
 ---
 
 ## Contributors
