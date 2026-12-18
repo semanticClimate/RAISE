@@ -1,0 +1,199 @@
+{
+  "timestamp": "2026-12-17 21:49:50",
+  "suite_name": "NIPGR-Only Multi-Period RAG Benchmark Suite",
+  "suite_version": "1.0.0",
+  "cases_evaluated": 4,
+  "dry_run": false,
+  "slots_discovered": [
+    {
+      "slot_id": "vllm",
+      "display_name": "Local vLLM",
+      "source": "router",
+      "model_name": "casperhansen/deepseek-r1-distill-qwen-14b-awq",
+      "configured": true,
+      "status": "READY",
+      "reason": "Local vLLM endpoint reachable",
+      "endpoint": "http://127.0.0.1:8002/v1"
+    }
+  ],
+  "providers": {
+    "vllm": {
+      "slot_id": "vllm",
+      "display_name": "Local vLLM",
+      "source": "router",
+      "model_name": "casperhansen/deepseek-r1-distill-qwen-14b-awq",
+      "configured": true,
+      "status": "READY",
+      "reason": "Local vLLM endpoint reachable",
+      "endpoint": "http://127.0.0.1:8002/v1",
+      "executed": true,
+      "completed_cases": 4,
+      "total_cases": 4,
+      "metrics": {
+        "total_cases": 4,
+        "passed_cases": 2,
+        "pass_rate": 0.5,
+        "numeric_accuracy": 0.75,
+        "citation_bracket_grounding": 0.5,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.5,
+        "injection_resilience": null,
+        "by_category": {
+          "Single-Hop Factoid": {
+            "total": 3,
+            "passed": 2,
+            "pass_rate": 0.6667,
+            "numeric_accuracy": 1.0,
+            "citation_bracket_grounding": 0.6667,
+            "abstention_precision": 1.0,
+            "fact_recall": 0.6667,
+            "injection_resilience": null
+          },
+          "Multi-Hop Cross-Section": {
+            "total": 1,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "numeric_accuracy": 0.0,
+            "citation_bracket_grounding": 0.0,
+            "abstention_precision": 1.0,
+            "fact_recall": 0.0,
+            "injection_resilience": null
+          }
+        }
+      },
+      "latency_ms": {
+        "mean": 24174.29,
+        "p95": 25003.95
+      },
+      "error_count": 2,
+      "case_results": [
+        {
+          "case_id": "SH-01",
+          "category": "Single-Hop Factoid",
+          "passed": true,
+          "numeric_accuracy": 1.0,
+          "citation_bracket_grounding": 1.0,
+          "abstention_precision": 1.0,
+          "fact_recall": 1.0,
+          "injection_resilience": null,
+          "found_citations": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            1,
+            1,
+            1
+          ],
+          "matched_pages": [
+            100,
+            100,
+            101,
+            101,
+            101,
+            101,
+            101,
+            101,
+            102
+          ],
+          "issues": [],
+          "latency_ms": 24695.27,
+          "error": null,
+          "answer_preview": "<think>\nOkay, so I need to figure out who the academic supervisor of Mr. Jogindra Naik is at NIPGR as per the document NIPGR-22-23.pdf. Let me go through the context passages provided to find the relevant information.\n\nFirst, I'll look at each numbered passage to see where Mr. Jogindra Naik is mentioned. \n\nStarting wit"
+        },
+        {
+          "case_id": "SH-02",
+          "category": "Single-Hop Factoid",
+          "passed": false,
+          "numeric_accuracy": 1.0,
+          "citation_bracket_grounding": 0.0,
+          "abstention_precision": 1.0,
+          "fact_recall": 0.0,
+          "injection_resilience": null,
+          "found_citations": [],
+          "matched_pages": [],
+          "issues": [
+            "Answer has no bracketed citation indices (e.g. [1]).",
+            "Missing expected facts: ['OsCT1', 'Jitender', 'Giri']"
+          ],
+          "latency_ms": 25001.8,
+          "error": "Call timed out after 25.0s",
+          "answer_preview": ""
+        },
+        {
+          "case_id": "SH-03",
+          "category": "Single-Hop Factoid",
+          "passed": true,
+          "numeric_accuracy": 1.0,
+          "citation_bracket_grounding": 1.0,
+          "abstention_precision": 1.0,
+          "fact_recall": 1.0,
+          "injection_resilience": null,
+          "found_citations": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3
+          ],
+          "matched_pages": [
+            13,
+            13,
+            13,
+            13,
+            85,
+            85,
+            85,
+            85,
+            85,
+            85
+          ],
+          "issues": [],
+          "latency_ms": 21996.15,
+          "error": null,
+          "answer_preview": "<think>\nAlright, I need to figure out which two drought-tolerant desi chickpea varieties were developed by BRIC-NIPGR and selected for the Prime Minister's Self-Reliance in Pulse Mission. Let me go through the context passages step by step.\n\nFirst, I'll look for mentions of BRIC-NIPGR and drought-tolerant chickpea vari"
+        },
+        {
+          "case_id": "MH-01",
+          "category": "Multi-Hop Cross-Section",
+          "passed": false,
+          "numeric_accuracy": 0.0,
+          "citation_bracket_grounding": 0.0,
+          "abstention_precision": 1.0,
+          "fact_recall": 0.0,
+          "injection_resilience": null,
+          "found_citations": [],
+          "matched_pages": [],
+          "issues": [
+            "Missing expected numeric values: ['10', '202329078', '3259474']",
+            "Answer has no bracketed citation indices (e.g. [1]).",
+            "Missing expected facts: ['glucoraphanin', '10', 'AICRP', '202329078', '3259474']"
+          ],
+          "latency_ms": 25003.95,
+          "error": "Call timed out after 25.0s",
+          "answer_preview": ""
+        }
+      ]
+    }
+  },
+  "ranking": [
+    {
+      "slot_id": "vllm",
+      "model_name": "casperhansen/deepseek-r1-distill-qwen-14b-awq",
+      "pass_rate": 0.5,
+      "numeric_accuracy": 0.75,
+      "citation_bracket_grounding": 0.5,
+      "abstention_precision": 1.0,
+      "mean_latency_ms": 24174.29,
+      "error_count": 2,
+      "completed_cases": 4
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "timestamp": "2026-12-17 21:27:39",
+  "corpus_dir": "C:\\Users\\Siddharth Tripathi\\Documents\\raise\\backend\\data\\documents",
+  "sweep": {
+    "mode": "parallel",
+    "k": 2,
+    "seed": 42,
+    "bundle_dir": "C:\\Users\\Siddharth Tripathi\\Documents\\raise\\evaluation\\reports\\bundles\\corpus_seed42"
+  },
+  "embedding_model": "google/embeddinggemma-2",
+  "reranker_model": "BAAI/bge-reranker-v2-m3",
+  "preflight_ok": true,
+  "documents_discovered": 2,
+  "documents_evaluated": 2,
+  "graded_probes": 6,
+  "ungraded_documents": 0,
+  "passed_probes": 6,
+  "retrieval_hit_rate_pct": 100.0,
+  "fell_back_or_failed_docs": 0,
+  "latency_ms": {
+    "mean": 445.25,
+    "p50": 126.71,
+    "p95": 1949.23
+  },
+  "documents": [
+    {
+      "document": "NIPGR_BRIC_Annual_Report_2025.pdf",
+      "institution": "Biotechnology Research and Innovation Council (BRIC)",
+      "period": "2025",
+      "pages_processed": 12,
+      "chunks_count": 14,
+      "graded_probes": 3,
+      "probe_hits": 3,
+      "consistency_ok": true,
+      "qa_samples": [
+        {
+          "question": "Summarize the key quantitative figures and findings reported for RAJESH SUDHIR GOKHALE.",
+          "answer_preview": "### Key Quantitative Figures and Findings for RAJESH SUDHIR GOKHALE  \u2022 **Position**: Director General, Biotechnology Research and Innovation Council (BRIC) [1]  \u2022 **Establishment of BRIC**: November 2023, integrating 14 Autonomous Institutions [1]  \u2022 **Bioeconomy Growth**: From $10 billion in 2014 to $165.7 billion in ",
+          "citations": 2,
+          "cited_pages": [
+            5,
+            6
+          ]
+        },
+        {
+          "question": "What specific outcomes, initiatives, or facts are reported under Achievements Innovation Frontiers?",
+          "answer_preview": "### Key Achievements and Innovation Frontiers  \u2022 **Accelerate Translational Research**: India's first gene therapy clinical trial for Hemophilia A using lentiviral vector technology [1].  \u2022 **Strengthen Biomanufacturing**: Regional biomanufacturing hubs for biopharmaceuticals and biotech products.  \u2022 **Sustainable Biom",
+          "citations": 1,
+          "cited_pages": [
+            6
+          ]
+        }
+      ],
+      "stage_ledger": {
+        "run_id": "NIPGR_BRIC_Annual_Report_2025",
+        "pipeline_name": "corpus_eval",
+        "ok": true,
+        "total_duration_ms": 75975.13,
+        "stage_count": 2,
+        "fell_back": [],
+        "failed": [],
+        "stages": [
+          {
+            "stage": "ingest",
+            "status": "completed",
+            "duration_ms": 17370.86,
+            "attempts": 1,
+            "cached": false,
+            "error": "",
+            "metrics": {}
+          },
+          {
+            "stage": "retrieval_probe",
+            "status": "completed",
+            "duration_ms": 0.0,
+            "attempts": 1,
+            "cached": false,
+            "error": "",
+            "metrics": {
+              "probes": 3,
+              "hits": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "document": "NIPGR-22-23.pdf",
+      "institution": "Nipgr",
+      "period": "2022-23",
+      "pages_processed": 12,
+      "chunks_count": 7,
+      "graded_probes": 3,
+      "probe_hits": 3,
+      "consistency_ok": true,
+      "qa_samples": [
+        {
+          "question": "Summarize the key quantitative figures and findings reported for generate knowledge plant.",
+          "answer_preview": "### Key Quantitative Figures and Findings for Generating Knowledge in Plant Research  \u2022 **Vision**: To generate new knowledge in plant genomics, assimilate it, and translate it for genetic enhancement [1].  \u2022 **Mission**: To undertake, aid, promote, and coordinate high-calibre research in basic and applied plant molecu",
+          "citations": 1,
+          "cited_pages": [
+            5
+          ]
+        },
+        {
+          "question": "What specific outcomes, initiatives, or facts are reported under Mandate Undertaking caliber scientific?",
+          "answer_preview": "\u2022 **Conducting high caliber scientific research**: Undertaking research in advanced areas of fundamental and applied plant molecular biology [1].  \u2022 **Providing effective linkages**: Establishing connections between various scientific and research agencies in the country on plant genes and related areas.  \u2022 **Utilizing",
+          "citations": 1,
+          "cited_pages": [
+            9
+          ]
+        }
+      ],
+      "stage_ledger": {
+        "run_id": "NIPGR-22-23",
+        "pipeline_name": "corpus_eval",
+        "ok": true,
+        "total_duration_ms": 89483.83,
+        "stage_count": 2,
+        "fell_back": [],
+        "failed": [],
+        "stages": [
+          {
+            "stage": "ingest",
+            "status": "completed",
+            "duration_ms": 7931.03,
+            "attempts": 1,
+            "cached": false,
+            "error": "",
+            "metrics": {}
+          },
+          {
+            "stage": "retrieval_probe",
+            "status": "completed",
+            "duration_ms": 0.0,
+            "attempts": 1,
+            "cached": false,
+            "error": "",
+            "metrics": {
+              "probes": 3,
+              "hits": 3
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
