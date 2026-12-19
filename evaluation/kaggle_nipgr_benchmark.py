@@ -726,11 +726,21 @@ def run_kaggle_benchmark_task(
                     for i, p in enumerate(case["expected_pages"])
                 ]
         elif mode == "live" and pipeline is not None:
+            query_imgs: List[str] = []
+            if case.get("visual_required"):
+                import base64
+                for ch in chunks:
+                    img_p = ch.get("page_image_path")
+                    if img_p and Path(str(img_p)).is_file() and len(query_imgs) < 4:
+                        b64 = base64.b64encode(Path(str(img_p)).read_bytes()).decode("ascii")
+                        query_imgs.append(f"data:image/png;base64,{b64}")
             res = pipeline.query_subgraph_graphrag(
                 query=case["query"],
                 active_docs=case.get("target_docs") or None,
-                top_k=8,
-                hops=2,
+                top_k=12,
+                hops=3,
+                mode="expert",
+                query_images=query_imgs or None,
             )
             answer = str(res.get("grounded_answer") or res.get("answer") or "")
             raw_cits = res.get("citations") or []

@@ -44,7 +44,7 @@ def propose_orthogonal_candidates(
     inv_a = base_profile.clone_with(
         profile_id="candidate_grounding",
         invariant_updates={
-            "chunk_window_chars": max(800, int(base_profile.invariant.chunk_window_chars) - 400),
+            "chunk_window_chars": max(1800, int(base_profile.invariant.chunk_window_chars) - 600),
             "table_column_linearization": True,
             "think_tag_isolation": True,
             "nli_strictness_threshold": min(0.95, round(float(base_profile.invariant.nli_strictness_threshold) + 0.05, 2)),
@@ -58,7 +58,7 @@ def propose_orthogonal_candidates(
         profile_id="candidate_retrieval",
         domain_updates={
             "hops": min(6, int(base_profile.domain.hops) + 1),
-            "top_k": min(32, int(base_profile.domain.top_k) + 2),
+            "top_k": min(32, int(base_profile.domain.top_k) + 4),
             "bm25_weight": 0.45,
             "vector_weight": 0.35,
             "neo4j_weight": 0.20,
