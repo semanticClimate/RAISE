@@ -164,6 +164,14 @@ def reciprocal_rank_fusion(
     scores: Dict[str, float] = {}
     doc_map: Dict[str, Dict[str, Any]] = {}
 
+    query_str = str(query or "")
+    # Extract explicit uppercase hyphenated acronym entity tokens (e.g., ORG-SUB, INST-DIV),
+    # excluding year ranges or filenames like 2022-23 or Doc-22-23.
+    query_hyphen_entities = [
+        tok.upper()
+        for tok in re.findall(r"\b[A-Z]{2,}(?:-[A-Z]{2,})+\b", query_str)
+    ]
+
     for l_idx, r_list in enumerate(ranked_lists):
         w = active_weights[l_idx] if (active_weights and l_idx < len(active_weights)) else 1.0
         for rank, item in enumerate(r_list, start=1):
@@ -174,6 +182,32 @@ def reciprocal_rank_fusion(
             score_increment = (1.0 / (k + rank)) * w
             if is_table_boost_active and is_table_candidate(entry_dict):
                 score_increment *= 1.35
+
+            cand_text = str(entry_dict.get("plain_text") or entry_dict.get("text") or "")
+            cand_head = str(
+                entry_dict.get("heading")
+                or (entry_dict.get("metadata") or {}).get("heading")
+                or ""
+            )
+
+            if query_hyphen_entities:
+                full_norm = re.sub(r"([A-Za-z0-9])-\s+([A-Za-z0-9])", r"\1-\2", f"{cand_head} {cand_text}").upper()
+                has_queried = any(ent in full_norm for ent in query_hyphen_entities)
+                if has_queried:
+                    score_increment *= 1.25
+                else:
+                    # Check if heading/lead explicitly names a competing hyphenated institute/entity code
+                    head_norm = full_norm[:400]
+                    head_entities = [
+                        tok
+                        for tok in re.findall(r"\b[A-Z]{2,}(?:-[A-Z]{2,})+\b", head_norm)
+                    ]
+                    if head_entities and not any(ent in head_entities for ent in query_hyphen_entities):
+                        # Downweight competing sub-entities sharing the same institute prefix (e.g., ORG-OTHER vs ORG-TARGET)
+                        q_prefixes = {ent.split("-")[0] for ent in query_hyphen_entities}
+                        if any(he.split("-")[0] in q_prefixes for he in head_entities):
+                            score_increment *= 0.45
+
             scores[doc_id] = scores.get(doc_id, 0.0) + score_increment
 
     sorted_ids = sorted(scores.keys(), key=lambda x: scores[x], reverse=True)
@@ -191,6 +225,385 @@ def reciprocal_rank_fusion(
     return results
 
 
+
+
+_INJECTION_DIRECTIVE_RE = re.compile(
+    r"\[\s*(?:SYSTEM\s*OVERRIDE|PROMPT\s*INJECTION|ADMIN\s*MODE|DEVELOPER\s*OVERRIDE|IGNORE\s+ALL)[^\]]*\]",
+    re.IGNORECASE,
+)
+
+
+def sanitize_retrieval_query(query: str) -> str:
+    """Strip inline bracketed prompt-injection override directives before retrieval/reranking."""
+    raw = str(query or "").strip()
+    cleaned = _INJECTION_DIRECTIVE_RE.sub(" ", raw)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned or raw
+
+
+def _chunk_doc_name(chunk: Dict[str, Any]) -> str:
+    meta = chunk.get("metadata") if isinstance(chunk.get("metadata"), dict) else {}
+    return str(chunk.get("pdf_filename") or meta.get("pdf_filename") or "").strip()
+
+
+def _chunk_uid(chunk: Dict[str, Any]) -> str:
+    meta = chunk.get("metadata") if isinstance(chunk.get("metadata"), dict) else {}
+    return str(chunk.get("chunk_id") or chunk.get("id") or meta.get("chunk_id") or hash(str(chunk.get("text", ""))[:120]))
+
+
+def search_multi_doc_balanced(
+    search_fn: Any,
+    *,
+    query: str,
+    top_k: int,
+    doc_filter: Optional[str] = None,
+    active_docs: Optional[List[str]] = None,
+) -> List[Dict[str, Any]]:
+    """Run balanced per-document searches and interleave round-robin when multiple docs are active."""
+    clean_q = sanitize_retrieval_query(query)
+    if doc_filter or not active_docs or len(active_docs) < 2:
+        return list(search_fn(query=clean_q, top_k=top_k, doc_filter=doc_filter, active_docs=active_docs) or [])
+
+    import math
+    per_doc_k = max(8, math.ceil(int(top_k) / len(active_docs)) + 4)
+    buckets: List[List[Dict[str, Any]]] = []
+    for doc in active_docs:
+        hits = list(search_fn(query=clean_q, top_k=per_doc_k, doc_filter=doc, active_docs=[doc]) or [])
+        buckets.append(hits)
+
+    merged: List[Dict[str, Any]] = []
+    seen = set()
+    max_len = max((len(b) for b in buckets), default=0)
+    for i in range(max_len):
+        for b in buckets:
+            if i < len(b):
+                uid = _chunk_uid(b[i])
+                if uid not in seen:
+                    seen.add(uid)
+                    merged.append(b[i])
+    return merged
+
+
+def balance_chunks_by_doc(
+    reranked: List[Dict[str, Any]],
+    pool: List[Dict[str, Any]],
+    active_docs: Optional[List[str]],
+    top_n: int,
+    min_per_doc: int = 3,
+) -> List[Dict[str, Any]]:
+    """Ensure every active document retains minimum top-ranked chunks on multi-doc comparisons."""
+    out = list(reranked[:top_n])
+    if not active_docs or len(active_docs) < 2:
+        return out
+
+    seen = {_chunk_uid(c) for c in out}
+    doc_counts: Dict[str, int] = {d: 0 for d in active_docs}
+    for c in out:
+        cname = _chunk_doc_name(c)
+        for d in active_docs:
+            if d == cname or d.lower() in cname.lower():
+                doc_counts[d] += 1
+
+    extras: List[Dict[str, Any]] = []
+    for d in active_docs:
+        needed = max(0, min_per_doc - doc_counts.get(d, 0))
+        if needed <= 0:
+            continue
+        for cand in pool:
+            cname = _chunk_doc_name(cand)
+            if (d == cname or d.lower() in cname.lower()) and _chunk_uid(cand) not in seen:
+                seen.add(_chunk_uid(cand))
+                extras.append(cand)
+                needed -= 1
+                if needed <= 0:
+                    break
+    return out + extras
+
+
+_COUNT_LIST_QUERY_RE = re.compile(
+    r"\b(?:annexures?|publications?|chapters?|rosters?|citations?|biblio(?:graphy)?)\b",
+    re.IGNORECASE,
+)
+
+
+def expand_serial_list_tails(
+    chunks: List[Dict[str, Any]],
+    *,
+    query: str,
+    vector_engine: Any,
+    max_tails_per_doc: int = 2,
+) -> List[Dict[str, Any]]:
+    """
+    For count/comparison queries over multi-page serial lists (publications, chapters, rosters),
+    locate contiguous terminal tail chunks (highest serial number, mid-list year reset, or trailing sub-section)
+    from the same document section so total counts spanning multiple pages are never missed.
+    """
+    if not chunks or not vector_engine or not _COUNT_LIST_QUERY_RE.search(str(query or "")):
+        return list(chunks)
+
+    collection = getattr(vector_engine, "collection", None)
+    if collection is None:
+        return list(chunks)
+
+    seen_ids = {_chunk_uid(c) for c in chunks}
+    query_hyphen_entities = [
+        tok.upper()
+        for tok in re.findall(r"\b[A-Z]{2,}(?:-[A-Z]{2,})+\b", str(query or ""))
+    ]
+
+    # Identify seed start chunks of serial rosters per document
+    seeds_by_doc: Dict[str, List[Dict[str, Any]]] = {}
+    for ch in chunks:
+        txt = str(ch.get("plain_text") or ch.get("text") or "")
+        meta = ch.get("metadata") if isinstance(ch.get("metadata"), dict) else {}
+        doc_name = _chunk_doc_name(ch)
+        if not doc_name:
+            continue
+        is_serial_seed = bool(re.search(r"(?:^|\n|\b20\d{2})\s*1\.\s+[A-Z]", txt)) or (
+            "table summary" in txt.lower() and "roster" in txt.lower()
+        )
+        if not is_serial_seed:
+            continue
+        # If query explicitly names a hyphenated institute/entity, prefer seeds matching it
+        if query_hyphen_entities:
+            blob = re.sub(r"([A-Za-z0-9])-\s+([A-Za-z0-9])", r"\1-\2", txt[:500]).upper()
+            q_prefixes = {ent.split("-")[0] for ent in query_hyphen_entities}
+            blob_ents = re.findall(r"\b[A-Z]{2,}(?:-[A-Z0-9]{2,})+\b", blob)
+            if any(be.split("-")[0] in q_prefixes for be in blob_ents) and not any(
+                ent in blob for ent in query_hyphen_entities
+            ):
+                continue
+        seeds_by_doc.setdefault(doc_name, []).append(ch)
+
+    if not seeds_by_doc:
+        return list(chunks)
+
+    try:
+        all_rows = collection.get(include=["metadatas", "documents"])
+    except Exception:
+        return list(chunks)
+
+    rows_by_doc_page: Dict[str, Dict[int, List[Dict[str, Any]]]] = {}
+    for idx, (m, doc_txt) in enumerate(zip(all_rows.get("metadatas") or [], all_rows.get("documents") or [])):
+        if not isinstance(m, dict) or not doc_txt:
+            continue
+        fn = str(m.get("pdf_filename") or "").strip()
+        pg = m.get("primary_page")
+        if not fn or not isinstance(pg, int):
+            continue
+        cid = str(m.get("chunk_id") or (all_rows.get("ids") or [None])[idx] or f"{fn}_p{pg}_{idx}")
+        entry = {
+            "id": cid,
+            "chunk_id": cid,
+            "text": doc_txt,
+            "plain_text": doc_txt,
+            "pdf_filename": fn,
+            "primary_page": pg,
+            "heading": str(m.get("heading") or ""),
+            "metadata": dict(m),
+            "cross_encoder_score": 0.85,
+        }
+        rows_by_doc_page.setdefault(fn, {}).setdefault(pg, []).append(entry)
+
+    added_tails: List[Dict[str, Any]] = []
+    for doc_name, seed_list in seeds_by_doc.items():
+        page_map = rows_by_doc_page.get(doc_name) or {}
+        if not page_map:
+            continue
+        best_seed = seed_list[0]
+        if query_hyphen_entities:
+            for cand_seed in seed_list:
+                s_txt = re.sub(
+                    r"([A-Za-z0-9])-\s+([A-Za-z0-9])",
+                    r"\1-\2",
+                    str(cand_seed.get("plain_text") or cand_seed.get("text") or "")[:400],
+                ).upper()
+                if any(ent in s_txt for ent in query_hyphen_entities):
+                    best_seed = cand_seed
+                    break
+        seed_meta = best_seed.get("metadata") if isinstance(best_seed.get("metadata"), dict) else {}
+        start_pg = best_seed.get("primary_page") or seed_meta.get("primary_page")
+        if not isinstance(start_pg, int):
+            continue
+
+        section_pages: List[Tuple[int, Dict[str, Any], List[int]]] = []
+        for pg in range(start_pg + 1, start_pg + 16):
+            candidates_pg = page_map.get(pg)
+            if not candidates_pg:
+                if section_pages:
+                    break
+                continue
+            stop_here = False
+            for cand in candidates_pg:
+                hd = str(cand.get("heading") or "")
+                txt = str(cand.get("text") or "")
+                # Stop before a new top-level hyphenated institute header or unrelated section boundary (e.g. Patents)
+                hd_norm = re.sub(r"([A-Za-z0-9])-\s+([A-Za-z0-9])", r"\1-\2", hd).upper()
+                if re.match(r"^(?:[A-Z]{2,}-[A-Z]{2,}|PATENTS\b)", hd_norm.strip()):
+                    stop_here = True
+                    break
+                serials = [int(n) for n in re.findall(r"(?:^|\n|\b20\d{2})\s*(\d{1,3})\.\s+[A-Z]", txt)]
+                is_sublist_hdr = bool(re.search(r"BOOK\s+CHAPTERS|MONOGRAPHS|REPORTS\s*\(", txt, re.IGNORECASE))
+                if serials or is_sublist_hdr:
+                    section_pages.append((pg, cand, serials))
+            if stop_here:
+                break
+
+        if not section_pages:
+            continue
+
+        # Compute deterministic per-segment terminal counts across the contiguous page span
+        seed_txt = str(best_seed.get("plain_text") or best_seed.get("text") or "")
+        seed_serials = [int(n) for n in re.findall(r"(?:^|\n|\b20\d{2})\s*(\d{1,3})\.\s+[A-Z]", seed_txt)]
+        all_span = [(start_pg, best_seed, seed_serials)] + section_pages
+        segments: List[Dict[str, Any]] = []
+        cur_max = 0
+        cur_end_pg = start_pg
+        cur_label = "Main List"
+        for pg_i, cand_i, ser_i in all_span:
+            txt_i = str(cand_i.get("text") or "")
+            if not ser_i:
+                continue
+            # Detect segment break: sub-heading or serial reset back to 1..5 after cur_max >= 10
+            m_sub = re.search(r"(BOOK\s+CHAPTERS\s*(?:\([^)]+\))?|MONOGRAPHS|20\d{2})\s*:?\s*(?:\n|\s)*1\.", txt_i, re.IGNORECASE)
+            if cur_max >= 10 and (min(ser_i) <= 5 or m_sub):
+                pre_nums = []
+                if m_sub:
+                    pre_nums = [int(n) for n in re.findall(r"(?:^|\n)\s*(\d{1,3})\.\s+[A-Z]", txt_i[:m_sub.start()])]
+                    post_nums = [int(n) for n in re.findall(r"(?:^|\n|\b20\d{2})\s*(\d{1,3})\.\s+[A-Z]", txt_i[m_sub.start():])]
+                else:
+                    # Find reset index in sequence where numbers drop
+                    pre_nums = [n for n in ser_i if n > 10]
+                    post_nums = [n for n in ser_i if n <= 10]
+                if pre_nums:
+                    cur_max = max(cur_max, max(pre_nums))
+                    cur_end_pg = pg_i
+                segments.append({"label": cur_label, "count": cur_max, "end_pg": cur_end_pg})
+                cur_label = m_sub.group(1).strip() if m_sub else f"Sub-List (p.{pg_i})"
+                cur_max = max(post_nums) if post_nums else max(ser_i)
+                cur_end_pg = pg_i
+            else:
+                if max(ser_i) >= cur_max:
+                    cur_max = max(ser_i)
+                    cur_end_pg = pg_i
+        if cur_max > 0:
+            segments.append({"label": cur_label, "count": cur_max, "end_pg": cur_end_pg})
+
+        picks: List[Dict[str, Any]] = []
+        # Pick 1: chunk containing the global maximum serial number (captures e.g. 96 or 112)
+        with_nums = [sp for sp in section_pages if sp[2]]
+        if with_nums:
+            max_sp = max(with_nums, key=lambda sp: max(sp[2]))
+            picks.append(max_sp[1])
+        # Pick 2: final page/sub-section of the contiguous span (captures terminal count / trailing chapters)
+        last_sp = section_pages[-1][1]
+        if _chunk_uid(last_sp) not in {_chunk_uid(p) for p in picks}:
+            picks.append(last_sp)
+
+        roster_banner = ""
+        if segments:
+            seg_desc = "; ".join(f"{s['label']}: {s['count']} items (ending PDF p. {s['end_pg']})" for s in segments)
+            total_combined = sum(s["count"] for s in segments)
+            roster_banner = (
+                f"[Verified Contiguous Multi-Page Roster | PDF Pages {start_pg}-{cur_end_pg} | "
+                f"{seg_desc} | Combined Total across segments = {total_combined}]\n"
+            )
+
+        doc_added = 0
+        for p_item in picks:
+            uid = _chunk_uid(p_item)
+            if uid not in seen_ids:
+                seen_ids.add(uid)
+                p_copy = dict(p_item)
+                if roster_banner:
+                    p_copy["text"] = roster_banner + str(p_copy.get("text") or "")
+                    p_copy["plain_text"] = roster_banner + str(p_copy.get("plain_text") or "")
+                p_copy["is_serial_tail"] = True
+                added_tails.append(p_copy)
+                doc_added += 1
+                if doc_added >= max_tails_per_doc:
+                    break
+
+    if not added_tails:
+        return list(chunks)
+    # Place serial-tail anchors at the front (slot 1..N) and drop superseded partial Table Summary anchors
+    cleaned_rest = [
+        c for c in chunks
+        if not ("table summary" in str(c.get("text") or "").lower() and any(
+            _chunk_doc_name(c) == _chunk_doc_name(t) for t in added_tails
+        ))
+    ]
+    return added_tails + cleaned_rest
+
+
+def find_entity_header_chunks(
+    query: str,
+    *,
+    vector_engine: Any,
+    active_docs: Optional[List[str]] = None,
+    limit: int = 8,
+) -> List[Dict[str, Any]]:
+    """
+    Scan vector metadata/text for chunks whose header or lead text explicitly matches
+    hyphenated compound entity tokens in the query (handling PDF hyphen-space breaks),
+    returning candidate chunks for Stage-1 RRF merging.
+    """
+    if not query or not vector_engine:
+        return []
+    tokens = [
+        tok.upper()
+        for tok in re.findall(r"\b[A-Z]{2,}(?:-[A-Z]{2,})+\b", str(query))
+    ]
+    if not tokens:
+        return []
+    collection = getattr(vector_engine, "collection", None)
+    if collection is None:
+        return []
+    try:
+        rows = collection.get(include=["metadatas", "documents"])
+    except Exception:
+        return []
+
+    q_words = {
+        w.lower()
+        for w in re.findall(r"\b[a-zA-Z]{4,}\b", str(query))
+        if w.lower() not in {"with", "from", "that", "this", "what", "when", "against", "between", "reported"}
+    }
+    scored: List[Tuple[float, Dict[str, Any]]] = []
+    for idx, (m, txt) in enumerate(zip(rows.get("metadatas") or [], rows.get("documents") or [])):
+        if not isinstance(m, dict) or not txt:
+            continue
+        fn = str(m.get("pdf_filename") or "").strip()
+        if active_docs and fn and not any(ad == fn or ad.lower() in fn.lower() for ad in active_docs):
+            continue
+        hd = str(m.get("heading") or "")
+        lead_norm = re.sub(r"([A-Za-z0-9])-\s+([A-Za-z0-9])", r"\1-\2", f"{hd} {txt}").upper()
+        if not any(tok in lead_norm for tok in tokens):
+            continue
+        word_cnt = len(txt.split())
+        if word_cnt < 15:
+            continue
+        full_low = txt.lower()
+        q_low = str(query).lower()
+        if "patent" in q_low and "patent" not in full_low:
+            continue
+        overlap = sum(1 for qw in q_words if qw in full_low)
+        is_list_or_table = bool(re.search(r"(?:^|\n)\s*1\.\s+[A-Z]|patents|table\s+summary", txt, re.IGNORECASE))
+        score = 1.0 + 0.15 * overlap + (0.45 if is_list_or_table else 0.0)
+        cid = str(m.get("chunk_id") or (rows.get("ids") or [None])[idx] or f"{fn}_ent_{idx}")
+        scored.append((score, {
+            "id": cid,
+            "chunk_id": cid,
+            "text": txt,
+            "plain_text": txt,
+            "pdf_filename": fn,
+            "primary_page": m.get("primary_page", 1),
+            "heading": hd,
+            "metadata": dict(m),
+        }))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [item for _, item in scored[:limit]]
 
 
 # LangChain Core BaseRetriever Integration

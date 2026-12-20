@@ -244,14 +244,63 @@ def _score_blind_candidate(
     decision = str(gate_res.get("decision") or "unable_to_verify").lower()
     gate_bonus = 0.25 if decision == "accept" else 0.0
     traceability = float(candidate.get("traceability_score", 0.0) or 0.0)
-    citation_bonus = 0.05 if citations else 0.0
+    has_inline_cits = bool(re.search(r"\[\d+", answer))
+    is_abstention = bool(
+        re.search(
+            r"\b(?:do(?:es)?\s+not\s+(?:explicitly\s+)?(?:contain|mention|provide|include|connect|link|specify|explain|indicate|establish|demonstrate|detail|trace|confirm|verify)|"
+            r"aren['’]t\s+(?:explicitly\s+)?(?:detailed|mentioned|provided)|"
+            r"lack\s+the\s+queried|cannot\s+(?:be\s+determined|be\s+made|answer|be\s+traced)|"
+            r"insufficient\s+evidence|only\s+include\s+information\s+up\s+to|"
+            r"no\s+(?:further\s+|direct\s+|specific\s+|verified\s+)?(?:information|evidence|connection|data))\b",
+            answer[:800],
+            re.IGNORECASE,
+        )
+    )
+    claim_items = (gate_res.get("report") or {}).get("claims") or claims_res or []
+
+    def _cget(obj: Any, key: str, default: Any = None) -> Any:
+        return obj.get(key, default) if isinstance(obj, dict) else getattr(obj, key, default)
+
+    distinct_bound_sources = {
+        str(_cget(c, "bound_chunk_id") or _cget(c, "primary_page") or "")
+        for c in claim_items
+        if _cget(c, "is_supported") and (_cget(c, "bound_chunk_id") or _cget(c, "primary_page"))
+    }
+    inline_cit_indices = {int(m) for m in re.findall(r"\[(\d+)\]", answer)} if not is_abstention else set()
+    verified_nums = {
+        str(n)
+        for c in claim_items
+        if _cget(c, "is_supported")
+        for n in (_cget(c, "matched_numbers") or [])
+    }
+    synth_meta = candidate.get("synthesis_metadata") if isinstance(candidate.get("synthesis_metadata"), dict) else {}
+    is_fallback_dump = bool(synth_meta.get("fell_back")) or answer.lstrip().startswith(
+        "Based on the attached documentation,"
+    )
+    source_diversity_bonus = (
+        min(0.03, 0.015 * max(len(distinct_bound_sources), len(inline_cit_indices)))
+        if (not is_abstention and not is_fallback_dump)
+        else 0.0
+    )
+    numeric_density_bonus = (
+        min(0.07, 0.008 * len(verified_nums))
+        if (not is_abstention and not is_fallback_dump)
+        else 0.0
+    )
+    citation_bonus = 0.05 if (citations and has_inline_cits and not is_abstention and not is_fallback_dump) else 0.0
+    abstention_penalty = 0.35 if (is_abstention and len(chunks) >= 2) else 0.0
+    fallback_penalty = 0.45 if is_fallback_dump else 0.0
     composite = round(
         faithfulness * 0.50
         + min(1.0, traceability) * 0.25
         + gate_bonus
         + citation_bonus
+        + source_diversity_bonus
+        + numeric_density_bonus
         - 0.15 * num_mismatches
-        - 0.15 * cit_errors,
+        - 0.15 * cit_errors
+        - abstention_penalty
+        - fallback_penalty,
         4,
     )
     return {
@@ -331,7 +380,19 @@ def run_contrastive_propose_probe_compose(
     graph_data = dict(subgraph or {})
 
     probe_results: List[Dict[str, Any]] = []
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    # Serialize probes on single-GPU local providers (vllm/local/ollama) to avoid KV-cache contention and HTTP timeouts;
+    # keep parallel execution on cloud providers.
+    probe_workers = 2
+    llm_router = getattr(getattr(rag_engine, "agent_router", None), "llm_router", None)
+    if llm_router and callable(getattr(llm_router, "get_provider_for_task", None)):
+        try:
+            from src.infrastructure.providers.router import InferenceTask
+            prov_obj = llm_router.get_provider_for_task(InferenceTask.RAG_GENERATION)
+            if str(getattr(prov_obj, "name", "") or "").lower() in ("vllm", "local", "ollama"):
+                probe_workers = 1
+        except Exception:
+            pass
+    with ThreadPoolExecutor(max_workers=probe_workers) as pool:
         future_map = {
             pool.submit(
                 _execute_probe,
@@ -405,7 +466,20 @@ def run_contrastive_propose_probe_compose(
     base_eval = next(row[3] for row in scored if row[0] == "base")
 
     composed_used = False
-    if allow_compose and len(scored) >= 2 and scored[0][3]["composite_score"] > 0 and scored[1][3]["composite_score"] > 0:
+    # Only compose when the top candidate still has grounding gaps (< 0.95 faithfulness or errors)
+    # and the runner-up shares compatible chunk evidence, preventing cross-list [n] citation drift.
+    should_compose = (
+        allow_compose
+        and len(scored) >= 2
+        and scored[0][3]["composite_score"] > 0
+        and scored[1][3]["composite_score"] > 0
+        and (
+            winner_eval["faithfulness"] < 0.95
+            or winner_eval["numerical_mismatches"] > 0
+            or winner_eval["citation_errors"] > 0
+        )
+    )
+    if should_compose:
         composed_text = _optional_compose_answer(
             rag_engine=rag_engine,
             query=query,
@@ -421,7 +495,7 @@ def run_contrastive_propose_probe_compose(
                 subgraph=graph_data,
                 active_docs=active_docs,
             )
-            if comp_eval["composite_score"] >= winner_eval["composite_score"]:
+            if comp_eval["composite_score"] > winner_eval["composite_score"] + 0.01 and comp_eval["citation_errors"] == 0:
                 winner_cand = comp_cand
                 winner_eval = comp_eval
                 composed_used = True

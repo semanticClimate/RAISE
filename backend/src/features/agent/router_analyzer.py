@@ -170,11 +170,13 @@ class QueryAnalyzerMixin:
         # 1. Dynamically identify Target Document Filter from Active Workspace or explicit argument
         target_doc = doc_filter if (doc_filter and doc_filter != "ALL") else None
         if not target_doc:
+            matched_docs: List[str] = []
             for fname in active_doc_list:
                 stem = Path(fname).stem.lower().replace("_", " ").replace("-", " ")
                 if fname.lower() in q_lower or (len(stem) > 4 and stem in q_lower):
-                    target_doc = fname
-                    break
+                    matched_docs.append(fname)
+            if len(matched_docs) == 1:
+                target_doc = matched_docs[0]
 
         # 2. Identify University Keywords or Names
         unis: List[str] = []

@@ -202,12 +202,13 @@ class LocalVLLMProvider(BaseLLMProvider):
             "model": self.model_name,
             "messages": messages,
             "max_tokens": max_tokens,
-            "temperature": temperature,
+            "temperature": max(float(temperature or 0.0), 0.05),
+            "frequency_penalty": 0.05,
         }
 
-        # Allow ample timeout for heavy local LLM context prefill and generation (default 90.0s)
+        # Allow ample timeout for heavy local LLM context prefill and generation (default 180.0s)
         caller_timeout = kwargs.get("timeout")
-        timeout = max(float(caller_timeout), 90.0) if caller_timeout else 90.0
+        timeout = max(float(caller_timeout), 180.0) if caller_timeout else 180.0
 
         try:
             req = urllib.request.Request(
@@ -517,7 +518,8 @@ class CloudOpenAICompatibleProvider(BaseLLMProvider):
             "model": self.model_name,
             "messages": messages,
             "max_tokens": max_tokens,
-            "temperature": temperature,
+            "temperature": max(float(temperature or 0.0), 0.05),
+            "frequency_penalty": 0.05,
         }
 
         try:

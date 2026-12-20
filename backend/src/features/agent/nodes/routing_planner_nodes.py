@@ -192,9 +192,22 @@ class RoutingPlannerNodesMixin:
         doc_filter = state.get("document_filter")
         active_docs = state.get("active_docs")
 
-        dense_chunks = self.rag_engine.vector_engine.search(
-            query=sub_query,
-            top_k=top_k,
+        from src.retrieval.fusion import (
+            balance_chunks_by_doc,
+            expand_serial_list_tails,
+            find_entity_header_chunks,
+            reciprocal_rank_fusion,
+            sanitize_retrieval_query,
+            search_multi_doc_balanced,
+        )
+
+        clean_sub_q = sanitize_retrieval_query(sub_query)
+        orig_q = sanitize_retrieval_query(state.get("standalone_query") or state.get("original_query") or clean_sub_q)
+        stage1_k = max(int(top_k or 12) * 2, 24)
+        dense_chunks = search_multi_doc_balanced(
+            self.rag_engine.vector_engine.search,
+            query=clean_sub_q,
+            top_k=stage1_k,
             doc_filter=doc_filter,
             active_docs=active_docs,
         )
@@ -203,7 +216,13 @@ class RoutingPlannerNodesMixin:
         if hasattr(self, "_get_bm25_index"):
             bm25_idx = self._get_bm25_index()
             if bm25_idx:
-                raw_bm25 = bm25_idx.search(sub_query, top_k=top_k, active_docs=active_docs, doc_filter=doc_filter)
+                raw_bm25 = search_multi_doc_balanced(
+                    bm25_idx.search,
+                    query=clean_sub_q,
+                    top_k=stage1_k,
+                    active_docs=active_docs,
+                    doc_filter=doc_filter,
+                )
                 for b in raw_bm25:
                     b_meta = dict(b.get("metadata") or {})
                     b_meta.setdefault("pdf_filename", b.get("pdf_filename"))
@@ -219,25 +238,50 @@ class RoutingPlannerNodesMixin:
                         "metadata": b_meta,
                     })
 
-        from src.retrieval.fusion import reciprocal_rank_fusion
-        fused = reciprocal_rank_fusion([dense_chunks, bm25_chunks], k=60, table_boost=True, query=sub_query) if bm25_chunks else dense_chunks
+        entity_chunks = find_entity_header_chunks(
+            orig_q,
+            vector_engine=getattr(self.rag_engine, "vector_engine", None),
+            active_docs=active_docs,
+            limit=8,
+        )
+        rrf_lists = [dense_chunks]
+        rrf_weights = [1.0]
+        if bm25_chunks:
+            rrf_lists.append(bm25_chunks)
+            rrf_weights.append(1.0)
+        if entity_chunks:
+            is_section_q = bool(re.search(r"\b(?:annexures?|publications?|chapters?|patents?|rosters?)\b", orig_q, re.IGNORECASE))
+            rrf_lists.append(entity_chunks)
+            rrf_weights.append(1.5 if is_section_q else 0.75)
+        fused = reciprocal_rank_fusion(rrf_lists, k=60, weights=rrf_weights, table_boost=True, query=orig_q) if len(rrf_lists) > 1 else dense_chunks
+        if len(fused) > 8:
+            substantive = [c for c in fused if len(str(c.get("plain_text") or c.get("text") or "").split()) >= 12]
+            if len(substantive) >= 4:
+                fused = substantive
 
         reranked = fused
-        orig_q = state.get("original_query") or state.get("standalone_query") or sub_query
         if telemetry:
             telemetry.start_stage("RERANKING")
         if hasattr(self.rag_engine, "agent_router") and hasattr(self.rag_engine.agent_router, "reranker"):
+            rerank_pool = fused[:48] if len(fused) > 48 else fused
             reranked = self.rag_engine.agent_router.reranker.rerank(
                 query=orig_q,
-                candidates=fused,
+                candidates=rerank_pool,
                 text_key="text",
-                top_n=top_k,
-                subqueries=[sub_query],
+                top_n=max(top_k, 14 if (active_docs and len(active_docs) >= 2) else 12),
+                subqueries=[clean_sub_q],
             )
+            reranked = balance_chunks_by_doc(reranked, fused, active_docs, top_n=len(reranked), min_per_doc=3)
         if telemetry:
             telemetry.complete_stage("RERANKING", f"Reranked top {len(reranked)} chunks for sub-query")
 
         hydrated = hydrate_macro_chunks(reranked, query=orig_q)
+        hydrated = expand_serial_list_tails(
+            hydrated,
+            query=orig_q,
+            vector_engine=getattr(self.rag_engine, "vector_engine", None),
+            max_tails_per_doc=2,
+        )
 
         obs_snippets = []
         for c in hydrated[:2]:

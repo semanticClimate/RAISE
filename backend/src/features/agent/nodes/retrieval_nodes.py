@@ -18,6 +18,9 @@ from src.retrieval.fusion import (
     reciprocal_rank_fusion,
     filter_subgraph_entity_mismatches,
     hydrate_macro_chunks,
+    sanitize_retrieval_query,
+    search_multi_doc_balanced,
+    balance_chunks_by_doc,
 )
 
 logger = logging.getLogger("raise.features.agent.retrieval_nodes")
@@ -103,9 +106,10 @@ class RetrievalNodesMixin:
 
         dense_chunks = []
         seen_chunk_keys = set()
-        retrieval_k = max(state.get("top_k", 16), 16)
+        retrieval_k = max(state.get("top_k", 16), 24)
         for q_sub in queries_to_search:
-            chunks = self.rag_engine.vector_engine.search(
+            chunks = search_multi_doc_balanced(
+                self.rag_engine.vector_engine.search,
                 query=q_sub,
                 top_k=retrieval_k,
                 doc_filter=state.get("document_filter"),
@@ -127,7 +131,13 @@ class RetrievalNodesMixin:
         bm25_idx = self._get_bm25_index()
         if bm25_idx:
             for q_sub in queries_to_search:
-                raw_bm25 = bm25_idx.search(q_sub, top_k=retrieval_k, active_docs=state.get("active_docs"), doc_filter=state.get("document_filter"))
+                raw_bm25 = search_multi_doc_balanced(
+                    bm25_idx.search,
+                    query=q_sub,
+                    top_k=retrieval_k,
+                    active_docs=state.get("active_docs"),
+                    doc_filter=state.get("document_filter"),
+                )
                 for b in raw_bm25:
                     doc_f = state.get("document_filter")
                     b_pdf = b.get("pdf_filename") or (b.get("metadata") or {}).get("pdf_filename", "")
@@ -373,23 +383,38 @@ class RetrievalNodesMixin:
             candidate_channels.append(graph_chunks)
             channel_weights.append(1.05)
 
+        from src.retrieval.fusion import expand_serial_list_tails, find_entity_header_chunks
+
+        rerank_query = sanitize_retrieval_query(state.get("standalone_query") or state.get("query", ""))
+        entity_chunks = find_entity_header_chunks(
+            rerank_query,
+            vector_engine=getattr(self.rag_engine, "vector_engine", None),
+            active_docs=state.get("active_docs"),
+            limit=8,
+        )
+        if entity_chunks:
+            candidate_channels.append(entity_chunks)
+            channel_weights.append(1.15)
         fused_candidates = reciprocal_rank_fusion(
             ranked_lists=candidate_channels,
             k=60,
             weights=channel_weights,
             table_boost=has_table_intent,
             intent=state.get("query_intent"),
-            query=q_text,
+            query=rerank_query,
         )
+        if len(fused_candidates) > 8:
+            substantive = [c for c in fused_candidates if len(str(c.get("plain_text") or c.get("text") or "").split()) >= 12]
+            if len(substantive) >= 4:
+                fused_candidates = substantive
 
         if telemetry:
             telemetry.complete_stage("FUSION", f"Reciprocal rank fusion merged {len(fused_candidates)} candidate chunks (including {len(graph_chunks)} graph facts)")
             telemetry.start_stage("RERANKING")
 
-        rerank_query = state.get("standalone_query") or state.get("query", "")
-        rerank_top_n = max(state.get("top_k", 10), 10)
+        rerank_top_n = max(state.get("top_k", 10), 12)
         is_fast_mode = (state.get("mode") or "fast").lower() == "fast"
-        rerank_pool = fused_candidates[:24] if (is_fast_mode and len(fused_candidates) > 24) else fused_candidates
+        rerank_pool = fused_candidates[:28] if (is_fast_mode and len(fused_candidates) > 28) else fused_candidates[:36]
         reranked = self.rag_engine.agent_router.reranker.rerank(
             query=rerank_query,
             candidates=rerank_pool,
@@ -397,9 +422,22 @@ class RetrievalNodesMixin:
             top_n=rerank_top_n,
             subqueries=decomp,
         )
+        reranked = balance_chunks_by_doc(
+            reranked,
+            fused_candidates,
+            state.get("active_docs"),
+            top_n=rerank_top_n,
+            min_per_doc=3,
+        )
 
         # GraphRAG Macro-Chunk Hydration: Expand small fragmented chunks into rich parent sections
         hydrated_chunks = hydrate_macro_chunks(reranked, query=rerank_query)
+        hydrated_chunks = expand_serial_list_tails(
+            hydrated_chunks,
+            query=rerank_query,
+            vector_engine=getattr(self.rag_engine, "vector_engine", None),
+            max_tails_per_doc=2,
+        )
 
         if telemetry:
             telemetry.complete_stage("RERANKING", f"Reranked top {len(hydrated_chunks)} macro-hydrated chunks using cross-encoder")
