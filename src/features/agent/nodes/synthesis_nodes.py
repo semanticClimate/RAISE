@@ -809,6 +809,15 @@ class SynthesisNodesMixin:
         from src.features.agent.citation_sanitizer import deduplicate_citation_brackets
         clean_answer = deduplicate_citation_brackets(clean_answer)
 
+        # Prevent abstentions from appending unrequested trailing years/coverage disclaimers
+        if re.search(r"\b(?:do\s+not\s+contain\s+information|lack\s+the\s+queried\s+information)\b", clean_answer, re.IGNORECASE):
+            clean_answer = re.sub(
+                r"\s*(?:The\s+)?(?:available\s+(?:data|documents|reports?)|provided\s+(?:data|documents|reports?))\s+(?:only\s+)?covers?\s+[^.\n]*\.",
+                "",
+                clean_answer,
+                flags=re.IGNORECASE,
+            ).strip()
+
         _, issues, _ = CitationValidator.validate_citations(clean_answer, citations, active_docs)
         cited_indices = [int(n) for m in re.findall(r"\[([0-9\s,\-–]+)\]", clean_answer) for n in re.findall(r"\d+", m)]
         seen_cids = set()
