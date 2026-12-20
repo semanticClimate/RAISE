@@ -5,7 +5,9 @@ import { AdaptiveStreamBuffer } from '../../../utils/adaptiveStreamBuffer';
 import { isConversationalQuery } from '../../../utils/queryClassifier';
 import { sanitizeStreamText } from '../../../utils/sanitizeStreamText';
 import { generateUUID } from '../../../utils/uuid';
+import { useControlCenterStore } from '../../control-center/store/useControlCenterStore';
 import type { ChatMessage, QuestionVersion, ResponseVersion, SourceDocument } from '../types';
+import { DEFAULT_IMAGE_QUERY_PROMPT } from '../utils/imageAttachmentUtils';
 import {
   deduplicateTurns,
   getFormattedChatHistory,
@@ -16,6 +18,7 @@ import { getTurnQuestionVersions } from '../utils/speechUtils';
 export interface ExecuteQueryOptions {
   regenerateAtAssistantIndex?: number;
   baseConversation?: ChatMessage[];
+  queryImages?: string[];
 }
 
 export interface UseChatStreamOptions {
@@ -140,7 +143,9 @@ export function useChatStream({
   // Execute a query (fresh inquiry, prompt edit, or in-place retry/regenerate)
   const executeQuery = useCallback(
     async (q: string, options?: ExecuteQueryOptions) => {
-      const trimmed = q.trim();
+      const attachedImages =
+        options?.queryImages && options.queryImages.length > 0 ? options.queryImages : undefined;
+      const trimmed = q.trim() || (attachedImages ? DEFAULT_IMAGE_QUERY_PROMPT : '');
       if (!trimmed || isSubmittingQueryRef.current) return;
 
       if (!isLlmConfigured) {
@@ -187,6 +192,8 @@ export function useChatStream({
           role: 'user',
           text: trimmed,
           content: trimmed,
+          query_images: attachedImages,
+          query_image_count: attachedImages?.length,
           created_at: new Date().toISOString(),
         };
         const pendingAssistantMsg: ChatMessage = {
@@ -205,6 +212,8 @@ export function useChatStream({
           role: 'user',
           text: trimmed,
           content: trimmed,
+          query_images: attachedImages,
+          query_image_count: attachedImages?.length,
           created_at: new Date().toISOString(),
         };
         const pendingAssistantMsg: ChatMessage = {
@@ -269,6 +278,7 @@ export function useChatStream({
                 : storeDocFilter || (activeDocNames.length === 1 ? activeDocNames[0] : undefined),
             parser: isConversational ? 'fast' : (parseMode === 'expert' ? 'docling' : 'fast'),
             full_potential: !isConversational && parseMode === 'expert',
+            query_images: attachedImages,
           },
           controller.signal,
           (_chunk, fullAccumulated) => {
@@ -299,6 +309,9 @@ export function useChatStream({
           if (!resolvedText.trim()) {
             resolvedText =
               'No grounded answer could be synthesized from the active documents. Please verify that your document is attached to your drawer, check your model configuration in the Control Center, or click Retry.';
+          }
+          if (res.data?.stage_ledger) {
+            useControlCenterStore.getState().recordStageLedger(res.data.stage_ledger);
           }
           if (res.data) {
             res.data.duration_sec = res.data.duration_sec ?? res.data.latency_sec ?? elapsedSec;

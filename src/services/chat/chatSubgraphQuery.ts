@@ -60,6 +60,8 @@ export async function executeSubgraphQuery(
           top_k: req.top_k ?? (effectiveMode === 'expert' ? 8 : effectiveMode === 'conversational' ? 0 : 4),
           parser: req.parser || (effectiveMode === 'expert' ? 'docling' : 'fast'),
           full_potential: effectiveMode === 'expert',
+          query_images:
+            req.query_images && req.query_images.length > 0 ? req.query_images : undefined,
         }),
         signal,
         timeoutMs: 90000,
@@ -177,6 +179,7 @@ export async function executeSubgraphQuery(
     top_k: req.top_k ?? (effectiveMode === 'expert' ? 8 : effectiveMode === 'conversational' ? 0 : 4),
     parser: req.parser || (effectiveMode === 'expert' ? 'docling' : 'fast'),
     full_potential: effectiveMode === 'expert',
+    query_images: req.query_images && req.query_images.length > 0 ? req.query_images : undefined,
   };
 
   const chatRes = await apiClient.request<Record<string, unknown>>(

@@ -1,6 +1,11 @@
-import React from 'react';
+import { Sparkles, X } from 'lucide-react';
+import React, { useRef, useState } from 'react';
 import { useSlashCommands } from '../../../hooks';
 import type { DynamicSuggestion, SourceDocument } from '../../../types';
+import {
+  type AttachedQueryImage,
+  MAX_QUERY_IMAGES,
+} from '../utils/imageAttachmentUtils';
 import { QueryBoxFormActions } from './QueryBoxFormActions';
 import { QueryBoxVoiceError } from './QueryBoxVoiceError';
 import { QuerySuggestionsList } from './QuerySuggestionsList';
@@ -63,6 +68,14 @@ export interface QueryBoxProps {
   voiceError: string | null;
   onDismissVoiceError: () => void;
 
+  // Multimodal Clipboard / Drop Images & Auto File Routing
+  attachedImages?: AttachedQueryImage[];
+  onAddImages?: (files: File[]) => void;
+  onAddFiles?: (files: File[]) => void;
+  onRemoveImage?: (id: string) => void;
+  imageAttachError?: string | null;
+  onDismissImageError?: () => void;
+
   /** Optional custom class name applied to outer section */
   className?: string;
 }
@@ -103,8 +116,16 @@ const QueryBoxBase: React.FC<QueryBoxProps> = ({
   onStopVoiceListening,
   voiceError,
   onDismissVoiceError,
+  attachedImages = [],
+  onAddImages,
+  onAddFiles,
+  onRemoveImage,
+  imageAttachError = null,
+  onDismissImageError,
   className = '',
 }) => {
+  const dragDepthRef = useRef(0);
+  const [isDraggingImages, setIsDraggingImages] = useState(false);
   // 1. Local typewriter placeholder hook (prevents whole-page re-renders on keystroke/idle ticks)
   const animatedPlaceholder = useQueryBoxTypewriter(conversationLength, query, explicitPlaceholder);
 
@@ -172,6 +193,42 @@ const QueryBoxBase: React.FC<QueryBoxProps> = ({
 
         {/* Input Bar on Mobile / Full RAG Card on Desktop */}
         <form
+          onDragEnter={(e) => {
+            if ((!onAddFiles && !onAddImages) || !Array.from(e.dataTransfer.types).includes('Files')) {
+              return;
+            }
+            e.preventDefault();
+            dragDepthRef.current += 1;
+            setIsDraggingImages(true);
+          }}
+          onDragOver={(e) => {
+            if ((!onAddFiles && !onAddImages) || !Array.from(e.dataTransfer.types).includes('Files')) {
+              return;
+            }
+            e.preventDefault();
+          }}
+          onDragLeave={() => {
+            dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+            if (dragDepthRef.current === 0) setIsDraggingImages(false);
+          }}
+          onDrop={(e) => {
+            dragDepthRef.current = 0;
+            setIsDraggingImages(false);
+            const allFiles = Array.from(e.dataTransfer.files || []);
+            if (allFiles.length === 0) return;
+            if (onAddFiles) {
+              e.preventDefault();
+              onAddFiles(allFiles);
+              return;
+            }
+            if (onAddImages) {
+              const imgFiles = allFiles.filter((f) => f.type.startsWith('image/'));
+              if (imgFiles.length > 0) {
+                e.preventDefault();
+                onAddImages(imgFiles);
+              }
+            }
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             if (isLoading) {
@@ -182,12 +239,77 @@ const QueryBoxBase: React.FC<QueryBoxProps> = ({
               onSubmit();
             }
           }}
-          className={`glass-input-container rounded-[26px] sm:rounded-2xl flex flex-row items-center sm:flex-col sm:items-stretch sm:justify-between relative z-10 transition-colors duration-200 border border-slate-300/90 dark:border-white/[0.08] focus-within:ring-2 focus-within:ring-indigo-500/30 dark:focus-within:ring-indigo-400/40 px-2 py-1 sm:p-3 gap-1 sm:gap-2 ${
+          className={`glass-input-container rounded-[26px] sm:rounded-2xl flex flex-row flex-wrap sm:flex-nowrap items-center sm:flex-col sm:items-stretch sm:justify-between relative z-10 transition-colors duration-200 border ${
+            isDraggingImages
+              ? 'border-indigo-500 ring-2 ring-indigo-500/40 bg-indigo-50/40 dark:bg-indigo-500/10'
+              : 'border-slate-300/90 dark:border-white/[0.08]'
+          } focus-within:ring-2 focus-within:ring-indigo-500/30 dark:focus-within:ring-indigo-400/40 px-2 py-1 sm:p-3 gap-1 sm:gap-2 ${
             conversationLength === 0
               ? 'min-h-[44px] sm:min-h-[120px]'
               : 'min-h-[44px] sm:min-h-[58px] shadow-lg dark:shadow-2xl backdrop-blur-2xl'
           }`}
         >
+          {/* Pasted / Dropped Multimodal Image Attachment Preview Strip */}
+          {(attachedImages.length > 0 || imageAttachError) && (
+            <div
+              className="w-full basis-full order-first sm:order-none flex flex-col gap-1.5 px-1 pb-1"
+              data-testid="query-image-attachment-strip"
+            >
+              {attachedImages.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {attachedImages.map((img, idx) => (
+                    <div
+                      key={img.id}
+                      className="relative group rounded-xl border border-indigo-200 dark:border-indigo-400/30 bg-white dark:bg-[#171a26] p-0.5 shadow-xs"
+                    >
+                      <img
+                        src={img.dataUri}
+                        alt={`Attached query image ${idx + 1}: ${img.name}`}
+                        width={48}
+                        height={48}
+                        className="w-12 h-12 rounded-lg object-cover block"
+                      />
+                      {onRemoveImage && (
+                        <button
+                          type="button"
+                          onClick={() => onRemoveImage(img.id)}
+                          aria-label={`Remove image ${img.name}`}
+                          className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-slate-900 text-white hover:bg-rose-600 dark:bg-slate-800 dark:hover:bg-rose-600 border border-white/20 flex items-center justify-center shadow-sm cursor-pointer transition-colors"
+                        >
+                          <X className="w-3 h-3" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-400/25">
+                    <Sparkles className="w-3 h-3" aria-hidden="true" />
+                    <span>
+                      Multimodal Vision Active ({attachedImages.length}/{MAX_QUERY_IMAGES})
+                    </span>
+                  </span>
+                </div>
+              )}
+
+              {imageAttachError && (
+                <div
+                  role="status"
+                  className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-200"
+                >
+                  <span>{imageAttachError}</span>
+                  {onDismissImageError && (
+                    <button
+                      type="button"
+                      onClick={onDismissImageError}
+                      aria-label="Dismiss image attachment notice"
+                      className="p-0.5 hover:opacity-75 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
           <div
             className={`order-2 sm:order-1 w-full flex-1 min-w-0 px-1 relative z-20 no-scrollbar ${
               conversationLength === 0 ? 'py-0.5 sm:pt-1 sm:pb-3' : 'py-0.5 sm:pt-0 sm:pb-0.5'
@@ -262,6 +384,20 @@ const QueryBoxBase: React.FC<QueryBoxProps> = ({
                 if (isLoading) return;
                 if (!query.startsWith('/') && (conversationLength === 0 || query.length > 0)) {
                   setShowSuggestions(true);
+                }
+              }}
+              onPaste={(e) => {
+                if (isLoading || !onAddImages) return;
+                const items = Array.from(e.clipboardData?.items || []);
+                const imageFiles = items
+                  .filter((item) => item.type.startsWith('image/'))
+                  .map((item) => item.getAsFile())
+                  .filter((f): f is File => Boolean(f));
+                if (imageFiles.length > 0) {
+                  if (!e.clipboardData.getData('text/plain')) {
+                    e.preventDefault();
+                  }
+                  onAddImages(imageFiles);
                 }
               }}
               onKeyDown={(e) => {
@@ -372,6 +508,7 @@ const QueryBoxBase: React.FC<QueryBoxProps> = ({
             onToggleVoice={onToggleVoice}
             onStopVoiceListening={onStopVoiceListening}
             onSubmit={onSubmit}
+            attachedImagesCount={attachedImages.length}
           />
         </form>
 

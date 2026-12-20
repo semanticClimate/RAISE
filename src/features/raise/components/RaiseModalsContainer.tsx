@@ -27,6 +27,9 @@ export const RaiseModalsContainer: React.FC<RaiseModalsContainerProps> = ({
       isVoiceSamplePlaying={c.speech.isVoiceSamplePlaying}
       onPlaySample={c.speech.handleTestVoiceSample}
       isControlCenterOpen={c.isControlCenterOpen}
+      isFaqOpen={c.isFaqOpen}
+      onOpenFaq={() => c.setIsFaqOpen(true)}
+      onCloseFaq={() => c.setIsFaqOpen(false)}
       isSearchModalOpen={c.isSearchModalOpen}
       onCloseSearchModal={() => {
         c.setIsSearchModalOpen(false);

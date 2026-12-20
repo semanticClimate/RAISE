@@ -20,6 +20,9 @@ const MainSettingsModal = lazy(() =>
 const MainSearchModal = lazy(() =>
   import('../../sidebar/search/SearchModal').then((m) => ({ default: m.SearchModal }))
 );
+const FaqModal = lazy(() =>
+  import('../../faq').then((m) => ({ default: m.FaqModal }))
+);
 
 export interface RaiseModalsProps {
   isSettingsOpen: boolean;
@@ -36,6 +39,9 @@ export interface RaiseModalsProps {
   isVoiceSamplePlaying: boolean;
   onPlaySample: () => void;
   isControlCenterOpen: boolean;
+  isFaqOpen: boolean;
+  onOpenFaq: () => void;
+  onCloseFaq: () => void;
   isSearchModalOpen: boolean;
   onCloseSearchModal: () => void;
   sortedSessions: ChatSession[];
@@ -80,6 +86,9 @@ export const RaiseModals: React.FC<RaiseModalsProps> = ({
   isVoiceSamplePlaying,
   onPlaySample,
   isControlCenterOpen,
+  isFaqOpen,
+  onOpenFaq,
+  onCloseFaq,
   isSearchModalOpen,
   onCloseSearchModal,
   sortedSessions,
@@ -121,6 +130,7 @@ export const RaiseModals: React.FC<RaiseModalsProps> = ({
             availableVoices={availableVoices}
             isPlayingSample={isVoiceSamplePlaying}
             onPlaySample={onPlaySample}
+            onOpenFaq={onOpenFaq}
           />
         </Suspense>
       )}
@@ -128,6 +138,19 @@ export const RaiseModals: React.FC<RaiseModalsProps> = ({
       {isControlCenterOpen && isLocalEnvironment() && (
         <Suspense fallback={null}>
           <ControlCenterModal />
+        </Suspense>
+      )}
+
+      {isFaqOpen && (
+        <Suspense fallback={null}>
+          <FaqModal
+            isOpen={isFaqOpen}
+            onClose={onCloseFaq}
+            onViewPdf={(filename, pageNumber) => {
+              onCloseFaq();
+              onOpenPdfViewer(filename, pageNumber);
+            }}
+          />
         </Suspense>
       )}
 

@@ -1,7 +1,7 @@
 import { Network } from 'lucide-react';
 import type React from 'react';
 import { useRef } from 'react';
-import { useScrollLock } from '../../hooks';
+import { useEscapeKey, useScrollLock } from '../../hooks';
 import { GridGradientTuner } from '../../components/ui/GridGradientTuner';
 import { useModeStore } from '../../stores/modeStore';
 import type { ChatSession } from '../../types';
@@ -38,6 +38,7 @@ export interface SettingsModalProps {
   availableVoices: SpeechSynthesisVoice[];
   isPlayingSample: boolean;
   onPlaySample: () => void;
+  onOpenFaq?: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -53,6 +54,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   availableVoices,
   isPlayingSample,
   onPlaySample,
+  onOpenFaq,
 }) => {
   const {
     isOpen,
@@ -72,6 +74,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   // Lock background body scroll while settings modal is open
   useScrollLock(isOpen);
+  useEscapeKey(() => {
+    if (isTunerMode) {
+      setTunerMode(false);
+    } else {
+      close();
+    }
+  }, isOpen);
 
   if (!isOpen) return null;
 
@@ -574,6 +583,46 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                   </svg>
                 </button>
+
+                {onOpenFaq && (
+                  <button
+                    id="navFaqBtn"
+                    data-testid="nav-faq-btn"
+                    type="button"
+                    onClick={() => {
+                      close();
+                      onOpenFaq();
+                    }}
+                    aria-label="Open Help, Trust and FAQ"
+                    title="Help, Trust & FAQ"
+                    className="w-full flex items-center justify-between p-3 md:px-3.5 md:py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer text-slate-700 dark:text-[#c4c7c5] hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/5"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 flex items-center justify-center text-indigo-600 dark:text-indigo-300 shrink-0">
+                        <span
+                          className="w-4 h-4 rounded-full border border-current text-[10px] font-bold flex items-center justify-center leading-none"
+                          aria-hidden="true"
+                        >
+                          ?
+                        </span>
+                      </div>
+                      <div className="text-left min-w-0">
+                        <div className="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">
+                          FAQ
+                        </div>
+                      </div>
+                    </div>
+                    <svg
+                      className="w-4 h-4 text-slate-400 md:hidden shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                )}
 
                 {/* Control Center Launcher (Only displayed when running locally or in Tauri) */}
                 {isLocalEnvironment() && (

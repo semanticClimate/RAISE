@@ -29,6 +29,22 @@ export class SourceService {
   }
 
   /**
+   * Live document manifest listing currently indexed sources (`GET /api/documents/manifest`)
+   */
+  public async getDocumentsManifest(
+    signal?: AbortSignal
+  ): Promise<ApiResponse<DocumentListResponse>> {
+    return apiClient.request<DocumentListResponse>(
+      ENDPOINTS.DOCUMENTS_MANIFEST,
+      DocumentListResponseSchema,
+      {
+        method: 'GET',
+        signal,
+      }
+    );
+  }
+
+  /**
    * Document upload (PDF, TXT, DOCX, MD, CSV)
    * Requests optional background ingestion (`background=true`) when supported by backend,
    * while remaining 100% compatible with synchronous backends.

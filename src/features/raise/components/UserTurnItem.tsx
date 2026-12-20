@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { ChatMessage } from '../types';
 import { getTurnQuestionVersions } from '../utils/speechUtils';
 import { ActionTooltip } from './ActionTooltip';
@@ -36,6 +36,7 @@ export const UserTurnItemBase: React.FC<UserTurnItemProps> = ({
   setExpandedQVersionsIndex,
   handleSwitchQuestionVersion,
 }) => {
+  const [expandedImageIdx, setExpandedImageIdx] = useState<number | null>(null);
   const qVersions = getTurnQuestionVersions(msg, nextAssistant);
   const currentQIdx = msg.currentQuestionVersionIndex ?? qVersions.length - 1;
   const currentQVerNum = currentQIdx + 1;
@@ -91,7 +92,44 @@ export const UserTurnItemBase: React.FC<UserTurnItemProps> = ({
       ) : (
         <>
           {/* User Inquiry Bubble */}
-          <div className="user-query-bubble max-w-[85%] bg-indigo-50/90 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-500/25 rounded-2xl rounded-tr-sm px-[clamp(0.75rem,2.5vw,1rem)] py-[clamp(0.5rem,2vw,0.75rem)] shadow-xs dark:shadow-md">
+          <div className="user-query-bubble max-w-[85%] bg-indigo-50/90 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-500/25 rounded-2xl rounded-tr-sm px-[clamp(0.75rem,2.5vw,1rem)] py-[clamp(0.5rem,2vw,0.75rem)] shadow-xs dark:shadow-md space-y-2">
+            {msg.query_images && msg.query_images.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {msg.query_images.map((src, imgIdx) => {
+                  const isExpanded = expandedImageIdx === imgIdx;
+                  return (
+                    <button
+                      key={`${index}-img-${imgIdx}`}
+                      type="button"
+                      onClick={() => setExpandedImageIdx(isExpanded ? null : imgIdx)}
+                      aria-label={
+                        isExpanded
+                          ? `Collapse attached query image ${imgIdx + 1}`
+                          : `Expand attached query image ${imgIdx + 1}`
+                      }
+                      className="rounded-lg overflow-hidden border border-indigo-300/70 dark:border-indigo-400/30 bg-white/80 dark:bg-black/30 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    >
+                      <img
+                        src={src}
+                        alt={`Attached query image ${imgIdx + 1}`}
+                        className={
+                          isExpanded
+                            ? 'max-w-xs sm:max-w-sm max-h-72 object-contain block'
+                            : 'w-16 h-16 object-cover block'
+                        }
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            ) : msg.query_image_count && msg.query_image_count > 0 ? (
+              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-indigo-100/80 dark:bg-indigo-500/20 text-[11px] font-mono text-indigo-800 dark:text-indigo-200">
+                <span>
+                  Attached {msg.query_image_count} image{msg.query_image_count > 1 ? 's' : ''}
+                </span>
+              </div>
+            ) : null}
+
             <p className="text-sm sm:text-base leading-relaxed text-slate-900 dark:text-slate-100 font-normal select-text break-words">
               {msg.text || (msg as any).content || ''}
             </p>

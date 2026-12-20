@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEscapeKey } from '../../../hooks';
 import { useModeStore } from '../../../stores/modeStore';
 import { useDocumentViewerStore } from '../../../stores/useDocumentViewerStore';
 import { detectEnvCredentials } from '../../control-center/services/envDetector';
@@ -94,6 +95,7 @@ export function useRaiseController() {
   }, []);
   const [isPipelineDrawerOpen, setIsPipelineDrawerOpen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+  const [isFaqOpen, setIsFaqOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [activeSessionMenuId, setActiveSessionMenuId] = useState<string | null>(null);
   const [renamingSessionId, setRenamingSessionId] = useState<string | null>(null);
@@ -228,6 +230,54 @@ export function useRaiseController() {
     };
   }, []);
 
+  useEscapeKey(() => setIsPipelineDrawerOpen(false), isPipelineDrawerOpen);
+
+  const setSourcesDrawerOpen = sessionSources.setIsSourcesDrawerOpen;
+  useEffect(() => {
+    const handleGlobalShortcuts = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+      const lower = e.key.toLowerCase();
+
+      // Cmd/Ctrl + K -> Focus main research query input
+      if (lower === 'k' && !e.shiftKey) {
+        if (
+          isSettingsOpen ||
+          isControlCenterOpen ||
+          isSearchModalOpen ||
+          isFaqOpen ||
+          Boolean(activePdfCitation)
+        ) {
+          return;
+        }
+        e.preventDefault();
+        setIsPipelineDrawerOpen(false);
+        setSourcesDrawerOpen(false);
+        textareaRef.current?.focus();
+        return;
+      }
+
+      // Cmd/Ctrl + / -> Toggle Settings modal
+      if ((e.key === '/' || e.code === 'Slash') && !e.shiftKey) {
+        if (isControlCenterOpen || isFaqOpen || Boolean(activePdfCitation)) {
+          return;
+        }
+        e.preventDefault();
+        setIsPipelineDrawerOpen(false);
+        settingsJunction.toggle();
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalShortcuts);
+    return () => window.removeEventListener('keydown', handleGlobalShortcuts);
+  }, [
+    isSettingsOpen,
+    isControlCenterOpen,
+    isSearchModalOpen,
+    isFaqOpen,
+    activePdfCitation,
+    setSourcesDrawerOpen,
+  ]);
+
   const handleCopyText = useCallback(async (text: string, key: string) => {
     if (!text) return;
     const copied = await copyMarkdownToClipboard(text);
@@ -316,6 +366,8 @@ export function useRaiseController() {
     setIsPipelineDrawerOpen,
     isSearchModalOpen,
     setIsSearchModalOpen,
+    isFaqOpen,
+    setIsFaqOpen,
     isUserMenuOpen,
     setIsUserMenuOpen,
     activeSessionMenuId,

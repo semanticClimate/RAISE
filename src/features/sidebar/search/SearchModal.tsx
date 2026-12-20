@@ -1,7 +1,7 @@
 import { Search, X } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
-import { useScrollLock } from '../../../hooks';
+import { useEscapeKey, useScrollLock } from '../../../hooks';
 import type { ChatSession } from '../../../types';
 import { SearchSessionItem } from './SearchSessionItem';
 
@@ -47,6 +47,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [activeSearchIndex, setActiveSearchIndex] = useState(-1);
 
   useScrollLock(isOpen);
+  useEscapeKey(() => onClose(), isOpen && !renamingSessionId);
 
   if (!isOpen) return null;
 

@@ -788,6 +788,56 @@ export const NeuralStep: React.FC = () => {
           </div>
         </div>
 
+        {/* 2B. RERANKER ESCALATION POLICY (auto | text | multimodal) */}
+        <div
+          className="p-3 rounded-xl bg-[#111111] border border-[#292929] space-y-2"
+          data-testid="neural-reranker-policy-card"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-bold text-white">
+                Reranker Escalation Policy (RAISE_RERANKER_POLICY)
+              </div>
+              <p className="text-[11px] text-[#A3A3A3]">
+                Controls automatic Vision-Language escalation when visual cues or pasted images are present.
+              </p>
+            </div>
+            {(backendConfig?.multimodal_reranker_model || config.multimodalRerankerModel) && (
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/5 text-slate-300 border border-white/10">
+                VL: {String(backendConfig?.multimodal_reranker_model || config.multimodalRerankerModel)}
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Reranker Policy">
+            {(
+              [
+                { id: 'auto', label: 'Auto (Vision Escalation)' },
+                { id: 'text', label: 'Text Only' },
+                { id: 'multimodal', label: 'Multimodal VL' },
+              ] as const
+            ).map((opt) => {
+              const activePolicy = config.rerankerPolicy || 'auto';
+              const isSelected = activePolicy === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => updateConfig({ rerankerPolicy: opt.id })}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-white text-black font-semibold border-white'
+                      : 'bg-[#171717] text-[#D4D4D4] border-[#292929] hover:border-white/30'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* 3. ADVANCED / CUSTOM MODELS (PROGRESSIVE DISCLOSURE) */}
         {customModelSupport && (
           <div className="pt-0.5">

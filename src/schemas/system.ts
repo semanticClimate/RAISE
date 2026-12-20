@@ -104,3 +104,32 @@ export interface RoutingUpdateRequest {
   primary_provider?: string;
   routing_policy?: string;
 }
+
+export const RerankerPolicySchema = z.enum(['auto', 'text', 'multimodal']);
+
+export type RerankerPolicy = z.infer<typeof RerankerPolicySchema>;
+
+export const PreflightCheckItemSchema = z
+  .object({
+    name: z.string(),
+    status: z.enum(['pass', 'warn', 'fail']).or(z.string()),
+    detail: z.string().default(''),
+    remediation: z.string().optional().default(''),
+  })
+  .passthrough();
+
+export type PreflightCheckItem = z.infer<typeof PreflightCheckItemSchema>;
+
+export const PreflightReportSchema = z
+  .object({
+    ok: z.boolean(),
+    error_count: z.number().int().default(0),
+    warning_count: z.number().int().default(0),
+    errors: z.array(z.string()).default([]),
+    warnings: z.array(z.string()).default([]),
+    checks: z.array(PreflightCheckItemSchema).default([]),
+    scrubbed_env_keys: z.array(z.string()).optional().default([]),
+  })
+  .passthrough();
+
+export type PreflightReport = z.infer<typeof PreflightReportSchema>;

@@ -15,9 +15,10 @@ import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { setApiBaseUrl } from '../../app/config';
 import { GatewayStatusPill } from '../../features/header/GatewayStatusPill';
+import { useDynamicModels } from '../../hooks/useDynamicModels';
 import { chatService } from '../../services/ChatService';
 import { useModeStore } from '../../stores/modeStore';
-import type { FeedbackStats } from '../../types';
+import type { FeedbackStats, RerankerPolicy } from '../../types';
 import { getClientSystemAndTime } from '../../utils/formatters';
 import {
   sanitizeTunnelUrl,
@@ -44,6 +45,15 @@ export const SettingsGatewayTab: React.FC<SettingsGatewayTabProps> = () => {
 
   const isConnected = appMode === 'connected' || appMode === 'degraded';
   const isGatewayActive = isConnected && isTunnelConfigured;
+
+  const {
+    rerankerPolicy,
+    rerankerModel,
+    multimodalRerankerModel,
+    isUpdatingRerankerPolicy,
+    updateRerankerPolicy,
+  } = useDynamicModels();
+  const [policyError, setPolicyError] = useState<string | null>(null);
 
   const [detectedClient] = useState(getClientSystemAndTime);
   const [urlInput, setUrlInput] = useState(apiBaseUrl);
@@ -379,10 +389,73 @@ export const SettingsGatewayTab: React.FC<SettingsGatewayTabProps> = () => {
       {/* Dynamic Model Routing (when connected) */}
       {isGatewayActive && (
         <div
-          className="pt-4 border-t border-slate-200/80 dark:border-[#292929]"
+          className="pt-4 border-t border-slate-200/80 dark:border-[#292929] space-y-4"
           data-testid="dynamic-models-widget"
         >
           <LLMRoutingOrchestrator />
+
+          {/* Reranker Policy Parity (GET/POST /api/system/config) */}
+          <div
+            className="p-3 rounded-xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-[#292929] space-y-2"
+            data-testid="gateway-reranker-policy"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-xs font-semibold text-slate-900 dark:text-white">
+                  Reranker Policy
+                </h4>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Text cross-encoder ({rerankerModel || 'default'}) vs Vision-Language ({multimodalRerankerModel || 'jina-reranker-m0'}).
+                </p>
+              </div>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-400/25">
+                {rerankerPolicy}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Gateway Reranker Policy">
+              {(
+                [
+                  { id: 'auto', label: 'Auto' },
+                  { id: 'text', label: 'Text Only' },
+                  { id: 'multimodal', label: 'Multimodal VL' },
+                ] as const
+              ).map((opt) => {
+                const selected = rerankerPolicy === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={isUpdatingRerankerPolicy}
+                    aria-pressed={selected}
+                    onClick={async () => {
+                      setPolicyError(null);
+                      try {
+                        await updateRerankerPolicy(opt.id as RerankerPolicy);
+                      } catch (err) {
+                        setPolicyError(
+                          err instanceof Error ? err.message : 'Unable to save reranker policy.'
+                        );
+                      }
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer disabled:opacity-50 ${
+                      selected
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-white dark:bg-[#171a26] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {policyError && (
+              <p role="status" className="text-[11px] text-rose-600 dark:text-rose-400">
+                {policyError}
+              </p>
+            )}
+          </div>
         </div>
       )}
 

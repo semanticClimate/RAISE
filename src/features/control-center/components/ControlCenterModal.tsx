@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useScrollLock } from '../../../hooks';
+import { useEscapeKey, useScrollLock } from '../../../hooks';
 import { useModeStore } from '../../../stores/modeStore';
 import { detectHostOS, platformAdapter } from '../services/platformAdapter';
 import { DatabaseStep } from '../steps/DatabaseStep';
@@ -71,6 +71,7 @@ export const ControlCenterModal: React.FC = () => {
   }, [isOpen]);
 
   useScrollLock(isOpen);
+  useEscapeKey(() => setOpen(false), isOpen);
 
   // Track completion state of each step
   const hasConfiguredKey =
