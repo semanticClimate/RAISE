@@ -33,18 +33,22 @@ class IntakeNodesMixin:
             chat_history=chat_history,
         )
 
+        safe_sq = (getattr(intake_res, "standalone_query", "") or "").strip()
+        if not safe_sq or (len(raw_query.strip()) >= 24 and len(safe_sq) < max(12, len(raw_query.strip()) // 4)):
+            safe_sq = raw_query.strip()
+
         active_docs = state.get("active_docs")
         is_empty = (active_docs is not None and len(active_docs) == 0)
 
         return {
             "original_query": intake_res.original_query,
-            "standalone_query": intake_res.standalone_query,
+            "standalone_query": safe_sq,
             "decomposed_queries": intake_res.decomposed_queries,
             "bypass_retrieval": intake_res.intent_route.bypass_retrieval,
             "direct_response": intake_res.intent_route.direct_response,
             "resolved_entity": intake_res.resolved_entity,
             "telemetry": intake_res.telemetry,
-            "query": intake_res.standalone_query,
+            "query": safe_sq,
             "corrected_query": getattr(intake_res, "corrected_query", None),
             "query_intent": intake_res.intent_route.intent,
             "quality_gate_decision": "empty_workspace" if (is_empty and not intake_res.intent_route.bypass_retrieval) else "active",

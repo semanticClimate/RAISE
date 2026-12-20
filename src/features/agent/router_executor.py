@@ -43,7 +43,14 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .router_models import AgentExecutionPlan
 from .follow_ups import generate_follow_up_inquiries
-from src.retrieval.fusion import document_to_chunk, reciprocal_rank_fusion, hydrate_macro_chunks
+from src.retrieval.fusion import (
+    balance_chunks_by_doc,
+    document_to_chunk,
+    hydrate_macro_chunks,
+    reciprocal_rank_fusion,
+    sanitize_retrieval_query,
+    search_multi_doc_balanced,
+)
 from src.features.verification.math_engine import DeterministicMathEngine
 from src.features.verification.fact_engine import NumericFact
 from .citation_sanitizer import build_evidence_citations, renumber_and_sanitize_citations
@@ -151,30 +158,53 @@ class PlanExecutorMixin:
             raw_chunks = [document_to_chunk(c) for c in pre_chunks]
         else:
             probe_top_k = max(16, int(plan.retrieved_evidence.get("top_k") or 16))
-            raw_chunks = self.vector_engine.search(
+            raw_chunks = search_multi_doc_balanced(
+                self.vector_engine.search,
                 query=plan.query,
                 top_k=probe_top_k,
                 doc_filter=target_doc,
                 active_docs=active_doc_list,
             )
-            bm25_hits = self._get_bm25_search(
+            bm25_hits = search_multi_doc_balanced(
+                self._get_bm25_search,
                 query=plan.query,
                 top_k=probe_top_k,
                 doc_filter=target_doc,
                 active_docs=active_doc_list,
             )
-            if bm25_hits:
+            from src.retrieval.fusion import expand_serial_list_tails, find_entity_header_chunks
+            entity_chunks = find_entity_header_chunks(
+                plan.query,
+                vector_engine=self.vector_engine,
+                active_docs=active_doc_list,
+                limit=8,
+            )
+            if bm25_hits or entity_chunks:
                 fw = plan.retrieved_evidence.get("fusion_weights") or {}
-                rrf_weights = (
-                    [float(fw.get("vector", 1.0)), float(fw.get("bm25", 1.0))]
-                    if isinstance(fw, dict) and ("vector" in fw or "bm25" in fw)
-                    else None
-                )
+                w_vec = float(fw.get("vector", 1.0)) if isinstance(fw, dict) else 1.0
+                w_bm = float(fw.get("bm25", 1.0)) if isinstance(fw, dict) else 1.0
+                lists = [raw_chunks]
+                weights = [w_vec]
+                if bm25_hits:
+                    lists.append(bm25_hits)
+                    weights.append(w_bm)
+                if entity_chunks:
+                    is_section_q = bool(re.search(r"\b(?:annexures?|publications?|chapters?|patents?|rosters?)\b", plan.query, re.IGNORECASE))
+                    lists.append(entity_chunks)
+                    weights.append(1.4 if is_section_q else 0.75)
                 raw_chunks = reciprocal_rank_fusion(
-                    [raw_chunks, bm25_hits],
+                    lists,
                     k=60,
-                    weights=rrf_weights,
+                    weights=weights,
                     table_boost=True,
+                    query=plan.query,
+                )
+            if raw_chunks:
+                raw_chunks = expand_serial_list_tails(
+                    raw_chunks,
+                    query=plan.query,
+                    vector_engine=self.vector_engine,
+                    max_tails_per_doc=2,
                 )
             if not raw_chunks and plan.retrieved_evidence.get("fallback_chunks"):
                 raw_chunks = [document_to_chunk(c) for c in plan.retrieved_evidence["fallback_chunks"]]
@@ -200,14 +230,29 @@ class PlanExecutorMixin:
                     pass
 
         # 2. Contextual Cross-Encoder Reranking & Hydration
-        if pre_chunks and len(pre_chunks) > 0 and any("cross_encoder_score" in c for c in raw_chunks):
-            chunks = raw_chunks[:8]
+        is_multi_or_expert = str(plan.retrieved_evidence.get("mode", "fast")).lower() == "expert" or bool(active_doc_list and len(active_doc_list) >= 2)
+        eff_top_n = max(12, 6 * len(active_doc_list)) if (active_doc_list and len(active_doc_list) >= 2) else (12 if is_multi_or_expert else 8)
+        clean_rerank_q = sanitize_retrieval_query(plan.query)
+        need_rerank = (
+            not pre_chunks
+            or len(raw_chunks) == 0
+            or not all("cross_encoder_score" in c for c in raw_chunks)
+            or len(raw_chunks) > eff_top_n
+            or any(
+                c.get("matched_subquery") and str(c.get("matched_subquery")).strip() != clean_rerank_q
+                for c in raw_chunks
+            )
+        )
+        serial_tails = [c for c in raw_chunks if c.get("is_serial_tail")]
+        if not need_rerank:
+            sorted_pre = sorted(raw_chunks, key=lambda c: float(c.get("cross_encoder_score", 0.0)), reverse=True)
+            chunks = balance_chunks_by_doc(sorted_pre, sorted_pre, active_doc_list, top_n=eff_top_n, min_per_doc=3)
         else:
             rerank_kwargs: Dict[str, Any] = {
-                "query": plan.query,
+                "query": clean_rerank_q,
                 "candidates": raw_chunks,
                 "text_key": "text",
-                "top_n": 8,
+                "top_n": eff_top_n,
             }
             if plan.retrieved_evidence.get("reranker_policy"):
                 rerank_kwargs["policy"] = plan.retrieved_evidence["reranker_policy"]
@@ -216,7 +261,15 @@ class PlanExecutorMixin:
             except TypeError:
                 rerank_kwargs.pop("policy", None)
                 chunks = self.reranker.rerank(**rerank_kwargs)
-            chunks = hydrate_macro_chunks(chunks, query=plan.query)
+            chunks = balance_chunks_by_doc(chunks, raw_chunks, active_doc_list, top_n=eff_top_n, min_per_doc=3)
+            chunks = hydrate_macro_chunks(chunks, query=clean_rerank_q)
+        if serial_tails:
+            seen_cids = {str(c.get("chunk_id") or c.get("id") or "") for c in chunks}
+            missing_tails = [t for t in serial_tails if str(t.get("chunk_id") or t.get("id") or "") not in seen_cids]
+            # Keep serial_tails near the very front so round-robin + 1320w budget never drops roster banners
+            non_tails = [c for c in chunks if not c.get("is_serial_tail")]
+            ordered_tails = [c for c in chunks if c.get("is_serial_tail")] + missing_tails
+            chunks = ordered_tails[:4] + non_tails
 
         # For contact/author queries, ensure chunk 1 is prioritized at top if present
         if any(w in q_lower for w in ["phone", "mobile", "contact", "email", "name", "who", "author", "candidate"]):
@@ -229,7 +282,9 @@ class PlanExecutorMixin:
         ordered_chunks = list(chunks)
         plan.retrieved_evidence["chunks"] = ordered_chunks
 
-        citations = build_evidence_citations(ordered_chunks[:8], active_doc_list)
+        req_mode = str(plan.retrieved_evidence.get("mode", "fast")).lower()
+        max_cit_chunks = 14 if (req_mode == "expert" or (active_doc_list and len(active_doc_list) >= 2)) else 8
+        citations = build_evidence_citations(ordered_chunks[:max_cit_chunks], active_doc_list)
 
         # 2. Extract Structured Facts if available
         if "structured_fact_search" in plan.selected_tools:
@@ -345,10 +400,11 @@ class PlanExecutorMixin:
                 prov = router.get_provider_for_task(InferenceTask.RAG_GENERATION)
                 is_local_8k = getattr(prov, "name", "") in ("vllm", "local", "ollama")
 
-                # Budget evidence blocks: 1150 words on 8k local models (~3200 prompt tokens total -> 4000+ headroom), 2000 words on cloud
+                # Budget evidence blocks: 1320 words on 8k local models (zero <think> overflow), 3200 on cloud,
+                # preserving representation from all active documents on multi-doc queries.
                 budgeted_evidence: List[str] = []
                 accum_evidence_words = 0
-                max_evidence_words = 1150 if is_local_8k else 2000
+                max_evidence_words = 1320 if is_local_8k else 3200
 
                 # Essential boundary & math blocks take priority
                 for eb in evidence_blocks:
@@ -356,17 +412,45 @@ class PlanExecutorMixin:
                         budgeted_evidence.append(eb)
                         accum_evidence_words += len(eb.split())
 
-                for eb in evidence_blocks:
-                    if eb.startswith("[STRICT DRAWER") or eb.startswith("[DETERMINISTIC"):
-                        continue
-                    b_words = len(eb.split())
+                doc_eb_list = [eb for eb in evidence_blocks if not (eb.startswith("[STRICT DRAWER") or eb.startswith("[DETERMINISTIC"))]
+                if active_doc_list and len(active_doc_list) >= 2:
+                    by_doc: Dict[str, List[str]] = {d: [] for d in active_doc_list}
+                    other_ebs: List[str] = []
+                    for eb in doc_eb_list:
+                        matched_d = next((d for d in active_doc_list if f"[Doc: {d}," in eb), None)
+                        if matched_d is not None:
+                            by_doc[matched_d].append(eb)
+                        else:
+                            other_ebs.append(eb)
+                    interleaved: List[str] = []
+                    max_b = max((len(v) for v in by_doc.values()), default=0)
+                    for i in range(max_b):
+                        for d in active_doc_list:
+                            if i < len(by_doc[d]):
+                                interleaved.append(by_doc[d][i])
+                    doc_eb_list = interleaved + other_ebs
+
+                per_chunk_word_cap = (
+                    max(380, max_evidence_words // 3)
+                    if (active_doc_list and len(active_doc_list) >= 2)
+                    else max_evidence_words
+                )
+                for eb in doc_eb_list:
+                    eb_words = eb.split()
+                    if len(eb_words) > per_chunk_word_cap and eb.startswith("["):
+                        # Keep both header/lead and tail only on genuinely huge blocks (> 380 words)
+                        head_n = max(120, per_chunk_word_cap // 3)
+                        tail_n = max(180, per_chunk_word_cap - head_n)
+                        eb = " ".join(eb_words[:head_n] + ["..."] + eb_words[-tail_n:])
+                        eb_words = eb.split()
+                    b_words = len(eb_words)
                     if accum_evidence_words + b_words <= max_evidence_words:
                         budgeted_evidence.append(eb)
                         accum_evidence_words += b_words
                     else:
                         remaining_budget = max_evidence_words - accum_evidence_words
                         if remaining_budget >= 100:
-                            truncated_eb = " ".join(eb.split()[:remaining_budget]) + " ... [Excerpt truncated for context budget]"
+                            truncated_eb = " ".join(eb_words[:remaining_budget]) + " ... [Excerpt truncated for context budget]"
                             budgeted_evidence.append(truncated_eb)
                         break
 
@@ -389,7 +473,9 @@ class PlanExecutorMixin:
                     "- NEVER report a country-column value when Global is queried, and NEVER abstain when the queried table cell is present).\n"
                     "3. Rankings: Rank #1 (smallest number) is the highest/best position.\n"
                     "4. Exclusions: If a roster or cohort heading already states an exclusion like '(excluding ...)' "
-                    "or 'other than ...', report its stated count directly - do NOT subtract another cohort from it.\n\n"
+                    "or 'other than ...', report its stated count directly - do NOT subtract another cohort from it.\n"
+                    "5. Unique Sums: Always compute & state the combined RECEIVED sum explicitly (e.g. '25 + 2 = 27') without double-counting disposed cases (never sum received + disposed).\n"
+                    "6. Multi-Hop/Columns: Scan top-to-bottom of every excerpt (two-column PDFs wrap fragments like '...has'->'been transferred...'); copy ALL exact patent/grant numbers, dates, parenthesized acronyms/capacities (e.g. '90K', '(CODE)'), and roster totals with [n]. Connect shared topics directly—never say 'no direct connection'.\n\n"
                     "Grounded Answer:"
                 )
 

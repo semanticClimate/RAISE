@@ -768,6 +768,18 @@ class CrossEncoderReranker:
             )
             calibrated_score = prob_score + (0.08 * (1.0 - prob_score) if has_table_match else 0.0)
 
+            # Competing hyphenated sub-entity guard (e.g. PREFIX-TARGET in query vs PREFIX-OTHER in chunk header)
+            q_hyphen_ents = [tok.upper() for tok in re.findall(r"\b[A-Z]{2,}(?:-[A-Z]{2,})+\b", query)]
+            if q_hyphen_ents:
+                full_norm = re.sub(r"([A-Za-z0-9])-\s+([A-Za-z0-9])", r"\1-\2", f"{entry.get('heading', '')} {cand_raw}").upper()
+                has_target_ent = any(ent in full_norm for ent in q_hyphen_ents)
+                if not has_target_ent:
+                    lead_norm = full_norm[:400]
+                    q_prefixes = {ent.split("-")[0] for ent in q_hyphen_ents}
+                    lead_ents = re.findall(r"\b[A-Z]{2,}(?:-[A-Z]{2,})+\b", lead_norm)
+                    if any(le.split("-")[0] in q_prefixes for le in lead_ents):
+                        calibrated_score *= 0.45
+
             entry["cross_encoder_score"] = round(calibrated_score, 6)
             entry["raw_cross_encoder_score"] = round(prob_score, 6)
             entry["matched_subquery"] = best_matched_q

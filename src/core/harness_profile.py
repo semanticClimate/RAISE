@@ -69,7 +69,7 @@ class InvariantLevers:
     table_column_linearization: bool = True
     think_tag_isolation: bool = True
     nli_strictness_threshold: float = 0.70
-    chunk_window_chars: int = 1600
+    chunk_window_chars: int = 3600
 
 
 @dataclass
@@ -78,7 +78,7 @@ class DomainLevers:
 
     archetype: str = "general_report"
     hops: int = 2
-    top_k: int = 6
+    top_k: int = 10
     vector_weight: float = 0.45
     bm25_weight: float = 0.30
     neo4j_weight: float = 0.25
@@ -286,12 +286,12 @@ def default_profile_for_mode(
     """Create a validated default QueryHarnessProfile matching fast vs expert mode."""
     is_expert = str(mode).lower().strip() == "expert"
     eff_hops = int(hops) if hops is not None else (3 if is_expert else 2)
-    eff_top_k = int(top_k) if top_k is not None else (8 if is_expert else 6)
+    eff_top_k = int(top_k) if top_k is not None else (12 if is_expert else 10)
     profile = QueryHarnessProfile(
         profile_id=f"default_{'expert' if is_expert else 'fast'}",
         invariant=InvariantLevers(
             nli_strictness_threshold=0.72 if is_expert else 0.70,
-            chunk_window_chars=2000 if is_expert else 1600,
+            chunk_window_chars=4800 if is_expert else 3600,
         ),
         domain=DomainLevers(
             archetype=archetype,
