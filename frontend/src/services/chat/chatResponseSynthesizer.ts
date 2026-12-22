@@ -174,6 +174,58 @@ export function synthesizeSubgraphResponse(
     mode: effectiveModeUsed,
   } as PipelineInfo;
 
+  const metaNested =
+    meta.meta && typeof meta.meta === 'object' && !Array.isArray(meta.meta)
+      ? (meta.meta as Record<string, unknown>)
+      : null;
+
+  const synthesisMetadata =
+    meta.synthesis_metadata && typeof meta.synthesis_metadata === 'object'
+      ? (meta.synthesis_metadata as SubgraphQueryResponse['synthesis_metadata'])
+      : metaNested?.synthesis_metadata && typeof metaNested.synthesis_metadata === 'object'
+        ? (metaNested.synthesis_metadata as SubgraphQueryResponse['synthesis_metadata'])
+        : rawPipelineInfo.synthesis_metadata && typeof rawPipelineInfo.synthesis_metadata === 'object'
+          ? (rawPipelineInfo.synthesis_metadata as SubgraphQueryResponse['synthesis_metadata'])
+          : null;
+
+  const telemetrySources: Record<string, unknown>[] = [
+    meta,
+    ...(metaNested ? [metaNested] : []),
+    rawPipelineInfo,
+    ...(synthesisMetadata ? [synthesisMetadata as Record<string, unknown>] : []),
+  ];
+
+  const pickString = (key: string): string | null => {
+    for (const src of telemetrySources) {
+      if (typeof src[key] === 'string') return src[key];
+    }
+    return null;
+  };
+
+  const pickBoolean = (key: string): boolean | null => {
+    for (const src of telemetrySources) {
+      if (typeof src[key] === 'boolean') return src[key];
+    }
+    return null;
+  };
+
+  const pickArray = (key: string): unknown[] | null => {
+    for (const src of telemetrySources) {
+      if (Array.isArray(src[key])) return src[key];
+    }
+    return null;
+  };
+
+  const pickObject = (key: string): Record<string, unknown> | null => {
+    for (const src of telemetrySources) {
+      const val = src[key];
+      if (val && typeof val === 'object' && !Array.isArray(val)) {
+        return val as Record<string, unknown>;
+      }
+    }
+    return null;
+  };
+
   const synthesizedResp: SubgraphQueryResponse = {
     query: req.query,
     grounded_answer: cleanAnswer,
@@ -182,6 +234,8 @@ export function synthesizeSubgraphResponse(
     response: cleanAnswer,
     content: cleanAnswer,
     text: cleanAnswer,
+    command: typeof meta.command === 'string' ? meta.command : null,
+    meta: metaNested,
     pipeline_info: pipelineInfo,
     storage_used: storageUsed,
     llm_provider: llmProvider,
@@ -189,6 +243,13 @@ export function synthesizeSubgraphResponse(
     encoder_model: encoderModel,
     reranker_model: rerankerModel,
     nli_verifier_model: nliVerifierModel,
+    multimodal_active: pickBoolean('multimodal_active'),
+    reranker_mode_used: pickString('reranker_mode_used'),
+    reranker_model_used: pickString('reranker_model_used'),
+    vl_escalation_reason: pickString('vl_escalation_reason'),
+    visual_evidence_pages: pickArray('visual_evidence_pages') as SubgraphQueryResponse['visual_evidence_pages'],
+    stage_ledger: pickObject('stage_ledger') as SubgraphQueryResponse['stage_ledger'],
+    synthesis_metadata: synthesisMetadata,
     mode_used: effectiveModeUsed,
     latency_sec:
       typeof meta.latency_sec === 'number' && meta.latency_sec > 0
@@ -206,6 +267,10 @@ export function synthesizeSubgraphResponse(
       ? meta.verified_claims
       : []) as VerifiedClaim[],
     quality_gate_decision: normalizedDecision,
+    quality_gate_report:
+      meta.quality_gate_report && typeof meta.quality_gate_report === 'object'
+        ? (meta.quality_gate_report as SubgraphQueryResponse['quality_gate_report'])
+        : null,
     selected_tools: (Array.isArray(meta.selected_tools)
       ? meta.selected_tools
       : []) as string[],

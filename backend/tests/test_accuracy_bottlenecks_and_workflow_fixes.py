@@ -666,3 +666,80 @@ def test_blind_candidate_scoring_penalizes_abstention_and_fallback_dumps():
 
     assert s_good["composite_score"] > s_hedge["composite_score"]
     assert s_good["composite_score"] > s_dump["composite_score"]
+
+
+# =========================================================================
+# 13. Phonetic/Dyslexic Intake Normalization & Rule 5 Broad Framing Contract
+# =========================================================================
+def test_query_intake_phonetic_dyslexic_typo_normalization_preserves_tokens():
+    from types import SimpleNamespace
+    from src.features.query.intake import QueryIntakeEngine
+
+    intake = QueryIntakeEngine()
+    captured = []
+
+    class FakeRouter:
+        active_provider = SimpleNamespace(is_reasoning_model=False)
+
+        def complete(self, prompt, task=None, system_prompt="", max_tokens=80, temperature=0.0):
+            captured.append({"prompt": prompt, "system_prompt": system_prompt})
+            if "History" in prompt:
+                return "History of R&D expenditure in Report_2024_25.pdf for 2022-23"
+            return "What is the RTI expenditure for REF-2024-09 in Report_2024_25.pdf for 2022-23 and 2025?"
+
+    with patch("src.infrastructure.providers.router.get_provider_router", return_value=FakeRouter()):
+        fixed = intake.correct_spelling_and_typos(
+            "What is the RTI expenidture for REF-2024-09 in Report_2024_25.pdf for 2022-23 and 2025?"
+        )
+        # Queries beginning with "History" must NOT be mistakenly skipped by the "hi" greeting guard
+        fixed_history = intake.correct_spelling_and_typos(
+            "History of R&D expenidture in Report_2024_25.pdf for 2022-23"
+        )
+
+    assert len(captured) == 2
+    sys_prompt = captured[0]["system_prompt"].lower()
+    assert "phonetic" in sys_prompt
+    assert "dyslexic" in sys_prompt
+    assert "acronyms" in sys_prompt
+    assert "filenames" in sys_prompt
+    assert "ranges" in sys_prompt
+    assert "years" in sys_prompt
+
+    for preserved in ("RTI", "REF-2024-09", "Report_2024_25.pdf", "2022-23", "2025"):
+        assert preserved in fixed
+    assert "expenditure" in fixed
+    assert "R&D" in fixed_history and "expenditure" in fixed_history
+
+    # Verify process() sets corrected_query when normalized and None when unchanged
+    with patch("src.infrastructure.providers.router.get_provider_router", return_value=FakeRouter()), \
+         patch.object(intake.router, "route") as mock_route, \
+         patch.object(intake.coref, "resolve", side_effect=lambda q, **kw: (q, None)), \
+         patch.object(intake.decomposer, "decompose", side_effect=lambda q: [q]):
+        mock_route.return_value = SimpleNamespace(
+            intent="DOCUMENT_QA", datasource="hybrid", is_safe=True, bypass_retrieval=False, direct_response=None
+        )
+        res_changed = intake.process("What is the RTI expenidture for REF-2024-09 in Report_2024_25.pdf for 2022-23 and 2025?")
+        assert res_changed.corrected_query == fixed
+
+        res_same = intake.process("What is the RTI expenditure for REF-2024-09 in Report_2024_25.pdf for 2022-23 and 2025?")
+        assert res_same.corrected_query is None
+
+
+def test_system_synthesis_prompt_rule5_broad_framing_and_word_budget():
+    from prompts.system_synthesis import SYSTEM_SYNTHESIS_PROMPT, get_synthesis_system_prompt
+
+    words = SYSTEM_SYNTHESIS_PROMPT.split()
+    assert len(words) <= 350, f"SYSTEM_SYNTHESIS_PROMPT exceeded 350 words ({len(words)})"
+    assert "5. ABSTENTION:" in SYSTEM_SYNTHESIS_PROMPT
+
+    rule5 = SYSTEM_SYNTHESIS_PROMPT.split("5. ABSTENTION:", 1)[1].lower()
+    assert "broad/educational framing" in rule5
+    assert "upfront" in rule5
+    assert "[n]" in rule5
+    assert "scope" in rule5 and "missing" in rule5
+    assert "never begin with a refusal" in rule5
+
+    for mode in ("fast", "expert"):
+        prompt_for_mode = get_synthesis_system_prompt(mode=mode)
+        assert "5. ABSTENTION:" in prompt_for_mode
+        assert "broad/educational framing" in prompt_for_mode.lower()

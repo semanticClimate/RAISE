@@ -112,6 +112,7 @@ export function useControlCenterSave(
         embedder_id: config.embeddingModel || undefined,
         reranker_model: config.rerankerModel || undefined,
         reranker_id: config.rerankerModel || undefined,
+        reranker_policy: config.rerankerPolicy || 'auto',
         nli_verifier_model: config.nliVerifierModel || undefined,
         verifier_id: config.nliVerifierModel || undefined,
         neo4j_mode:

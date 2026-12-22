@@ -1,6 +1,7 @@
 import { Database, Search, X } from 'lucide-react';
 import React, { useState } from 'react';
 import { ExtractedDocumentModal } from '../../../components/library/ExtractedDocumentModal';
+import { useEscapeKey } from '../../../hooks';
 import { useModeStore } from '../../../stores/modeStore';
 import type { SourceDocument } from '../../../types';
 import { SourceDocItem } from './SourceDocItem';
@@ -53,6 +54,11 @@ export const SourcesDrawer: React.FC<SourcesDrawerProps> = ({
     documentName: '',
     type: 'markdown',
   });
+
+  useEscapeKey(
+    () => onClose(),
+    isOpen && !artifactModal.isOpen && addSourceMenuOpen !== 'drawer'
+  );
 
   if (!isOpen) return null;
 

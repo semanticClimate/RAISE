@@ -10,6 +10,12 @@ const PdfViewerPage = lazy(() =>
   }))
 );
 
+const FaqPage = lazy(() =>
+  import('../features/faq/FaqPage').then((module) => ({
+    default: module.FaqPage,
+  }))
+);
+
 export const AppRouter: React.FC = () => {
   return (
     <HashRouter>
@@ -18,6 +24,7 @@ export const AppRouter: React.FC = () => {
           <Route path="/" element={<RaisePage />} />
           <Route path="/viewer" element={<PdfViewerPage />} />
           <Route path="/pdf-viewer" element={<PdfViewerPage />} />
+          <Route path="/faq" element={<FaqPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

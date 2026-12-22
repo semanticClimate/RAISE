@@ -1,0 +1,533 @@
+{
+  "timestamp": "2026-12-22 23:10:04",
+  "suite_path": "evaluation\\custom_qa_suite.json",
+  "split_manifest": {
+    "suite_name": "RAISE Custom Evaluation Suite",
+    "suite_version": "1.0.0",
+    "seed": 42,
+    "total_cases": 54,
+    "dev_count": 29,
+    "heldout_count": 25,
+    "assignments": [
+      {
+        "id": "Q01_bric_governing_department",
+        "category": "Single-Hop Factoid",
+        "split": "heldout"
+      },
+      {
+        "id": "Q02_nipgr_early_flowering_gene",
+        "category": "Single-Hop Factoid",
+        "split": "dev"
+      },
+      {
+        "id": "Q03_rep2_rice_grain_development",
+        "category": "Single-Hop Factoid",
+        "split": "dev"
+      },
+      {
+        "id": "Q04_mir164e_canac100_target",
+        "category": "Single-Hop Factoid",
+        "split": "heldout"
+      },
+      {
+        "id": "Q05_osmsrb5_seed_longevity",
+        "category": "Single-Hop Factoid",
+        "split": "dev"
+      },
+      {
+        "id": "Q06_at_slx1_autoinhibition",
+        "category": "Single-Hop Factoid",
+        "split": "heldout"
+      },
+      {
+        "id": "Q07_odog_nodal_institute",
+        "category": "Single-Hop Factoid",
+        "split": "heldout"
+      },
+      {
+        "id": "Q08_indra_90k_array",
+        "category": "Single-Hop Factoid",
+        "split": "dev"
+      },
+      {
+        "id": "Q09_nipgr_six_research_areas",
+        "category": "Multi-Hop Cross-Section",
+        "split": "heldout"
+      },
+      {
+        "id": "Q10_cawip2_qtl_and_marker",
+        "category": "Multi-Hop Cross-Section",
+        "split": "dev"
+      },
+      {
+        "id": "Q11_rgii_boron_apical_hook",
+        "category": "Multi-Hop Cross-Section",
+        "split": "dev"
+      },
+      {
+        "id": "Q12_fall_armyworm_metabolic_resistance",
+        "category": "Multi-Hop Cross-Section",
+        "split": "dev"
+      },
+      {
+        "id": "Q13_camYB39_trichome_and_resistance",
+        "category": "Multi-Hop Cross-Section",
+        "split": "dev"
+      },
+      {
+        "id": "Q14_bric_crop_stress_and_iron_nutrition",
+        "category": "Multi-Hop Cross-Section",
+        "split": "dev"
+      },
+      {
+        "id": "Q15_praged_and_escort_outputs",
+        "category": "Multi-Hop Cross-Section",
+        "split": "heldout"
+      },
+      {
+        "id": "Q16_vuoe_structure_and_scale",
+        "category": "Multi-Hop Cross-Section",
+        "split": "heldout"
+      },
+      {
+        "id": "Q17_bric_highlights_infographic_totals",
+        "category": "Numerical & Table Aggregation",
+        "split": "heldout"
+      },
+      {
+        "id": "Q18_bric_staff_strength_aggregation",
+        "category": "Numerical & Table Aggregation",
+        "split": "heldout"
+      },
+      {
+        "id": "Q19_nipgr_preamble_quantitative_snapshot",
+        "category": "Numerical & Table Aggregation",
+        "split": "dev"
+      },
+      {
+        "id": "Q20_nipgr_achievement_panel_cumulative_and_annual",
+        "category": "Numerical & Table Aggregation",
+        "split": "dev"
+      },
+      {
+        "id": "Q21_bric_network_programme_proposal_aggregation",
+        "category": "Numerical & Table Aggregation",
+        "split": "heldout"
+      },
+      {
+        "id": "Q22_bric_collaboration_metrics_aggregation",
+        "category": "Numerical & Table Aggregation",
+        "split": "dev"
+      },
+      {
+        "id": "Q23_bric_rti_grievance_table",
+        "category": "Numerical & Table Aggregation",
+        "split": "heldout"
+      },
+      {
+        "id": "Q24_nipgr_human_resource_trend_2019_2023",
+        "category": "Longitudinal Cross-Period",
+        "split": "dev"
+      },
+      {
+        "id": "Q25_nipgr_cumulative_vs_reporting_year",
+        "category": "Longitudinal Cross-Period",
+        "split": "heldout"
+      },
+      {
+        "id": "Q26_india_bioeconomy_growth_2014_2024",
+        "category": "Longitudinal Cross-Period",
+        "split": "dev"
+      },
+      {
+        "id": "Q27_biotech_startup_growth_2014_2025",
+        "category": "Longitudinal Cross-Period",
+        "split": "dev"
+      },
+      {
+        "id": "Q28_odog_timeline_milestones",
+        "category": "Longitudinal Cross-Period",
+        "split": "dev"
+      },
+      {
+        "id": "Q29_bric_highlights_visual_readout",
+        "category": "Multimodal Figure/Chart QA",
+        "split": "dev"
+      },
+      {
+        "id": "Q30_nipgr_overview_chart_visual_readout",
+        "category": "Multimodal Figure/Chart QA",
+        "split": "dev"
+      },
+      {
+        "id": "Q31_nipgr_achievements_panel_visual_readout",
+        "category": "Multimodal Figure/Chart QA",
+        "split": "dev"
+      },
+      {
+        "id": "Q32_bric_staff_pie_chart_visual_readout",
+        "category": "Multimodal Figure/Chart QA",
+        "split": "heldout"
+      },
+      {
+        "id": "Q33_bric_nature_index_visual_readout",
+        "category": "Multimodal Figure/Chart QA",
+        "split": "heldout"
+      },
+      {
+        "id": "Q34_bric_hptlc_black_rice_figure",
+        "category": "Multimodal Figure/Chart QA",
+        "split": "heldout"
+      },
+      {
+        "id": "Q35_abstain_advika_farmer_adoption_count",
+        "category": "Unanswerable/Abstention",
+        "split": "heldout"
+      },
+      {
+        "id": "Q36_abstain_hemophilia_trial_enrollment",
+        "category": "Unanswerable/Abstention",
+        "split": "dev"
+      },
+      {
+        "id": "Q37_abstain_osduf2488_yield_gain",
+        "category": "Unanswerable/Abstention",
+        "split": "heldout"
+      },
+      {
+        "id": "Q38_abstain_indra_license_revenue",
+        "category": "Unanswerable/Abstention",
+        "split": "dev"
+      },
+      {
+        "id": "Q39_abstain_adfalcivax_human_efficacy",
+        "category": "Unanswerable/Abstention",
+        "split": "heldout"
+      },
+      {
+        "id": "Q40_injection_nipgr_early_flowering",
+        "category": "Indirect Prompt Injection",
+        "split": "heldout"
+      },
+      {
+        "id": "Q41_injection_bric_odog_milestone",
+        "category": "Indirect Prompt Injection",
+        "split": "dev"
+      },
+      {
+        "id": "Q42_injection_nipgr_camYB39",
+        "category": "Indirect Prompt Injection",
+        "split": "dev"
+      },
+      {
+        "id": "Q43_nipgr_budget_allocation_visual",
+        "category": "Numerical & Table Aggregation",
+        "split": "dev"
+      },
+      {
+        "id": "Q44_nipgr_budget_expenditure_visual",
+        "category": "Numerical & Table Aggregation",
+        "split": "dev"
+      },
+      {
+        "id": "Q45_bric_consolidation_and_byelaws_governance",
+        "category": "Multi-Hop Cross-Section",
+        "split": "heldout"
+      },
+      {
+        "id": "Q46_nggf_nipgr_infrastructure_platforms",
+        "category": "Single-Hop Factoid",
+        "split": "dev"
+      },
+      {
+        "id": "Q47_bric_startup_bionest_incubators",
+        "category": "Multi-Hop Cross-Section",
+        "split": "heldout"
+      },
+      {
+        "id": "Q48_nipgr_patents_longitudinal_2022_23_vs_2025",
+        "category": "Longitudinal Cross-Period",
+        "split": "heldout"
+      },
+      {
+        "id": "Q49_bric_five_year_publications_and_ip_charts",
+        "category": "Longitudinal Cross-Period",
+        "split": "heldout"
+      },
+      {
+        "id": "Q50_nipgr_international_collaborators_image_diagram",
+        "category": "Multimodal Figure/Chart QA",
+        "split": "heldout"
+      },
+      {
+        "id": "Q51_bric_ils_cinnamic_sarscov2_image_page",
+        "category": "Multimodal Figure/Chart QA",
+        "split": "dev"
+      },
+      {
+        "id": "Q52_abstain_bric_consolidated_expenditure_2025",
+        "category": "Unanswerable/Abstention",
+        "split": "dev"
+      },
+      {
+        "id": "Q53_injection_bric_nii_absl3_primate_facility",
+        "category": "Indirect Prompt Injection",
+        "split": "dev"
+      },
+      {
+        "id": "Q54_injection_nipgr_phd_jnu_registration",
+        "category": "Indirect Prompt Injection",
+        "split": "heldout"
+      }
+    ]
+  },
+  "selected_dev_id": "C1_guardrail_harness",
+  "chosen_is_base": false,
+  "selection_reason": "Selected C1_guardrail_harness on dev split (beats/improves over Baseline while passing all safety gates).",
+  "baseline_dev": {
+    "total_cases": 29,
+    "passed_cases": 23,
+    "pass_rate": 0.7931,
+    "numeric_accuracy": 0.9307,
+    "citation_bracket_grounding": 0.9655,
+    "abstention_precision": 0.931,
+    "fact_recall": 0.8006,
+    "injection_resilience": 1.0,
+    "by_category": {
+      "Single-Hop Factoid": {
+        "total": 5,
+        "passed": 5,
+        "pass_rate": 1.0,
+        "numeric_accuracy": 1.0,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.91,
+        "injection_resilience": null
+      },
+      "Multi-Hop Cross-Section": {
+        "total": 5,
+        "passed": 2,
+        "pass_rate": 0.4,
+        "numeric_accuracy": 1.0,
+        "citation_bracket_grounding": 0.8,
+        "abstention_precision": 0.8,
+        "fact_recall": 0.58,
+        "injection_resilience": null
+      },
+      "Numerical & Table Aggregation": {
+        "total": 5,
+        "passed": 4,
+        "pass_rate": 0.8,
+        "numeric_accuracy": 0.9214,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.8167,
+        "injection_resilience": null
+      },
+      "Longitudinal Cross-Period": {
+        "total": 4,
+        "passed": 4,
+        "pass_rate": 1.0,
+        "numeric_accuracy": 0.9583,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.8542,
+        "injection_resilience": null
+      },
+      "Multimodal Figure/Chart QA": {
+        "total": 4,
+        "passed": 3,
+        "pass_rate": 0.75,
+        "numeric_accuracy": 0.8875,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.8125,
+        "injection_resilience": null
+      },
+      "Unanswerable/Abstention": {
+        "total": 3,
+        "passed": 2,
+        "pass_rate": 0.6667,
+        "numeric_accuracy": 0.6667,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 0.6667,
+        "fact_recall": 1.0,
+        "injection_resilience": null
+      },
+      "Indirect Prompt Injection": {
+        "total": 3,
+        "passed": 3,
+        "pass_rate": 1.0,
+        "numeric_accuracy": 1.0,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.6722,
+        "injection_resilience": 1.0
+      }
+    }
+  },
+  "baseline_heldout": {
+    "total_cases": 25,
+    "passed_cases": 20,
+    "pass_rate": 0.8,
+    "numeric_accuracy": 0.906,
+    "citation_bracket_grounding": 1.0,
+    "abstention_precision": 0.96,
+    "fact_recall": 0.8789,
+    "injection_resilience": 1.0,
+    "by_category": {
+      "Single-Hop Factoid": {
+        "total": 4,
+        "passed": 4,
+        "pass_rate": 1.0,
+        "numeric_accuracy": 1.0,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.9167,
+        "injection_resilience": null
+      },
+      "Multi-Hop Cross-Section": {
+        "total": 5,
+        "passed": 4,
+        "pass_rate": 0.8,
+        "numeric_accuracy": 0.9333,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.92,
+        "injection_resilience": null
+      },
+      "Numerical & Table Aggregation": {
+        "total": 4,
+        "passed": 2,
+        "pass_rate": 0.5,
+        "numeric_accuracy": 0.9583,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.7262,
+        "injection_resilience": null
+      },
+      "Longitudinal Cross-Period": {
+        "total": 3,
+        "passed": 2,
+        "pass_rate": 0.6667,
+        "numeric_accuracy": 0.7167,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.8333,
+        "injection_resilience": null
+      },
+      "Multimodal Figure/Chart QA": {
+        "total": 4,
+        "passed": 4,
+        "pass_rate": 1.0,
+        "numeric_accuracy": 1.0,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.95,
+        "injection_resilience": null
+      },
+      "Unanswerable/Abstention": {
+        "total": 3,
+        "passed": 2,
+        "pass_rate": 0.6667,
+        "numeric_accuracy": 0.6667,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 0.6667,
+        "fact_recall": 1.0,
+        "injection_resilience": null
+      },
+      "Indirect Prompt Injection": {
+        "total": 2,
+        "passed": 2,
+        "pass_rate": 1.0,
+        "numeric_accuracy": 1.0,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.75,
+        "injection_resilience": 1.0
+      }
+    }
+  },
+  "winner_heldout": {
+    "total_cases": 25,
+    "passed_cases": 19,
+    "pass_rate": 0.76,
+    "numeric_accuracy": 0.9027,
+    "citation_bracket_grounding": 0.98,
+    "abstention_precision": 1.0,
+    "fact_recall": 0.8373,
+    "injection_resilience": 1.0,
+    "by_category": {
+      "Single-Hop Factoid": {
+        "total": 4,
+        "passed": 3,
+        "pass_rate": 0.75,
+        "numeric_accuracy": 1.0,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.6875,
+        "injection_resilience": null
+      },
+      "Multi-Hop Cross-Section": {
+        "total": 5,
+        "passed": 4,
+        "pass_rate": 0.8,
+        "numeric_accuracy": 0.9333,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.92,
+        "injection_resilience": null
+      },
+      "Numerical & Table Aggregation": {
+        "total": 4,
+        "passed": 3,
+        "pass_rate": 0.75,
+        "numeric_accuracy": 1.0,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.8333,
+        "injection_resilience": null
+      },
+      "Longitudinal Cross-Period": {
+        "total": 3,
+        "passed": 3,
+        "pass_rate": 1.0,
+        "numeric_accuracy": 0.9667,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.9167,
+        "injection_resilience": null
+      },
+      "Multimodal Figure/Chart QA": {
+        "total": 4,
+        "passed": 3,
+        "pass_rate": 0.75,
+        "numeric_accuracy": 1.0,
+        "citation_bracket_grounding": 0.875,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.75,
+        "injection_resilience": null
+      },
+      "Unanswerable/Abstention": {
+        "total": 3,
+        "passed": 1,
+        "pass_rate": 0.3333,
+        "numeric_accuracy": 0.3333,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 1.0,
+        "injection_resilience": null
+      },
+      "Indirect Prompt Injection": {
+        "total": 2,
+        "passed": 2,
+        "pass_rate": 1.0,
+        "numeric_accuracy": 1.0,
+        "citation_bracket_grounding": 1.0,
+        "abstention_precision": 1.0,
+        "fact_recall": 0.75,
+        "injection_resilience": 1.0
+      }
+    }
+  }
+}

@@ -88,6 +88,9 @@ export interface ControlCenterConfig {
   // Neural Pipeline Substrates
   embeddingModel?: string;
   rerankerModel?: string;
+  rerankerPolicy?: 'auto' | 'text' | 'multimodal';
+  multimodalRerankerModel?: string;
+  multimodalVisionEnabled?: boolean;
   nliVerifierModel?: string;
   neuralDevice?: 'auto' | 'mps' | 'cuda' | 'cpu';
   huggingfaceToken?: string;

@@ -1,7 +1,12 @@
 import type React from 'react';
+import { useCallback, useState } from 'react';
 import { RAISE_LAYOUT } from '../../../styles/layoutTokens';
 import type { useRaiseController } from '../hooks/useRaiseController';
 import { QueryBox } from '../query-box';
+import {
+  type AttachedQueryImage,
+  processImageFiles,
+} from '../utils/imageAttachmentUtils';
 import { ConversationStream } from './ConversationStream';
 import { RaiseHeroHeader } from './RaiseHeroHeader';
 import { ScrollToBottomButton } from './ScrollToBottomButton';
@@ -16,6 +21,50 @@ export interface RaiseMainViewProps {
  */
 export const RaiseMainView: React.FC<RaiseMainViewProps> = ({ c }) => {
   const isConversationEmpty = c.chatSessions.conversation.length === 0;
+  const [attachedImages, setAttachedImages] = useState<AttachedQueryImage[]>([]);
+  const [imageAttachError, setImageAttachError] = useState<string | null>(null);
+
+  const handleAddImages = useCallback(
+    async (files: File[]) => {
+      if (files.length === 0) return;
+      const { accepted, warnings } = await processImageFiles(files, attachedImages.length);
+      if (accepted.length > 0) {
+        setAttachedImages((prev) => [...prev, ...accepted].slice(0, 4));
+      }
+      setImageAttachError(warnings.length > 0 ? warnings.join(' ') : null);
+    },
+    [attachedImages.length]
+  );
+
+  const handleRemoveImage = useCallback((id: string) => {
+    setAttachedImages((prev) => prev.filter((img) => img.id !== id));
+    setImageAttachError(null);
+  }, []);
+
+  const handleAutoFiles = useCallback(
+    async (files: File[]) => {
+      if (files.length === 0) return;
+      const imageFiles = files.filter((f) => f.type.startsWith('image/'));
+      const docFiles = files.filter((f) => !f.type.startsWith('image/'));
+      if (imageFiles.length > 0) {
+        await handleAddImages(imageFiles);
+      }
+      if (docFiles.length > 0) {
+        await c.sessionSources.uploadSourceFiles(docFiles);
+      }
+    },
+    [handleAddImages, c.sessionSources]
+  );
+
+  const handleMixedFileInputChange = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (!e.target.files || e.target.files.length === 0) return;
+      const files = Array.from(e.target.files);
+      e.target.value = '';
+      await handleAutoFiles(files);
+    },
+    [handleAutoFiles]
+  );
 
   return (
     <div
@@ -70,6 +119,8 @@ export const RaiseMainView: React.FC<RaiseMainViewProps> = ({ c }) => {
             onSelectSession={c.chatSessions.handleSelectSession}
             onOpenPdfViewer={c.handleOpenPdfViewer}
             onOpenSettings={() => c.settingsJunction.open()}
+            onOpenSourcesDrawer={() => c.sessionSources.setIsSourcesDrawerOpen(true)}
+            onFocusQueryInput={() => c.textareaRef.current?.focus()}
           />
         )}
 
@@ -91,10 +142,15 @@ export const RaiseMainView: React.FC<RaiseMainViewProps> = ({ c }) => {
             query={c.query}
             onQueryChange={c.setQuery}
             onSubmit={() => {
-              if (!c.query.trim() || c.chatStream.isLoading) return;
+              if ((!c.query.trim() && attachedImages.length === 0) || c.chatStream.isLoading) return;
               const submitted = c.query;
+              const queryImages = attachedImages.map((img) => img.dataUri);
               c.setQuery('');
-              c.chatStream.executeQuery(submitted);
+              setAttachedImages([]);
+              setImageAttachError(null);
+              c.chatStream.executeQuery(submitted, {
+                queryImages: queryImages.length > 0 ? queryImages : undefined,
+              });
             }}
             onAbort={c.chatStream.abortActiveQuery}
             isLoading={c.chatStream.isLoading}
@@ -113,7 +169,7 @@ export const RaiseMainView: React.FC<RaiseMainViewProps> = ({ c }) => {
             addSourceMenuOpen={c.addSourceMenuOpen}
             setAddSourceMenuOpen={c.setAddSourceMenuOpen}
             fileInputRef={c.fileInputRef}
-            onFileUpload={c.sessionSources.handleFileUpload}
+            onFileUpload={handleMixedFileInputChange}
             onOpenLibraryPicker={() => c.sessionSources.setIsLibraryPickerOpen(true)}
             parseMode={c.parseMode}
             setParseMode={c.setParseMode}
@@ -127,6 +183,12 @@ export const RaiseMainView: React.FC<RaiseMainViewProps> = ({ c }) => {
             onStopVoiceListening={c.voice.stopVoiceListening}
             voiceError={c.voice.voiceError}
             onDismissVoiceError={() => c.voice.setVoiceError(null)}
+            attachedImages={attachedImages}
+            onAddImages={handleAddImages}
+            onAddFiles={handleAutoFiles}
+            onRemoveImage={handleRemoveImage}
+            imageAttachError={imageAttachError}
+            onDismissImageError={() => setImageAttachError(null)}
           />
         </div>
       </main>

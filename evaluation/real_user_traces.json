@@ -1,0 +1,31 @@
+{
+  "dataset_role": "Dataset A - Production User Trace Log Template",
+  "separation_note": "Strictly separated from Dataset B (evaluation/nipgr_rag_suite.json curated offline benchmark suite). Populate only from consented/anonymized runtime session traces.",
+  "schema_version": "1.0.0",
+  "description": "Empty template for capturing anonymized live RAISE user traces, intake normalizations, retrieval/reranker telemetry, quality-gate decisions, and user feedback.",
+  "trace_schema": {
+    "trace_id": "string (unique anonymized trace identifier, e.g., UUID)",
+    "timestamp_utc": "string (ISO-8601 UTC timestamp)",
+    "session_id_hash": "string (one-way hashed session identifier; never raw PII)",
+    "raw_query": "string (original user input text before intake normalization)",
+    "corrected_query": "string | null (QueryIntakeResult.corrected_query when normalized, else null)",
+    "standalone_query": "string (query after coreference resolution)",
+    "intent": "string (IntentRouteResult.intent, e.g., DOCUMENT_QA | OUT_OF_SCOPE | CONVERSATIONAL)",
+    "command": "string | null (null | '/audit' | '/compare')",
+    "mode": "string ('fast' | 'expert')",
+    "active_docs": "array[string] (filenames scoped in session drawer)",
+    "has_query_images": "boolean (true when multimodal query_images were attached)",
+    "reranker_mode_used": "string ('text' | 'multimodal')",
+    "vl_escalation_reason": "string | null",
+    "quality_gate_decision": "string ('accept' | 'retry' | 'unable_to_verify' | 'empty_workspace')",
+    "traceability_score": "number | null (0.0 - 1.0)",
+    "citations_count": "integer",
+    "latency_ms": "number",
+    "user_feedback": {
+      "rating": "string | number | null ('up' | 'down' | null)",
+      "reason": "string | null"
+    },
+    "triage_label": "string | null ('valid_grounding' | 'typo_normalization_miss' | 'task_boundary_confusion' | 'out_of_corpus_abstention' | 'retrieval_miss' | null)"
+  },
+  "traces": []
+}

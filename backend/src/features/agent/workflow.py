@@ -303,7 +303,7 @@ class AcademicGraphRAGWorkflow(
         stage_ledger = StageLedger(
             run_id=active_req_id,
             pipeline_name="graphrag_query",
-            max_retries_per_stage=2,
+            max_retries_per_stage=1 + int(getattr(self.quality_gate, "max_retries", 2) or 2),
         )
 
         initial_state: GraphRAGState = {

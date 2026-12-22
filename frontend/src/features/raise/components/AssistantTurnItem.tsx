@@ -14,7 +14,11 @@ import { getCopyableAnswerText } from '../../../utils/reasoningParser';
 import type { ChatMessage, ChatSession, ResponseVersion } from '../types';
 import { getTurnQuestionVersions } from '../utils/speechUtils';
 import { AssistantActionToolbar } from './AssistantActionToolbar';
+import { AuditVerifiedClaimsCard } from './AuditVerifiedClaimsCard';
 import { BranchNotifications } from './BranchNotifications';
+import { CompareScopeHeader } from './CompareScopeHeader';
+import { QualityGateAbstentionBanner } from './QualityGateAbstentionBanner';
+import { RerankerTelemetryBar } from './RerankerTelemetryBar';
 
 export interface AssistantTurnItemProps {
   turnIndex: number;
@@ -45,6 +49,8 @@ export interface AssistantTurnItemProps {
   onSelectSession: (session: ChatSession) => void;
   onOpenPdfViewer?: (fileName: string, page: number, mode?: 'page' | 'full' | 'view') => void;
   onOpenSettings: () => void;
+  onOpenSourcesDrawer?: () => void;
+  onFocusQueryInput?: () => void;
 }
 
 export const AssistantTurnItemBase: React.FC<AssistantTurnItemProps> = ({
@@ -76,6 +82,8 @@ export const AssistantTurnItemBase: React.FC<AssistantTurnItemProps> = ({
   onSelectSession,
   onOpenPdfViewer,
   onOpenSettings,
+  onOpenSourcesDrawer,
+  onFocusQueryInput,
 }) => {
   const qVersions = prevUserMsg ? getTurnQuestionVersions(prevUserMsg, msg) : [];
   const currentQIdx = prevUserMsg ? (prevUserMsg.currentQuestionVersionIndex ?? qVersions.length - 1) : 0;
@@ -167,6 +175,15 @@ export const AssistantTurnItemBase: React.FC<AssistantTurnItemProps> = ({
       '';
 
   const resolvedContent = rawTurnContent;
+  const resolvedResponse = hasMultipleVersions
+    ? activeResp?.response
+    : (msg.response || activeResp?.response);
+  const queryImagesCount =
+    activeQVer?.query_images?.length ??
+    activeQVer?.query_image_count ??
+    prevUserMsg?.query_images?.length ??
+    prevUserMsg?.query_image_count ??
+    0;
   const copyableContent = useMemo(
     () => getCopyableAnswerText(resolvedContent),
     [resolvedContent]
@@ -237,6 +254,26 @@ export const AssistantTurnItemBase: React.FC<AssistantTurnItemProps> = ({
 
       {Boolean(resolvedContent) ? (
         <div className="ai-response-card w-full max-w-[min(100%,clamp(42rem,90vw,56rem))] mx-auto bg-white dark:bg-[#131622] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl rounded-tl-sm p-4 sm:p-5 shadow-sm dark:shadow-xl transition-all">
+          <QualityGateAbstentionBanner
+            decision={resolvedResponse?.quality_gate_decision}
+            report={resolvedResponse?.quality_gate_report}
+            onOpenSourcesDrawer={onOpenSourcesDrawer}
+            onFocusQueryInput={onFocusQueryInput}
+          />
+          <CompareScopeHeader
+            command={resolvedResponse?.command}
+            meta={resolvedResponse?.meta}
+          />
+          {resolvedResponse?.command === '/audit' && (
+            <AuditVerifiedClaimsCard
+              command={resolvedResponse?.command}
+              verifiedClaims={resolvedResponse?.verified_claims}
+              citations={stableCitations}
+              traceabilityScore={resolvedResponse?.traceability_score}
+              qualityGateDecision={resolvedResponse?.quality_gate_decision}
+              onOpenPdfViewer={onOpenPdfViewer}
+            />
+          )}
           <AnswerMarkdown
             content={resolvedContent}
             citations={stableCitations}
@@ -244,6 +281,28 @@ export const AssistantTurnItemBase: React.FC<AssistantTurnItemProps> = ({
             isStreaming={isCurrentlyActive}
             onViewPdf={onOpenPdfViewer}
           />
+          {resolvedResponse?.command !== '/audit' && (
+            <AuditVerifiedClaimsCard
+              command={resolvedResponse?.command}
+              verifiedClaims={resolvedResponse?.verified_claims}
+              citations={stableCitations}
+              traceabilityScore={resolvedResponse?.traceability_score}
+              qualityGateDecision={resolvedResponse?.quality_gate_decision}
+              onOpenPdfViewer={onOpenPdfViewer}
+            />
+          )}
+          {!isCurrentlyActive && (
+            <RerankerTelemetryBar
+              queryImagesCount={queryImagesCount}
+              multimodalActive={resolvedResponse?.multimodal_active}
+              rerankerModeUsed={resolvedResponse?.reranker_mode_used}
+              rerankerModelUsed={resolvedResponse?.reranker_model_used}
+              vlEscalationReason={resolvedResponse?.vl_escalation_reason}
+              visualEvidencePages={resolvedResponse?.visual_evidence_pages}
+              synthesisMetadata={resolvedResponse?.synthesis_metadata}
+              onOpenPdfViewer={onOpenPdfViewer}
+            />
+          )}
         </div>
       ) : !isCurrentlyActive ? (
         <div className="ai-response-card w-full max-w-[min(100%,clamp(42rem,90vw,56rem))] mx-auto bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 rounded-2xl rounded-tl-sm p-4 sm:p-5 shadow-xs transition-all">

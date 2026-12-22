@@ -1,6 +1,8 @@
 import { Check, Copy, Play, Radio, Terminal, Trash2 } from 'lucide-react';
 import type React from 'react';
 import { useTelemetryLogs } from '../hooks/useTelemetryLogs';
+import { PreflightChecksCard } from './PreflightChecksCard';
+import { StageWaterfallCard } from './StageWaterfallCard';
 import { TelemetryMetricCards } from './TelemetryMetricCards';
 
 export const TelemetryStep: React.FC = () => {
@@ -38,6 +40,10 @@ export const TelemetryStep: React.FC = () => {
       </div>
 
       <TelemetryMetricCards isConnected={isConnected} stats={stats} />
+
+      <PreflightChecksCard />
+
+      <StageWaterfallCard />
 
       <div className="rounded-xl border border-[#292929] bg-[#0A0A0A] overflow-hidden">
         <div className="h-9 px-3.5 bg-[#111111] border-b border-[#292929] flex items-center justify-between">

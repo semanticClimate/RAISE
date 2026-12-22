@@ -142,6 +142,12 @@ export function createStreamLineParser(
               p.subgraph !== undefined ||
               p.sources !== undefined ||
               p.verified_claims !== undefined ||
+              p.stage_ledger !== undefined ||
+              p.synthesis_metadata !== undefined ||
+              p.reranker_mode_used !== undefined ||
+              p.visual_evidence_pages !== undefined ||
+              p.multimodal_active !== undefined ||
+              p.command !== undefined ||
               p.status === 'completed' ||
               p.status === 'SUCCESS' ||
               p.quality_gate_decision !== undefined)

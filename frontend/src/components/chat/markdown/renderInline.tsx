@@ -1,12 +1,27 @@
 import React from 'react';
+import { getApiBaseUrl } from '../../../app/config';
 import type { Citation } from '../../../types';
-import { CitationBadge } from '../../citations/CitationBadge';
+import { CitationBadge, isSafeUrl } from '../../citations/CitationBadge';
 import { ComparabilityBadge, isComparabilityStatus } from '../ComparabilityBadge';
 import { KaTexRenderer } from '../KaTexRenderer';
 
 // Static hoisted RegExp to prevent regex engine recompilation on every inline render
 export const INLINE_MARKDOWN_REGEX =
-  /(`[^`]+`|\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|__[^_]+__|\[\d+(?:\s*,\s*\d+)*\]|\[([^\]]+)\]\((https?:\/\/[^\s)]+|[#/][^\s)]+)\)|\b(?:FULLY_COMPARABLE|CONDITIONALLY_COMPARABLE|CONTEXT_ADJUSTED|NOT_COMPARABLE|INSUFFICIENT_EVIDENCE|EXTERNAL_SUPPLEMENTED|EXTERNAL_PUBLIC_RECORD)\b|\*[^*\n]+\*|_[^_\n]+_|\$[^\$\n]+?\$)/g;
+  /(`[^`]+`|\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|__[^_]+__|\[\d+(?:\s*,\s*\d+)*\]|\[!\[[^\]]*\]\((?:https?:\/\/|\/)[^\s)]+\)\]\((?:https?:\/\/|[#/])[^\s)]+\)|!\[[^\]]*\]\((?:https?:\/\/|\/)[^\s)]+\)|\[([^\]]+)\]\((https?:\/\/[^\s)]+|[#/][^\s)]+)\)|\b(?:FULLY_COMPARABLE|CONDITIONALLY_COMPARABLE|CONTEXT_ADJUSTED|NOT_COMPARABLE|INSUFFICIENT_EVIDENCE|EXTERNAL_SUPPLEMENTED|EXTERNAL_PUBLIC_RECORD)\b|\*[^*\n]+\*|_[^_\n]+_|\$[^\$\n]+?\$)/g;
+
+function resolveBackendUrl(rawUrl: string): string {
+  if (!rawUrl.startsWith('/')) return rawUrl;
+  const base = getApiBaseUrl().replace(/\/+$/, '');
+  return base ? `${base}${rawUrl}` : rawUrl;
+}
+
+function extractPdfPageTarget(href: string): { fileName: string; page: number } | null {
+  const m = href.match(/\/api\/pdf\/([^/]+)\/pages\/(\d+)\/(?:view|image|pdf)/);
+  if (!m) return null;
+  const page = Number.parseInt(m[2], 10);
+  if (Number.isNaN(page) || page < 1) return null;
+  return { fileName: decodeURIComponent(m[1]), page };
+}
 
 export interface RenderInlineOptions {
   showCitations?: boolean;
@@ -122,19 +137,83 @@ export function renderInlineContent(
         />
       );
     }
+    // Linked Markdown Image Thumbnail: [![alt](imgSrc)](hrefUrl) or Standalone Image: ![alt](imgSrc)
+    else if (matchedStr.startsWith('[![') || matchedStr.startsWith('![')) {
+      const linkedMatch = matchedStr.match(/^\[!\[([^\]]*)\]\(([^)\s]+)\)\]\(([^)\s]+)\)$/);
+      const standaloneMatch = !linkedMatch
+        ? matchedStr.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/)
+        : null;
+      const altText = (linkedMatch?.[1] ?? standaloneMatch?.[1] ?? 'Document page preview').trim();
+      const rawImgSrc = linkedMatch?.[2] ?? standaloneMatch?.[2] ?? '';
+      const rawHref = linkedMatch?.[3] ?? rawImgSrc;
+      const resolvedImgSrc = resolveBackendUrl(rawImgSrc);
+      const resolvedHref = resolveBackendUrl(rawHref);
+      const pdfTarget = extractPdfPageTarget(rawHref) || extractPdfPageTarget(rawImgSrc);
+
+      if (isSafeUrl(resolvedImgSrc) && isSafeUrl(resolvedHref)) {
+        const thumb = (
+          <span className="inline-flex flex-col items-start gap-1 p-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-[#171a26] hover:border-indigo-400 transition-colors">
+            <img
+              src={resolvedImgSrc}
+              alt={altText || 'PDF page preview'}
+              loading="lazy"
+              className="w-28 h-20 object-cover rounded-lg border border-slate-200/70 dark:border-white/10 bg-white dark:bg-black/30"
+            />
+            {altText && (
+              <span className="text-[10.5px] font-mono text-indigo-700 dark:text-indigo-300 px-1 truncate max-w-[7rem]">
+                {altText}
+              </span>
+            )}
+          </span>
+        );
+
+        if (pdfTarget && onViewPdf) {
+          elements.push(
+            <button
+              key={`${keyPrefix}-imgbtn-${elementIdx++}`}
+              type="button"
+              onClick={() => onViewPdf(pdfTarget.fileName, pdfTarget.page, 'page')}
+              aria-label={`Inspect ${pdfTarget.fileName} page ${pdfTarget.page}`}
+              className="inline-block text-left align-top my-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl"
+            >
+              {thumb}
+            </button>
+          );
+        } else {
+          elements.push(
+            <a
+              key={`${keyPrefix}-imglnk-${elementIdx++}`}
+              href={resolvedHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block align-top my-1"
+            >
+              {thumb}
+            </a>
+          );
+        }
+      } else {
+        elements.push(<span key={`${keyPrefix}-rawimg-${elementIdx++}`}>{altText || matchedStr}</span>);
+      }
+    }
     // Link
     else if (match[2] && match[3]) {
-      elements.push(
-        <a
-          key={`${keyPrefix}-link-${elementIdx++}`}
-          href={match[3]}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-slate-900 dark:text-white underline underline-offset-2 hover:opacity-80 font-medium inline-flex items-center gap-0.5"
-        >
-          {match[2]}
-        </a>
-      );
+      const resolvedHref = resolveBackendUrl(match[3]);
+      if (isSafeUrl(resolvedHref)) {
+        elements.push(
+          <a
+            key={`${keyPrefix}-link-${elementIdx++}`}
+            href={resolvedHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-slate-900 dark:text-white underline underline-offset-2 hover:opacity-80 font-medium inline-flex items-center gap-0.5"
+          >
+            {match[2]}
+          </a>
+        );
+      } else {
+        elements.push(<span key={`${keyPrefix}-unsafe-${elementIdx++}`}>{match[2]}</span>);
+      }
     }
     // Italic
     else if (

@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { detectProviderFromKey, type DetectedProvider } from '../services/keyDetector';
 import { detectEnvCredentials } from '../services/envDetector';
 import { detectHostOS, platformAdapter } from '../services/platformAdapter';
+import type { StageLedgerPayload } from '../../../types';
 import type {
   CloudApiKeyEntry,
   ControlCenterConfig,
@@ -24,6 +25,9 @@ interface ControlCenterState {
   preflightFootprint: string;
   isDirty: boolean;
   baselineConfig: ControlCenterConfig | null;
+  latestStageLedger: StageLedgerPayload | null;
+  recentStageLedgers: StageLedgerPayload[];
+  recordStageLedger: (ledger: StageLedgerPayload) => void;
 
   setOpen: (open: boolean, tab?: 'overview' | 'models' | 'neural' | 'databases' | 'platform' | 'launch' | 'telemetry') => void;
   openToTab: (tab: 'overview' | 'models' | 'neural' | 'databases' | 'platform' | 'launch' | 'telemetry') => void;
@@ -124,6 +128,9 @@ export const isConfigDirty = (
     return true;
   }
   if (current.rerankerModel && baseline.rerankerModel && current.rerankerModel !== baseline.rerankerModel) {
+    return true;
+  }
+  if ((current.rerankerPolicy || 'auto') !== (baseline.rerankerPolicy || 'auto')) {
     return true;
   }
   if (current.nliVerifierModel && baseline.nliVerifierModel && current.nliVerifierModel !== baseline.nliVerifierModel) {
@@ -227,6 +234,16 @@ export const useControlCenterStore = create<ControlCenterState>()(
       preflightFootprint: '~4.6 GB Total Footprint',
       isDirty: false,
       baselineConfig: null,
+      latestStageLedger: null,
+      recentStageLedgers: [],
+      recordStageLedger: (ledger) =>
+        set((s) => ({
+          latestStageLedger: ledger,
+          recentStageLedgers: [
+            ledger,
+            ...s.recentStageLedgers.filter((item) => item.run_id !== ledger.run_id),
+          ].slice(0, 6),
+        })),
       config: {
         firstRunCompleted: typeof process !== 'undefined' && process.env.NODE_ENV === 'test',
         targetPlatform: defaultPlatform,
@@ -234,6 +251,9 @@ export const useControlCenterStore = create<ControlCenterState>()(
         storageMode: 'fast',
         embeddingModel: '',
         rerankerModel: '',
+        rerankerPolicy: 'auto',
+        multimodalRerankerModel: '',
+        multimodalVisionEnabled: false,
         nliVerifierModel: '',
         neuralDevice: 'auto',
         huggingfaceToken: '',
@@ -706,6 +726,20 @@ export const useControlCenterStore = create<ControlCenterState>()(
                 (cfg.embedding_model as string) || s.config.embeddingModel || '',
               rerankerModel:
                 (cfg.reranker_model as string) || s.config.rerankerModel || '',
+              rerankerPolicy:
+                cfg.reranker_policy === 'text' ||
+                cfg.reranker_policy === 'multimodal' ||
+                cfg.reranker_policy === 'auto'
+                  ? cfg.reranker_policy
+                  : s.config.rerankerPolicy || 'auto',
+              multimodalRerankerModel:
+                typeof cfg.multimodal_reranker_model === 'string'
+                  ? cfg.multimodal_reranker_model
+                  : s.config.multimodalRerankerModel || '',
+              multimodalVisionEnabled:
+                typeof cfg.multimodal_vision_enabled === 'boolean'
+                  ? cfg.multimodal_vision_enabled
+                  : s.config.multimodalVisionEnabled || false,
               nliVerifierModel:
                 (cfg.nli_verifier_model as string) ||
                 (cfg.nli_model as string) ||
@@ -875,6 +909,13 @@ export const useControlCenterStore = create<ControlCenterState>()(
         }
         if (!mergedConfig.rerankerModel) {
           mergedConfig.rerankerModel = '';
+        }
+        if (
+          mergedConfig.rerankerPolicy !== 'auto' &&
+          mergedConfig.rerankerPolicy !== 'text' &&
+          mergedConfig.rerankerPolicy !== 'multimodal'
+        ) {
+          mergedConfig.rerankerPolicy = 'auto';
         }
         if (!mergedConfig.nliVerifierModel) {
           mergedConfig.nliVerifierModel = '';

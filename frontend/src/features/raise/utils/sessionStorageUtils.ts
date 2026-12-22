@@ -26,14 +26,39 @@ export function pruneSessionForStorage(session: ChatSession): ChatSession {
 
       cleanMsg.durationSec = resolvedDurationSec;
 
+      if (Array.isArray(cleanMsg.query_images) && cleanMsg.query_images.length > 0) {
+        cleanMsg.query_image_count = cleanMsg.query_images.length;
+        delete cleanMsg.query_images;
+      }
+      if (Array.isArray(cleanMsg.questionVersions)) {
+        cleanMsg.questionVersions = cleanMsg.questionVersions.map((qv) => {
+          if (Array.isArray(qv.query_images) && qv.query_images.length > 0) {
+            const { query_images: _stripped, ...restQv } = qv;
+            return { ...restQv, query_image_count: qv.query_images.length };
+          }
+          return qv;
+        });
+      }
+
       if (cleanMsg.response) {
         cleanMsg.response = {
           grounded_answer: cleanMsg.response.grounded_answer,
           answer: cleanMsg.response.answer,
+          command: cleanMsg.response.command,
+          meta: cleanMsg.response.meta,
           citations: cleanMsg.response.citations,
           verified_claims: cleanMsg.response.verified_claims,
+          traceability_score: cleanMsg.response.traceability_score,
           confidence_score: cleanMsg.response.confidence_score,
           quality_gate_decision: cleanMsg.response.quality_gate_decision,
+          quality_gate_report: cleanMsg.response.quality_gate_report,
+          stage_ledger: cleanMsg.response.stage_ledger,
+          synthesis_metadata: cleanMsg.response.synthesis_metadata,
+          multimodal_active: cleanMsg.response.multimodal_active,
+          reranker_mode_used: cleanMsg.response.reranker_mode_used,
+          reranker_model_used: cleanMsg.response.reranker_model_used,
+          vl_escalation_reason: cleanMsg.response.vl_escalation_reason,
+          visual_evidence_pages: cleanMsg.response.visual_evidence_pages,
           duration_seconds: resolvedDurationSec ?? cleanMsg.response.duration_seconds,
           latency_sec: resolvedDurationSec ?? cleanMsg.response.latency_sec,
           execution_time: resolvedDurationSec ?? cleanMsg.response.execution_time,

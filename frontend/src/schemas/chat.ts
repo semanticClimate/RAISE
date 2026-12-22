@@ -14,6 +14,7 @@ export const SubgraphQueryRequestSchema = z.object({
   chat_history: z.array(z.object({ human: z.string(), ai: z.string() })).optional(),
   parser: z.string().optional(),
   full_potential: z.boolean().optional(),
+  query_images: z.array(z.string()).max(4).optional(),
 });
 
 export type SubgraphQueryRequest = z.infer<typeof SubgraphQueryRequestSchema>;
@@ -84,19 +85,33 @@ export const VerifiedClaimSchema = z.preprocess(
     }
     return val;
   },
-  z.object({
-    claim_id: z.string(),
-    text: z.string(),
-    is_supported: z.boolean().default(true),
-    status: z
-      .enum(['SUPPORTED', 'NUMERICAL_MISMATCH', 'ENTITY_MISMATCH', 'UNSUPPORTED', 'CITATION_INVALID'])
-      .or(z.string())
-      .default('SUPPORTED'),
-    extracted_numbers: z.array(z.string()).default([]),
-    matched_numbers: z.array(z.string()).default([]),
-    citations_found: z.array(z.number().int()).default([]),
-    notes: z.array(z.string()).default([]),
-  })
+  z
+    .object({
+      claim_id: z.string(),
+      text: z.string(),
+      is_supported: z.boolean().default(true),
+      status: z
+        .enum(['SUPPORTED', 'NUMERICAL_MISMATCH', 'ENTITY_MISMATCH', 'UNSUPPORTED', 'CITATION_INVALID'])
+        .or(z.string())
+        .default('SUPPORTED'),
+      extracted_numbers: z.array(z.string()).default([]),
+      matched_numbers: z.array(z.string()).default([]),
+      citations_found: z.array(z.number().int()).default([]),
+      notes: z.array(z.string()).default([]),
+      nli_entailment_prob: z.number().nullish(),
+      nli_contradiction_prob: z.number().nullish(),
+      retrieval_relevance_score: z.number().nullish(),
+      verification_tier: z.string().nullish(),
+      bound_chunk_id: z.string().nullish(),
+      primary_page: z.number().int().nullish(),
+      verification_path: z.string().nullish(),
+      decision_reason: z.string().nullish(),
+      numeric_tolerance_passed: z.boolean().nullish(),
+      numeric_matched: z.array(z.string()).nullish(),
+      numeric_unmatched: z.array(z.string()).nullish(),
+      latency_ms: z.number().nullish(),
+    })
+    .passthrough()
 );
 
 export type VerifiedClaim = z.infer<typeof VerifiedClaimSchema>;
@@ -186,7 +201,7 @@ export const QualityGateReportSchema = z.object({
   is_acceptable: z.boolean().default(true),
   rejection_reason: z.string().nullable().default(null),
   claims: z.array(z.any()).optional().default([]),
-});
+}).passthrough();
 
 export type QualityGateReport = z.infer<typeof QualityGateReportSchema>;
 
@@ -208,6 +223,72 @@ export const PipelineInfoSchema = z
   .passthrough();
 
 export type PipelineInfo = z.infer<typeof PipelineInfoSchema>;
+
+export const VisualEvidencePageSchema = z
+  .object({
+    pdf_filename: z.string(),
+    page: z.number().int().default(1),
+    page_image_path: z.string().nullish(),
+    page_image_url: z.string().nullish(),
+    chunk_id: z.string().nullish(),
+    has_visual_elements: z.boolean().default(false),
+  })
+  .passthrough();
+
+export type VisualEvidencePage = z.infer<typeof VisualEvidencePageSchema>;
+
+export const StageLedgerEntrySchema = z
+  .object({
+    stage: z.string(),
+    status: z.enum(['completed', 'fell_back', 'abstained', 'failed', 'skipped']).or(z.string()),
+    duration_ms: z.number().default(0),
+    attempts: z.number().int().default(1),
+    cached: z.boolean().default(false),
+    error: z.string().optional().default(''),
+    metrics: z.record(z.string(), z.unknown()).optional().default({}),
+  })
+  .passthrough();
+
+export type StageLedgerEntry = z.infer<typeof StageLedgerEntrySchema>;
+
+export const StageLedgerPayloadSchema = z
+  .object({
+    run_id: z.string(),
+    pipeline_name: z.string(),
+    ok: z.boolean().default(true),
+    total_duration_ms: z.number().default(0),
+    stage_count: z.number().int().default(0),
+    fell_back: z.array(z.string()).default([]),
+    failed: z.array(z.string()).default([]),
+    stages: z.array(StageLedgerEntrySchema).default([]),
+  })
+  .passthrough();
+
+export type StageLedgerPayload = z.infer<typeof StageLedgerPayloadSchema>;
+
+export const SynthesisMetadataSchema = z
+  .object({
+    contrastive_executed: z.boolean().optional(),
+    selected_profile: z.string().optional(),
+    selected_blind_id: z.string().optional(),
+    beat_base: z.boolean().optional(),
+    profile_diff: z.record(z.string(), z.unknown()).optional(),
+    probe_scores: z
+      .record(
+        z.string(),
+        z
+          .object({
+            score: z.number(),
+            faithfulness: z.number(),
+            gate_decision: z.string(),
+          })
+          .passthrough()
+      )
+      .optional(),
+  })
+  .passthrough();
+
+export type SynthesisMetadata = z.infer<typeof SynthesisMetadataSchema>;
 
 export const SubgraphQueryResponseSchema = z
   .object({
@@ -242,6 +323,15 @@ export const SubgraphQueryResponseSchema = z
     encoder_model: z.string().nullish(),
     reranker_model: z.string().nullish(),
     nli_verifier_model: z.string().nullish(),
+
+    // Multimodal Vision-Language Reranking & Stage Observability Telemetry
+    multimodal_active: z.boolean().nullish(),
+    reranker_mode_used: z.enum(['text', 'multimodal']).or(z.string()).nullish(),
+    reranker_model_used: z.string().nullish(),
+    vl_escalation_reason: z.string().nullish(),
+    visual_evidence_pages: z.array(VisualEvidencePageSchema).nullish(),
+    stage_ledger: StageLedgerPayloadSchema.nullish(),
+    synthesis_metadata: SynthesisMetadataSchema.nullish(),
 
     // Dynamic Follow-Up Inquiries & Suggestions from Gateway / LLM Node
     follow_up_inquiries: z.array(z.string()).nullish(),
@@ -283,6 +373,15 @@ export const AgentQueryResponseSchema = z
     encoder_model: z.string().nullish(),
     reranker_model: z.string().nullish(),
     nli_verifier_model: z.string().nullish(),
+
+    // Multimodal Vision-Language Reranking & Stage Observability Telemetry
+    multimodal_active: z.boolean().nullish(),
+    reranker_mode_used: z.enum(['text', 'multimodal']).or(z.string()).nullish(),
+    reranker_model_used: z.string().nullish(),
+    vl_escalation_reason: z.string().nullish(),
+    visual_evidence_pages: z.array(VisualEvidencePageSchema).nullish(),
+    stage_ledger: StageLedgerPayloadSchema.nullish(),
+    synthesis_metadata: SynthesisMetadataSchema.nullish(),
   })
   .passthrough();
 

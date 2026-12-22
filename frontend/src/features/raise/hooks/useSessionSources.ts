@@ -192,14 +192,11 @@ export function useSessionSources({
     [getEffectiveSessionId, syncSourcesWithSession]
   );
 
-  const handleFileUpload = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (e.target.files && e.target.files.length > 0) {
-        const files = Array.from(e.target.files);
-        // Clear input value so re-uploading the exact same document triggers change
-        e.target.value = '';
+  const uploadSourceFiles = useCallback(
+    async (files: File[]) => {
+      if (files.length === 0) return;
 
-        const newDocs: SourceDocument[] = files.map((file, idx) => ({
+      const newDocs: SourceDocument[] = files.map((file, idx) => ({
           id: `src-${Date.now()}-${idx}`,
           name: file.name,
           size: formatBytes(file.size),
@@ -339,9 +336,19 @@ export function useSessionSources({
           });
           queryClient.invalidateQueries({ queryKey: ['documents'] });
         }
-      }
     },
     [getEffectiveSessionId, queryClient, syncSourcesWithSession]
+  );
+
+  const handleFileUpload = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (e.target.files && e.target.files.length > 0) {
+        const files = Array.from(e.target.files);
+        e.target.value = '';
+        await uploadSourceFiles(files);
+      }
+    },
+    [uploadSourceFiles]
   );
 
   return {
@@ -361,5 +368,6 @@ export function useSessionSources({
     handleRemoveSource,
     handleSelectLibraryDocument,
     handleFileUpload,
+    uploadSourceFiles,
   };
 }

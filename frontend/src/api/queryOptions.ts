@@ -1,7 +1,15 @@
 import { queryOptions } from '@tanstack/react-query';
+import { fetchFeedbackStats } from '../services/chat/chatFeedbackApi';
 import { sourceService } from '../services/SourceService';
 import { systemService } from '../services/SystemService';
-import type { BackendCapabilities, HardwareTelemetry, Neo4jStatus } from '../types';
+import type {
+  BackendCapabilities,
+  DocumentItem,
+  FeedbackStats,
+  HardwareTelemetry,
+  Neo4jStatus,
+  PreflightReport,
+} from '../types';
 
 /**
  * Declarative TanStack React Query v5 query definitions.
@@ -69,5 +77,49 @@ export const backendCapabilitiesQueryOptions = () =>
       return await systemService.probeCapabilities();
     },
     staleTime: 60_000,
+    gcTime: 5 * 60_000,
+  });
+
+export const documentsManifestQueryOptions = () =>
+  queryOptions<DocumentItem[]>({
+    queryKey: ['documents', 'manifest'] as const,
+    queryFn: async ({ signal }) => {
+      const resp = await sourceService.getDocumentsManifest(signal);
+      return resp.data?.documents ?? [];
+    },
+    staleTime: 15_000,
+    gcTime: 5 * 60_000,
+  });
+
+export const preflightReportQueryOptions = () =>
+  queryOptions<{ report: PreflightReport | null; status: number }>({
+    queryKey: ['system', 'preflight'] as const,
+    queryFn: async ({ signal }) => {
+      const resp = await systemService.getPreflightReport(signal);
+      return { report: resp.data ?? null, status: resp.status };
+    },
+    staleTime: 15_000,
+    gcTime: 2 * 60_000,
+  });
+
+export const feedbackStatsQueryOptions = () =>
+  queryOptions<FeedbackStats | null>({
+    queryKey: ['feedback', 'stats'] as const,
+    queryFn: async ({ signal }) => {
+      const resp = await fetchFeedbackStats(signal);
+      return resp.data ?? null;
+    },
+    staleTime: 30_000,
+    gcTime: 5 * 60_000,
+  });
+
+export const systemConfigQueryOptions = () =>
+  queryOptions<Record<string, unknown> | null>({
+    queryKey: ['system', 'config'] as const,
+    queryFn: async ({ signal }) => {
+      const resp = await systemService.getSystemConfig(signal);
+      return resp.data ?? null;
+    },
+    staleTime: 30_000,
     gcTime: 5 * 60_000,
   });

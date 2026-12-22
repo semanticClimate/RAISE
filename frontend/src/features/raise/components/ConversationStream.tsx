@@ -39,6 +39,8 @@ export interface ConversationStreamProps {
   onSelectSession: (session: ChatSession) => void;
   onOpenPdfViewer?: (fileName: string, page: number, mode?: 'page' | 'full' | 'view') => void;
   onOpenSettings: () => void;
+  onOpenSourcesDrawer?: () => void;
+  onFocusQueryInput?: () => void;
 }
 
 export const ConversationStreamBase: React.FC<ConversationStreamProps> = ({
@@ -76,6 +78,8 @@ export const ConversationStreamBase: React.FC<ConversationStreamProps> = ({
   onSelectSession,
   onOpenPdfViewer,
   onOpenSettings,
+  onOpenSourcesDrawer,
+  onFocusQueryInput,
 }) => {
   if (conversation.length === 0) {
     return (
@@ -155,6 +159,8 @@ export const ConversationStreamBase: React.FC<ConversationStreamProps> = ({
             onSelectSession={onSelectSession}
             onOpenPdfViewer={onOpenPdfViewer}
             onOpenSettings={onOpenSettings}
+            onOpenSourcesDrawer={onOpenSourcesDrawer}
+            onFocusQueryInput={onFocusQueryInput}
           />
         );
       })}
