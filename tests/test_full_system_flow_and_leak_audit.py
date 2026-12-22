@@ -93,6 +93,11 @@ def test_compact_system_synthesis_prompt_contract():
     assert "SYS_CONTRACT:STRICT_GROUNDED_RAG" in SYSTEM_SYNTHESIS_PROMPT
     assert len(SYSTEM_SYNTHESIS_PROMPT.split()) <= 350
     assert len(COMPACT_SYSTEM_SYNTHESIS_PROMPT.split()) <= 350
+    assert "5. ABSTENTION:" in SYSTEM_SYNTHESIS_PROMPT
+    rule5_low = SYSTEM_SYNTHESIS_PROMPT.split("5. ABSTENTION:", 1)[1].lower()
+    assert "broad/educational framing" in rule5_low
+    assert "upfront" in rule5_low and "[n]" in rule5_low
+    assert "missing" in rule5_low
     for forbidden in ("NIPGR", "BRIC", "ADVIKA", "SAATVIK", "108", "4 new Centres"):
         assert forbidden not in SYSTEM_SYNTHESIS_PROMPT
         assert forbidden not in COMPACT_SYSTEM_SYNTHESIS_PROMPT
@@ -232,12 +237,23 @@ def test_local_llm_catalog_and_intake_hooks_and_fallbacks(tmp_path):
     with patch("src.infrastructure.providers.router.get_provider_router", return_value=fake_router):
         assert _enrich_profile_with_local_llm("dpi.pdf", "x" * 120, use_llm=True) == {}
 
-    # QueryIntakeEngine local typo normalization hook
+    # QueryIntakeEngine local typo normalization hook (phonetic & dyslexic typos preserving acronyms/IDs/years)
     intake = QueryIntakeEngine()
-    fake_router.complete.return_value = "<think>fixing typo</think>\nWho is the director of Demo Photonics Institute?"
+    captured_prompts = []
+
+    def _fake_complete(*args, **kwargs):
+        captured_prompts.append(kwargs.get("system_prompt", ""))
+        return "<think>fixing typo</think>\nWho is the director of Demo Photonics Institute (DPI) in 2024-25 for REF/2025/01?"
+
+    fake_router.complete.side_effect = _fake_complete
     with patch("src.infrastructure.providers.router.get_provider_router", return_value=fake_router):
-        fixed = intake.correct_spelling_and_typos("Who is the directer of Demo Photonicss Institute?")
-    assert fixed == "Who is the director of Demo Photonics Institute?"
+        fixed = intake.correct_spelling_and_typos(
+            "Who is the direkter of Demo Photonicss Institute (DPI) in 2024-25 for REF/2025/01?"
+        )
+    assert fixed == "Who is the director of Demo Photonics Institute (DPI) in 2024-25 for REF/2025/01?"
+    assert captured_prompts and "phonetic" in captured_prompts[0].lower() and "dyslexic" in captured_prompts[0].lower()
+    for preserved in ("DPI", "2024-25", "REF/2025/01"):
+        assert preserved in fixed
 
 
 def test_quality_gate_and_citation_sanitizer_scenarios():

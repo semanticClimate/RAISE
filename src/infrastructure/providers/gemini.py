@@ -100,7 +100,7 @@ class GeminiProvider(LLMProvider):
                     # Hard auth failure: don't loop on invalid credentials
                     raise pe
                 is_timeout = "timed out" in str(pe).lower()
-                if pe.classification == "ENDPOINT_UNREACHABLE" and not is_timeout:
+                if pe.classification == "ENDPOINT_UNREACHABLE" and not is_timeout and status not in (500, 502, 503, 504):
                     raise pe
                 if status == 404:
                     self._dead_models.add(cand_m)
