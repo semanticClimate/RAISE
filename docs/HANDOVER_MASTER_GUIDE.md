@@ -9,21 +9,28 @@
 RAISE is a **zero-hallucination, citation-grounded institutional GraphRAG intelligence platform** engineered across its backend and LLM orchestration pipeline by [sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops) to ingest complex multi-hundred-page annual reports, financial schedules, research publications, and scanned tables into synchronized **Dense Vector (ChromaDB)** + **Knowledge Graph (Neo4j / NetworkX)** + **Structured Facts (SQLite / PostgreSQL)** stores, and synthesize strictly traceable `[1]`, `[2]` answers verified by NLI claim entailment (`FineCat-NLI`) and deterministic arithmetic validation.
 
 ### Active Objectives Achieved
-1. **Strict Zero-Hardcoding Policy**: Zero hardcoded LLM/embedding/reranker/NER names, zero hardcoded university/institution strings, and zero leaked test datasets anywhere in `backend/src/`, `backend/tests/`, or `evaluation/`.
-2. **Production Harness Architecture (`harness2`-Inspired)**:
+1. **Strict Zero-Hardcoding Policy (`AGENTS.md` / `GEMINI.md`)**: Zero hardcoded LLM/embedding/reranker/NER names, zero hardcoded university/institution strings, and zero leaked test datasets anywhere in `backend/src/`, `backend/tests/`, or `evaluation/*.py`. Enforced by `backend/tests/test_no_hardcoded_models.py`.
+2. **Production Harness Architecture (`StageLedger`, `QueryHarnessProfile`, Contrastive Probing)**:
    - Live `StageLedger` execution tracing & `scrub_env` subprocess isolation.
    - Serializable, strictly validated `QueryHarnessProfile` (invariant vs domain levers).
-   - Bounded parallel Contrastive Propose–Probe–Compose in `expert` mode and gate retries.
+   - Bounded Contrastive Propose–Probe–Compose in `expert` mode and faithfulness gate retries—automatically serialized (`probe_workers = 1`) on single-GPU local providers (`vllm`, `local`, `ollama`) to prevent KV-cache contention, while staying parallel (`probe_workers = 2`) on cloud providers.
    - Generic-archetype `ReasoningMemory` experience library.
-   - Untruncated evidence bundle diagnostics & `k=1` parallel-vs-sequential noise-floor sweeps.
-3. **Multimodal Vision-Language Reranking & Synthesis**:
+3. **18/18 Live NIPGR Accuracy (`a088740`) — Multi-Doc Routing & Serial Roster Fixes**:
+   - `search_multi_doc_balanced()` and `balance_chunks_by_doc()` (`backend/src/retrieval/fusion.py`) interleave per-document hits round-robin and guarantee minimum top-ranked representation (`min_per_doc=3`) across active documents on comparative/longitudinal queries.
+   - `expand_serial_list_tails()` locates contiguous terminal tail chunks across multi-page serial lists (publications, chapters, rosters, mid-list year resets) and injects verified `[Verified Contiguous Multi-Page Roster | ...]` banners so total counts spanning multiple pages are never missed.
+   - `find_entity_header_chunks()` + competing hyphenated sub-entity guard in `CrossEncoderReranker` (`0.45x` penalty when a competing hyphenated entity appears in lead text without the queried target entity).
+   - Multi-doc `target_doc` safety in `router_analyzer.py` (sets `document_filter` only when `len(matched_docs) == 1`) and `intake_nodes.py` short-rewrite guard (`safe_sq` falls back to `raw_query` if coreference rewrite collapses a long query).
+   - Grounding prompt & abstention hardening (`system_synthesis.py`, `synthesis_nodes.py`): strict Global-vs-domestic column binding, unique received-case summing, and stripping unrequested trailing coverage disclaimers on abstentions.
+4. **Hardened Gemini & Local vLLM Routing (`a088740`)**:
+   - `GeminiProvider._dead_models` caches HTTP `404` model IDs across calls, preserves error priority (`429`/`503` > timeout > `404`) so rate-limit/overload errors are never masked by a trailing 404, allows fallback across `candidate_models` on HTTP `500/502/503/504` (`gemini.py:103`), enforces a `>= 512` `maxOutputTokens` floor for thinking-capable models, and respects updated `ModelConfig.GEMINI_FALLBACK_CANDIDATES`.
+   - `StageLedger` (`workflow.py:306`) aligns `max_retries_per_stage = 1 + max_retries` so full 2-retry runs never trip `LedgerInvariantError`.
+   - `LocalVLLMProvider` and `CloudOpenAICompatibleProvider` enforce `temperature >= 0.05` and `frequency_penalty = 0.05` to eliminate repetitive decoding loops; `LocalVLLMProvider` defaults to `180.0s` timeout for heavy local prefill.
+   - `QueryIntakeEngine.correct_spelling_and_typos` (`backend/src/features/query/intake.py`) normalizes phonetic/dyslexic typos while preserving uppercase acronyms, IDs, filenames, numbers, ranges, and years verbatim (`QueryIntakeResult.corrected_query`), and `SYSTEM_SYNTHESIS_PROMPT` rule 5 (`270` words `<= 350`) handles broad/educational framing with upfront `[n]` facts.
+5. **Multimodal Vision-Language Reranking & Synthesis**:
    - Automatic escalation (`RAISE_RERANKER_POLICY=auto`) from fast text cross-encoding (`BAAI/bge-reranker-v2-m3`) to Vision-Language reranking (`jinaai/jina-reranker-m0`) when queries attach `query_images`, contain figure/chart/table cues with rendered `page_image_path` PNGs, or show low-confidence text score ambiguity.
-4. **NIPGR Multi-Period Corpus Focus**:
-   - Clean workspace containing strictly `NIPGR-22-23.pdf` and `NIPGR_BRIC_Annual_Report_2025.pdf`.
-   - Verified `/compare` (`Apex Council` vs `Constituent Institute` `CONTEXT_ADJUSTED` scope disambiguation), `/audit` (real claim retrieval + NLI + numeric tolerance), and live GraphRAG Q&A.
-5. **100% Green Ubuntu CI + Clean Branch Topology**:
-   - `re-testing` squashed to single clean commit (`9b2b005`, CI [Run 49416083122](https://github.com/semanticClimate/RAISE/actions/runs/49416083122)).
-   - `origin/backend` updated via [PR #8](https://github.com/semanticClimate/RAISE/pull/8) (`6276730`, CI [Run 49419281123](https://github.com/semanticClimate/RAISE/actions/runs/49419281123)).
+6. **Latest `origin/frontend` Feature Sync (`c90cca8`)**:
+   - Synced cleanly into `re-testing/frontend/` (227 tracked files, React `19.3.1`, TypeScript `7.1.2`, Vite `8.4.4`, `tsc --noEmit` & `npm run build` exit `0`).
+   - Added Settings FAQ modal & page (`src/features/faq/`), `PreflightChecksCard` (`GET /api/preflight`), `StageWaterfallCard` (`stage_ledger`), `AuditVerifiedClaimsCard` (`/audit`), `CompareScopeHeader` (`/compare` scope tiers & `CONTEXT_ADJUSTED`), `QualityGateAbstentionBanner`, `RerankerTelemetryBar`, Mermaid diagram parser (`mermaidParser.ts`), keyboard shortcuts, and clipboard/drag-drop image paste (`imageAttachmentUtils.ts`, up to 4 images, client resize >4 MB for 8 MB backend cap).
 
 ---
 
@@ -33,9 +40,9 @@ RAISE is a **zero-hallucination, citation-grounded institutional GraphRAG intell
 | :--- | :--- | :--- |
 | **`origin/backend`** | **Flat root layout** (`src/`, `prompts/`, `tests/`, `app.py`, `server.py`, `requirements*.txt`, `.github/workflows/`) | Isolated backend development. **NO** `backend/` wrapper subfolder, **NO** `evaluation/` directory, **NO** frontend files, **NO** extra `*.md` files (`README.md` only). |
 | **`origin/frontend`** | **Flat root layout** (`src/`, `public/`, `package.json`, `index.html`, `vite.config.ts`) | Isolated React/Vite UI development. **Backend devs/agents must NEVER edit or push to `origin/frontend`.** |
-| **`re-testing`** | **Monorepo integration workbench** (`backend/`, `frontend/`, `evaluation/`, `START_RAISE.bat`) | Combines backend + frontend + evaluation suites for regression testing & benchmarking. **Zero** loose backend files (`src/`, `server.py`) at root; **zero** clutter `.md` files. |
-| **`main`** | **Clean production monorepo** | Updated **only** after 100% pass verification on `re-testing`. Zero exploratory `.md` or scratch artifacts. |
-| **`handover`** | **Documentation & handover archive** | Dedicated home for extended guides, playbooks, frontend handoff docs, and benchmark reports. |
+| **`re-testing`** | **Monorepo integration workbench** (`backend/`, `frontend/`, `evaluation/`, `START_RAISE.bat`) | Combines backend + frontend + evaluation suites for regression testing & benchmarking. **Zero** loose backend files (`src/`, `server.py`) at root; **zero** clutter `.md` files. Never place dual-directory mirrors at root. |
+| **`main`** | **Clean production monorepo** | Updated **only** after 100% pass verification on `re-testing`. Zero exploratory `.md`, `evaluation/`, or scratch artifacts. |
+| **`documents` / `handover`** | **Documentation & handover archive** | Dedicated home for extended guides, playbooks, frontend handoff docs, and benchmark reports. |
 
 ### 2.1 Code Transfer & Promotion Protocol (`origin/frontend` + `origin/backend` → `re-testing` → `origin/main`)
 
@@ -50,12 +57,12 @@ origin/backend  (root FastAPI/RAG) ─[directory map]──► re-testing/backen
    - **Backend engineers** develop at the root of `origin/backend` (`src/`, `prompts/`, `tests/`, `app.py`, `server.py`, `requirements*.txt`, `.github/workflows/`), keeping `evaluation/` and `frontend/` strictly excluded.
 2. **Stage 2 — Monorepo Integration on `re-testing`**:
    - Directory-map `origin/frontend` → `re-testing/frontend/` and `origin/backend` → `re-testing/backend/` while keeping `evaluation/` and root launcher `START_RAISE.bat` at the `re-testing` monorepo root.
-   - When bugfixes originate inside `re-testing/backend/`, sync only clean backend files (`src/`, `prompts/`, `tests/`, `.github/workflows/backend-ci.yml`) back to `origin/backend` in flat-root layout via PR (never pushing `evaluation/` or `frontend/` into `origin/backend`), and guard any monorepo-only `evaluation.*` tests with `pytest.importorskip` / `pytest.mark.skipif` so isolated CI exits `0`.
+   - When bugfixes originate inside `re-testing/backend/`, sync only clean backend files (`src/`, `prompts/`, `tests/`, `.github/workflows/backend-ci.yml`) back to `origin/backend` in flat-root layout via PR (never pushing `evaluation/` or `frontend/` into `origin/backend`), and guard any monorepo-only `evaluation.*` tests with `try ... except ImportError:` + `pytest.mark.skipif(...)` so isolated CI exits `0`.
    - Verify `git diff --stat origin/frontend HEAD:frontend` remains empty during backend-only iterations.
 3. **Stage 3 — Mandatory Quality Gate on `re-testing` (Before `origin/main`)**:
-   - Zero loose duplicate backend files (`src/`, `server.py`, `main.py`) at `re-testing` root; zero extra exploratory `*.md` files outside canonical `README.md` (place extended docs on `handover`).
+   - Zero loose duplicate backend files (`src/`, `server.py`, `main.py`) at `re-testing` root; zero extra exploratory `*.md` files outside canonical `README.md` (place extended docs on `documents` / `handover`).
    - Strictly target the canonical NIPGR corpus (`NIPGR-22-23.pdf`, `NIPGR_BRIC_Annual_Report_2025.pdf`) — zero non-NIPGR PDFs or legacy benchmark JSONs.
-   - Pass `python -m py_compile`, `pytest tests/test_no_hardcoded_models.py`, full GitHub Actions CI (`7a`–`7e`), live `/compare` + `/audit` + GraphRAG Q&A, RAGAS evaluation, and live browser smoke checks (`:5173` → `:8000`) with zero broken citations or 5xx errors.
+   - Pass `python -m py_compile`, `pytest tests/test_no_hardcoded_models.py`, GitHub Actions CI (`7a`–`7e`), live `/compare` + `/audit` + GraphRAG Q&A, RAGAS & 18/18 NIPGR benchmarks, and frontend build (`npx tsc --noEmit`, `npm run build`).
 4. **Stage 4 — Promotion to `origin/main` (Production Release)**:
    - Only after 100% Stage 3 pass on `re-testing`, promote the clean monorepo tree (`backend/`, `frontend/`, `START_RAISE.bat`, `README.md`, `.gitignore`, `.env.example`, `.github/workflows/`) to `origin/main`, stripping transient evaluation dumps, scratch logs, and debug artifacts.
 
@@ -74,23 +81,26 @@ All models resolve strictly via `from src.core.config import models` (`ModelConf
 
 | Config Constant | Default Value | Purpose |
 | :--- | :--- | :--- |
-| `models.LLM_PROVIDER` | `gemini` (env-overridable) | Active primary provider |
-| `models.LLM_MODEL_NAME` | `Qwen/Qwen2.5-14B-Instruct-GPTQ-Int4` | Local vLLM default model ID |
+| `models.LLM_PROVIDER` | `gemini` (env: `RAISE_LLM_PROVIDER` / `LLM_PROVIDER`) | Active primary provider |
+| `models.LLM_MODEL_NAME` | `gemini-2.5-flash` (env: `RAISE_LLM_MODEL` / `LLM_MODEL_NAME`) | Primary LLM synthesis model default |
 | `models.GEMINI_MODEL_NAME` | `gemini-2.5-flash` | Cloud Gemini synthesis default |
+| `models.GEMINI_FALLBACK_CANDIDATES` | `("gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite")` | Ordered Gemini fallback list (cached against 404 via `_dead_models`) |
+| `models.VLLM_MODEL_NAME` | `auto` (env: `VLLM_MODEL_NAME` / `LOCAL_LLM_MODEL`) | Auto-discovers served local vLLM model ID |
 | `models.EMBEDDING_MODEL_NAME` | `google/embeddinggemma-2` | 768-dim dense embedder (falls back to `BAAI/bge-base-en-v1.5` when HF auth missing) |
 | `models.RERANKER_MODEL_NAME` | `BAAI/bge-reranker-v2-m3` | Primary 8192-ctx text cross-encoder |
 | `models.MULTIMODAL_RERANKER_MODEL_NAME` | `jinaai/jina-reranker-m0` | Vision-Language fallback/escalated reranker |
 | `models.GLINER_MODEL_NAME` | `urchade/gliner_medium-v2.1` | Zero-shot NER entity extractor |
 | `models.NLI_MODEL_NAME` | `dleemiller/finecat-nli-ultra-l` | Claim-level NLI verification gate |
 
-Automated guard: run `python -m pytest tests/test_no_hardcoded_models.py -v` inside `backend/`.
+Automated guard inside `backend/`:
+- `python -m pytest tests/test_no_hardcoded_models.py -v`
 
 ---
 
 ## 4. Hybrid Cloud + Local vLLM Configuration
 
 Docker on the host workstation runs the full local stack:
-- **`raise-vllm-prod`**: `http://127.0.0.1:8002/v1` serving `casperhansen/deepseek-r1-distill-qwen-14b-awq` on **NVIDIA GeForce RTX 3090 (24 GB VRAM)** (~2.4s direct latency; ~12.9s end-to-end GraphRAG query with `<think>` isolation).
+- **`raise-vllm-prod`**: `http://127.0.0.1:8002/v1` serving local quantized models on **NVIDIA GeForce RTX 3090 (24 GB VRAM)** (`180.0s` default timeout, `temperature >= 0.05`, `frequency_penalty = 0.05`, serialized contrastive probing).
 - **`raise-redis`** (`:6379`), **`raise-postgres`** (`:5432`), **`raise-neo4j-prod`** (`:7474`/`:7687`), **`raise-cloudflared`**.
 
 Recommended `.env` hybrid configuration to use local vLLM for internal utility tasks (saving Gemini quota/cost) while keeping Gemini available for primary synthesis or cloud failover:
@@ -118,4 +128,4 @@ Required GitHub Repository Secrets (`Settings → Secrets and variables → Acti
 - `GROQ_API_KEY`
 - `HF_TOKEN` (unlocks gated `google/embeddinggemma-2` downloads on CI)
 
-Without those secrets, CI tests run deterministically in offline fallback mode (passing `232` tests on `re-testing` / `223` on `backend` with `0` failures).
+Without those secrets, CI tests run deterministically in offline fallback mode (`232 passed, 3 skipped` on `re-testing` baseline `9b2b005`, `223 passed, 12 skipped` on `origin/backend`, and `212 passed, 1 warning` on local non-heavy Windows suite at `a088740`).

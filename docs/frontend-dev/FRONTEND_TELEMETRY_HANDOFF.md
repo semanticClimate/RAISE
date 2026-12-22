@@ -1,5 +1,6 @@
 # FRONTEND TELEMETRY HANDOFF & IMPLEMENTATION SPECIFICATION
 
+> **Status:** **IMPLEMENTED** on `origin/frontend` (`464a6fa` / `c90cca8`) and `re-testing/frontend/` (`telemetryBridge.ts`, `useBackendConnection.ts`, `StageWaterfallCard.tsx`, `TelemetryDrawer.tsx`).  
 > **Target Repository / Branch:** `origin/frontend` & `re-testing:frontend/`  
 > **Audience:** RAISE Frontend Engineering Team  
 > **Backend Architecture:** Antigravity Developer TUI Workbench (Textual + Rich) & Core Telemetry Event Bus  
