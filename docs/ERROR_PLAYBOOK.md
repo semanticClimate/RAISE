@@ -4,7 +4,36 @@
 
 ---
 
-## 1. Offline Extraction `"rate"` Substring Bug Failing Biological Queries (`test_citrate_efflux_transporter`)
+## 1. Multi-Document Imbalance, Serial Roster Tail Truncation & Hyphenated Entity Mismatches (`a088740`)
+
+### Symptoms
+- Cross-period / multi-document queries over both `NIPGR-22-23.pdf` and `NIPGR_BRIC_Annual_Report_2025.pdf` skewed heavily toward one document, dropping required evidence from the second report.
+- Queries asking for total counts of multi-page serial lists (publications, book chapters, rosters) missed the highest serial number or trailing sub-sections (e.g., `BOOK CHAPTERS` resetting back to `1.`) because only the opening chunk was retrieved.
+- Hyphenated sub-entity queries (`BRIC-NIPGR`) occasionally matched competing hyphenated entities (`BRIC-IBSD`, `BRIC-THSTI`) or collapsed when `standalone_query` over-shortened long prompts, or set a single `document_filter` prematurely when multiple documents matched.
+
+### Root Cause & Permanent Fix
+1. **`search_multi_doc_balanced()` & `balance_chunks_by_doc()` (`backend/src/retrieval/fusion.py`)**: Runs balanced per-document dense/BM25 searches interleaved round-robin when `len(active_docs) >= 2` and enforces `min_per_doc=3` representation after reranking (`retrieval_nodes.py`, `routing_planner_nodes.py`, `router_executor.py`).
+2. **`expand_serial_list_tails()` (`fusion.py`)**: Detects multi-page serial list seeds, traverses contiguous section pages while stopping at new top-level institute/Patents headings, handles mid-list serial resets (`1.`), attaches terminal tail chunks (`max_tails_per_doc=2`), and prepends `[Verified Contiguous Multi-Page Roster | ... | Combined Total across segments = N]`.
+3. **`find_entity_header_chunks()` & Competing Entity Penalty (`fusion.py`, `reranker.py`)**: Scans chunk headers/text for hyphenated compound tokens (`[A-Z]{2,}(?:-[A-Z]{2,})+`) normalizing PDF hyphen-space breaks, and applies a `0.45x` penalty in `CrossEncoderReranker` when a competing entity sharing the prefix appears in lead text without the queried target entity.
+4. **Intake & Filter Guards (`intake_nodes.py`, `router_analyzer.py`, `synthesis_nodes.py`)**: Falls back to `raw_query` if coreference rewrite shrinks a `>=24`-char query below `max(12, len//4)`; only sets `document_filter` when `len(matched_docs) == 1`; strips spurious `"only covers up to ..."` disclaimers from abstentions.
+5. **Verified via**: `tests/test_accuracy_bottlenecks_and_workflow_fixes.py` (19 passed) and `18/18` (`100%`) on `evaluation/reports/nipgr_benchmark_report.json`.
+
+---
+
+## 2. Gemini 404 Error Masking, Thinking-Model Truncation & vLLM Decoding Loops (`a088740`)
+
+### Symptoms
+- Deprecated/unavailable candidate model IDs in `GEMINI_FALLBACK_CANDIDATES` returned HTTP `404` on every call; worse, a trailing `404` masked an earlier `429`/`503` quota/overload error, preventing proper `ProviderRouter` failover.
+- Short rewrite/classification calls (`max_tokens < 512`) truncated mid-thought on thinking-capable Gemini models.
+- Local vLLM (`temperature=0.0`) occasionally emitted repetitive token loops or timed out at `90s` under heavy prefill or parallel contrastive probing.
+
+### Permanent Fix & Verification
+- Added class-level `GeminiProvider._dead_models` set caching HTTP `404` model IDs, prioritized error propagation (`429/503 = 3 > timeout/other = 2 > 404 = 1`), enforced `eff_max_tokens >= 512`, and updated `ModelConfig.GEMINI_FALLBACK_CANDIDATES` (`config.py`, `gemini.py`).
+- Clamped `temperature >= 0.05` and set `frequency_penalty = 0.05` in `LocalVLLMProvider` and `CloudOpenAICompatibleProvider` (`llm.py`), raised `LocalVLLMProvider` timeout to `180.0s`, and serialized contrastive probes (`probe_workers = 1`) for `vllm`/`local`/`ollama` (`contrastive_harness.py`).
+
+---
+
+## 3. Offline Extraction `"rate"` Substring Bug Failing Biological Queries (`test_citrate_efflux_transporter`)
 
 ### Symptom
 - Under offline CI fallback (no LLM API keys configured), `query_subgraph_graphrag("what is citrate efflux transporter", ...)` returned irrelevant citations (`Agronomy 12`, `ANNEXUREZ4` financial table digits) instead of Page 22 (`OsCT1`), even though retrieval + `CrossEncoderReranker` scored Page 22 **`0.99`** at rank #1.
@@ -14,11 +43,11 @@
 
 ### Permanent Fix & Verification
 - Replaced substring check with strict word-boundary regex `\b(?:how\s+many|...|rates?|...)\b`, added query-word coverage & chunk-rank tie-breakers, and gated `+3.0` on `overlap > 0`.
-- Verified via `test_offline_extraction_does_not_misclassify_citrate_as_numeric_query` (`test_accuracy_bottlenecks_and_workflow_fixes.py`) and CI `7e` (`test_citrate_efflux_transporter PASSED` in `11.32s`).
+- Verified via `test_offline_extraction_does_not_misclassify_citrate_as_numeric_query` (`test_accuracy_bottlenecks_and_workflow_fixes.py`) and CI `7e` (`test_citrate_efflux_transporter PASSED`).
 
 ---
 
-## 2. Ubuntu CI `Py_FinalizeEx` `SIGABRT` Crash (`terminate called without an active exception`, Exit Code `134`)
+## 4. Ubuntu CI `Py_FinalizeEx` `SIGABRT` Crash (`terminate called without an active exception`, Exit Code `134`)
 
 ### Symptom
 - Pytest printed **`102 passed`** or **`37 passed`**, and then Python aborted during interpreter shutdown with `Fatal Python error: Aborted` / `exit code 134` after hanging ~5 minutes writing a core dump.
@@ -32,7 +61,7 @@
 
 ---
 
-## 3. Pytest `Exit Code 5` (`No Tests Run`) on Isolated `origin/backend` Runs
+## 5. Pytest `Exit Code 5` (`No Tests Run`) on Isolated `origin/backend` Runs
 
 ### Symptom
 - Single-file CI execution of `test_eval_bundles_and_sweeps.py` and `test_kaggle_nipgr_benchmark.py` passed collection gracefully (`0 collected / 1 skipped`), yet bash `-e` failed the workflow with **`Process completed with exit code 5`**.
@@ -45,7 +74,7 @@
 
 ---
 
-## 4. ThreadPool `os.environ` Race in Contrastive Propose–Probe–Compose
+## 6. ThreadPool `os.environ` Race in Contrastive Propose–Probe–Compose
 
 ### Symptom
 - `test_live_jina_reranker_m0_if_cached_locally` passed standalone (`1 passed`) but failed (`last_rerank_mode == 'text'`) when run after earlier tests in the full suite; concurrent probes risked overwriting `RAISE_RERANKER_POLICY`.
@@ -59,7 +88,7 @@
 
 ---
 
-## 5. Windows ChromaDB Native Handle Locks & Sandbox Catalog Leakage
+## 7. Windows ChromaDB Native Handle Locks & Sandbox Catalog Leakage
 
 ### Symptom
 - Multiple `PersistentClient` dirs in one Windows process destabilized HNSW/SQLite handles; test/eval runs polluted `backend/data/catalogs/`.
@@ -70,7 +99,7 @@
 
 ---
 
-## 6. Torch / HF Cache, `float16` Overflow, `JinaVL` Batch-Size-1 & Missing `torchvision`
+## 8. Torch / HF Cache, `float16` Overflow, `JinaVL` Batch-Size-1 & Missing `torchvision`
 
 ### Symptoms & Fixes
 1. **`google/embeddinggemma-2` NaN/zero vectors in `float16`**: Forced `bfloat16` / `float32` in `embeddings_mixin.py`.
@@ -80,18 +109,32 @@
 
 ---
 
-## 7. `/audit` Static Stub, `/compare` TOC Dot-Leaders & `"rti"` in `"Participation"`
+## 9. `/audit` Static Stub, `/compare` TOC Dot-Leaders & `"rti"` in `"Participation"`
 
 ### Fixes (`pdf_metric_extractor.py`, `core_commands.py`, `compare_command.py`)
 - Replaced `"rti" in lower_pt` (which matched `paRTIcipation` on p. 71!) with `\b(rti|right\s+to\s+information|grievances?)\b`.
 - Added `_clean_extracted_snippet()` (`[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]+` + `\.{4,}` dot-leader removal) and `_is_toc_or_noise_chunk()`.
 - Parsed BRIC-2025 p. 130 RTI/Grievances table (`BRIC-NIPGR: 25 RTI / 2 grievances`) + `CONTEXT_ADJUSTED` scope disambiguation.
-- Replaced static `0.965` `/audit` stub with live retrieval + `ClaimLevelVerifier` / NLI + deterministic numeric tolerance.
+- Replaced static `0.965` `/audit` stub with live retrieval + `ClaimLevelVerifier` / NLI + deterministic numeric tolerance, plus backtick-wrapped `active_docs` and clean GFM table formatting in `core_commands.py`.
 
 ---
 
-## 8. SSE Mid-Stream Abort, Nginx Buffering, `/api/ready` `503`, and Docker Hostnames
+## 10. SSE Mid-Stream Abort, `<think>` Bleed, Nginx Buffering, `/api/ready` `503`, and Docker Hostnames
 
 - **SSE & Abort (`chat.py`, `chat_streaming.py`, `raise.conf`)**: `clear_abort()` at turn start, `request.is_disconnected()` polling, Nginx `proxy_buffering off` + `X-Accel-Buffering "no"`.
+- **Frontend `<think>` Bleed (`streamLineParser.ts`, `chatSubgraphQuery.ts`, `useChatStream.ts`)**: Prefer sanitized `grounded_answer` over raw `<think>` buffers when terminal metadata arrives.
 - **`GET /api/ready -> 503`**: Intended behavior until background `is_neural_stack_ready()` finishes warmup; wait or poll `/api/ready == 200` before querying cold servers.
 - **Windows Host Probing Docker Stack**: Docker `.env` uses `REDIS_HOST=redis` / `POSTGRES_HOST=postgres`; when probing from Windows host (outside Docker network), set `REDIS_HOST=127.0.0.1`, `POSTGRES_HOST=127.0.0.1`, `NEO4J_URI=bolt://127.0.0.1:7687`.
+
+---
+
+## 11. Gemini `HTTP 503` `ENDPOINT_UNREACHABLE` Short-Circuit, `StageLedger` Retry Budget (`3 > 2`), & Doc Alias Citation Rejection
+
+### Symptoms & Root Causes
+1. **Gemini 503 Short-Circuit (`backend/src/infrastructure/providers/gemini.py:103`)**: `http_client.py` classified `HTTP 503` as `ENDPOINT_UNREACHABLE`, causing `gemini.py:103` to abort `candidate_models` before reaching `gemini-flash-lite-latest` / `gemini-2.5-flash-lite`, forcing a 60s Gemini cooldown and sending 7k-token cloud prompts to 8k-ctx local vLLM (`HTTP 400` + `180s` timeout).
+2. **`StageLedger` Retry Budget Mismatch (`backend/src/features/agent/workflow.py:306`)**: `StageLedger(..., max_retries_per_stage=2)` conflicted with `max_retries=2` (1 initial + 2 retries = 3 visits), raising `LedgerInvariantError: exceeded retry budget (3>2)`.
+3. **Chunk Alias vs ChromaDB Filename Mismatch (`evaluation/kaggle_nipgr_benchmark.py`)**: `NIPGR_22_23_chunks.json` mapped to underscores (`NIPGR_22_23.pdf`) while ChromaDB & `backend/data/documents/` store hyphens (`NIPGR-22-23.pdf`), causing `CitationValidator` to reject valid citations (`cit=0.00`).
+
+### Permanent Fixes & Verification
+- Allowed `candidate_models` fallback on HTTP `500/502/503/504` in `gemini.py:103`, aligned `max_retries_per_stage = 1 + max_retries` in `workflow.py:306`, and added `resolve_local_doc_map()` + `reverse_doc_map` in `evaluation/kaggle_nipgr_benchmark.py`.
+- Verified via `tests/test_no_hardcoded_models.py tests/test_kaggle_nipgr_benchmark.py tests/test_stage_ledger_and_scrub_env.py tests/test_provider_router_resilience.py` (`18 passed in 26.30s`) and `custom_qa_live_report.json` (`43/54`, citation grounding `0.982`).

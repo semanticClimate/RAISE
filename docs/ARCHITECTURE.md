@@ -18,7 +18,7 @@ flowchart TB
 
     subgraph L1 ["1. Client & Edge Presentation Layer"]
         direction LR
-        UI["React + TypeScript Workstation\nChat, Graph Canvas, Citation Inspector, Paste Image"]:::client
+        UI["React 19.3 + TypeScript Workstation\nChat, Graph Canvas, FAQ, Audit/Compare UI, Paste Image"]:::client
         TUI["Terminal Studio & Health Monitor\nSlash Commands, Stage Waterfall, Diagnostics"]:::client
         NGX["Nginx Reverse Proxy\nTLS 1.2/1.3, Rate Limits, Zero-Buffering SSE"]:::client
     end
@@ -218,8 +218,9 @@ sequenceDiagram
 | **Configuration & Preflight** | `backend/src/core/config.py`, `preflight.py` | Centralized `ModelConfig` (`models.*`), `RAISE_DATA_DIR` isolation, writable path checks, and `SCRUB_ENV` secret stripping |
 | **Reliability & Accounting** | `backend/src/core/runmark.py`, `stage_ledger.py` | Atomic completion markers (`*.tmp` + `os.replace`) with input/config digests and per-stage latency/retry accounting |
 | **Ingestion & Catalog Isolation** | `backend/src/features/ingestion/*`, `catalog/*`, `parsers/*` | Layout-aware PDF parsing, dynamic institution/period extraction, sandboxed OKF catalog paths, and `should_ingest()` filtering |
-| **Retrieval & Policy Reranking** | `backend/src/retrieval/*`, `infrastructure/vector/*`, `graph/*` | Concurrent vector + lexical + graph retrieval, RRF fusion, shared Windows-safe ChromaDB client, and dynamic text/VL reranking |
-| **Agentic Orchestration & Commands** | `backend/src/features/agent/*`, `features/commands/*` | 18-node cyclical LangGraph state machine, `/compare` scope-aware extraction, `/audit` NLI/numeric verifier, `/boost`, `/browser` |
+| **Retrieval & Policy Reranking** | `backend/src/retrieval/*`, `infrastructure/vector/*`, `graph/*` | Concurrent balanced multi-doc vector + lexical + graph retrieval, RRF + `expand_serial_list_tails()` + `find_entity_header_chunks()`, shared Windows-safe ChromaDB client, and dynamic text/VL reranking |
+| **Agentic Orchestration & Commands** | `backend/src/features/agent/*`, `features/commands/*` | 18-node cyclical LangGraph state machine, Gemini `_dead_models` + vLLM routing, `/compare` scope-aware extraction, `/audit` NLI/numeric verifier, `/boost`, `/browser` |
+| **Frontend Workstation (`origin/frontend` `c90cca8`)** | `frontend/src/features/faq/*`, `control-center/*`, `raise/*` | Settings FAQ modal/page, `PreflightChecksCard`, `StageWaterfallCard`, `AuditVerifiedClaimsCard`, `CompareScopeHeader`, `QualityGateAbstentionBanner`, `RerankerTelemetryBar`, Mermaid parser, clipboard image paste (`MAX_QUERY_IMAGES=4`) |
 | **API, Streaming & Proxy Edge** | `backend/src/api/routers/*`, `deploy/nginx/*`, `security/ip_resolver.py` | REST + SSE endpoints, `/api/preflight`, `/api/ready`, `/api/chat/abort` cleanup, trusted proxy IP resolution, and Nginx zero-buffering SSE |
 | **Evaluation & Benchmark Harness** | `evaluation/*`, `backend/tests/*` | 7-category NIPGR RAG suite, `kaggle-benchmarks` adapter, dynamic multi-LLM panel comparator, RAGAS scorer, and zero-hardcoding CI guards |
 
