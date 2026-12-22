@@ -35,7 +35,7 @@ Internet
 
 ### Prerequisites
 - **Python**: `3.11+` (CUDA PyTorch optional; CPU fallback is fully supported for API, tests, and CI)
-- **Node.js**: `20+` (only required for running the Vite frontend dev server or `npx` MCP servers)
+- **Node.js**: `>=20.18.0`, **npm**: `>=10.0.0` (frontend runs React `19.3.1`, TypeScript `7.1.2`, Vite `8.4.4`, Tailwind CSS `4.3.5`)
 - **Optional Local Services**: Neo4j (`bolt://localhost:7687`), Redis (`6379`), PostgreSQL (`5432`), or vLLM (`:8002`) / Ollama (`:11434`). With `RAISE_STORAGE_MODE=fast`, RAISE automatically operates with local ChromaDB, SQLite, FakeRedis, and NetworkX.
 
 ### 1. Configure Environment
@@ -79,8 +79,8 @@ From `backend/`:
 # Zero-hardcoding, ingestion isolation, and core contract checks
 python -m pytest tests/test_no_hardcoded_models.py tests/test_ingestion_edge_cases_and_isolation.py tests/test_api_sse_lifecycle_and_concurrency.py -v
 
-# Full regression suite
-python -m pytest -v
+# Non-heavy local suite (verified 212 passed at commit a088740)
+$env:ENABLE_REDIS="false"; python -m pytest tests/ --ignore=tests/test_nipgr_22_23_benchmarks.py --ignore=tests/test_nipgr_annual_report_benchmarks.py --ignore=tests/test_multimodal_encoder_and_reranker.py -q -ra
 ```
 
 ---
@@ -214,7 +214,7 @@ All defaults live strictly in `backend/src/core/config.py` (`ModelConfig`) and c
 | Component | Default (`ModelConfig`) | Environment Override(s) | Swappable Alternatives / Notes |
 | :--- | :--- | :--- | :--- |
 | **Primary LLM Provider** | `gemini` | `RAISE_LLM_PROVIDER`, `LLM_PROVIDER` | `vllm`, `groq`, `openai`, `deepseek`, `openrouter`, `ollama`, `anthropic`, `mistral`, `cohere`, `nvidia` |
-| **Primary LLM Model** | `gemini-2.5-flash` | `RAISE_LLM_MODEL`, `LLM_MODEL_NAME` | Any configured cloud/local model ID (`VLLM_MODEL_NAME` defaults to `auto`) |
+| **Primary LLM Model** | `gemini-2.5-flash` | `RAISE_LLM_MODEL`, `LLM_MODEL_NAME` | `VLLM_MODEL_NAME` defaults to `auto`; `GEMINI_FALLBACK_CANDIDATES` includes `gemini-flash-lite-latest`, `gemini-3.1-flash-lite`, `gemini-3.5-flash-lite`, `gemini-flash-latest`, `gemini-3.8-flash`, `gemini-2.5-flash`, `gemini-2.5-flash-lite` |
 | **Dense Embedding Model** | `google/embeddinggemma-2` | `RAISE_EMBEDDING_MODEL`, `EMBEDDING_MODEL` | `BAAI/bge-large-en-v1.5`, `BAAI/bge-base-en-v1.5`, `BAAI/bge-m3`, `sentence-transformers/all-MiniLM-L6-v2` |
 | **Text Reranker Model** | `BAAI/bge-reranker-v2-m3` | `RAISE_RERANKER_MODEL`, `RERANKER_MODEL` | `cross-encoder/ms-marco-MiniLM-L-6-v2`, `BAAI/bge-reranker-large` |
 | **Multimodal VL Reranker** | `jinaai/jina-reranker-m0` | `RAISE_MULTIMODAL_RERANKER_MODEL` | Vision-language page + text reranker (`BAAI/bge-visualized-m3`) |
