@@ -1,6 +1,6 @@
 # Frontend Handoff: FAQ Section Spec & Backend API Sync Guide
 
-> **Scope Notice**: Prepared on the backend & LLM engineering side by [sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops). No files inside `frontend/` were modified. Use this guide to implement the **FAQ** experience in `frontend/` and synchronize UI types, telemetry badges, `/audit` verified claims, `/compare` scope tags, and multimodal image paste with the latest RAISE backend upgrades.
+> **Status — IMPLEMENTED (`origin/frontend` `c90cca8`, synced into `re-testing/frontend/`):** Originally prepared on the backend & LLM engineering side by [sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops). All FAQ, telemetry waterfall, preflight, `/audit`, `/compare`, and pasted-image multimodal features below are now live on `origin/frontend` (`c90cca8`).
 
 ---
 
@@ -32,7 +32,9 @@
      4. **Citation Sanitizer**: Strips invalid/non-numeric placeholders and detaches accidental citations from negative claims.
 
 4. **Q: What happens if I ask a question outside RAISE’s scope?**
-   - **A:** RAISE **explicitly abstains instead of guessing**. When active documents contain zero matching evidence—or when claims fail faithfulness thresholds after bounded retries—the `RuntimeFaithfulnessQualityGate` transitions to `unable_to_verify` or `empty_workspace` (`unverified_responder` / `empty_workspace_responder`), returning a clear notice asking you to upload relevant documents or refine the query without fabricating citations.
+   - **A:** RAISE distinguishes clearly between **out-of-corpus abstention** and **task-boundary limits** instead of guessing:
+     - **Out-of-Corpus Abstention (Topic Absent from Workspace PDFs)**: When active documents contain zero matching evidence—or when claims fail faithfulness thresholds after bounded retries—the `RuntimeFaithfulnessQualityGate` transitions to `unable_to_verify` or `empty_workspace` (`unverified_responder` / `empty_workspace_responder`) rather than fabricating citations. For broad or educational-framing queries that partially touch uploaded documents, RAISE presents verified excerpt facts upfront with `[n]` citations and explicitly scopes only the missing aspects (`SYSTEM_SYNTHESIS_PROMPT` rule 5, `270` words `<= 350` budget).
+     - **Task-Boundary Limits (Grounded Institutional Scope)**: RAISE is built specifically for **grounded institutional document Q&A, `/audit` claim verification, and `/compare` cross-document comparison**—not open-ended creative essays, general web trivia, or external personal/financial advice (`IntentRouterNode` filters out-of-scope prompts prior to retrieval).
 
 ---
 
@@ -58,8 +60,11 @@
 
 #### Category 3: Languages, Scalability & Feedback (`"scale"`)
 
-8. **Q: Does RAISE support multiple languages?**
+8. **Q: Does RAISE support multiple languages, typo tolerance, and accessibility?**
    - **A:** Yes—**cross-lingual semantic matching and multilingual synthesis** are supported natively by RAISE's neural backbone (`BAAI/bge-reranker-v2-m3`, multilingual `embeddinggemma-2` / `BAAI/bge-m3` fallbacks, and multilingual LLM backends), alongside legacy Hindi **KrutiDev-to-Unicode** font conversion utilities (`krutiDevConverter`) on the stack. Note that OCR, entity extraction (`gliner_medium-v2.1`), and strict NLI checks achieve highest precision on English and Unicode Hindi/Indic scripts; non-English PDFs with scanned raster fonts depend on OCR quality at ingestion time.
+   - **Phonetic & Dyslexic Typo Normalization**: Prior to intent routing and retrieval, `QueryIntakeEngine.correct_spelling_and_typos` (`backend/src/features/query/intake.py`) normalizes phonetic and dyslexic spelling typos while strictly preserving uppercase acronyms, alphanumeric IDs, filenames, numbers, ranges, and years verbatim (`QueryIntakeResult.corrected_query`), with a word-boundary greeting guard so queries like `"History..."` are never misclassified as greetings.
+   - **Input Modality & Voice Status**: RAISE currently supports **text queries and pasted/uploaded images (`query_images`) only**; **STT/TTS voice input and audio read-aloud are planned on the roadmap (not yet integrated)**.
+   - **Dyslexia Readability & Accessibility Roadmap**: Planned client-side reading aids include a dyslexia-friendly `font-family` toggle, adjustable line-spacing, and high-contrast/low-glare surface themes alongside future voice accessibility.
 
 9. **Q: Can RAISE be expanded with new sources or used for other topics?**
    - **A:** Yes. The entire backend follows a **zero-hardcoding, domain-agnostic architecture** (`test_no_hardcoded_models.py` enforces zero hardcoded model/institution/domain names). Any organization can upload new PDFs via `/api/upload` (or point `RAISE_AUDIT_CORPUS_DIR` to a custom folder) across finance, healthcare, legal compliance, engineering specs, or research compendiums. `ReasoningMemory` also groups learned retrieval strategies strictly by **generic structural document archetype** (`financial_audit`, `tabular_roster`, `scanned_ocr_report`, `research_compendium`, `general_report`) so improvements transfer automatically across new topics.
@@ -70,9 +75,15 @@
 
 ---
 
-## Part 2 — Actionable Backend Sync Messages for Frontend Dev
+## Part 2 — Frontend Integration Status (`IMPLEMENTED in origin/frontend c90cca8`)
 
-The backend added several new endpoints, `/api/chat` telemetry fields, `/audit` verified claims output, and `/compare` scope tagging. Please update `frontend/` to integrate them cleanly:
+All Part 1, Part 2, and Part 3 features below are implemented on `origin/frontend` (`c90cca8`) and synced into `re-testing/frontend/`:
+- **FAQ Feature (`frontend/src/features/faq/`)**: `FaqModal.tsx`, `FaqPage.tsx`, `FaqPanel.tsx`, `FaqManifestDrawer.tsx`, `FaqFeedbackCard.tsx`, and `faqContent.ts` (13 structured Q&As across `pipeline`, `trust`, `scale`).
+- **Telemetry & Preflight (`frontend/src/features/control-center/steps/`)**: `PreflightChecksCard.tsx` (`GET /api/preflight`), `StageWaterfallCard.tsx` (`stage_ledger` per-node timing waterfall), updated `OverviewStep.tsx`, `NeuralStep.tsx`, and `TelemetryStep.tsx`.
+- **Chat Verification & Command UI (`frontend/src/features/raise/components/`)**: `RerankerTelemetryBar.tsx` (`reranker_mode_used`, `vl_escalation_reason`, `visual_evidence_pages`, contrastive probe scores), `AuditVerifiedClaimsCard.tsx` (`/audit` verified claims + `traceability_score`), `CompareScopeHeader.tsx` (`/compare` `Constituent Institute` vs `Apex Council` + `CONTEXT_ADJUSTED`), `QualityGateAbstentionBanner.tsx`, and `mermaidParser.ts` (`CodeBlock.tsx`).
+- **Image Paste (`frontend/src/features/raise/utils/imageAttachmentUtils.ts` + `QueryBox.tsx`)**: Up to `MAX_QUERY_IMAGES = 4` clipboard/dropped images, automatic client-side compression above `4 MB` to fit the `8 MB` backend cap.
+
+### Contract Reference (Live Backend Endpoints & Payloads)
 
 ### 1. New Preflight Endpoint (`frontend/src/api/endpoints.ts` & Control Center)
 - **Backend Added**: `GET /api/preflight` (alias `/preflight`), returning `PreflightReport`:
@@ -166,6 +177,10 @@ The backend added several new endpoints, `/api/chat` telemetry fields, `/audit` 
 - **Feedback (`ENDPOINTS.FEEDBACK`)**: Reuse `chatFeedbackApi.ts` inside FAQ #10 (`POST /api/feedback` with `session_id`, `rating`, `reason`, `query`, `message_id`; aggregate stats via `GET /api/feedback/stats`).
 - **Settings (`features/settings/` & `useDynamicModels.ts`)**: Ensure the reranker policy selector (`auto | text | multimodal`) matches `GET /api/system/config` and `POST /api/system/config`.
 
+### 6. Next Pending Frontend Sync Items (Kabot Webinar Updates — Not Yet in `origin/frontend` `c90cca8`)
+- **Normalized Query Indicator (`corrected_query`)**: When `corrected_query` (`QueryIntakeResult.corrected_query`) is returned in chat/SSE metadata and differs from the raw submitted query, render a subtle `"Showing results for: <corrected_query>"` banner/pill above the assistant response (with a toggle/tooltip to view the original query).
+- **Client-Side Dyslexia & Readability Toggle (`features/settings/` & Answer Stream)**: Add a persisted `localStorage` toggle applying a dyslexia-friendly `font-family` stack, relaxed `line-height` (`1.75`–`1.9`) & word/letter spacing, and low-glare high-contrast surface styling to assistant responses and FAQ drawers. Keep voice/audio UI controls clearly labeled **Planned / Coming Soon** while backend input remains text + image only.
+
 ---
 
 ## Part 3 — Pasted-Image Multimodal Query Pipeline (Clipboard Paste & Image Upload)
@@ -192,11 +207,9 @@ The backend accepts user-pasted images directly inside `POST /api/chat` (`ChatMe
   - `vl_escalation_reason?: string | null`
   - `visual_evidence_pages?: VisualEvidencePage[]`
 
-### Required Frontend Composer Changes (Implement in `frontend/`)
-1. **Clipboard Image Paste (`onPaste`) & Drag-and-Drop**:
-   - In the chat input component, inspect `event.clipboardData.items` for entries with `item.type.startsWith('image/')` (PNG, JPEG, WebP).
-   - Read each pasted `File` via `FileReader.readAsDataURL(blob)` (resize/compress client-side if `> 4 MB`; backend hard limit is `8 MB` per image, max `4` images per turn) and store in composer attachment state.
-2. **Attachment Preview Strip**:
-   - Render small removable thumbnail chips (`×`) above the chat composer before submitting, allowing the user to paste screenshots, charts, or scanned table snippets alongside their question.
-3. **Visual Mode & Reranker Telemetry Pill**:
-   - When `query_images.length > 0` or `response.multimodal_active === true` (or `response.reranker_mode_used === 'multimodal'`), display a `"Multimodal Vision Active"` / `"VL Rerank"` pill in the message metadata bar with `vl_escalation_reason` and `visual_evidence_pages` links.
+### Implemented Frontend Composer Modules (`origin/frontend c90cca8`)
+1. **Clipboard Image Paste (`onPaste`) & Drag-and-Drop (`QueryBox.tsx` + `imageAttachmentUtils.ts`)**:
+   - Inspects `clipboardData.items` / dropped files for accepted image MIME types (`png`, `jpeg`, `webp`, `gif`, `bmp`), max `MAX_QUERY_IMAGES = 4` per turn.
+   - Compresses client-side above `CLIENT_RESIZE_THRESHOLD_BYTES = 4 MB` to fit `BACKEND_MAX_IMAGE_BYTES = 8 MB`.
+2. **Attachment Preview Strip & Telemetry Pill (`UserTurnItem.tsx` + `RerankerTelemetryBar.tsx`)**:
+   - Renders removable thumbnail chips above the composer and displays `Text Rerank` vs `VL Vision Rerank` badges with `vl_escalation_reason` and `visual_evidence_pages` links.
