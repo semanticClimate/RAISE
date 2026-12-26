@@ -300,25 +300,45 @@ class QueryAnalyzerMixin:
     ) -> Tuple[List[float], Optional[str]]:
         """
         Extract numerical operands and units from retrieved chunks and tabular rows
-        matching the query's semantic keywords.
+        matching the query's semantic keywords, enforcing unit/metric compatibility
+        and rejecting unrelated single-clause counts.
         """
         unit = None
         q_lower = query.lower()
-        if "crore" in q_lower or any("crore" in (c.get("text") or "").lower() for c in chunks):
+        if "crore" in q_lower:
             unit = "Rs. Crore"
-        elif "lakh" in q_lower or any("lakh" in (c.get("text") or "").lower() for c in chunks):
+        elif "lakh" in q_lower:
             unit = "Rs. Lakh"
         elif "%" in q_lower or "percent" in q_lower:
             unit = "%"
-        elif "inr" in q_lower:
+        elif re.search(r"\b(?:inr|rupees?|rs\.?)\b|₹", q_lower):
             unit = "INR"
+        elif any("crore" in (c.get("text") or "").lower() for c in chunks):
+            unit = "Rs. Crore"
+        elif any("lakh" in (c.get("text") or "").lower() for c in chunks):
+            unit = "Rs. Lakh"
+
+        requires_currency = bool(
+            re.search(r"\b(?:rupees?|inr|rs\.?|crores?|lakhs?|expenditure|budget|cost|revenue|grant|funding)\b|₹|\$", q_lower)
+        )
+        requires_percent = bool(
+            re.search(r"%|percent|percentage|growth\s+rate", q_lower)
+        )
+        currency_ctx_re = re.compile(
+            r"\b(?:rupees?|inr|rs\.?|crores?|lakhs?|expenditure|budget|cost|revenue|grant|funding|allocation|receipt|payment)\b|₹|\$",
+            re.IGNORECASE,
+        )
 
         stop_words = {
             "what", "was", "the", "growth", "rate", "of", "in", "between", "and", "fy", "year",
             "total", "sum", "average", "to", "for", "is", "by", "how", "much", "many", "combined",
-            "all", "across", "annual", "report", "show", "calculate", "find", "net", "change"
+            "all", "across", "annual", "report", "reports", "show", "calculate", "find", "net",
+            "change", "exact", "percentage", "increase", "decrease", "under", "conditions",
+            "consolidated", "produced", "did", "does", "were", "are", "from", "with", "that",
+            "this", "which", "using", "institutes", "institute", "rupees", "inr", "crore", "lakh",
         }
         kw_tokens = [w for w in re.findall(r"\b[a-zA-Z]{3,}\b", q_lower) if w not in stop_words]
+        min_kw_hits = 2 if len(kw_tokens) >= 2 else 1
 
         candidates: List[float] = []
         meta_pfx = (
@@ -340,6 +360,13 @@ class QueryAnalyzerMixin:
                     continue
             return nums
 
+        def _validate_candidates(vals: List[float]) -> bool:
+            if len(vals) < 2:
+                return False
+            if intent.upper() in ("GROWTH_RATE", "DIFFERENCE", "RATIO") and len(set(vals)) < 2:
+                return False
+            return True
+
         # 1. Search real markdown pipe-table rows containing matching keywords
         for c in chunks:
             text = c.get("text") or ""
@@ -352,31 +379,39 @@ class QueryAnalyzerMixin:
                     or re.match(r"^\|\s*:?-{2,}:?", l_strip)
                 ):
                     continue
-                if kw_tokens and any(k in l_lower for k in kw_tokens):
+                row_hits = sum(1 for k in kw_tokens if k in l_lower) if kw_tokens else 0
+                if row_hits >= 1:
+                    if requires_currency and not currency_ctx_re.search(f"{text[:300]}\n{l_strip}"):
+                        continue
                     cells = [col.strip() for col in l_strip.split("|") if col.strip()]
                     eval_cells = cells
                     if len(cells) >= 3 and cells[0].isdigit() and 1 <= int(cells[0]) <= 30:
                         eval_cells = cells[1:]
                     for cell in eval_cells:
                         candidates.extend(_extract_row_or_sentence_numbers(cell))
-                    if len(candidates) >= 2:
-                        return candidates, unit
+            if _validate_candidates(candidates):
+                return candidates, unit
 
-        # 2. Search prose sentences matching keywords (skipping anchor metadata & hyphenated year/page spans)
-        if len(candidates) < 2:
-            candidates.clear()
-            for c in chunks:
-                text = c.get("text") or ""
-                for line in text.split("\n"):
-                    l_strip = line.strip()
-                    l_lower = l_strip.lower()
-                    if not l_strip or l_lower.startswith(meta_pfx) or "|" in l_strip:
+        # 2. Search prose sentences matching keywords with strict unit & semantic compatibility
+        candidates.clear()
+        for c in chunks:
+            text = c.get("text") or ""
+            for line in text.split("\n"):
+                l_strip = line.strip()
+                l_lower = l_strip.lower()
+                if not l_strip or l_lower.startswith(meta_pfx) or "|" in l_strip:
+                    continue
+                for s in re.split(r"(?<=[.!?])\s+", l_strip):
+                    s_lower = s.lower()
+                    sent_hits = sum(1 for k in kw_tokens if k in s_lower) if kw_tokens else 0
+                    if sent_hits < min_kw_hits:
                         continue
-                    for s in re.split(r"(?<=[.!?])\s+", l_strip):
-                        s_lower = s.lower()
-                        if kw_tokens and any(k in s_lower for k in kw_tokens):
-                            candidates.extend(_extract_row_or_sentence_numbers(s))
-                            if len(candidates) >= 2:
-                                return candidates, unit
+                    if requires_currency and not currency_ctx_re.search(s):
+                        continue
+                    if requires_percent and not ("%" in s_lower or "percent" in s_lower or "increase" in s_lower or "growth" in s_lower):
+                        continue
+                    s_nums = _extract_row_or_sentence_numbers(s)
+                    if _validate_candidates(s_nums):
+                        return s_nums, unit
 
-        return candidates, unit
+        return [], unit

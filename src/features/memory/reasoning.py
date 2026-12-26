@@ -182,18 +182,34 @@ class ReasoningMemory:
         query: str = "",
         limit: int = 3,
     ) -> List[Dict[str, Any]]:
-        """Retrieve top verified experience lessons and profile diffs grouped by archetype."""
+        """Retrieve top verified, non-refusal experience lessons and profile diffs grouped by archetype."""
         q_tokens = set(re.findall(r"\b[a-zA-Z0-9_]{3,}\b", (query or "").lower()))
         matches: List[tuple[float, ReasoningTrajectory]] = []
-        for t in reversed(self.trajectories):
+        blocked_notes = (
+            "outside this scope",
+            "refusal",
+            "abstain",
+            "unable to verify",
+            "do not contain information",
+            "do not report",
+            "insufficient evidence",
+        )
+        for idx, t in enumerate(reversed(self.trajectories)):
             if not t.verification_passed or not t.has_experience():
+                continue
+            conf = float(t.confidence_score or 0.0)
+            if conf < 0.70:
+                continue
+            note_blob = f"{t.notes} {t.evidence}".lower()
+            if any(b in note_blob for b in blocked_notes):
                 continue
             if t.domain_archetype != domain_archetype and domain_archetype != "general_report":
                 continue
             text_blob = f"{t.cue} {t.lesson} {t.query_pattern}".lower()
             t_tokens = set(re.findall(r"\b[a-zA-Z0-9_]{3,}\b", text_blob))
             overlap = len(q_tokens.intersection(t_tokens)) if q_tokens else 0
-            score = float(t.confidence_score or 0.0) + 0.1 * overlap
+            recency_bonus = max(0.0, 0.05 - 0.005 * idx)
+            score = conf + 0.1 * overlap + recency_bonus
             matches.append((score, t))
 
         matches.sort(key=lambda row: row[0], reverse=True)

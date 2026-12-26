@@ -271,8 +271,18 @@ class VectorSearchMixin:
 
                     # Intent detection for hybrid keyword/entity boosting
                     q_lower = query.lower()
-                    is_contact_query = bool(re.search(r"\b(phone|mobile|number|num|call|cell|contact|email|reach|tel)\b", q_lower))
-                    is_author_query = bool(re.search(r"\b(author|who is|whose|candidate|name|profile|bio|cv|resume)\b", q_lower))
+                    is_contact_query = bool(
+                        re.search(
+                            r"\b(phone(?:\s*number)?|mobile(?:\s*number)?|contact(?:\s*(?:info|information|details|number|no\.?))?|email|e-mail|telephone|tel\.?\s*no\.?|helpline)\b",
+                            q_lower,
+                        )
+                    )
+                    is_author_query = bool(
+                        re.search(
+                            r"\b(author|who is|whose|candidate(?:\s+name)?|(?:full|applicant)\s+name|profile|bio|cv|resume)\b",
+                            q_lower,
+                        )
+                    )
                     is_structure_query = bool(re.search(r"\b(layer|layers|architecture|checklist|overview)\b", q_lower))
                     is_table_query = bool(re.search(r"\b(table|schedule|figure|tabular|counts|enrolled|enrollment|admitted|outlay|publications|subcategories)\b", q_lower))
 

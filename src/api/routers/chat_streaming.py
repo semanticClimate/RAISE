@@ -45,6 +45,7 @@ from src.api.context import is_aborted, record_query_metric
 from src.api.schemas import ChatMessageRequest
 from src.core.config import models
 from src.core.dispatchers import RAGModeDispatcher
+from src.features.chat.service import resolve_reranker_telemetry
 
 logger = logging.getLogger("raise.router.chat.streaming")
 
@@ -173,6 +174,7 @@ def create_cached_sse_stream(
         meta_out = {
             'status': cached.get('status', 'SUCCESS'),
             'query': cached.get('query', ''),
+            'corrected_query': cached.get('corrected_query'),
             'answer': cached_ans,
             'grounded_answer': cached_ans,
             'reply': cached_ans,
@@ -184,6 +186,14 @@ def create_cached_sse_stream(
             'follow_up_inquiries': cached_suggestions,
             'subgraph': _normalize_subgraph(cached.get('subgraph')),
             'quality_gate_decision': cached.get('quality_gate_decision', 'accept'),
+            'quality_gate_report': cached.get('quality_gate_report'),
+            'stage_ledger': cached.get('stage_ledger'),
+            'synthesis_metadata': cached.get('synthesis_metadata') or {},
+            'multimodal_active': bool(cached.get('multimodal_active')),
+            'reranker_mode_used': cached.get('reranker_mode_used', 'text'),
+            'reranker_model_used': cached.get('reranker_model_used'),
+            'vl_escalation_reason': cached.get('vl_escalation_reason'),
+            'visual_evidence_pages': cached.get('visual_evidence_pages', []),
             'traceability_score': cached.get('traceability_score', 0.95),
             'command': cached.get('command'),
             'verified_claims': cached.get('verified_claims', []),
@@ -235,6 +245,7 @@ def create_chat_raw_stream(
                     thread_id=session_id,
                     chat_history=req.chat_history,
                     request_id=request_id,
+                    query_images=req.query_images,
                 )
             )
 
@@ -343,6 +354,7 @@ def create_chat_sse_stream(
                     thread_id=session_id,
                     chat_history=req.chat_history,
                     request_id=request_id,
+                    query_images=req.query_images,
                 )
             )
 
@@ -450,12 +462,24 @@ def create_chat_sse_stream(
                 pipeline_info["llm_provider"] = actual_llm_prov
             if actual_llm_model:
                 pipeline_info["llm_model"] = actual_llm_model
+            reranker_telemetry = resolve_reranker_telemetry(
+                result,
+                rag_engine=rag_engine,
+                query_images=req.query_images,
+            )
+            if reranker_telemetry.get("reranker_model_used"):
+                pipeline_info["reranker_model"] = reranker_telemetry["reranker_model_used"]
             storage_desc = pipeline_info["storage_used"]
+
+            synth_meta = dict(result.get("synthesis_metadata") or {})
+            synth_meta.update(reranker_telemetry)
 
             # Final metadata event
             final_meta = {
                 "status": "SUCCESS",
                 "query": message,
+                "corrected_query": result.get("corrected_query"),
+                "command": result.get("command"),
                 "answer": answer,
                 "thread_id": session_id,
                 "session_id": session_id,
@@ -468,19 +492,29 @@ def create_chat_sse_stream(
                 "verified_claims": result.get("verified_claims", []) or [],
                 "top_chunks": result.get("top_chunks", []) or [],
                 "subgraph": _normalize_subgraph(result.get("subgraph")),
-                "synthesis_metadata": result.get("synthesis_metadata") or {},
+                "stage_ledger": result.get("stage_ledger"),
+                "quality_gate_report": result.get("quality_gate_report"),
+                "synthesis_metadata": synth_meta,
+                "multimodal_active": bool(req.query_images or synth_meta.get("multimodal_active")),
+                "reranker_mode_used": reranker_telemetry["reranker_mode_used"],
+                "reranker_model_used": reranker_telemetry["reranker_model_used"],
+                "vl_escalation_reason": reranker_telemetry["vl_escalation_reason"],
+                "visual_evidence_pages": reranker_telemetry["visual_evidence_pages"],
+                "selected_tools": result.get("selected_tools", []) or [],
+                "decomposed_queries": result.get("decomposed_queries", []) or [],
                 "request_id": result.get("request_id") or request_id,
                 "quality_gate_decision": _normalize_quality_gate_decision(result.get("quality_gate_decision", "accept")),
                 "traceability_score": result.get("traceability_score", 0.95),
                 "execution_time": elapsed,
                 "latency_sec": elapsed,
+                "durationSec": elapsed,
                 "mode_used": mode,
                 "pipeline_info": pipeline_info,
                 "storage_used": storage_desc,
                 "llm_provider": actual_llm_prov,
                 "llm_model": actual_llm_model,
                 "encoder_model": pipeline_info["encoder_model"],
-                "reranker_model": pipeline_info["reranker_model"],
+                "reranker_model": reranker_telemetry["reranker_model_used"] or pipeline_info["reranker_model"],
                 "nli_verifier_model": pipeline_info["nli_verifier_model"],
                 "persisted": bool(session_id is not None),
                 "saved": bool(session_id is not None),

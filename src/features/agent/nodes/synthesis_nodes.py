@@ -28,7 +28,14 @@ from src.core.harness_profile import (
     seed_profile_from_lessons,
     validate_harness_profile,
 )
-from src.features.evaluation.engine import RuntimeFaithfulnessQualityGate, CitationValidator
+from src.features.evaluation.engine import (
+    CitationValidator,
+    RuntimeFaithfulnessQualityGate,
+    build_clean_abstention_sentence,
+    is_leading_abstention,
+    normalize_ascii_identifiers,
+    sanitize_abstention_answer,
+)
 from src.features.memory.reasoning import ReasoningMemory, classify_document_archetype
 from src.retrieval.reranker import CrossEncoderReranker, _resolve_existing_image_path
 
@@ -348,24 +355,27 @@ class SynthesisNodesMixin:
                 return base_answer, citations, updated_meta
 
             cit_lines = []
-            for cit in (citations or [])[:6]:
+            for cit in (citations or [])[:8]:
                 c_idx = cit.get("citation_index", 1)
                 pdf_fn = cit.get("pdf_filename") or "Document.pdf"
                 p_no = cit.get("primary_page", 1)
-                excerpt = str(cit.get("plain_text") or cit.get("text") or "")[:900]
+                excerpt = str(cit.get("plain_text") or cit.get("text") or "")[:1800]
                 cit_lines.append(f"[{c_idx}] ({pdf_fn}, Page {p_no}): {excerpt}")
 
             sys_prompt = (
                 "You are RAISE, an audited institutional research assistant with multimodal vision capabilities. "
                 "Inspect the attached document page screenshots and user query images carefully alongside the "
-                "numbered text excerpts. Ground every factual statement with inline citations [1], [2] and "
-                "report exact values from charts, figures, and tables."
+                "Textual Grounded Draft and numbered Source Excerpts. Preserve all verified factual claims and "
+                "inline citations [1], [2] supported by the draft or excerpts, copy exact ASCII hyphenated "
+                "codes/years and table/chart category labels verbatim, and enrich with exact values read from "
+                "charts, figures, and tables. Never discard verified text facts simply because an attached page "
+                "image depicts a different page."
             )
             vis_prompt = (
                 f"User Query: {query}\n\n"
                 f"Textual Grounded Draft:\n{base_answer}\n\n"
                 f"Source Excerpts:\n" + ("\n".join(cit_lines) if cit_lines else "No text excerpts available.") + "\n\n"
-                "Provide a concise, strictly grounded answer integrating visual chart/table/image evidence with [1], [2] citations:"
+                "Provide a concise, strictly grounded answer integrating verified text draft facts and visual chart/table/image evidence with [1], [2] citations:"
             )
             max_toks = 2048 if mode == "expert" else 1536
             invoked = _invoke_vision_provider(
@@ -391,6 +401,22 @@ class SynthesisNodesMixin:
                 updated_meta["vision_fallback_reason"] = "vision_empty_after_sanitization"
                 return base_answer, citations, updated_meta
 
+            if not is_leading_abstention(base_answer) and citations and is_leading_abstention(clean_mm_answer):
+                updated_meta["vision_synthesis_used"] = False
+                updated_meta["vision_fallback_reason"] = "vision_abstained_over_grounded_text"
+                return base_answer, citations, updated_meta
+
+            # Ensure affirmative multimodal readouts retain inline bracket citations when evidence chunks were supplied
+            if (
+                clean_cits
+                and not is_leading_abstention(clean_mm_answer)
+                and not re.search(r"\[\d+\]", clean_mm_answer)
+            ):
+                first_idx = int(clean_cits[0].get("citation_index") or 1)
+                lines_mm = clean_mm_answer.splitlines()
+                lines_mm[0] = f"{lines_mm[0].rstrip()} [{first_idx}]"
+                clean_mm_answer = "\n".join(lines_mm)
+
             updated_meta["vision_synthesis_used"] = True
             updated_meta["vision_provider"] = used_prov
             updated_meta["vision_model"] = used_model
@@ -410,14 +436,32 @@ class SynthesisNodesMixin:
         archetype: str,
         contrastive: Dict[str, Any],
     ) -> None:
-        """Persist winning profile diffs and structured cues/lessons into ReasoningMemory."""
+        """Persist high-signal winning profile diffs and cues/lessons into ReasoningMemory."""
         if not contrastive.get("beat_base"):
             return
         mem = getattr(getattr(self, "rag_engine", None), "reasoning_memory", None)
         if not isinstance(mem, ReasoningMemory):
             return
-        winner_name = (contrastive.get("synthesis_metadata") or {}).get("selected_profile", "candidate")
-        diff_dict = contrastive.get("profile_diff") or {}
+        synth_meta = contrastive.get("synthesis_metadata") or {}
+        winner_name = synth_meta.get("selected_profile", "candidate")
+        if synth_meta.get("is_abstention"):
+            return
+        if float(synth_meta.get("score_margin", 0.0) or 0.0) < 0.02:
+            return
+        if float(synth_meta.get("winner_faithfulness", 1.0) or 0.0) < 0.85:
+            return
+        if int(synth_meta.get("winner_num_mismatches", 0) or 0) > 0 or int(synth_meta.get("winner_cit_errors", 0) or 0) > 0:
+            return
+
+        raw_diff = contrastive.get("profile_diff") or {}
+        # Strip transient system_instruction_override strings so only structural profile knobs seed future queries
+        diff_dict: Dict[str, Any] = {}
+        for sec, fields in raw_diff.items():
+            if not isinstance(fields, dict):
+                continue
+            filtered = {k: v for k, v in fields.items() if k != "system_instruction_override"}
+            if filtered:
+                diff_dict[sec] = filtered
         if not diff_dict:
             return
         lesson_str = f"Adopted {winner_name} profile for archetype={archetype}: updated {list(diff_dict.keys())}"
@@ -427,7 +471,7 @@ class SynthesisNodesMixin:
             tools_used=[winner_name],
             resolved_entities={},
             metrics=[],
-            confidence=float(contrastive.get("traceability_score") or 0.8),
+            confidence=max(0.75, float(contrastive.get("traceability_score") or 0.85)),
             passed=True,
             notes=f"Contrastive winner persisted ({archetype})",
             domain_archetype=archetype,
@@ -506,8 +550,12 @@ class SynthesisNodesMixin:
             plan.retrieved_evidence["multimodal_active"] = True
         if lessons:
             plan.retrieved_evidence["experience_lessons"] = lessons
-        if state.get("accumulated_context"):
-            plan.retrieved_evidence["hop_observations"] = state.get("accumulated_context")
+        hop_obs = list(state.get("accumulated_context") or [])
+        base_override = (base_profile.invariant.system_instruction_override or "").strip()
+        if base_override and base_override not in hop_obs:
+            hop_obs.append(base_override)
+        if hop_obs:
+            plan.retrieved_evidence["hop_observations"] = hop_obs
         executed_plan = self.rag_engine.agent_router.execute_plan(plan, active_docs=active_docs)
 
         plan_chunks = (executed_plan.retrieved_evidence or {}).get("chunks", []) or relevant_chunks
@@ -550,6 +598,7 @@ class SynthesisNodesMixin:
                 experience_lessons=lessons,
                 stage_ledger=state.get("stage_ledger"),
                 mode=mode,
+                allow_compose=True,
             )
             grounded_answer = contrastive["grounded_answer"]
             traceability_score = contrastive["traceability_score"]
@@ -595,24 +644,62 @@ class SynthesisNodesMixin:
         else:
             vl_escalation_reason = None
 
+        grounded_answer = sanitize_abstention_answer(
+            normalize_ascii_identifiers(grounded_answer),
+            query=query,
+            chunks=plan_chunks,
+        )
+        text_abstained = is_leading_abstention(grounded_answer)
+
+        requested_pages = {int(m) for m in re.findall(r"\bpage\s+(\d+)\b", query or "", re.IGNORECASE)}
+        ordered_vis_pages = sorted(
+            visual_evidence_pages,
+            key=lambda p: (
+                0 if int(p.get("page") or 0) in requested_pages else 1,
+                0 if p.get("has_visual_elements") else 1,
+            ),
+        )
         top_page_images = [
-            p["page_image_path"] for p in visual_evidence_pages[:3] if p.get("page_image_path")
+            p["page_image_path"] for p in ordered_vis_pages[:4] if p.get("page_image_path")
         ]
         vision_image_paths = list(dict.fromkeys([*staged_query_images, *top_page_images]))[:4]
-        if vision_image_paths and (
-            staged_query_images
-            or auto_multimodal
-            or reranker_mode_used == "multimodal"
-            or visual_evidence_pages
+        if (
+            vision_image_paths
+            and not (text_abstained and not staged_query_images and not auto_multimodal)
+            and (
+                staged_query_images
+                or auto_multimodal
+                or reranker_mode_used == "multimodal"
+                or visual_evidence_pages
+            )
         ):
+            vision_cits = list(citations or [])
+            if not vision_cits and plan_chunks:
+                for idx_c, ch in enumerate(plan_chunks[:4], start=1):
+                    meta = ch.get("metadata") if isinstance(ch.get("metadata"), dict) else {}
+                    vision_cits.append({
+                        "citation_index": idx_c,
+                        "chunk_id": ch.get("chunk_id") or meta.get("chunk_id") or ch.get("id") or f"vis_{idx_c}",
+                        "pdf_filename": ch.get("pdf_filename") or meta.get("pdf_filename") or "Document.pdf",
+                        "primary_page": ch.get("primary_page") or meta.get("primary_page") or 1,
+                        "source_pages": ch.get("source_pages") or meta.get("source_pages") or [],
+                        "plain_text": ch.get("plain_text") or ch.get("text") or "",
+                    })
             grounded_answer, citations, synth_meta = self._run_multimodal_vision_synthesis(
                 query=query,
                 base_answer=grounded_answer,
-                citations=citations,
+                citations=vision_cits,
                 image_paths=vision_image_paths,
                 synth_meta=synth_meta,
                 mode=mode,
             )
+            grounded_answer = sanitize_abstention_answer(
+                normalize_ascii_identifiers(grounded_answer),
+                query=query,
+                chunks=plan_chunks,
+            )
+        if is_leading_abstention(grounded_answer):
+            citations = []
 
         synth_meta["reranker_mode_used"] = reranker_mode_used
         synth_meta["reranker_model_used"] = reranker_model_used
@@ -764,6 +851,7 @@ class SynthesisNodesMixin:
             "retry_count": gate_res.get("retry_count", retry_count),
             "reformulated_query": gate_res.get("reformulated_query"),
             "rejection_reason": gate_res.get("rejection_reason"),
+            "quality_gate_should_abstain": bool(gate_res.get("should_abstain", False)),
         }
         out.update(extra_updates)
         return out
@@ -809,14 +897,14 @@ class SynthesisNodesMixin:
         from src.features.agent.citation_sanitizer import deduplicate_citation_brackets
         clean_answer = deduplicate_citation_brackets(clean_answer)
 
-        # Prevent abstentions from appending unrequested trailing years/coverage disclaimers
-        if re.search(r"\b(?:do\s+not\s+contain\s+information|lack\s+the\s+queried\s+information)\b", clean_answer, re.IGNORECASE):
-            clean_answer = re.sub(
-                r"\s*(?:The\s+)?(?:available\s+(?:data|documents|reports?)|provided\s+(?:data|documents|reports?))\s+(?:only\s+)?covers?\s+[^.\n]*\.",
-                "",
-                clean_answer,
-                flags=re.IGNORECASE,
-            ).strip()
+        query_for_norm = state.get("standalone_query") or state.get("original_query") or state.get("query", "")
+        clean_answer = sanitize_abstention_answer(
+            normalize_ascii_identifiers(clean_answer),
+            query=query_for_norm,
+            chunks=state.get("relevant_chunks"),
+        )
+        if is_leading_abstention(clean_answer):
+            clean_answer = re.sub(r"\s*\[\d+(?:\s*[,;\-–]\s*\d+)*\]", "", clean_answer).strip()
 
         _, issues, _ = CitationValidator.validate_citations(clean_answer, citations, active_docs)
         cited_indices = [int(n) for m in re.findall(r"\[([0-9\s,\-–]+)\]", clean_answer) for n in re.findall(r"\d+", m)]
@@ -868,6 +956,15 @@ class SynthesisNodesMixin:
         verified_claims = state.get("verified_claims") or []
         gate_report = state.get("quality_gate_report") or {}
         faithfulness_score = gate_report.get("faithfulness_score", 0.0)
+
+        if state.get("quality_gate_should_abstain"):
+            query = state.get("standalone_query") or state.get("original_query") or state.get("query", "")
+            return {
+                "grounded_answer": build_clean_abstention_sentence(query=query),
+                "traceability_score": 0.0,
+                "citations": [],
+                "verified_claims": [],
+            }
 
         # Graduated Warning instead of Total Refusal:
         # If there is substantive answer text with partial/moderate grounding (f_score >= 0.40 or valid citations),

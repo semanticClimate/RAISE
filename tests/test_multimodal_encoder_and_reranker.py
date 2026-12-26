@@ -675,3 +675,59 @@ def test_encode_multimodal_item_falls_back_to_text_on_unsupported_modality(tmp_p
         )
     mock_compute.assert_called_once_with(["Figure 1: Research funding breakdown."], is_query=False)
     assert out == expected_vec
+
+
+def test_visual_query_plurals_and_on_demand_page_image_resolution(tmp_path, monkeypatch):
+    """Verify plural/infographic/panel visual queries escalate and resolve missing PDF page PNGs on demand."""
+    import pymupdf
+    import src.core.config as cfg_mod
+    from src.retrieval.reranker import ensure_visual_page_images
+
+    docs_dir = tmp_path / "data" / "documents"
+    imgs_dir = tmp_path / "data" / "processed" / "page_images"
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    imgs_dir.mkdir(parents=True, exist_ok=True)
+
+    pdf_path = docs_dir / "Sample_Visual_Report.pdf"
+    pdf_doc = pymupdf.open()
+    page = pdf_doc.new_page()
+    page.insert_text((72, 72), "iBRIC Highlights Infographic\nBar Charts", fontsize=12)
+    page.draw_rect(pymupdf.Rect(72, 110, 240, 220), color=(0, 0, 1), fill=(0.2, 0.5, 0.8))
+    pdf_doc.save(str(pdf_path))
+    pdf_doc.close()
+
+    monkeypatch.setattr(cfg_mod, "DATA_DIR", tmp_path / "data")
+    monkeypatch.setattr(cfg_mod, "DOCUMENTS_DIR", docs_dir)
+    monkeypatch.setattr(cfg_mod, "PAGE_IMAGES_DIR", imgs_dir)
+
+    cand = {
+        "chunk_id": "Sample_Visual_Report_p001_rec_0001",
+        "text": "iBRIC Highlights",
+        "metadata": {
+            "chunk_id": "Sample_Visual_Report_p001_rec_0001",
+            "pdf_filename": "Sample_Visual_Report.pdf",
+            "doc_id": "Sample_Visual_Report",
+            "primary_page": 1,
+        },
+    }
+    ensure_visual_page_images([cand], query="Read the three 5-year bar charts and infographic panel", policy="auto")
+    assert cand.get("page_image_path") and Path(cand["page_image_path"]).is_file()
+    assert cand.get("has_visual_elements") is True
+
+    reranker = CrossEncoderReranker(model_name=models.RERANKER_MODEL_NAME)
+    assert reranker.should_use_multimodal_reranker("Read the three 5-year bar charts", [cand], policy="auto") is True
+    assert reranker.should_use_multimodal_reranker("Read the infographic panels", [cand], policy="auto") is True
+
+    # Pure prose biology query with a peripheral rank-4 prose+photo candidate must NOT falsely escalate
+    prose_cands = [
+        {"chunk_id": "p1", "text": "CaWIP2 maps major QTLs for lateral root development in chickpea."},
+        {"chunk_id": "p2", "text": "RG-II dimerization regulates polar auxin transport."},
+        {"chunk_id": "p3", "text": "CaMYB39 regulates flavonol biosynthesis in trichomes."},
+        {
+            "chunk_id": "p4",
+            "text": " ".join(["Overview prose paragraph without chart keywords."] * 30),
+            "page_image_path": cand["page_image_path"],
+            "has_visual_elements": True,
+        },
+    ]
+    assert reranker.should_use_multimodal_reranker("Explain how CaWIP2 connects QTL mapping to chickpea", prose_cands, policy="auto") is False

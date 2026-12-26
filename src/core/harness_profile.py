@@ -307,7 +307,7 @@ def seed_profile_from_lessons(
     base_profile: QueryHarnessProfile,
     lessons: Optional[List[Dict[str, Any]]],
 ) -> QueryHarnessProfile:
-    """Apply validated adopted_profile_diff values from archetype experience lessons."""
+    """Apply validated, confidence-checked adopted_profile_diff values from archetype experience lessons."""
     if not lessons:
         return base_profile
     inv_updates: Dict[str, Any] = {}
@@ -315,15 +315,33 @@ def seed_profile_from_lessons(
     for lesson in lessons:
         if not isinstance(lesson, dict):
             continue
+        conf = float(lesson.get("confidence_score", 1.0) or 0.0)
+        if conf < 0.70:
+            continue
         diff = lesson.get("adopted_profile_diff") or {}
         if not isinstance(diff, dict):
             continue
         for k, delta in (diff.get("invariant") or {}).items():
+            # Never override system_instruction_override silently across unrelated queries from stale lessons
+            if k == "system_instruction_override":
+                continue
             if isinstance(delta, dict) and "to" in delta and k not in inv_updates:
-                inv_updates[k] = delta["to"]
+                val = delta["to"]
+                if k == "chunk_window_chars":
+                    val = max(3600, min(6400, int(val)))
+                elif k == "nli_strictness_threshold":
+                    val = max(0.65, min(0.78, float(val)))
+                inv_updates[k] = val
         for k, delta in (diff.get("domain") or {}).items():
             if isinstance(delta, dict) and "to" in delta and k not in dom_updates:
-                dom_updates[k] = delta["to"]
+                val = delta["to"]
+                if k == "hops":
+                    val = max(1, min(4, int(val)))
+                elif k == "top_k":
+                    val = max(8, min(16, int(val)))
+                elif k == "query_decomposition_depth":
+                    val = max(1, min(3, int(val)))
+                dom_updates[k] = val
     if not inv_updates and not dom_updates:
         return base_profile
     seeded = base_profile.clone_with(

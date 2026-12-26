@@ -47,7 +47,7 @@ _RERANKER_LOCK = threading.Lock()
 _GLOBAL_FLASHRANKER: Optional[Any] = None
 
 _VISUAL_QUERY_RE = re.compile(
-    r"\b(figure|fig\.?|chart|graph|plot|diagram|image|photo|illustration|map|schematic|visual|screenshot|scanned|exhibit)\b",
+    r"\b(figures?|figs?\.?|charts?|bar\s+charts?|pie\s+charts?|line\s+charts?|graphs?|plots?|diagrams?|images?|photos?|illustrations?|maps?|schematics?|visuals?|screenshots?|scanned|exhibits?|infographics?|panels?|dashboards?|readout)\b",
     re.IGNORECASE,
 )
 _TABLE_QUERY_RE = re.compile(
@@ -93,6 +93,131 @@ def _resolve_existing_image_path(cand: Any) -> Optional[str]:
             if cand_p.is_file():
                 return str(cand_p)
     return None
+
+
+def _resolve_pdf_on_disk(pdf_filename: str, doc_id: str = "") -> Optional[Path]:
+    """Locate a source PDF under configured DOCUMENTS_DIR without creating fake files."""
+    from src.core.config import DATA_DIR, DOCUMENTS_DIR
+    cand_names = [n for n in (pdf_filename, f"{doc_id}.pdf" if doc_id else "") if n]
+    for base in (DOCUMENTS_DIR, DATA_DIR / "documents"):
+        if not base.is_dir():
+            continue
+        for name in cand_names:
+            p = base / Path(str(name)).name
+            if p.is_file():
+                return p
+        # Normalized stem match (handles underscore/hyphen/space differences)
+        norm_targets = {
+            re.sub(r"[^a-z0-9]", "", Path(str(n)).stem.lower())
+            for n in cand_names
+            if Path(str(n)).stem
+        }
+        if norm_targets:
+            for pdf_p in base.glob("*.pdf"):
+                norm_p = re.sub(r"[^a-z0-9]", "", pdf_p.stem.lower())
+                if norm_p in norm_targets or any(t in norm_p or norm_p in t for t in norm_targets if len(t) >= 6):
+                    return pdf_p
+    return None
+
+
+def ensure_visual_page_images(
+    candidates: List[Dict[str, Any]],
+    query: str = "",
+    policy: Optional[str] = None,
+    max_render: int = 6,
+) -> List[Dict[str, Any]]:
+    """
+    Ensure visual/chart/infographic/table candidate chunks have a valid `page_image_path`
+    when the source PDF exists on disk and policy != 'text'.
+    """
+    pol = (policy or os.getenv("RAISE_RERANKER_POLICY", models.RERANKER_POLICY)).strip().lower()
+    if pol == "text" or not candidates:
+        return candidates
+
+    is_visual_q = bool(_VISUAL_QUERY_RE.search(query or ""))
+    is_table_q = bool(_TABLE_QUERY_RE.search(query or ""))
+
+    from src.core.config import PAGE_IMAGES_DIR
+    rendered_now = 0
+    pdf_cache: Dict[str, Optional[Path]] = {}
+
+    for cand in candidates:
+        if not isinstance(cand, dict):
+            continue
+        existing = _resolve_existing_image_path(cand)
+        if existing:
+            cand["page_image_path"] = existing
+            if isinstance(cand.get("metadata"), dict):
+                cand["metadata"]["page_image_path"] = existing
+            continue
+
+        meta = cand.get("metadata") if isinstance(cand.get("metadata"), dict) else {}
+        pdf_fn = str(cand.get("pdf_filename") or meta.get("pdf_filename") or "").strip()
+        doc_id = str(cand.get("doc_id") or meta.get("doc_id") or meta.get("document_id") or "").strip()
+        if not pdf_fn and not doc_id:
+            continue
+
+        txt = str(cand.get("plain_text") or cand.get("text") or "")
+        has_vis_cue = (
+            is_visual_q
+            or bool(cand.get("has_visual_elements") or meta.get("has_visual_elements"))
+            or bool(_VISUAL_QUERY_RE.search(txt))
+            or len(txt.strip()) < 120
+            or (is_table_q and is_table_candidate(cand))
+        )
+        if not has_vis_cue:
+            continue
+
+        raw_page = cand.get("primary_page") or meta.get("primary_page") or cand.get("page") or meta.get("page")
+        if not raw_page or not str(raw_page).isdigit():
+            cid = str(cand.get("chunk_id") or meta.get("chunk_id") or cand.get("id") or "")
+            m_pg = re.search(r"_p0*(\d+)", cid)
+            pno = int(m_pg.group(1)) if m_pg else 1
+        else:
+            pno = max(1, int(raw_page))
+
+        cache_k = f"{pdf_fn}|{doc_id}"
+        if cache_k not in pdf_cache:
+            pdf_cache[cache_k] = _resolve_pdf_on_disk(pdf_fn, doc_id)
+        pdf_path = pdf_cache[cache_k]
+        if pdf_path is None:
+            continue
+
+        clean_doc_id = doc_id or re.sub(r"[^a-zA-Z0-9]", "_", pdf_path.stem)[:40]
+        img_path = PAGE_IMAGES_DIR / clean_doc_id / f"p{pno:03d}.png"
+        if not img_path.is_file():
+            if rendered_now >= max_render:
+                continue
+            try:
+                import pymupdf
+                with pymupdf.open(str(pdf_path)) as pdf_doc:
+                    if 1 <= pno <= len(pdf_doc):
+                        page = pdf_doc[pno - 1]
+                        has_pdf_vis = (
+                            is_visual_q
+                            or bool(page.get_images(full=False))
+                            or len(page.get_drawings()) >= 12
+                            or len(page.get_text("text").strip()) < 150
+                        )
+                        if not has_pdf_vis:
+                            continue
+                        img_path.parent.mkdir(parents=True, exist_ok=True)
+                        pix = page.get_pixmap(dpi=180, alpha=False)
+                        pix.save(str(img_path))
+                        rendered_now += 1
+            except Exception as exc:
+                logger.debug("On-demand visual page render skipped (%s p.%d): %s", pdf_path.name, pno, exc)
+                continue
+
+        if img_path.is_file():
+            img_str = str(img_path)
+            cand["page_image_path"] = img_str
+            cand["has_visual_elements"] = True
+            if isinstance(cand.get("metadata"), dict):
+                cand["metadata"]["page_image_path"] = img_str
+                cand["metadata"]["has_visual_elements"] = True
+
+    return candidates
 
 
 def _normalize_score_output(raw_scores: Any) -> List[float]:
@@ -396,10 +521,22 @@ class CrossEncoderReranker:
         # (b) Candidate chunks have existing page_image_path + visual/table cues
         if _VISUAL_QUERY_RE.search(query or ""):
             return "visual_query_with_page_images"
-        if any(self._has_visual_elements_flag(c) for c in visual_cands):
-            return "visual_elements_with_page_images"
-        if _TABLE_QUERY_RE.search(query or "") or any(is_table_candidate(c) for c in visual_cands):
+        if _TABLE_QUERY_RE.search(query or ""):
             return "table_cues_with_page_images"
+
+        # Only escalate on passive visual/table metadata when top-ranked candidates are
+        # genuinely chart/sparse-image pages (<150 chars) or visual/tabular top-3 hits.
+        top_visual = [c for c in candidates[:3] if _resolve_existing_image_path(c) is not None]
+        for c in top_visual:
+            txt = (
+                str(getattr(c, "page_content", "") or "")
+                if hasattr(c, "page_content")
+                else str(c.get("plain_text") or c.get("text") or "")
+            )
+            if self._has_visual_elements_flag(c) and (len(txt.strip()) < 150 or bool(_VISUAL_QUERY_RE.search(txt[:400]))):
+                return "visual_elements_with_page_images"
+            if is_table_candidate(c) and bool(re.search(r"\b\d+\b|\b(count|total|how many|figure|amount|percentage)\b", query or "", re.IGNORECASE)):
+                return "table_cues_with_page_images"
         return None
 
     def should_use_multimodal_reranker(
@@ -615,6 +752,8 @@ class CrossEncoderReranker:
             return []
 
         pol = (policy or os.getenv("RAISE_RERANKER_POLICY", models.RERANKER_POLICY)).strip().lower()
+        if pol != "text":
+            ensure_visual_page_images(candidates, query=query, policy=pol)
         active_model, use_multimodal = self._resolve_active_model(
             query,
             candidates,
@@ -629,7 +768,7 @@ class CrossEncoderReranker:
                 if sq_clean and sq_clean.lower() != query.strip().lower() and sq_clean not in all_queries:
                     all_queries.append(sq_clean)
 
-        stop_words = {"what", "which", "where", "when", "that", "this", "from", "with", "have", "does", "about", "into"}
+        stop_words = {"what", "which", "where", "when", "that", "this", "from", "with", "have", "does", "about", "into", "the", "and", "for", "are", "was", "how", "who", "why"}
         structural_pattern = (
             r"(?:table\s*\d+(?:\.\d+)?|figure\s*\d+|fig\.\s*\d+|appendix\s*[a-z0-9]+|exhibit\s*[a-z0-9]+|"
             r"algorithm\s*\d+|schedule\s*\d+|section\s*\d+|equation\s*\d+|theorem\s*\d+|"
@@ -653,7 +792,7 @@ class CrossEncoderReranker:
                 q,
                 re.IGNORECASE,
             )
-            q_words = [w for w in re.findall(r"\b[a-zA-Z0-9_\-]{4,}\b", q) if w.lower() not in stop_words]
+            q_words = [w for w in re.findall(r"\b[a-zA-Z0-9_\-]{3,}\b", q) if w.lower() not in stop_words]
 
             for c_idx, c in enumerate(candidates):
                 if hasattr(c, "page_content"):
@@ -794,11 +933,17 @@ class CrossEncoderReranker:
             top_candidates = (filtered_by_score if filtered_by_score else reranked)[:top_n]
 
             top_rrf = sorted([c for c in reranked if c.get("rrf_rank", 99) <= 2], key=lambda x: x.get("rrf_rank", 99))
+            protected_ids = {(rrf_c.get("chunk_id") or rrf_c.get("id")) for rrf_c in top_rrf}
+            replace_idx = len(top_candidates) - 1
             for rrf_cand in top_rrf:
                 cid = rrf_cand.get("chunk_id") or rrf_cand.get("id")
                 if not any((tc.get("chunk_id") or tc.get("id")) == cid for tc in top_candidates):
                     if len(top_candidates) >= top_n:
-                        top_candidates[-1] = rrf_cand
+                        while replace_idx >= 0 and (top_candidates[replace_idx].get("chunk_id") or top_candidates[replace_idx].get("id")) in protected_ids:
+                            replace_idx -= 1
+                        if replace_idx >= 0:
+                            top_candidates[replace_idx] = rrf_cand
+                            replace_idx -= 1
                     else:
                         top_candidates.append(rrf_cand)
         else:
@@ -871,4 +1016,4 @@ class CrossEncoderReranker:
 EvidenceReranker = CrossEncoderReranker
 
 
-__all__ = ["CrossEncoderReranker", "EvidenceReranker", "is_table_candidate"]
+__all__ = ["CrossEncoderReranker", "EvidenceReranker", "is_table_candidate", "ensure_visual_page_images"]

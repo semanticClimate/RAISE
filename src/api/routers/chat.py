@@ -354,6 +354,8 @@ async def chat_endpoint(
         payload = {
             "status": "SUCCESS",
             "query": message,
+            "corrected_query": cached.get("corrected_query"),
+            "command": cached.get("command"),
             "answer": cached_ans,
             "thread_id": session_id,
             "session_id": session_id,
@@ -367,6 +369,10 @@ async def chat_endpoint(
             "subgraph": cached.get("subgraph", {"nodes": [], "edges": []}),
             "top_chunks": cached.get("top_chunks", []),
             "quality_gate_decision": _normalize_quality_gate_decision(cached.get("quality_gate_decision", "accept")),
+            "quality_gate_report": cached.get("quality_gate_report"),
+            "stage_ledger": cached.get("stage_ledger"),
+            "synthesis_metadata": cached.get("synthesis_metadata"),
+            "multimodal_active": bool(cached.get("multimodal_active")),
             "selected_tools": cached.get("selected_tools", ["redis_cache"]),
             "decomposed_queries": cached.get("decomposed_queries", []),
             "traceability_score": cached.get("traceability_score", 0.98),
@@ -462,6 +468,8 @@ async def chat_endpoint(
         raw_payload = {
             "status": "SUCCESS",
             "query": message,
+            "corrected_query": result.get("corrected_query"),
+            "command": result.get("command"),
             "answer": answer,
             "thread_id": session_id,
             "session_id": session_id,
