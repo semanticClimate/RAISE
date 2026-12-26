@@ -121,6 +121,7 @@ class QueryService:
             "status": "SUCCESS",
             "query": query,
             "original_query": raw_result.get("original_query", query),
+            "corrected_query": raw_result.get("corrected_query"),
             "resolved_query": raw_result.get("resolved_query") or raw_result.get("standalone_query") or query,
             "answer": grounded_ans,
             "grounded_answer": grounded_ans,

@@ -411,11 +411,12 @@ def hydrate_chunks(
         doc_id = str(c.get("doc_id") or meta.get("doc_id") or meta.get("document_id") or "")
         chunk_pages = set(c.get("source_pages") or meta.get("source_pages") or [c.get("primary_page") or meta.get("primary_page") or 1])
 
-        # Sibling Section Expansion: ONLY for multi-page tables, rosters, or continuation sections
+        # Sibling Section Expansion: ONLY for multi-page tables, rosters, or cross-page (Contd.) continuations
         is_table_or_roster = (
             meta.get("is_table")
             or meta.get("chunk_type") in ("table", "table_summary", "table_anchor")
-            or any(kw in heading.lower() for kw in ("table", "roster", "contd", "part ", "summary & roster", "anchor"))
+            or any(kw in heading.lower() for kw in ("table", "roster", "contd", "summary & roster", "anchor"))
+            or ("part " in heading.lower() and bool(meta.get("is_table") or meta.get("has_table")))
             or len(chunk_pages) > 1
         )
         if not is_table_or_roster or not doc_id:
@@ -524,6 +525,12 @@ def hydrate_chunks(
                     meta["printed_page"] = p_obj["printed_page"]
                 if "source_pages" not in meta and p_obj.get("source_pages"):
                     meta["source_pages"] = p_obj["source_pages"]
+                if "page_image_path" not in meta and p_obj.get("page_image_path"):
+                    meta["page_image_path"] = p_obj["page_image_path"]
+                    c_copy.setdefault("page_image_path", p_obj["page_image_path"])
+                if "has_visual_elements" not in meta and p_obj.get("has_visual_elements"):
+                    meta["has_visual_elements"] = bool(p_obj["has_visual_elements"])
+                    c_copy.setdefault("has_visual_elements", bool(p_obj["has_visual_elements"]))
 
             c_copy["metadata"] = meta
             hydrated.append(c_copy)

@@ -51,6 +51,7 @@ from src.retrieval.fusion import (
     sanitize_retrieval_query,
     search_multi_doc_balanced,
 )
+from src.retrieval.reranker import ensure_visual_page_images
 from src.features.verification.math_engine import DeterministicMathEngine
 from src.features.verification.fact_engine import NumericFact
 from .citation_sanitizer import build_evidence_citations, renumber_and_sanitize_citations
@@ -158,8 +159,13 @@ class PlanExecutorMixin:
             raw_chunks = [document_to_chunk(c) for c in pre_chunks]
         else:
             probe_top_k = max(16, int(plan.retrieved_evidence.get("top_k") or 16))
+            def _vec_search(**kw: Any):
+                try:
+                    return self.vector_engine.search(**kw, task_type="qa")
+                except TypeError:
+                    return self.vector_engine.search(**kw)
             raw_chunks = search_multi_doc_balanced(
-                self.vector_engine.search,
+                _vec_search,
                 query=plan.query,
                 top_k=probe_top_k,
                 doc_filter=target_doc,
@@ -257,12 +263,28 @@ class PlanExecutorMixin:
             if plan.retrieved_evidence.get("reranker_policy"):
                 rerank_kwargs["policy"] = plan.retrieved_evidence["reranker_policy"]
             try:
+                ensure_visual_page_images(
+                    raw_chunks,
+                    query=clean_rerank_q,
+                    policy=plan.retrieved_evidence.get("reranker_policy"),
+                )
+            except Exception:
+                pass
+            try:
                 chunks = self.reranker.rerank(**rerank_kwargs)
             except TypeError:
                 rerank_kwargs.pop("policy", None)
                 chunks = self.reranker.rerank(**rerank_kwargs)
             chunks = balance_chunks_by_doc(chunks, raw_chunks, active_doc_list, top_n=eff_top_n, min_per_doc=3)
             chunks = hydrate_macro_chunks(chunks, query=clean_rerank_q)
+        try:
+            ensure_visual_page_images(
+                chunks,
+                query=clean_rerank_q,
+                policy=plan.retrieved_evidence.get("reranker_policy"),
+            )
+        except Exception:
+            pass
         if serial_tails:
             seen_cids = {str(c.get("chunk_id") or c.get("id") or "") for c in chunks}
             missing_tails = [t for t in serial_tails if str(t.get("chunk_id") or t.get("id") or "") not in seen_cids]
@@ -320,6 +342,41 @@ class PlanExecutorMixin:
                     operands, m_unit = self._extract_math_operands(plan.query, ordered_chunks, math_intent)
                     if len(operands) >= 2:
                         math_result = DeterministicMathEngine.compute(math_intent, operands, units=m_unit)
+                else:
+                    # Guarded total-count aggregation for explicit "how many total <noun> ... <verb>" queries
+                    m_cnt_q = re.search(
+                        r"\bhow\s+many\s+total\s+([a-z]{3,})(?:\s+(?:were|are|have\s+been)\s+([a-z]{4,}))?",
+                        plan.query,
+                        re.IGNORECASE,
+                    )
+                    if m_cnt_q:
+                        target_noun = m_cnt_q.group(1).lower()
+                        target_verb = (m_cnt_q.group(2) or "").lower()
+                        noun_stem = target_noun[:-1] if target_noun.endswith("s") and len(target_noun) > 4 else target_noun
+                        clause_re = re.compile(
+                            rf"\b(\d+(?:,\d+)*)\s+(?:[a-zA-Z\-]+\s+){{0,2}}{re.escape(noun_stem)}s?\b"
+                            + (rf"(?:[^.;\n]{{0,50}}\b{re.escape(target_verb)}\b)?" if target_verb else ""),
+                            re.IGNORECASE,
+                        )
+                        count_vals: List[float] = []
+                        for ch in ordered_chunks[:6]:
+                            ch_txt = str(ch.get("plain_text") or ch.get("text") or "")
+                            for s in re.split(r"(?<=[.!?])\s+", ch_txt):
+                                if target_verb and target_verb not in s.lower():
+                                    continue
+                                for cm in clause_re.finditer(s):
+                                    if target_verb and target_verb not in cm.group(0).lower():
+                                        continue
+                                    try:
+                                        v = float(cm.group(1).replace(",", ""))
+                                        if not (1900 <= v <= 2099):
+                                            count_vals.append(v)
+                                    except ValueError:
+                                        pass
+                            if len(count_vals) >= 2:
+                                break
+                        if len(count_vals) >= 2:
+                            math_result = DeterministicMathEngine.compute("SUM", count_vals, units=target_noun)
             except Exception:
                 pass
 
@@ -874,6 +931,8 @@ class PlanExecutorMixin:
                             raw_answer = f"{formatted_lead}\n\n**Additional Documented Context:**\n" + "\n".join(supporting)
                         else:
                             raw_answer = formatted_lead
+                        if findings:
+                            raw_answer = "\n\n".join(findings) + "\n\n" + raw_answer
                     else:
                         doc_ctx = f"in {', '.join(active_doc_list)}" if active_doc_list else "in the uploaded documents"
                         raw_answer = f"The uploaded document(s) ({doc_ctx}) do not contain verified statements or findings answering '{plan.query}'."

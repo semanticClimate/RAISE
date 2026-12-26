@@ -138,6 +138,8 @@ def build_evidence_citations(
             "page_url": page_url,
             "page_image_url": page_image_url,
             "page_view_url": page_view_url,
+            "page_image_path": c.get("page_image_path") or meta.get("page_image_path"),
+            "has_visual_elements": bool(c.get("has_visual_elements") or meta.get("has_visual_elements") or c.get("page_image_path") or meta.get("page_image_path")),
         }
         seen_page_cits[page_key] = len(citations)
         citations.append(cit)

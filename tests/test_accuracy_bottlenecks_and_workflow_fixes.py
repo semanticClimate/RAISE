@@ -743,3 +743,65 @@ def test_system_synthesis_prompt_rule5_broad_framing_and_word_budget():
         prompt_for_mode = get_synthesis_system_prompt(mode=mode)
         assert "5. ABSTENTION:" in prompt_for_mode
         assert "broad/educational framing" in prompt_for_mode.lower()
+
+
+def test_math_operands_currency_unit_guard_and_total_proposal_sum():
+    """
+    1. Reject incidental non-monetary institution counts on currency queries and identical values on growth queries.
+    2. Compute deterministic SUM across matching noun clauses for 'how many total <noun> ... <verb>' queries.
+    """
+    from src.features.agent.router_analyzer import QueryAnalyzerMixin
+    from src.features.agent.router_executor import PlanExecutorMixin
+    from src.features.agent.router_models import AgentExecutionPlan
+
+    class DummyAgent(PlanExecutorMixin, QueryAnalyzerMixin):
+        def __init__(self):
+            self.verifier = MagicMock()
+            contract = MagicMock(grounding_score=1.0, claims=[])
+            contract.to_dict.return_value = {"grounding_score": 1.0, "claims": []}
+            self.verifier.create_answer_contract.return_value = contract
+
+    agent = DummyAgent()
+    # Currency query must NOT extract institution counts (14, 1, 3) when no currency context is present
+    q52_chunks = [{"text": "BRIC subsumed 14 autonomous institutions with 1 central unit and 3 wings in 2023."}]
+    ops_52, _ = agent._extract_math_operands(
+        "What was the combined consolidated expenditure in rupees across all 13 BRIC institutes for FY 2024-25?",
+        q52_chunks,
+        "SUM",
+    )
+    assert ops_52 == []
+
+    # Growth rate query must NOT extract identical numbers (+0.00%)
+    q37_chunks = [{"text": "Under drought conditions, rice yield can drop up to 90% and 90% across trials."}]
+    ops_37, _ = agent._extract_math_operands(
+        "What exact percentage increase in rice yield did OsDUF2488 expression produce?",
+        q37_chunks,
+        "GROWTH_RATE",
+    )
+    assert ops_37 == []
+
+    # Explicit 'how many total proposals were submitted' sums 41 + 27 = 68 across clauses
+    q21_chunks = [{
+        "id": "p16",
+        "chunk_id": "p16",
+        "text": (
+            "In the first phase, 41 programme proposals were submitted, of which 24 were selected. "
+            "In the subsequent phase, 27 collaborative proposals were submitted, of which 23 were shortlisted."
+        ),
+        "plain_text": (
+            "In the first phase, 41 programme proposals were submitted, of which 24 were selected. "
+            "In the subsequent phase, 27 collaborative proposals were submitted, of which 23 were shortlisted."
+        ),
+        "cross_encoder_score": 0.99,
+        "metadata": {"chunk_id": "p16", "pdf_filename": "BRIC.pdf", "primary_page": 16},
+    }]
+    plan = AgentExecutionPlan(
+        query="Across the two selection phases, how many total proposals were submitted?",
+        query_type="SIMPLE_FACT",
+        selected_tools=[],
+        retrieved_evidence={"chunks": q21_chunks, "mode": "expert"},
+    )
+    with patch("src.infrastructure.providers.router.get_provider_router", side_effect=RuntimeError("NO_LLM_AVAILABLE")), \
+         patch("src.features.agent.router_executor.generate_follow_up_inquiries", return_value=[]):
+        out = agent.execute_plan(plan, active_docs=["BRIC.pdf"])
+    assert "68" in out.grounded_answer or any("68" in c for c in out.verified_claims) or "41 + 27 = 68" in out.grounded_answer

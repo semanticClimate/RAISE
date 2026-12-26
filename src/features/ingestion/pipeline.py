@@ -140,7 +140,7 @@ class AcademicPipelineIngestor:
             return 0
 
         visual_kw = re.compile(
-            r"\b(figure|fig\.?|chart|graph|diagram|plot|image|exhibit|illustration|table)\b|\|\s*---\s*\|",
+            r"\b(figures?|figs?\.?|charts?|bar\s+charts?|pie\s+charts?|graphs?|diagrams?|plots?|images?|exhibits?|illustrations?|infographics?|panels?|highlights|achievements|tables?)\b|\|\s*---\s*\|",
             re.IGNORECASE,
         )
         candidate_pages: set[int] = set()
@@ -149,7 +149,7 @@ class AcademicPipelineIngestor:
             if pno < 1 or pno > max_pages:
                 continue
             txt = str(chk.get("plain_text") or "")
-            if visual_kw.search(txt) or chk.get("has_table") or chk.get("is_table") or len(txt.strip()) < 60:
+            if visual_kw.search(txt) or chk.get("has_table") or chk.get("is_table") or len(txt.strip()) < 120:
                 candidate_pages.add(pno)
 
         rendered = 0
@@ -166,7 +166,7 @@ class AcademicPipelineIngestor:
                 page = pdf_doc[pno - 1]
                 has_embedded_vis = False
                 try:
-                    has_embedded_vis = bool(page.get_images(full=False)) or len(page.get_drawings()) >= 15
+                    has_embedded_vis = len(page.get_images(full=False)) >= 2 or len(page.get_drawings()) >= 25
                 except Exception:
                     pass
                 if pno not in candidate_pages and not has_embedded_vis:
@@ -174,7 +174,7 @@ class AcademicPipelineIngestor:
                 out_dir.mkdir(parents=True, exist_ok=True)
                 img_path = out_dir / f"p{pno:03d}.png"
                 if not img_path.exists():
-                    pix = page.get_pixmap(dpi=144, alpha=False)
+                    pix = page.get_pixmap(dpi=180, alpha=False)
                     pix.save(str(img_path))
                     rendered += 1
                 page_img_map[pno] = str(img_path)
@@ -343,9 +343,9 @@ class AcademicPipelineIngestor:
         all_chunks = adaptive_result["legacy_chunks"]
         ledger.record("chunking", duration_ms=(time.perf_counter() - t_chunk) * 1000.0, metrics={"chunks": len(all_chunks), "parents": len(parent_chunks)})
 
-        # Extract visual page PNGs for multimodal encoding & VL reranking when enabled
+        # Extract visual page PNGs for multimodal encoding & VL reranking/VLM synthesis whenever policy != "text"
         rerank_policy = os.getenv("RAISE_RERANKER_POLICY", models.RERANKER_POLICY).strip().lower()
-        if full_potential or mm_vision_on or rerank_policy == "multimodal":
+        if full_potential or mm_vision_on or rerank_policy != "text":
             t_vis = time.perf_counter()
             vis_count = self._extract_visual_page_images(
                 pdf_path=pdf_path,

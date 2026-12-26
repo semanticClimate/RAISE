@@ -104,3 +104,115 @@ def test_purger_reuses_postgres_manager():
         )
         assert res.get("status") in ["success", "PURGED", "NOT_FOUND"]
         mock_pm.delete_document.assert_called()
+
+
+def test_pymupdf_pattern_a_preserves_orphan_continuation_and_next_title(tmp_path):
+    """Ensure multi-PI research pages preserve cross-page orphan continuations without 65-char truncation."""
+    import pymupdf
+    from src.parsers.pymupdf_engine import PyMuPDFParserEngine
+
+    pdf_path = tmp_path / "pattern_a_contd.pdf"
+    doc = pymupdf.open()
+    p1 = doc.new_page()
+    p1.insert_text((72, 72), "B. Development and signalling\nProject Alpha\n(PI: Researcher One)\nFirst project body text.", fontsize=11)
+    p1.insert_text((72, 180), "Molecular mechanism of apical hook development\n(PI: Researcher Two)\nPectin includes RG-I and RG-II. We discovered", fontsize=11)
+
+    p2 = doc.new_page()
+    p2.insert_text(
+        (72, 72),
+        "a role for RG-II in regulating differential cell elongation during apical hook development.\n"
+        "The mur1 mutant reduces boron-mediated dimerization of RG-II and disrupts polar auxin transport in Arabidopsis.",
+        fontsize=11,
+    )
+    p2.insert_text((72, 180), "Nitric oxide regulates mitochondrial biogenesis", fontsize=11)
+    p2.insert_text((72, 205), "(PI: Researcher Three)\nMitochondrial biogenesis depends on NO signaling.", fontsize=11)
+    p2.insert_text((72, 280), "TOR kinase regulates phosphate response", fontsize=11)
+    p2.insert_text((72, 305), "(PI: Researcher Four)\nTOR kinase coordinates nutrient growth.", fontsize=11)
+    doc.save(str(pdf_path))
+    doc.close()
+
+    parsed = PyMuPDFParserEngine().parse(pdf_path, extract_tables=False, do_ocr=False)
+    p2_secs = [s for s in parsed if s["page_number"] == 2]
+    joined_p2 = "\n".join(s["text"] for s in p2_secs)
+    assert "boron-mediated dimerization" in joined_p2
+    assert "polar auxin transport" in joined_p2
+    assert "Nitric oxide regulates mitochondrial biogenesis" in joined_p2
+    assert any("(Contd.)" in s["heading"] for s in p2_secs)
+
+
+def test_format_ocr_markdown_tables_guards_against_chart_yaxis_ticks():
+    """Side-by-side chart titles with descending y-axis ticks must not become synthetic pipe tables."""
+    from src.parsers.pymupdf_engine import _format_ocr_markdown_tables
+
+    chart_rows = [
+        "Number of Publications | IP/Patents at iBRIC | Number of Extramural projects",
+        "1074 | 500 | 411",
+        "1100 | 1055 | 450",
+        "1050 | 1018 | 400",
+        "1000 | 350 | 300",
+        "950 | 250 | 200",
+        "900 | 150 | 100",
+    ]
+    out_chart = _format_ocr_markdown_tables(chart_rows)
+    joined_chart = "\n".join(out_chart)
+    assert "| --- |" not in joined_chart
+    assert "Visual Chart OCR Excerpt" in joined_chart
+
+    real_table_rows = [
+        "Category | Global | India",
+        "Overall | 665 | 21",
+        "Biological sciences | 227 | 1",
+    ]
+    out_table = _format_ocr_markdown_tables(real_table_rows)
+    assert "| --- | --- | --- |" in "\n".join(out_table)
+
+
+def test_search_contact_guard_and_reranker_top_rrf_multi_slot_preservation():
+    """
+    1. 'number of QTLs' and 'cell elongation' must NOT trigger contact-info boosting (+0.20).
+    2. Multiple top_rrf (rank <= 2) items outside CrossEncoder top-N must not overwrite one another.
+    """
+    from src.infrastructure.vector.chroma import LocalVectorEngine
+
+    ve = LocalVectorEngine.__new__(LocalVectorEngine)
+    ve.compute_embeddings = MagicMock(return_value=[[0.1] * 8])
+    ve.count = MagicMock(return_value=2)
+    fake_col = MagicMock()
+    fake_col.query.return_value = {
+        "ids": [["c_qtl", "c_contact"]],
+        "documents": [[
+            "CaWIP2 maps four major QTLs for lateral root cell elongation.",
+            "For administrative inquiries, phone and contact email info is listed here.",
+        ]],
+        "metadatas": [[
+            {"chunk_id": "c_qtl", "pdf_filename": "Doc.pdf", "primary_page": 18},
+            {"chunk_id": "c_contact", "pdf_filename": "Doc.pdf", "primary_page": 93},
+        ]],
+        "distances": [[0.18, 0.32]],
+    }
+    ve._get_collection = MagicMock(return_value=fake_col)
+
+    hits = ve.search("Include the number of QTLs and cell elongation", top_k=2, active_docs=["Doc.pdf"])
+    assert hits[0]["chunk_id"] == "c_qtl"
+    assert hits[1]["boosted_score"] == hits[1]["similarity"]
+
+    # Verify top_rrf preserves BOTH rank-1 and rank-2 without overwriting top_candidates[-1]
+    reranker = CrossEncoderReranker()
+    mock_model = MagicMock()
+    mock_model.predict.return_value = [0.95, 0.90, 0.85, 0.15, 0.10]
+    reranker.model = mock_model
+    reranker._loaded = True
+    reranker.active_model_name = reranker.model_name
+
+    cands = [
+        {"chunk_id": "ce_1", "text": "alpha", "rrf_rank": 3},
+        {"chunk_id": "ce_2", "text": "beta", "rrf_rank": 4},
+        {"chunk_id": "ce_3", "text": "gamma", "rrf_rank": 5},
+        {"chunk_id": "rrf_1", "text": "delta", "rrf_rank": 1},
+        {"chunk_id": "rrf_2", "text": "epsilon", "rrf_rank": 2},
+    ]
+    out = reranker.rerank("test query", cands, top_n=3, policy="text")
+    out_ids = {c["chunk_id"] for c in out}
+    assert "rrf_1" in out_ids
+    assert "rrf_2" in out_ids
+    assert "ce_1" in out_ids

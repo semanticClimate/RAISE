@@ -154,6 +154,40 @@ def _format_ocr_markdown_tables(formatted_rows: List[str]) -> List[str]:
                 and any(re.search(r"\d", p) for p in nxt_parts[1:])
             )
             if is_table_body:
+                # Guard against multi-chart y-axis tick grids (e.g. bar charts side-by-side)
+                # being converted into synthetic Markdown tables.
+                hdr_low = " ".join(parts).lower()
+                is_chart_hdr = any(
+                    kw in hdr_low
+                    for kw in ("publications", "patents", "extramural", "chart", "figure", "fig.")
+                )
+                y_tick_nums: List[int] = []
+                j_scan = i + 1
+                while j_scan < n:
+                    s_parts = [c.strip() for c in formatted_rows[j_scan].split(" | ")]
+                    if len(s_parts) < 2:
+                        break
+                    for sp in s_parts:
+                        if re.fullmatch(r"\d{2,4}", sp):
+                            val = int(sp)
+                            if val % 50 == 0 and 50 <= val <= 5000:
+                                y_tick_nums.append(val)
+                    j_scan += 1
+
+                sorted_ticks = sorted(set(y_tick_nums), reverse=True)
+                descending_ticks = sum(
+                    1
+                    for a, b in zip(sorted_ticks, sorted_ticks[1:])
+                    if (a - b) in (50, 100, 200, 250, 500)
+                )
+                if is_chart_hdr and descending_ticks >= 4:
+                    out.append("[Visual Chart OCR Excerpt — verify exact bar/chart values from the page image]:")
+                    out.append(row)
+                    for k_idx in range(i + 1, j_scan):
+                        out.append(formatted_rows[k_idx])
+                    i = j_scan
+                    continue
+
                 target_cols = len(nxt_parts)
                 hdr = (["Category"] + parts) if target_cols == len(parts) + 1 else list(parts)
                 out.append("| " + " | ".join(hdr) + " |")
@@ -387,7 +421,7 @@ class PyMuPDFParserEngine:
                 table_count = 1
 
             # Check theme category pattern (e.g. "C.\nPlant responses to abiotic stresses")
-            theme_m = re.search(r"\b([A-Z]\.\s+[A-Za-z\s&–—,()]{5,65})\b", raw_text)
+            theme_m = re.search(r"\b([A-Z]\.\s+[A-Z][A-Za-z\s&–—,()]{4,64})\b", raw_text)
             if theme_m:
                 cand_theme = re.sub(r"\s+", " ", theme_m.group(1)).strip()
                 if not any(kw in cand_theme.lower() for kw in ("fig", "table", "sl.", "dr.", "prof.")):
@@ -431,32 +465,104 @@ class PyMuPDFParserEngine:
                         pi_b_indices.append((b_i, m_pi.group(1).strip()))
 
                 if len(pi_b_indices) >= 2:
+                    # Identify whether blocks before the first (PI: ...) marker contain an orphan
+                    # continuation paragraph from the previous page (rather than only the project title).
+                    first_pi_idx = pi_b_indices[0][0]
+                    pre_first_blocks = valid_b[:first_pi_idx]
+                    orphan_blocks: List[Any] = []
+                    first_title_blocks: List[Any] = []
+                    for pre_i, pb in enumerate(pre_first_blocks):
+                        pb_t = pb[4].strip()
+                        is_theme_hdr = bool(re.match(r"^[A-Z]\.\s+[A-Z]", pb_t))
+                        # A block is part of the orphan continuation from the previous page if:
+                        # - there are later title blocks before the first PI marker, AND
+                        # - this block is multi-sentence/long prose (>100 chars) or starts lowercase/continuation,
+                        #   OR precedes a theme header / short project title.
+                        has_later_pre_block = pre_i < len(pre_first_blocks) - 1
+                        looks_like_prose_cont = (
+                            not is_theme_hdr
+                            and (
+                                pb_t[:1].islower()
+                                or len(pb_t) > 120
+                                or (has_later_pre_block and len(pb_t.split()) > 14)
+                            )
+                        )
+                        if looks_like_prose_cont and not first_title_blocks:
+                            orphan_blocks.append(pb)
+                        else:
+                            first_title_blocks.append(pb)
+
+                    if orphan_blocks:
+                        orphan_text = "\n\n".join(ob[4].strip() for ob in orphan_blocks if ob[4].strip())
+                        cont_heading = (
+                            f"{last_meaningful_heading} (Contd.)"
+                            if last_meaningful_heading
+                            else f"Section (Page {pno+1}) (Contd.)"
+                        )
+                        pages_data.append({
+                            "page_number": pno + 1,
+                            "doc_page_number": doc_page_number,
+                            "heading": cont_heading,
+                            "text": orphan_text,
+                            "engine": "PyMuPDF High-Speed Parser",
+                            "tables_count": 0,
+                            "has_table": False,
+                        })
+
                     for p_i, (b_idx, pi_name) in enumerate(pi_b_indices):
-                        prev_b_idx = pi_b_indices[p_i - 1][0] if p_i > 0 else -1
-                        inter_blocks = valid_b[prev_b_idx + 1:b_idx]
+                        if p_i == 0:
+                            inter_blocks = first_title_blocks
+                        else:
+                            prev_b_idx = pi_b_indices[p_i - 1][0]
+                            # Collect only the trailing title/theme blocks right before valid_b[b_idx]
+                            raw_inter = valid_b[prev_b_idx + 1:b_idx]
+                            inter_blocks = []
+                            for rb in reversed(raw_inter):
+                                rb_t = rb[4].strip()
+                                if re.match(r"^[A-Z]\.\s+[A-Z]", rb_t) or (
+                                    len(rb_t) <= 180 and not rb_t.endswith(".")
+                                ) or not inter_blocks:
+                                    inter_blocks.insert(0, rb)
+                                    if len(inter_blocks) >= 2 and not re.match(r"^[A-Z]\.\s+[A-Z]", rb_t):
+                                        break
+                                else:
+                                    break
                         title_blocks = []
                         for ib in inter_blocks:
                             ib_t = ib[4].strip()
-                            if re.match(r'^[A-Z]\.\s+', ib_t):
+                            if re.match(r'^[A-Z]\.\s+[A-Z]', ib_t):
                                 active_theme_category = re.sub(r'\s+', ' ', ib_t).strip()[:60]
                             elif not table_hdr_regex.search(ib_t):
                                 title_blocks.append(ib_t)
                         proj_title = " ".join(title_blocks) if title_blocks else "Research Project"
-                        proj_title = re.sub(r"\s+", " ", proj_title).strip()[:65]
+                        proj_title = re.sub(r"\s+", " ", proj_title).strip()
+                        proj_title_short = proj_title[:65]
 
                         pi_block_text = valid_b[b_idx][4].strip()
                         next_b_idx = pi_b_indices[p_i + 1][0] if p_i + 1 < len(pi_b_indices) else len(valid_b)
+                        # Identify how many trailing blocks before next_b_idx belong to the next project's title
+                        trailing_title_count = 0
+                        if next_b_idx < len(valid_b):
+                            for tb_cand in reversed(valid_b[b_idx + 1:next_b_idx]):
+                                tb_t = tb_cand[4].strip()
+                                if re.match(r"^[A-Z]\.\s+[A-Z]", tb_t) or (
+                                    len(tb_t) <= 180 and not tb_t.endswith(".")
+                                ) or trailing_title_count == 0:
+                                    trailing_title_count += 1
+                                    if trailing_title_count >= 2 and not re.match(r"^[A-Z]\.\s+[A-Z]", tb_t):
+                                        break
+                                else:
+                                    break
+                        body_end_idx = next_b_idx - trailing_title_count
                         body_parts = [proj_title, pi_block_text]
-                        for extra_b in valid_b[b_idx + 1:next_b_idx]:
-                            if extra_b == valid_b[next_b_idx - 1] and next_b_idx < len(valid_b):
-                                break
+                        for extra_b in valid_b[b_idx + 1:body_end_idx]:
                             body_parts.append(extra_b[4].strip())
 
                         proj_full_text = "\n\n".join(bp for bp in body_parts if bp)
-                        if active_theme_category and not proj_title.lower().startswith(active_theme_category[:12].lower()):
-                            proj_heading = f"{active_theme_category} - {proj_title}"[:55] + f" (PI: {pi_name})"
+                        if active_theme_category and not proj_title_short.lower().startswith(active_theme_category[:12].lower()):
+                            proj_heading = f"{active_theme_category} - {proj_title_short}"[:55] + f" (PI: {pi_name})"
                         else:
-                            proj_heading = f"{proj_title}"[:52] + f" (PI: {pi_name})"
+                            proj_heading = f"{proj_title_short}"[:52] + f" (PI: {pi_name})"
 
                         last_meaningful_heading = re.sub(r"\s*\((?:Contd\.?|Part\s*\d+)\)", "", proj_heading).strip()
                         pages_data.append({

@@ -93,3 +93,83 @@ def test_auto_vision_triggers_multimodal_reranker_policy(tmp_path, monkeypatch) 
     assert captured_evidence["multimodal_active"] is True
     assert len(captured_evidence["query_images"]) == 1
     assert out["harness_profile"]["domain"]["reranker_policy"] == "multimodal"
+
+
+def test_sse_chat_forwards_query_images_and_emits_telemetry(tmp_path) -> None:
+    import json
+    from unittest.mock import patch
+    from fastapi.testclient import TestClient
+    import app as backend_app_mod
+    from src.api.dependencies import (
+        get_chat_service,
+        get_postgres_manager,
+        get_rag_engine,
+        get_redis_cache,
+        get_session_memory,
+    )
+    from src.core.config import models
+    from src.features.chat.service import ChatService
+
+    b64 = base64.b64encode(_TINY_PNG).decode("ascii")
+    data_uri = f"data:image/png;base64,{b64}"
+    page_img = tmp_path / "p003.png"
+    page_img.write_bytes(_TINY_PNG)
+
+    mock_rag = MagicMock()
+    mock_rag.vector_engine.get_active_workspace_documents.return_value = ["audit.pdf"]
+    mock_rag.vector_engine.compute_embeddings.return_value = [[0.1] * 8]
+    mock_rag.agent_router.reranker.last_rerank_mode = "multimodal"
+    mock_rag.agent_router.reranker.active_model_name = models.MULTIMODAL_RERANKER_MODEL_NAME
+    mock_rag.agent_router.reranker.vl_escalation_reason = "query_images_attached"
+    mock_rag.query_subgraph_graphrag.return_value = {
+        "grounded_answer": "Chart shows 245 crore [1].",
+        "corrected_query": "Extract revenue from the pasted chart",
+        "citations": [{"citation_index": 1, "chunk_id": "c1", "pdf_filename": "audit.pdf", "primary_page": 3}],
+        "top_chunks": [{"chunk_id": "c1", "pdf_filename": "audit.pdf", "primary_page": 3, "page_image_path": str(page_img), "has_visual_elements": True, "text": "245 crore."}],
+        "stage_ledger": {"run_id": "sse_vis", "pipeline_name": "raise", "ok": True, "total_duration_ms": 5.0, "stage_count": 1, "fell_back": [], "failed": [], "stages": []},
+        "quality_gate_decision": "accept",
+        "quality_gate_report": {"faithfulness": 1.0, "decision": "accept"},
+        "synthesis_metadata": {"multimodal_active": True},
+    }
+
+    mock_pg = MagicMock()
+    mock_pg.list_documents.return_value = [{"filename": "audit.pdf"}]
+    mock_pg.get_session_drawer.return_value = ["audit.pdf"]
+    chat_svc = ChatService(rag_engine=mock_rag, postgres_manager=mock_pg, redis_cache=None, session_memory_manager=None)
+
+    backend_app_mod.app.dependency_overrides[get_rag_engine] = lambda: mock_rag
+    backend_app_mod.app.dependency_overrides[get_postgres_manager] = lambda: mock_pg
+    backend_app_mod.app.dependency_overrides[get_redis_cache] = lambda: None
+    backend_app_mod.app.dependency_overrides[get_session_memory] = lambda: None
+    backend_app_mod.app.dependency_overrides[get_chat_service] = lambda: chat_svc
+
+    try:
+        client = TestClient(backend_app_mod.app)
+        resp = client.post(
+            "/api/chat/stream",
+            json={
+                "query": "Extrct revenue from the pasted chrt",
+                "active_docs": ["audit.pdf"],
+                "session_id": "sess_vis_sse",
+                "stream": True,
+                "query_images": [data_uri],
+            },
+        )
+        assert resp.status_code == 200
+        _, call_kwargs = mock_rag.query_subgraph_graphrag.call_args
+        assert call_kwargs["query_images"] == [data_uri]
+
+        final_events = [
+            json.loads(ln[6:])
+            for ln in resp.text.splitlines()
+            if ln.startswith("data: ") and ln != "data: [DONE]"
+        ]
+        meta = [ev for ev in final_events if ev.get("status") == "SUCCESS"][-1]
+        assert meta["multimodal_active"] is True
+        assert meta["reranker_mode_used"] == "multimodal"
+        assert meta["vl_escalation_reason"] == "query_images_attached"
+        assert meta["corrected_query"] == "Extract revenue from the pasted chart"
+        assert meta["stage_ledger"]["run_id"] == "sse_vis"
+        assert len(meta["visual_evidence_pages"]) == 1
+    finally:
+        backend_app_mod.app.dependency_overrides.clear()
