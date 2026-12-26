@@ -20,6 +20,8 @@ backend/data/.chromadb*
 .pytest_cache/
 backend/.pytest_cache/
 backend/data/**/*.tmp
+backend/data/processed/markers/
+backend/data/processed/page_images/
 *.pdf
 backend/data/documents/*
 data/documents/*

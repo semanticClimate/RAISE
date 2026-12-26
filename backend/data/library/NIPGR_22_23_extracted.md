@@ -1,16 +1,16 @@
 ---
 id: "NIPGR_22_23"
 title: "NIPGR-22-23"
-institution: "National Institute of Plant Genome Research (NIPGR)"
+institution: "Nipgr"
 reporting_period: "2022-23"
-total_chunks: 335
-total_entities: 1479
-total_relations: 3543
-generated_at: "2026-11-25T19:50:08Z"
+total_chunks: 329
+total_entities: 1447
+total_relations: 3497
+generated_at: "2026-12-23T23:31:10Z"
 schema_version: "okf-v2.0"
 ---
 
-# National Institute of Plant Genome Research (NIPGR) — Annual Research & Knowledge Manifest (2022-23)
+# Nipgr — Annual Research & Knowledge Manifest (2022-23)
 
 ## 1. Executive Summary & Document Abstract
 Comprehensive semantified representation of `NIPGR-22-23.pdf` covering institutional governance, financial allocations, research outputs, patents, and incubated ventures.
@@ -73,9 +73,9 @@ Comprehensive semantified representation of `NIPGR-22-23.pdf` covering instituti
 | Entity Name | Ontological Type | Mentions | Linked Relations |
 | :--- | :--- | :--- | :--- |
 | Passage (p.1) | `Chunk` | Page 1 | `NIPGR_22_23_p001_rec_0001` |
-| National Institute of Plant Genome Research (NIPGR) | `Institution` | Page 276 | `inst_national_institute_of_plant_ge` |
+| Nipgr | `Institution` | Page 276 | `inst_nipgr` |
 | INSTITUTE OF PLANT GENOME RESEARCH | `Centre` | Page 273 | `centre_institute_of_plant_genome_research` |
-| NATIONAL | `Section` | Page 1 | `sec_national` |
+| #ta institute ( 9 | `Section` | Page 1 | `sec__ta_institute___9` |
 | Passage (p.5) | `Chunk` | Page 5 | `NIPGR_22_23_p005_rec_0002` |
 | Ph.D | `Program` | Page 108 | `prog_ph_d` |
 | To generate new knowledge in the area of plant | `Section` | Page 5 | `sec_to_generate_new_knowledge_in_the_ar` |
@@ -119,6 +119,7 @@ Ram Thakur | `Faculty_Person` | Page 91 | `fac_shri_jai_ram_thakur` |
 | Passage (p.15) | `Chunk` | Page 15 | `NIPGR_22_23_p015_rec_0012` |
 | Highlights of the | `Section` | Page 15 | `sec_highlights_of_the` |
 | Passage (p.17) | `Chunk` | Page 17 | `NIPGR_22_23_p017_rec_0013` |
+| Institute of Plant Genome Research during | `Centre` | Page 17 | `centre_institute_of_plant_genome_research_durin` |
 | A. Genome analysis and molecular breeding - Highlights  (PI: Parida Swarup K.) | `Section` | Page 17 | `sec_a__genome_analysis_and_molecular_br` |
 | Passage (p.17) | `Chunk` | Page 17 | `NIPGR_22_23_p017_rec_0014` |
 | B. Development and signalling - A C2H2 zinc finger repr (PI: Agarwal Pinky) | `Section` | Page 17 | `sec_b__development_and_signalling___a_c` |
@@ -129,16 +130,15 @@ Ram Thakur | `Faculty_Person` | Page 91 | `fac_shri_jai_ram_thakur` |
 | B. Development and signalling - The CaWIP2 gene underly (PI: Chattopadhyay Debasis) | `Section` | Page 18 | `sec_b__development_and_signalling___the` |
 | Unspecified Metric: 32% | `MetricFact` | Page 18 | `fact_NIPGR_22_23_p18_1` |
 | Passage (p.18) | `Chunk` | Page 18 | `NIPGR_22_23_p018_rec_0017` |
-| B. Development and signalling - Molecular mechanism of  (PI: Jewaria Pawan Kumar) | `Section` | Page 18 | `sec_b__development_and_signalling___mol` |
+| B. Development and signalling - Molecular mechanism of  (PI: Jewaria Pawan Kumar) | `Section` | Page 19 | `sec_b__development_and_signalling___mol` |
 | Passage (p.19) | `Chunk` | Page 19 | `NIPGR_22_23_p019_rec_0018` |
-| B. Development and signalling - a role for the RG-II, a (PI: Kapuganti Jagadis Gupta) | `Section` | Page 19 | `sec_b__development_and_signalling___a_r` |
 | Passage (p.19) | `Chunk` | Page 19 | `NIPGR_22_23_p019_rec_0019` |
 
 ## 4. Structured Contextual Chunks & Tabular Passages
 
 <a id="NIPGR_22_23_p001_rec_0001"></a>
-### Chunk `NIPGR_22_23_p001_rec_0001` — [Page 1] NATIONAL
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATIONAL`
+### Chunk `NIPGR_22_23_p001_rec_0001` — [Page 1] #ta institute ( 9
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `#ta institute ( 9`
 
 NATIONAL
 #ta institute ( 9
@@ -155,7 +155,7 @@ National Institute of Plant Genome Research; New Delhi
 
 <a id="NIPGR_22_23_p005_rec_0002"></a>
 ### Chunk `NIPGR_22_23_p005_rec_0002` — [Page 5] To generate new knowledge in the area of plant
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `To generate new knowledge in the area of plant`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `To generate new knowledge in the area of plant`
 
 To generate new knowledge in the area of plant
 genomics, assimilate it with current knowledge and
@@ -166,8 +166,9 @@ research of high calibre in basic and applied plant
 molecular biology
 Research Areas
 1_ Genome analysis and molecular breeding 4 Plant-microbelinsect interactions
-2. Development and signalling | 5. Computational and structural biology
-3_ Plant responses to abiotic stresses | 6_ Nutritional traits in crops
+| 2. Development and signalling | 5. Computational and structural biology |
+| --- | --- |
+| 3_ Plant responses to abiotic stresses | 6_ Nutritional traits in crops |
 Human Resource Development
 Junlor Rasearch Fellowa ISenlor Research Fellovs
 Resoarch Assoclates | Tralnees
@@ -196,7 +197,7 @@ National Institute of Plant Genome Research, New Delhi
 
 <a id="NIPGR_22_23_p007_rec_0003"></a>
 ### Chunk `NIPGR_22_23_p007_rec_0003` — [Page 7] Table of Contents
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Table of Contents`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Table of Contents`
 
 Contents
 | Sl. No. | Item | Page No. |
@@ -216,7 +217,7 @@ Contents
 
 <a id="NIPGR_22_23_p009_rec_0004"></a>
 ### Chunk `NIPGR_22_23_p009_rec_0004` — [Page 9] Mandate
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Mandate`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Mandate`
 
 Mandate
 Undertaking high caliber scientific research in advanced areas of fundamental and applied
@@ -237,7 +238,7 @@ engaged in plant genome research.
 
 <a id="NIPGR_22_23_p011_rec_0005"></a>
 ### Chunk `NIPGR_22_23_p011_rec_0005` — [Page 11] Preamble
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Preamble`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Preamble`
 
 Preamble
 It is my pleasure to present the Annual Report for the year April 2022-March 2023. Starting from
@@ -260,7 +261,7 @@ institute. The academic year 2022-2023 continued to be highly productive and a n
 
 <a id="NIPGR_22_23_p012_rec_0006"></a>
 ### Chunk `NIPGR_22_23_p012_rec_0006` — [Page 12] Preamble (Part 1)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Preamble (Part 1)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Preamble (Part 1)`
 
 research papers in the reporting period and filed 2 patents with 4 granted patents. I would like to
 highlight below some of the recent achievements of the Institute.
@@ -290,7 +291,7 @@ Plant responses to abiotic stresses have been a focal point of NIPGR research ef
 
 <a id="NIPGR_22_23_p012_rec_0007"></a>
 ### Chunk `NIPGR_22_23_p012_rec_0007` — [Page 12] Preamble (Part 2)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Preamble (Part 2)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Preamble (Part 2)`
 
 Plant responses to abiotic stresses have been a focal point of NIPGR research efforts. A very
 recent study in Plant Cell Environment revealed the involvement of OsDUF1 in regulating ROS
@@ -313,7 +314,7 @@ hemibiotrophic fungal pathogen causing stem rot disease in jute. In a recently c
 
 <a id="NIPGR_22_23_p013_rec_0008"></a>
 ### Chunk `NIPGR_22_23_p013_rec_0008` — [Page 13] Section (Page 13) (Part 1)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Section (Page 13) (Part 1)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Section (Page 13) (Part 1)`
 
 has been shown that the Indian oil seed plant Brassica juncea possesses an inherent propensity
 to retain iGSLs at lower levels for maximizing the overall growth and defense status and has
@@ -344,7 +345,7 @@ a comprehensive model for the genetic manipulation of flavonoid biosynthesis in 
 
 <a id="NIPGR_22_23_p013_rec_0009"></a>
 ### Chunk `NIPGR_22_23_p013_rec_0009` — [Page 13] Section (Page 13) (Part 2)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Section (Page 13) (Part 2)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Section (Page 13) (Part 2)`
 
 In the field of Nutritional traits in crops, a very recent article in New Phytologist have presented
 a comprehensive model for the genetic manipulation of flavonoid biosynthesis in the trichomes
@@ -369,7 +370,7 @@ The efforts are ongoing to establish the Speed Breeding and High Throughput Phen
 
 <a id="NIPGR_22_23_p014_rec_0010"></a>
 ### Chunk `NIPGR_22_23_p014_rec_0010` — [Page 14] Report. (Part 1)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Report. (Part 1)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Report. (Part 1)`
 
 platforms at NIPGR’s Translational Centre at Bulandshahr. Development of Plant Computational
 Biology and Bioinformatics Facility, and expansion of Central Instrumentation Facility are also
@@ -399,7 +400,7 @@ Himachal Pradesh along with Shri Anurag Singh Thakur, Hon’ble Minister of Spor
 
 <a id="NIPGR_22_23_p014_rec_0011"></a>
 ### Chunk `NIPGR_22_23_p014_rec_0011` — [Page 14] Report. (Part 2)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Report. (Part 2)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Report. (Part 2)`
 
 The museum has been inaugurated by Shri Jai Ram Thakur, Hon’ble Chief Minister of
 Himachal Pradesh along with Shri Anurag Singh Thakur, Hon’ble Minister of Sports, Youth Affairs,
@@ -424,7 +425,7 @@ Director
 
 <a id="NIPGR_22_23_p015_rec_0012"></a>
 ### Chunk `NIPGR_22_23_p015_rec_0012` — [Page 15] Highlights of the
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Highlights of the`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Highlights of the`
 
 Highlights of the
 Scientific Achievements
@@ -433,9 +434,9 @@ Scientific Achievements
 
 <a id="NIPGR_22_23_p017_rec_0013"></a>
 ### Chunk `NIPGR_22_23_p017_rec_0013` — [Page 17] A. Genome analysis and molecular breeding - Highlights  (PI: Parida Swarup K.)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `A. Genome analysis and molecular breeding - Highlights  (PI: Parida Swarup K.)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `A. Genome analysis and molecular breeding - Highlights  (PI: Parida Swarup K.)`
 
-Highlights of the Scientific Achivements The highlights of the sc
+Highlights of the Scientific Achivements The highlights of the scientific achievements of National Institute of Plant Genome Research during 2022-23 under six major research areas of the Institute are given below: Deciphering complex genetic architecture of flowering time to develop early flowering, high-yielding chickpea variety
 
 (PI: Parida Swarup K.)
 Transcriptome analysis in four desi chickpea accessions with unique inflorescence characteristics 
@@ -452,16 +453,13 @@ relevant novel alleles of a CLAVATA gene for which marker (haplotype)-assisted i
 to development of the early flowering chickpea cultivars with high flower number and enhanced 
 yield/productivity.
 
-B.	
-Development and signalling
-
 ---
 
 <a id="NIPGR_22_23_p017_rec_0014"></a>
 ### Chunk `NIPGR_22_23_p017_rec_0014` — [Page 17] B. Development and signalling - A C2H2 zinc finger repr (PI: Agarwal Pinky)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `B. Development and signalling - A C2H2 zinc finger repr (PI: Agarwal Pinky)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - A C2H2 zinc finger repr (PI: Agarwal Pinky)`
 
-A C2H2 zinc finger repressor from rice controls rice grain develo
+A C2H2 zinc finger repressor from rice controls rice grain development
 
 (PI: Agarwal Pinky)
 The role of REP2 in rice grain development has been identified here. This is a seed-specific 
@@ -480,9 +478,9 @@ interacts with histone decetylase to bring about its repressive function.
 
 <a id="NIPGR_22_23_p018_rec_0015"></a>
 ### Chunk `NIPGR_22_23_p018_rec_0015` — [Page 18] B. Development and signalling - Delineating the role of (PI: Bhatia Sabhyata)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `B. Development and signalling - Delineating the role of (PI: Bhatia Sabhyata)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - Delineating the role of (PI: Bhatia Sabhyata)`
 
-Delineating the role of miR164e-NAC100 module in chickpea seed ma
+Delineating the role of miR164e-NAC100 module in chickpea seed maturation
 
 (PI: Bhatia Sabhyata)
 Here we report the novel role of miR164 in repressing seed maturatio in chickpea which is attained 
@@ -503,9 +501,9 @@ strategies for tailoring improved chickpea varieties.
 
 <a id="NIPGR_22_23_p018_rec_0016"></a>
 ### Chunk `NIPGR_22_23_p018_rec_0016` — [Page 18] B. Development and signalling - The CaWIP2 gene underly (PI: Chattopadhyay Debasis)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `B. Development and signalling - The CaWIP2 gene underly (PI: Chattopadhyay Debasis)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - The CaWIP2 gene underly (PI: Chattopadhyay Debasis)`
 
-The CaWIP2 gene underlying a major QTL contributes to lateral roo
+The CaWIP2 gene underlying a major QTL contributes to lateral root development in chickpea
 
 (PI: Chattopadhyay Debasis)
 To understand the genetic regulation of LRC, a biparental mapping population derived from two 
@@ -526,9 +524,9 @@ be useful to develop drought tolerant high-yielding chickpea.
 
 <a id="NIPGR_22_23_p018_rec_0017"></a>
 ### Chunk `NIPGR_22_23_p018_rec_0017` — [Page 18] B. Development and signalling - Molecular mechanism of  (PI: Jewaria Pawan Kumar)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `B. Development and signalling - Molecular mechanism of  (PI: Jewaria Pawan Kumar)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - Molecular mechanism of  (PI: Jewaria Pawan Kumar)`
 
-Molecular mechanism of apical hook development in Arabidopsis tha
+Molecular mechanism of apical hook development in Arabidopsis thaliana
 
 (PI: Jewaria Pawan Kumar)
 Plant cells are enclosed in a complex cell wall which not only functions as a protecting barrier 
@@ -541,10 +539,25 @@ subdomains: homogalacturonan (HG), rhamnogalacturonan-I (RG-I), and RG-II. We di
 ---
 
 <a id="NIPGR_22_23_p019_rec_0018"></a>
-### Chunk `NIPGR_22_23_p019_rec_0018` — [Page 19] B. Development and signalling - a role for the RG-II, a (PI: Kapuganti Jagadis Gupta)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `B. Development and signalling - a role for the RG-II, a (PI: Kapuganti Jagadis Gupta)`
+### Chunk `NIPGR_22_23_p019_rec_0018` — [Page 19] B. Development and signalling - Molecular mechanism of  (PI: Jewaria Pawan Kumar)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - Molecular mechanism of  (PI: Jewaria Pawan Kumar)`
 
-a role for the RG-II, a highly complex but poorly understood cell
+a role for the RG-II, a highly complex but poorly understood cell wall component in regulating 
+differential cell elongation during apical hook development. The MUR1 encodes an enzyme for 
+making GDP-fucose which is required for xyloglucan and RG-II biosynthesis. The mur1 mutant, 
+compromised in RG-II dimerization, reduced RG-II dimerisation leads to attenuated expression 
+of polar auxin transport components, disrupting auxin maxima or minima causing severe defects 
+in differential growth and hook development. We discovered that boron-mediated dimerisation of 
+RG-II plays a key role in hormonal control of differential growth during apical hook development 
+in Arabidopsis.
+
+---
+
+<a id="NIPGR_22_23_p019_rec_0019"></a>
+### Chunk `NIPGR_22_23_p019_rec_0019` — [Page 19] B. Development and signalling - Nitric oxide regulates  (PI: Kapuganti Jagadis Gupta)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - Nitric oxide regulates  (PI: Kapuganti Jagadis Gupta)`
+
+Nitric oxide regulates mitochondrial biogenesis in plants
 
 (PI: Kapuganti Jagadis Gupta)
 By imposing osmotic stress and recovery on Arabidopsis seedlings we investigated the site of 
@@ -562,9 +575,9 @@ subunits and the VQF motif in mitochondrial biogenesis.
 
 ---
 
-<a id="NIPGR_22_23_p019_rec_0019"></a>
-### Chunk `NIPGR_22_23_p019_rec_0019` — [Page 19] B. Development and signalling - Arabidopsis TOR kinase  (PI: Laxmi Ashverya)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `B. Development and signalling - Arabidopsis TOR kinase  (PI: Laxmi Ashverya)`
+<a id="NIPGR_22_23_p019_rec_0020"></a>
+### Chunk `NIPGR_22_23_p019_rec_0020` — [Page 19] B. Development and signalling - Arabidopsis TOR kinase  (PI: Laxmi Ashverya)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - Arabidopsis TOR kinase  (PI: Laxmi Ashverya)`
 
 Arabidopsis TOR kinase regulates phosphate deficiency response
 
@@ -584,11 +597,11 @@ possibly interacting with pi signaling to manage the plant growth.
 
 ---
 
-<a id="NIPGR_22_23_p020_rec_0020"></a>
-### Chunk `NIPGR_22_23_p020_rec_0020` — [Page 20] B. Development and signalling - High ambient temperatur (PI: Ranjan Ashish)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `B. Development and signalling - High ambient temperatur (PI: Ranjan Ashish)`
+<a id="NIPGR_22_23_p020_rec_0021"></a>
+### Chunk `NIPGR_22_23_p020_rec_0021` — [Page 20] B. Development and signalling - High ambient temperatur (PI: Ranjan Ashish)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - High ambient temperatur (PI: Ranjan Ashish)`
 
-High ambient temperature restricts leaf size via PIF4- and TCP4- 
+High ambient temperature restricts leaf size via PIF4- and TCP4- mediated direct control of cell cycle
 
 (PI: Ranjan Ashish)
 High ambient temperature suppresses Arabidopsis leaf area and elongates the stem and petiole. 
@@ -607,11 +620,11 @@ promoter in a TCP4-dependent way to regulate cell production and leaf size.
 
 ---
 
-<a id="NIPGR_22_23_p020_rec_0021"></a>
-### Chunk `NIPGR_22_23_p020_rec_0021` — [Page 20] B. Development and signalling - MAP Kinase and Light: P (PI: Sinha Alok Krishna)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `B. Development and signalling - MAP Kinase and Light: P (PI: Sinha Alok Krishna)`
+<a id="NIPGR_22_23_p020_rec_0022"></a>
+### Chunk `NIPGR_22_23_p020_rec_0022` — [Page 20] B. Development and signalling - MAP Kinase and Light: P (PI: Sinha Alok Krishna)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - MAP Kinase and Light: P (PI: Sinha Alok Krishna)`
 
-MAP Kinase and Light: Phosphorylation of PIF3 by MPK6 is required
+MAP Kinase and Light: Phosphorylation of PIF3 by MPK6 is required for coordinated downstream regulations
 
 (PI: Sinha Alok Krishna)
 Based on the current findings and also previous reports, we propose that MPK6-PIF3 module 
@@ -626,11 +639,11 @@ biogenesis and hypocotyl development in Red light.
 
 ---
 
-<a id="NIPGR_22_23_p020_rec_0022"></a>
-### Chunk `NIPGR_22_23_p020_rec_0022` — [Page 20] B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)`
+<a id="NIPGR_22_23_p020_rec_0023"></a>
+### Chunk `NIPGR_22_23_p020_rec_0023` — [Page 20] B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)`
 
-Peripheral vascular strand development in nodules is controlled b
+Peripheral vascular strand development in nodules is controlled by a bHLH/HLH heterodimer
 
 (PI: Sinharoy Senjuti)
 Only the Leguminosae family can develop root nodules with peripheral vasculature, an adaptation 
@@ -646,11 +659,26 @@ NVD1. Mutant nvd2 nodules display a similar partially central vasculature. NVD2 
 
 ---
 
-<a id="NIPGR_22_23_p021_rec_0023"></a>
-### Chunk `NIPGR_22_23_p021_rec_0023` — [Page 21] C. glabrata - along the nodule vascular bundle and NVD2 (PI: Soundararajan Prabhakaran)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `C. glabrata - along the nodule vascular bundle and NVD2 (PI: Soundararajan Prabhakaran)`
+<a id="NIPGR_22_23_p021_rec_0024"></a>
+### Chunk `NIPGR_22_23_p021_rec_0024` — [Page 21] B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - Peripheral vascular str (PI: Sinharoy Senjuti)`
 
-along the nodule vascular bundle and NVD2:GFP fusion protein loca
+along the nodule vascular bundle and NVD2:GFP fusion protein localizes to the nodule vascular 
+endodermis. The formation of the peripheral vasculature is dependent on the proper stoichiometry 
+of NVD1 and NVD2 heterodimers, as NVD2 controls NVD1-mediated transcriptional activation by 
+sequestering NVD1. Our findings showed that the NVD1-NVD2 heterodimer plays a key role in 
+the formation of an orderly peripheral vascular bundle around nodules.
+
+Evolution and functional adaptation of WUS-CLV feedback loop and its related-gene 
+families involved in the stem cell maintenance and cell identity transition
+
+---
+
+<a id="NIPGR_22_23_p021_rec_0025"></a>
+### Chunk `NIPGR_22_23_p021_rec_0025` — [Page 21] B. Development and signalling - Research Project (PI: Soundararajan Prabhakaran)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - Research Project (PI: Soundararajan Prabhakaran)`
+
+Research Project
 
 (PI: Soundararajan Prabhakaran)
 Overall, results of our work illustrated that in the WUS-CLV feedback loop WUS and its interacting 
@@ -667,11 +695,11 @@ expression between six varieties with distinct morphotypes.
 
 ---
 
-<a id="NIPGR_22_23_p021_rec_0024"></a>
-### Chunk `NIPGR_22_23_p021_rec_0024` — [Page 21] C. glabrata - Identification of novel molecules to cont (PI: Thakur Jitendra K.)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `C. glabrata - Identification of novel molecules to cont (PI: Thakur Jitendra K.)`
+<a id="NIPGR_22_23_p021_rec_0026"></a>
+### Chunk `NIPGR_22_23_p021_rec_0026` — [Page 21] B. Development and signalling - Identification of novel (PI: Thakur Jitendra K.)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `B. Development and signalling - Identification of novel (PI: Thakur Jitendra K.)`
 
-Identification of novel molecules to control Candida glabrata inf
+Identification of novel molecules to control Candida glabrata infection
 
 (PI: Thakur Jitendra K.)
 Candida glabrata is the second most common cause of invasive fungal infections. Increasing 
@@ -695,11 +723,11 @@ be a promising new therapeutic agent for controlling infections caused by Candid
 
 ---
 
-<a id="NIPGR_22_23_p022_rec_0025"></a>
-### Chunk `NIPGR_22_23_p022_rec_0025` — [Page 22] C. Plant responses to abiotic stresses - Proteomic prof (PI: Chakraborty Niranjan)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - Proteomic prof (PI: Chakraborty Niranjan)`
+<a id="NIPGR_22_23_p022_rec_0027"></a>
+### Chunk `NIPGR_22_23_p022_rec_0027` — [Page 22] C. Plant responses to abiotic stresses - Proteomic prof (PI: Chakraborty Niranjan)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - Proteomic prof (PI: Chakraborty Niranjan)`
 
-Proteomic profiling of rice unveils OsDUF1’s involvement in regul
+Proteomic profiling of rice unveils OsDUF1’s involvement in regulation of ROS metabolism under dehydration
 
 (PI: Chakraborty Niranjan)
 This study aimed to examine the growth responses of rice seedlings under dehydration, and 
@@ -718,11 +746,11 @@ through dynamic changes in the mitochondrial proteome.
 
 ---
 
-<a id="NIPGR_22_23_p022_rec_0026"></a>
-### Chunk `NIPGR_22_23_p022_rec_0026` — [Page 22] C. Plant responses to abiotic stresses - A citrate effl (PI: Giri Jitender)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - A citrate effl (PI: Giri Jitender)`
+<a id="NIPGR_22_23_p022_rec_0028"></a>
+### Chunk `NIPGR_22_23_p022_rec_0028` — [Page 22] C. Plant responses to abiotic stresses - A citrate effl (PI: Giri Jitender)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - A citrate effl (PI: Giri Jitender)`
 
-A citrate efflux transporter important for manganese distribution
+A citrate efflux transporter important for manganese distribution and phosphorus uptake in rice
 
 (PI: Giri Jitender)
 The plant citrate transporters, functional in mineral uptake and homeostasis, usually belong to the 
@@ -743,11 +771,11 @@ with their bacterial counterparts.
 
 ---
 
-<a id="NIPGR_22_23_p023_rec_0027"></a>
-### Chunk `NIPGR_22_23_p023_rec_0027` — [Page 23] C. Plant responses to abiotic stresses - Methionine Sul (PI: Majee Manoj)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - Methionine Sul (PI: Majee Manoj)`
+<a id="NIPGR_22_23_p023_rec_0029"></a>
+### Chunk `NIPGR_22_23_p023_rec_0029` — [Page 23] C. Plant responses to abiotic stresses - Methionine Sul (PI: Majee Manoj)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - Methionine Sul (PI: Majee Manoj)`
 
-Methionine Sulfoxide Reductase B5 plays a key role in preserving 
+Methionine Sulfoxide Reductase B5 plays a key role in preserving seed vigor and longevity in rice (Oryza sativa)
 
 (PI: Majee Manoj)
 Preservation of seed vigor and viability during seed storage are important concerns in agriculture. 
@@ -765,11 +793,11 @@ preserving seed vigor and longevity by modulating ROS homeostasis in seeds.
 
 ---
 
-<a id="NIPGR_22_23_p023_rec_0028"></a>
-### Chunk `NIPGR_22_23_p023_rec_0028` — [Page 23] C. Plant responses to abiotic stresses - Role of miR169 (PI: Mathur Saloni)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - Role of miR169 (PI: Mathur Saloni)`
+<a id="NIPGR_22_23_p023_rec_0030"></a>
+### Chunk `NIPGR_22_23_p023_rec_0030` — [Page 23] C. Plant responses to abiotic stresses - Role of miR169 (PI: Mathur Saloni)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - Role of miR169 (PI: Mathur Saloni)`
 
-Role of miR169:NF-YA regulatory node in yield and thermotolerance
+Role of miR169:NF-YA regulatory node in yield and thermotolerance in Arabidopsis and tomato
 
 (PI: Mathur Saloni)
 We report that plants improve their yield and heat stress tolerance through miR169 mediated 
@@ -785,11 +813,11 @@ and this increased yield is also maintained after heat stress.
 
 ---
 
-<a id="NIPGR_22_23_p023_rec_0029"></a>
-### Chunk `NIPGR_22_23_p023_rec_0029` — [Page 23] C. Plant responses to abiotic stresses - SiHDA9 interac (PI: Prasad Manoj)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - SiHDA9 interac (PI: Prasad Manoj)`
+<a id="NIPGR_22_23_p023_rec_0031"></a>
+### Chunk `NIPGR_22_23_p023_rec_0031` — [Page 23] C. Plant responses to abiotic stresses - SiHDA9 interac (PI: Prasad Manoj)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - SiHDA9 interac (PI: Prasad Manoj)`
 
-SiHDA9 interacts with SiHAT3.1 and SiHDA19 to repress dehydration
+SiHDA9 interacts with SiHAT3.1 and SiHDA19 to repress dehydration responses through H3K9 deacetylation in foxtail millet
 
 (PI: Prasad Manoj)
 The presence of H3K9ac on drought-responsive genes were identified through the comparative 
@@ -804,11 +832,21 @@ genes to decrease H3K9 acetylation levels. The modulations in H3K9ac levels caus
 
 ---
 
-<a id="NIPGR_22_23_p024_rec_0030"></a>
-### Chunk `NIPGR_22_23_p024_rec_0030` — [Page 24] C. Plant responses to abiotic stresses - of gene expres (PI: Singh Amar Pal)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - of gene expres (PI: Singh Amar Pal)`
+<a id="NIPGR_22_23_p024_rec_0032"></a>
+### Chunk `NIPGR_22_23_p024_rec_0032` — [Page 24] C. Plant responses to abiotic stresses - SiHDA9 interac (PI: Prasad Manoj)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - SiHDA9 interac (PI: Prasad Manoj)`
 
-of gene expression and induce drought-sensitivity in the sensitiv
+of gene expression and induce drought-sensitivity in the sensitive cultivar. Overall, the study 
+provides mechanistic insights into SiHDA9-mediated regulation of drought stress response in 
+foxtail millet.
+
+---
+
+<a id="NIPGR_22_23_p024_rec_0033"></a>
+### Chunk `NIPGR_22_23_p024_rec_0033` — [Page 24] C. Plant responses to abiotic stresses - Investigating  (PI: Singh Amar Pal)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - Investigating  (PI: Singh Amar Pal)`
+
+Investigating the mechanism of plant responses to low nitrogen condition
 
 (PI: Singh Amar Pal)
 To adapt under low nitrogen conditions, plants undergo various changes such as inhibited growth, 
@@ -825,11 +863,11 @@ manipulation to enhance nitrogen use efficiency in crops.
 
 ---
 
-<a id="NIPGR_22_23_p024_rec_0031"></a>
-### Chunk `NIPGR_22_23_p024_rec_0031` — [Page 24] C. Plant responses to abiotic stresses - Delineating th (PI: Singh Amarjeet)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - Delineating th (PI: Singh Amarjeet)`
+<a id="NIPGR_22_23_p024_rec_0034"></a>
+### Chunk `NIPGR_22_23_p024_rec_0034` — [Page 24] C. Plant responses to abiotic stresses - Delineating th (PI: Singh Amarjeet)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `C. Plant responses to abiotic stresses - Delineating th (PI: Singh Amarjeet)`
 
-Delineating the role of phospholipases in abiotic stress toleranc
+Delineating the role of phospholipases in abiotic stress tolerance in Chickpea (Cicer arietinum)
 
 (PI: Singh Amarjeet)
 Based on RT-qPCR expression analysis and promoter analysis few potential candidate 
@@ -850,11 +888,11 @@ tolerance will be analysed in homologous system chickpea.
 
 ---
 
-<a id="NIPGR_22_23_p025_rec_0032"></a>
-### Chunk `NIPGR_22_23_p025_rec_0032` — [Page 25] D. Plant-microbe/insect interactions - Molecular dissec (PI: Chakraborty Subhra)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `D. Plant-microbe/insect interactions - Molecular dissec (PI: Chakraborty Subhra)`
+<a id="NIPGR_22_23_p025_rec_0035"></a>
+### Chunk `NIPGR_22_23_p025_rec_0035` — [Page 25] D. Plant-microbe/insect interactions - Molecular dissec (PI: Chakraborty Subhra)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `D. Plant-microbe/insect interactions - Molecular dissec (PI: Chakraborty Subhra)`
 
-Molecular dissection of pathogenicity determinants and organellar
+Molecular dissection of pathogenicity determinants and organellar function regulating effector triggered susceptibility in jute stem rot disease
 
 (PI: Chakraborty Subhra)
 Fungal phytopathogens rely on virulence determinants referred as effectors, which act as major 
@@ -874,11 +912,11 @@ can connect translational alterations to disease response.
 
 ---
 
-<a id="NIPGR_22_23_p025_rec_0033"></a>
-### Chunk `NIPGR_22_23_p025_rec_0033` — [Page 25] D. Plant-microbe/insect interactions - Indole glucosino (PI: Bisht Naveen Chandra)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `D. Plant-microbe/insect interactions - Indole glucosino (PI: Bisht Naveen Chandra)`
+<a id="NIPGR_22_23_p025_rec_0036"></a>
+### Chunk `NIPGR_22_23_p025_rec_0036` — [Page 25] D. Plant-microbe/insect interactions - Indole glucosino (PI: Bisht Naveen Chandra)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `D. Plant-microbe/insect interactions - Indole glucosino (PI: Bisht Naveen Chandra)`
 
-Indole glucosinolate over-accumulation affects plant fitness and 
+Indole glucosinolate over-accumulation affects plant fitness and tolerance to biotic stress in oilseed Brassica juncea
 
 (PI: Bisht Naveen Chandra)
 We evaluated the consequence of constitutive iGSL over-accumulation in plant defense and 
@@ -899,11 +937,11 @@ preference for iGSL induction over constitutive allocation in plants.
 
 ---
 
-<a id="NIPGR_22_23_p026_rec_0034"></a>
-### Chunk `NIPGR_22_23_p026_rec_0034` — [Page 26] R. solani as a NA source - Nicotinic acid catabolism mo (PI: Jha Gopaljee)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `R. solani as a NA source - Nicotinic acid catabolism mo (PI: Jha Gopaljee)`
+<a id="NIPGR_22_23_p026_rec_0037"></a>
+### Chunk `NIPGR_22_23_p026_rec_0037` — [Page 26] D. Plant-microbe/insect interactions - Nicotinic acid c (PI: Jha Gopaljee)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `D. Plant-microbe/insect interactions - Nicotinic acid c (PI: Jha Gopaljee)`
 
-Nicotinic acid catabolism modulates bacterial mycophagy in Burkho
+Nicotinic acid catabolism modulates bacterial mycophagy in Burkholderia gladioli strain NGJ1
 
 (PI: Jha Gopaljee)
 Burkholderia gladioli strain NGJ1 exhibits mycophagous activity on a broad range of fungi, 
@@ -925,11 +963,11 @@ to mycophagy defects.
 
 ---
 
-<a id="NIPGR_22_23_p026_rec_0035"></a>
-### Chunk `NIPGR_22_23_p026_rec_0035` — [Page 26] R. solani as a NA source - Investigation of early signa (PI: Meena Mukesh Kumar)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `R. solani as a NA source - Investigation of early signa (PI: Meena Mukesh Kumar)`
+<a id="NIPGR_22_23_p026_rec_0038"></a>
+### Chunk `NIPGR_22_23_p026_rec_0038` — [Page 26] D. Plant-microbe/insect interactions - Investigation of (PI: Meena Mukesh Kumar)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `D. Plant-microbe/insect interactions - Investigation of (PI: Meena Mukesh Kumar)`
 
-Investigation of early signaling events in chickpea upon insect h
+Investigation of early signaling events in chickpea upon insect herbivory
 
 (PI: Meena Mukesh Kumar)
 Plants have developed sophisticated defense mechanisms (constitutive and induced) to deal with 
@@ -949,11 +987,20 @@ plant resistance against insect pests.
 
 ---
 
-<a id="NIPGR_22_23_p027_rec_0036"></a>
-### Chunk `NIPGR_22_23_p027_rec_0036` — [Page 27] E. Computational and structural biology Biochemical Cha (PI: Vadassery Jyothilakshmi)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `E. Computational and structural biology Biochemical Cha (PI: Vadassery Jyothilakshmi)`
+<a id="NIPGR_22_23_p027_rec_0039"></a>
+### Chunk `NIPGR_22_23_p027_rec_0039` — [Page 27] D. Plant-microbe/insect interactions - Investigation of (PI: Meena Mukesh Kumar)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `D. Plant-microbe/insect interactions - Investigation of (PI: Meena Mukesh Kumar)`
 
-Identifying the metabolomic basis of resistance and development o
+Identifying the metabolomic basis of resistance and development of management tools 
+against the invasive pest, Fall Armyworm Spodoptera frugiperda in Maize
+
+---
+
+<a id="NIPGR_22_23_p027_rec_0040"></a>
+### Chunk `NIPGR_22_23_p027_rec_0040` — [Page 27] E. Computational and structural biology Biochemical Cha (PI: Vadassery Jyothilakshmi)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `E. Computational and structural biology Biochemical Cha (PI: Vadassery Jyothilakshmi)`
+
+Research Project
 
 (PI: Vadassery Jyothilakshmi)
 Fall armyworm is an invasive insect pest causing a severe threat to maize production in Africa and 
@@ -970,14 +1017,11 @@ activate BX levels on herbivory, high herbivore-nutritive amino acids levels cau
 contrasting genotype, BML 6. Our study reveals a combined constitutive and induced metabolic 
 basis of resistance/susceptibility of maize to FAW herbivory.
 
-E.	
-Computational and structural biology
-
 ---
 
-<a id="NIPGR_22_23_p027_rec_0037"></a>
-### Chunk `NIPGR_22_23_p027_rec_0037` — [Page 27] E. Computational and structural biology - Biochemical C (PI: Gaur Vineet)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `E. Computational and structural biology - Biochemical C (PI: Gaur Vineet)`
+<a id="NIPGR_22_23_p027_rec_0041"></a>
+### Chunk `NIPGR_22_23_p027_rec_0041` — [Page 27] E. Computational and structural biology - Biochemical C (PI: Gaur Vineet)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `E. Computational and structural biology - Biochemical C (PI: Gaur Vineet)`
 
 Biochemical Characterization of At-SLX1 self-inhibitory mechanism
 
@@ -992,9 +1036,9 @@ Holliday Junction resolution through nick-and-counter-nick mechanisms.
 
 ---
 
-<a id="NIPGR_22_23_p027_rec_0038"></a>
-### Chunk `NIPGR_22_23_p027_rec_0038` — [Page 27] E. Computational and structural biology - Fusion transc (PI: Kumar Shailesh)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `E. Computational and structural biology - Fusion transc (PI: Kumar Shailesh)`
+<a id="NIPGR_22_23_p027_rec_0042"></a>
+### Chunk `NIPGR_22_23_p027_rec_0042` — [Page 27] E. Computational and structural biology - Fusion transc (PI: Kumar Shailesh)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `E. Computational and structural biology - Fusion transc (PI: Kumar Shailesh)`
 
 Fusion transcript landscapes in plants
 
@@ -1012,11 +1056,25 @@ in plants were more condition-specific than tissues and hence might play a more 
 
 ---
 
-<a id="NIPGR_22_23_p028_rec_0039"></a>
-### Chunk `NIPGR_22_23_p028_rec_0039` — [Page 28] E. Computational and structural biology - under certain (PI: Muthappa Senthil-Kumar)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `E. Computational and structural biology - under certain (PI: Muthappa Senthil-Kumar)`
+<a id="NIPGR_22_23_p028_rec_0043"></a>
+### Chunk `NIPGR_22_23_p028_rec_0043` — [Page 28] E. Computational and structural biology - Fusion transc (PI: Kumar Shailesh)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `E. Computational and structural biology - Fusion transc (PI: Kumar Shailesh)`
 
-under certain stress conditions. Many important DNA-binding prote
+under certain stress conditions. Many important DNA-binding proteins were discovered near the 
+junction breakpoint of the fusion transcripts’ parental genes. A few of fusion transcripts are coding 
+for peptides. Genes in close spatial proximity, particularly intra-chromosomal FTs, were more 
+likely to undergo fusion formation in these species.
+
+Stress Combinations and their Interactions in Plants Database (SCIPDb): A comprehensive 
+database for understanding combined stress responses in plants
+
+---
+
+<a id="NIPGR_22_23_p028_rec_0044"></a>
+### Chunk `NIPGR_22_23_p028_rec_0044` — [Page 28] E. Computational and structural biology - Research Proj (PI: Muthappa Senthil-Kumar)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `E. Computational and structural biology - Research Proj (PI: Muthappa Senthil-Kumar)`
+
+Research Project
 
 (PI: Muthappa Senthil-Kumar)
 This study introduces an artificial neural network (ANN) model that accurately predicts the 
@@ -1035,11 +1093,11 @@ outperformed the others in this study.
 
 ---
 
-<a id="NIPGR_22_23_p028_rec_0040"></a>
-### Chunk `NIPGR_22_23_p028_rec_0040` — [Page 28] E. Computational and structural biology - Quantificatio (PI: Yadav Gitanjali)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `E. Computational and structural biology - Quantificatio (PI: Yadav Gitanjali)`
+<a id="NIPGR_22_23_p028_rec_0045"></a>
+### Chunk `NIPGR_22_23_p028_rec_0045` — [Page 28] E. Computational and structural biology - Quantificatio (PI: Yadav Gitanjali)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `E. Computational and structural biology - Quantificatio (PI: Yadav Gitanjali)`
 
-Quantification of Pollen Viability of Invasive Species via Digita
+Quantification of Pollen Viability of Invasive Species via Digital Holography
 
 (PI: Yadav Gitanjali)
 Pollen viability refers to the capacity of pollen to get mature and then fertilize, followed by 
@@ -1059,11 +1117,11 @@ science, opening up new avenues for further research.
 
 ---
 
-<a id="NIPGR_22_23_p029_rec_0041"></a>
-### Chunk `NIPGR_22_23_p029_rec_0041` — [Page 29] F. Nutritional traits in crops - Improvement of nutriti (PI: Datta Asis)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `F. Nutritional traits in crops - Improvement of nutriti (PI: Datta Asis)`
+<a id="NIPGR_22_23_p029_rec_0046"></a>
+### Chunk `NIPGR_22_23_p029_rec_0046` — [Page 29] F. Nutritional traits in crops - Improvement of nutriti (PI: Datta Asis)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `F. Nutritional traits in crops - Improvement of nutriti (PI: Datta Asis)`
 
-Improvement of nutritional quality, postharvest fruit stability a
+Improvement of nutritional quality, postharvest fruit stability and pathogen resistance in edible crops
 
 (PI: Datta Asis)
 N-acetyl glucosamine (GlcNAc) is a ubiquitous amino sugar that functions as a structural 
@@ -1076,11 +1134,11 @@ identified.
 
 ---
 
-<a id="NIPGR_22_23_p029_rec_0042"></a>
-### Chunk `NIPGR_22_23_p029_rec_0042` — [Page 29] F. Nutritional traits in crops - The R2R3-MYB-SG7 trans (PI: Pandey Ashutosh)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `F. Nutritional traits in crops - The R2R3-MYB-SG7 trans (PI: Pandey Ashutosh)`
+<a id="NIPGR_22_23_p029_rec_0047"></a>
+### Chunk `NIPGR_22_23_p029_rec_0047` — [Page 29] F. Nutritional traits in crops - The R2R3-MYB-SG7 trans (PI: Pandey Ashutosh)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `F. Nutritional traits in crops - The R2R3-MYB-SG7 trans (PI: Pandey Ashutosh)`
 
-The R2R3-MYB-SG7 transcription factor CaMYB39 orchestrates surfac
+The R2R3-MYB-SG7 transcription factor CaMYB39 orchestrates surface phenylpropanoid metabolism and pathogen resistance in chickpea
 
 (PI: Pandey Ashutosh)
 Here, we identified the R2R3-MYB TF CaMYB39, a member of flavonol-specific SG7, as a 
@@ -1099,11 +1157,11 @@ more nutritious crops with higher disease resistance.
 
 ---
 
-<a id="NIPGR_22_23_p029_rec_0043"></a>
-### Chunk `NIPGR_22_23_p029_rec_0043` — [Page 29] F. Nutritional traits in crops - Towards developing gen (PI: Ram Hasthi)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `F. Nutritional traits in crops - Towards developing gen (PI: Ram Hasthi)`
+<a id="NIPGR_22_23_p029_rec_0048"></a>
+### Chunk `NIPGR_22_23_p029_rec_0048` — [Page 29] F. Nutritional traits in crops - Towards developing gen (PI: Ram Hasthi)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `F. Nutritional traits in crops - Towards developing gen (PI: Ram Hasthi)`
 
-Towards developing genome-wide CRISPR-Cas9 mutant population in r
+Towards developing genome-wide CRISPR-Cas9 mutant population in rice and improving stability of rice bran
 
 (PI: Ram Hasthi)
 Traditionally, mutant populations in plants have been generated in a non-targeted and random 
@@ -1118,17 +1176,17 @@ mutant combinations and achieved T1 lines.
 
 ---
 
-<a id="NIPGR_22_23_p031_rec_0044"></a>
-### Chunk `NIPGR_22_23_p031_rec_0044` — [Page 31] Publications and Patents
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Publications and Patents`
+<a id="NIPGR_22_23_p031_rec_0049"></a>
+### Chunk `NIPGR_22_23_p031_rec_0049` — [Page 31] Publications and Patents
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Publications and Patents`
 
 Publications and Patents
 
 ---
 
-<a id="NIPGR_22_23_p033_rec_0045"></a>
-### Chunk `NIPGR_22_23_p033_rec_0045` — [Page 33] Publications
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Publications`
+<a id="NIPGR_22_23_p033_rec_0050"></a>
+### Chunk `NIPGR_22_23_p033_rec_0050` — [Page 33] Publications
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Publications`
 
 Publications
 (April 2022 to March 2023)
@@ -1171,9 +1229,9 @@ traits and stress responses in crops. In: Upadhyay SK, Shumayla (eds), Plant Rec
 
 ---
 
-<a id="NIPGR_22_23_p034_rec_0046"></a>
-### Chunk `NIPGR_22_23_p034_rec_0046` — [Page 34] Publications
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Publications`
+<a id="NIPGR_22_23_p034_rec_0051"></a>
+### Chunk `NIPGR_22_23_p034_rec_0051` — [Page 34] Publications
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Publications`
 
 10. Basu U, Sharma A, Bajaj D, Malik N, Jha UC, Upadhyaya HD and Parida SK (2022) The DNA
 replication, repair, and recombination pathway genes modulating yield and stress tolerance
@@ -1208,9 +1266,9 @@ development. Plant Biotechnology Reports 16: 369–388.
 
 ---
 
-<a id="NIPGR_22_23_p035_rec_0047"></a>
-### Chunk `NIPGR_22_23_p035_rec_0047` — [Page 35] Publications
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Publications`
+<a id="NIPGR_22_23_p035_rec_0052"></a>
+### Chunk `NIPGR_22_23_p035_rec_0052` — [Page 35] Publications
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Publications`
 
 19. Das J, Kumar R, Yadav SK and Jha G (2022) The alternative sigma factors, rpoN1 and rpoN2
 are required for mycophagous activity of Burkholderia gladioli strain NGJ1. Environmental
@@ -1246,9 +1304,9 @@ Dual Roles. John Wiley & Sons, pp 230-247.
 
 ---
 
-<a id="NIPGR_22_23_p036_rec_0048"></a>
-### Chunk `NIPGR_22_23_p036_rec_0048` — [Page 36] Publications
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Publications`
+<a id="NIPGR_22_23_p036_rec_0053"></a>
+### Chunk `NIPGR_22_23_p036_rec_0053` — [Page 36] Publications
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Publications`
 
 29. Halder K, Chaudhuri A, Abdin MZ, Majee M and Datta A (2022) Chromatin-based transcriptional
 reprogramming in plants under abiotic stresses. Plants (Basel) 11: 1449.
@@ -1281,9 +1339,9 @@ cultivated and wild rice. New Phytologist 234: 867-883.
 
 ---
 
-<a id="NIPGR_22_23_p037_rec_0049"></a>
-### Chunk `NIPGR_22_23_p037_rec_0049` — [Page 37] Publications
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Publications`
+<a id="NIPGR_22_23_p037_rec_0054"></a>
+### Chunk `NIPGR_22_23_p037_rec_0054` — [Page 37] Publications
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Publications`
 
 39. Jha UC, Nayyar H, Parida SK, Bakır M, von Wettberg EJB and Siddique KHM (2022)
 Progress of genomics-driven approaches for sustaining underutilized legume crops in the
@@ -1317,9 +1375,9 @@ Reports 42: BSR20220302.
 
 ---
 
-<a id="NIPGR_22_23_p038_rec_0050"></a>
-### Chunk `NIPGR_22_23_p038_rec_0050` — [Page 38] Publications
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Publications`
+<a id="NIPGR_22_23_p038_rec_0055"></a>
+### Chunk `NIPGR_22_23_p038_rec_0055` — [Page 38] Publications
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Publications`
 
 49. Kumar R, Reichelt M and Bisht NC (2022) An LC-MS/MS assay for enzymatic characterization
 of methylthioalkylmalate synthase (MAMS) involved in glucosinolate biosynthesis. Methods
@@ -1354,9 +1412,9 @@ Plant Direct 6: e401.
 
 ---
 
-<a id="NIPGR_22_23_p039_rec_0051"></a>
-### Chunk `NIPGR_22_23_p039_rec_0051` — [Page 39] Publications
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Publications`
+<a id="NIPGR_22_23_p039_rec_0056"></a>
+### Chunk `NIPGR_22_23_p039_rec_0056` — [Page 39] Publications
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Publications`
 
 59. Mohanty JK, Jha UC, Dixit GP and Parida SK (2022) Harnessing the hidden allelic diversity of
 wild Cicer to accelerate genomics-assisted chickpea crop improvement. Molecular Biology
@@ -1391,9 +1449,9 @@ and development in chickpea. Scientific Reports 12: 16862.
 
 ---
 
-<a id="NIPGR_22_23_p040_rec_0052"></a>
-### Chunk `NIPGR_22_23_p040_rec_0052` — [Page 40] Publications
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Publications`
+<a id="NIPGR_22_23_p040_rec_0057"></a>
+### Chunk `NIPGR_22_23_p040_rec_0057` — [Page 40] Publications
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Publications`
 
 69. Prasad A, Chirom O and Prasad M (2022) Horizontal gene transfer and the evolution of land
 plants. Trends in Plant Science 27: 1203-1205.
@@ -1424,9 +1482,9 @@ gene silencing in roots and nodules of Arachis hypogaea. Methods in Molecular Bi
 
 ---
 
-<a id="NIPGR_22_23_p041_rec_0053"></a>
-### Chunk `NIPGR_22_23_p041_rec_0053` — [Page 41] Publications
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Publications`
+<a id="NIPGR_22_23_p041_rec_0058"></a>
+### Chunk `NIPGR_22_23_p041_rec_0058` — [Page 41] Publications
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Publications`
 
 80. Sahoo RK, Chandan RK, Swain DM, Tuteja N and Jha G (2022) Heterologous overexpression
 of PDH45 gene of pea provides tolerance against sheath blight disease and drought stress
@@ -1458,9 +1516,9 @@ Plant, Cell & Environment 45: 1554-1572.
 
 ---
 
-<a id="NIPGR_22_23_p042_rec_0054"></a>
-### Chunk `NIPGR_22_23_p042_rec_0054` — [Page 42] Publications
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Publications`
+<a id="NIPGR_22_23_p042_rec_0059"></a>
+### Chunk `NIPGR_22_23_p042_rec_0059` — [Page 42] Publications
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Publications`
 
 90. Singh A, Zahra S, Das D and Kumar S (2022) PtRNAdb: a web resource of plant tRNA genes
 from a wide range of plant species. 3 Biotech 12: 185.
@@ -1493,9 +1551,9 @@ the nutritional diversity and achieve zero hunger. Functional & Integrative Geno
 
 ---
 
-<a id="NIPGR_22_23_p043_rec_0055"></a>
-### Chunk `NIPGR_22_23_p043_rec_0055` — [Page 43] Publications
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Publications`
+<a id="NIPGR_22_23_p043_rec_0060"></a>
+### Chunk `NIPGR_22_23_p043_rec_0060` — [Page 43] Publications
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Publications`
 
 101. Singh S, Naik J and Pandey A (2022) Genetics of plant organelles: Plastid and mitochondrial
 genomes. In: Singh RL, Mondal S, Parihar A, Singh PK (eds), Plant Genomics for
@@ -1533,7 +1591,7 @@ thaliana. Nanomaterials (Basel) 12: 2099.
 
 <a id="NIPGR_22_23_roster_anchor_33_43"></a>
 ### Chunk `NIPGR_22_23_roster_anchor_33_43` — [Page 33] Table Summary: Publications
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Table Summary: Publications`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Table Summary: Publications`
 
 [Table Summary & Roster Anchor | Page Span: 33–43 | Section: Publications]
 Document: NIPGR-22-23.pdf | Pages: 33–43
@@ -1545,9 +1603,9 @@ Last Item: oved root growth by crosstalk with sucrose and nutrient-dependent aux
 
 ---
 
-<a id="NIPGR_22_23_p044_rec_0057"></a>
-### Chunk `NIPGR_22_23_p044_rec_0057` — [Page 44] Methods in Molecular Biology 2408: 181-189.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Methods in Molecular Biology 2408: 181-189.`
+<a id="NIPGR_22_23_p044_rec_0062"></a>
+### Chunk `NIPGR_22_23_p044_rec_0062` — [Page 44] Methods in Molecular Biology 2408: 181-189.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Methods in Molecular Biology 2408: 181-189.`
 
 111. Yamunarani R, Ramegowda V, Senthil-Kumar M and Mysore KS (2022) High-throughput
 analysis of gene function under multiple abiotic stresses using leaf disks from silenced plants.
@@ -1586,9 +1644,9 @@ key strategy in bacterial pathogenesis. Journal of Plant Biochemistry and Biotec
 
 ---
 
-<a id="NIPGR_22_23_p045_rec_0058"></a>
-### Chunk `NIPGR_22_23_p045_rec_0058` — [Page 45] modulate sugar flux in plants. Plant Direct 7: e481.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `modulate sugar flux in plants. Plant Direct 7: e481.`
+<a id="NIPGR_22_23_p045_rec_0063"></a>
+### Chunk `NIPGR_22_23_p045_rec_0063` — [Page 45] modulate sugar flux in plants. Plant Direct 7: e481.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `modulate sugar flux in plants. Plant Direct 7: e481.`
 
 8.
 Fatima U, Balasubramaniam D, Khan WA, Kandpal M, Vadassery J, Arockiasamy A and
@@ -1622,9 +1680,9 @@ element’s role in plant physiology and development. Frontiers in Plant Science
 
 ---
 
-<a id="NIPGR_22_23_p046_rec_0059"></a>
-### Chunk `NIPGR_22_23_p046_rec_0059` — [Page 46] module in Arabidopsis seedling development. iScience 26: 106049.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `module in Arabidopsis seedling development. iScience 26: 106049.`
+<a id="NIPGR_22_23_p046_rec_0064"></a>
+### Chunk `NIPGR_22_23_p046_rec_0064` — [Page 46] module in Arabidopsis seedling development. iScience 26: 106049.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `module in Arabidopsis seedling development. iScience 26: 106049.`
 
 18. Ojha M, Verma D, Chakraborty N, Pal A, Bhagat PK, Singh A, Verma N, Sinha AK and
 Chattopadhyay S (2023) MKKK20 works as an upstream triple-kinase of MKK3-MPK6-MYC2
@@ -1659,9 +1717,9 @@ trafficking and dynamics in Ascochyta rabiei. 3 Biotech 13: 49.
 
 ---
 
-<a id="NIPGR_22_23_p047_rec_0060"></a>
-### Chunk `NIPGR_22_23_p047_rec_0060` — [Page 47] fixation. Planta 257: 54.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `fixation. Planta 257: 54.`
+<a id="NIPGR_22_23_p047_rec_0065"></a>
+### Chunk `NIPGR_22_23_p047_rec_0065` — [Page 47] fixation. Planta 257: 54.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `fixation. Planta 257: 54.`
 
 28. Singh J and Verma PK (2023) Role of Nod factor receptors and its allies involved in nitrogen
 fixation. Planta 257: 54.
@@ -1689,9 +1747,9 @@ of RNA (tRNA)-derived non-coding RNAs. MethodsX 10: 101991.
 
 ---
 
-<a id="NIPGR_22_23_p048_rec_0061"></a>
-### Chunk `NIPGR_22_23_p048_rec_0061` — [Page 48] Patents
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Patents`
+<a id="NIPGR_22_23_p048_rec_0066"></a>
+### Chunk `NIPGR_22_23_p048_rec_0066` — [Page 48] Patents
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Patents`
 
 Patents
 (April 2022 to March 2023)
@@ -1743,17 +1801,17 @@ Dated:14.02.2023
 
 ---
 
-<a id="NIPGR_22_23_p049_rec_0062"></a>
-### Chunk `NIPGR_22_23_p049_rec_0062` — [Page 49] Awards and Honours
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Awards and Honours`
+<a id="NIPGR_22_23_p049_rec_0067"></a>
+### Chunk `NIPGR_22_23_p049_rec_0067` — [Page 49] Awards and Honours
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Awards and Honours`
 
 Awards and Honours
 
 ---
 
-<a id="NIPGR_22_23_p051_rec_0063"></a>
-### Chunk `NIPGR_22_23_p051_rec_0063` — [Page 51] Awards and Honours
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Awards and Honours`
+<a id="NIPGR_22_23_p051_rec_0068"></a>
+### Chunk `NIPGR_22_23_p051_rec_0068` — [Page 51] Awards and Honours
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Awards and Honours`
 
 Awards and Honours
 Faculty
@@ -1787,9 +1845,9 @@ Delhi.
 
 ---
 
-<a id="NIPGR_22_23_p052_rec_0064"></a>
-### Chunk `NIPGR_22_23_p052_rec_0064` — [Page 52] Dr. Jitender Giri
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Dr. Jitender Giri`
+<a id="NIPGR_22_23_p052_rec_0069"></a>
+### Chunk `NIPGR_22_23_p052_rec_0069` — [Page 52] Dr. Jitender Giri
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Dr. Jitender Giri`
 
 Dr. Jitender Giri
  Appointed as an Editor in the journal “RICE”, 2022.
@@ -1819,9 +1877,9 @@ Dr. Mukesh Kumar Meena
 
 ---
 
-<a id="NIPGR_22_23_p053_rec_0065"></a>
-### Chunk `NIPGR_22_23_p053_rec_0065` — [Page 53] K. Sopory Young Scientist Award – - Students (PI: Dr. Manoj Prasad)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – - Students (PI: Dr. Manoj Prasad)`
+<a id="NIPGR_22_23_p053_rec_0070"></a>
+### Chunk `NIPGR_22_23_p053_rec_0070` — [Page 53] K. Sopory Young Scientist Award – - Students (PI: Dr. Manoj Prasad)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – - Students (PI: Dr. Manoj Prasad)`
 
 Students
 
@@ -1831,11 +1889,11 @@ Dr. Ashish Prasad (PI: Dr. Manoj Prasad)
 
 ---
 
-<a id="NIPGR_22_23_p053_rec_0066"></a>
-### Chunk `NIPGR_22_23_p053_rec_0066` — [Page 53] K. Sopory Young Scientist Award – -  NASI-Young Scient (PI: Dr. Manoj Prasad)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – -  NASI-Young Scient (PI: Dr. Manoj Prasad)`
+<a id="NIPGR_22_23_p053_rec_0071"></a>
+### Chunk `NIPGR_22_23_p053_rec_0071` — [Page 53] K. Sopory Young Scientist Award – -  DST-INSPIRE Facul (PI: Dr. Manoj Prasad)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – -  DST-INSPIRE Facul (PI: Dr. Manoj Prasad)`
 
- NASI-Young Scientist Award, 2023.  DST-INSPIRE Faculty Fellows
+ DST-INSPIRE Faculty Fellowship, 2023.
 
 Dr. Namisha Sharma (PI: Dr. Manoj Prasad)
 
@@ -1851,35 +1909,31 @@ Dr. Namisha Sharma (PI: Dr. Manoj Prasad)
 
 ---
 
-<a id="NIPGR_22_23_p053_rec_0067"></a>
-### Chunk `NIPGR_22_23_p053_rec_0067` — [Page 53] K. Sopory Young Scientist Award – -  Prof. S. K. Sopor (PI: Dr. Dr. Saloni Mathur)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – -  Prof. S. K. Sopor (PI: Dr. Dr. Saloni Mathur)`
+<a id="NIPGR_22_23_p053_rec_0072"></a>
+### Chunk `NIPGR_22_23_p053_rec_0072` — [Page 53] K. Sopory Young Scientist Award – -  Member INYAS – 20 (PI: Dr. Dr. Saloni Mathur)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – -  Member INYAS – 20 (PI: Dr. Dr. Saloni Mathur)`
 
- Prof. S. K. Sopory Young Scientist Award – 2022, Indian Society
+ Member INYAS – 2023, Indian National Young Academy of Sciences, 2023.
 
 Ms. Apoorva Gupta (PI: Dr. Dr. Saloni Mathur)
 
- DBT travel grant to attend and participate in the New Phytologist Next Generation Scientists
-
 ---
 
-<a id="NIPGR_22_23_p053_rec_0068"></a>
-### Chunk `NIPGR_22_23_p053_rec_0068` — [Page 53] K. Sopory Young Scientist Award – -  DBT travel grant  (PI: Dr. Saloni Mathur)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – -  DBT travel grant  (PI: Dr. Saloni Mathur)`
+<a id="NIPGR_22_23_p053_rec_0073"></a>
+### Chunk `NIPGR_22_23_p053_rec_0073` — [Page 53] K. Sopory Young Scientist Award – -  DBT travel grant  (PI: Dr. Saloni Mathur)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – -  DBT travel grant  (PI: Dr. Saloni Mathur)`
 
- DBT travel grant to attend and participate in the New Phytologi
+ DBT travel grant to attend and participate in the New Phytologist Next Generation Scientists Symposium, Estonia, 2022.
 
 Ms. Jashri Rubina Das (PI: Dr. Saloni Mathur)
 
- Best oral presentation award at “Recent Trends in Plant Biology” conference (2022) at
-
 ---
 
-<a id="NIPGR_22_23_p053_rec_0069"></a>
-### Chunk `NIPGR_22_23_p053_rec_0069` — [Page 53] K. Sopory Young Scientist Award – -  Best oral present (PI: Jyothilakshmi Vadassery)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – -  Best oral present (PI: Jyothilakshmi Vadassery)`
+<a id="NIPGR_22_23_p053_rec_0074"></a>
+### Chunk `NIPGR_22_23_p053_rec_0074` — [Page 53] K. Sopory Young Scientist Award – -  Best oral present (PI: Jyothilakshmi Vadassery)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – -  Best oral present (PI: Jyothilakshmi Vadassery)`
 
- Best oral presentation award at “Recent Trends in Plant Biology
+ Best oral presentation award at “Recent Trends in Plant Biology” conference (2022) at Srinagar, Jammu and Kashmir by CSIR-IIIM, 2022.
 
 Ms. Shruti Mishra (PI: Jyothilakshmi Vadassery)
 
@@ -1891,17 +1945,17 @@ of Milan, Italy, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p055_rec_0070"></a>
-### Chunk `NIPGR_22_23_p055_rec_0070` — [Page 55] Activities of the Institute
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Activities of the Institute`
+<a id="NIPGR_22_23_p055_rec_0075"></a>
+### Chunk `NIPGR_22_23_p055_rec_0075` — [Page 55] Activities of the Institute
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Activities of the Institute`
 
 Activities of the Institute
 
 ---
 
-<a id="NIPGR_22_23_p057_rec_0071"></a>
-### Chunk `NIPGR_22_23_p057_rec_0071` — [Page 57] International Visits
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `International Visits`
+<a id="NIPGR_22_23_p057_rec_0076"></a>
+### Chunk `NIPGR_22_23_p057_rec_0076` — [Page 57] International Visits
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `International Visits`
 
 International Visits
 Dr. Subhra Chakraborty
@@ -1934,9 +1988,9 @@ Grant Meeting Workshop, October, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p058_rec_0072"></a>
-### Chunk `NIPGR_22_23_p058_rec_0072` — [Page 58] Functional Genomics (ISRFG), November, 2022.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Functional Genomics (ISRFG), November, 2022.`
+<a id="NIPGR_22_23_p058_rec_0077"></a>
+### Chunk `NIPGR_22_23_p058_rec_0077` — [Page 58] Functional Genomics (ISRFG), November, 2022.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Functional Genomics (ISRFG), November, 2022.`
 
  Visited Phuket, Thailand to deliver an invited talk at International Symposium of Rice
 Functional Genomics (ISRFG), November, 2022.
@@ -1952,9 +2006,9 @@ September, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p059_rec_0073"></a>
-### Chunk `NIPGR_22_23_p059_rec_0073` — [Page 59] K. Sopory Young Scientist Award – - Students (PI: Dr. Saloni Mathur)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – - Students (PI: Dr. Saloni Mathur)`
+<a id="NIPGR_22_23_p059_rec_0078"></a>
+### Chunk `NIPGR_22_23_p059_rec_0078` — [Page 59] K. Sopory Young Scientist Award – - Students (PI: Dr. Saloni Mathur)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – - Students (PI: Dr. Saloni Mathur)`
 
 Students
 
@@ -1962,23 +2016,21 @@ Ms. Apoorva Gupta (PI: Dr. Saloni Mathur)
 
 ---
 
-<a id="NIPGR_22_23_p059_rec_0074"></a>
-### Chunk `NIPGR_22_23_p059_rec_0074` — [Page 59] K. Sopory Young Scientist Award – -  Visited Estonia t (PI: Jyothilakshmi Vadassery)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – -  Visited Estonia t (PI: Jyothilakshmi Vadassery)`
+<a id="NIPGR_22_23_p059_rec_0079"></a>
+### Chunk `NIPGR_22_23_p059_rec_0079` — [Page 59] K. Sopory Young Scientist Award – -  Visited Estonia t (PI: Jyothilakshmi Vadassery)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – -  Visited Estonia t (PI: Jyothilakshmi Vadassery)`
 
- Visited Estonia to attend the New Phytologist Next Generation S
+ Visited Estonia to attend the New Phytologist Next Generation Scientists Symposium, 2022.
 
 Ms. Shruti Mishra (PI: Jyothilakshmi Vadassery)
 
- Visited and attended “International Plant Calcium Signaling Conference” University of Milan,
-
 ---
 
-<a id="NIPGR_22_23_p059_rec_0075"></a>
-### Chunk `NIPGR_22_23_p059_rec_0075` — [Page 59] K. Sopory Young Scientist Award – -  Visited and atten (PI: Jyothilakshmi Vadassery)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – -  Visited and atten (PI: Jyothilakshmi Vadassery)`
+<a id="NIPGR_22_23_p059_rec_0080"></a>
+### Chunk `NIPGR_22_23_p059_rec_0080` — [Page 59] K. Sopory Young Scientist Award – -  Visited and atten (PI: Jyothilakshmi Vadassery)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Sopory Young Scientist Award – -  Visited and atten (PI: Jyothilakshmi Vadassery)`
 
- Visited and attended “International Plant Calcium Signaling Con
+ Visited and attended “International Plant Calcium Signaling Conference” University of Milan, Italy, July, 2022.
 
 Mr. Ramgopal Prajapati (PI: Jyothilakshmi Vadassery)
 
@@ -1990,9 +2042,9 @@ Italy, July, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p060_rec_0076"></a>
-### Chunk `NIPGR_22_23_p060_rec_0076` — [Page 60] Invited Lectures
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Invited Lectures`
+<a id="NIPGR_22_23_p060_rec_0081"></a>
+### Chunk `NIPGR_22_23_p060_rec_0081` — [Page 60] Invited Lectures
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Invited Lectures`
 
 Invited Lectures
 Dr. Subhra Chakraborty
@@ -2032,9 +2084,9 @@ during March 23-25, 2023.
 
 ---
 
-<a id="NIPGR_22_23_p061_rec_0077"></a>
-### Chunk `NIPGR_22_23_p061_rec_0077` — [Page 61] Dr. Niranjan Chakraborty
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Dr. Niranjan Chakraborty`
+<a id="NIPGR_22_23_p061_rec_0082"></a>
+### Chunk `NIPGR_22_23_p061_rec_0082` — [Page 61] Dr. Niranjan Chakraborty
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Dr. Niranjan Chakraborty`
 
 Dr. Niranjan Chakraborty
  Delivered lecture on Global profiling of dehydration-induced chloroplast dynamics and
@@ -2074,9 +2126,9 @@ Delhi, April 05 - 06, 2023.
 
 ---
 
-<a id="NIPGR_22_23_p062_rec_0078"></a>
-### Chunk `NIPGR_22_23_p062_rec_0078` — [Page 62] Dr. Manoj Prasad
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Dr. Manoj Prasad`
+<a id="NIPGR_22_23_p062_rec_0083"></a>
+### Chunk `NIPGR_22_23_p062_rec_0083` — [Page 62] Dr. Manoj Prasad
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Dr. Manoj Prasad`
 
 Dr. Manoj Prasad
  Delivered a talk on “Feeding the 10 billion: A genomics perspective” at University of Kalyani,
@@ -2119,9 +2171,9 @@ BHU, Varanasi, Uttar Pradesh, February 11, 2023.
 
 ---
 
-<a id="NIPGR_22_23_p063_rec_0079"></a>
-### Chunk `NIPGR_22_23_p063_rec_0079` — [Page 63] University of Baroda, Vadodara, Gujarat, February 17, 2023.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `University of Baroda, Vadodara, Gujarat, February 17, 2023.`
+<a id="NIPGR_22_23_p063_rec_0084"></a>
+### Chunk `NIPGR_22_23_p063_rec_0084` — [Page 63] University of Baroda, Vadodara, Gujarat, February 17, 2023.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `University of Baroda, Vadodara, Gujarat, February 17, 2023.`
 
  Delivered a talk on “Feeding the 10 billion: A genomics perspective” at Maharaja Sayajirao
 University of Baroda, Vadodara, Gujarat, February 17, 2023.
@@ -2163,9 +2215,9 @@ March, 2023.
 
 ---
 
-<a id="NIPGR_22_23_p064_rec_0080"></a>
-### Chunk `NIPGR_22_23_p064_rec_0080` — [Page 64] Dr. Ashverya Laxmi
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Dr. Ashverya Laxmi`
+<a id="NIPGR_22_23_p064_rec_0085"></a>
+### Chunk `NIPGR_22_23_p064_rec_0085` — [Page 64] Dr. Ashverya Laxmi
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Dr. Ashverya Laxmi`
 
 Dr. Ashverya Laxmi
  Delivered a talk on “Jasmonic Acid in concert with light and glucose signalling regulates
@@ -2208,9 +2260,9 @@ workshop on ‘Genome Editing in Agriculture: Opportunities and Enabling Policie
 
 ---
 
-<a id="NIPGR_22_23_p065_rec_0081"></a>
-### Chunk `NIPGR_22_23_p065_rec_0081` — [Page 65] University, Chandigarh, July 22 - 29, 2022. & Biotech Foundation, Janu
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `University, Chandigarh, July 22 - 29, 2022. & Biotech Foundation, Janu`
+<a id="NIPGR_22_23_p065_rec_0086"></a>
+### Chunk `NIPGR_22_23_p065_rec_0086` — [Page 65] University, Chandigarh, July 22 - 29, 2022. & Biotech Foundation, Janu
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `University, Chandigarh, July 22 - 29, 2022. & Biotech Foundation, Janu`
 
 by Tamil Nadu Agricultural University (TNAU), Coimbatore and Biotech Consortium India
 Limited (BCIL), New Delhi, November 29, 2022.
@@ -2252,9 +2304,9 @@ Nainital, Uttarakhand, April 22 - 26, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p066_rec_0082"></a>
-### Chunk `NIPGR_22_23_p066_rec_0082` — [Page 66] Delhi, August 29 - September 04, 2022.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Delhi, August 29 - September 04, 2022.`
+<a id="NIPGR_22_23_p066_rec_0087"></a>
+### Chunk `NIPGR_22_23_p066_rec_0087` — [Page 66] Delhi, August 29 - September 04, 2022.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Delhi, August 29 - September 04, 2022.`
 
  Delivered an invited talk on “Application of electron microscopy in plant biology” in DSTSTUTI sponsored program on ‘Training in Biological electron microscopy’ AIIMS, SAIF, New
 Delhi, August 29 - September 04, 2022.
@@ -2294,9 +2346,9 @@ Setu program, May 21, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p067_rec_0083"></a>
-### Chunk `NIPGR_22_23_p067_rec_0083` — [Page 67] Meeting Workshop, October 9, 2022.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Meeting Workshop, October 9, 2022.`
+<a id="NIPGR_22_23_p067_rec_0088"></a>
+### Chunk `NIPGR_22_23_p067_rec_0088` — [Page 67] Meeting Workshop, October 9, 2022.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Meeting Workshop, October 9, 2022.`
 
  Delivered an invited talk at University of Nottingham in Indo-UK GCRF Networking Grant
 Meeting Workshop, October 9, 2022.
@@ -2334,9 +2386,9 @@ organized by SHAKTI and JNU, November 24 – 26, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p068_rec_0084"></a>
-### Chunk `NIPGR_22_23_p068_rec_0084` — [Page 68] Dr. Jyothilakshmi Vadassery
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Dr. Jyothilakshmi Vadassery`
+<a id="NIPGR_22_23_p068_rec_0089"></a>
+### Chunk `NIPGR_22_23_p068_rec_0089` — [Page 68] Dr. Jyothilakshmi Vadassery
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Dr. Jyothilakshmi Vadassery`
 
 Dr. Jyothilakshmi Vadassery
  Delivered talk on “Plant immune signalling against insect pests” in DBT- InStem, Bangalore,
@@ -2379,9 +2431,9 @@ Hyderabad, February 23 - 25, 2023.
 
 ---
 
-<a id="NIPGR_22_23_p069_rec_0085"></a>
-### Chunk `NIPGR_22_23_p069_rec_0085` — [Page 69] University (TNAU), Department of Microbiology, February 28, 2023.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `University (TNAU), Department of Microbiology, February 28, 2023.`
+<a id="NIPGR_22_23_p069_rec_0090"></a>
+### Chunk `NIPGR_22_23_p069_rec_0090` — [Page 69] University (TNAU), Department of Microbiology, February 28, 2023.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `University (TNAU), Department of Microbiology, February 28, 2023.`
 
  Delivered invited lecture (online) on “Symbiotic fungi Piriformospora indica balances basal
 immunity and recruits host derived metabolites for colonization” at Tamil Nadu Agriculture
@@ -2422,9 +2474,9 @@ Biotechnology, Panjab University, Chandigarh, November 18, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p070_rec_0086"></a>
-### Chunk `NIPGR_22_23_p070_rec_0086` — [Page 70] December 14, 2022.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `December 14, 2022.`
+<a id="NIPGR_22_23_p070_rec_0091"></a>
+### Chunk `NIPGR_22_23_p070_rec_0091` — [Page 70] December 14, 2022.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `December 14, 2022.`
 
  Delivered a talk on “Functional Genomics to Understanding Intricacies of Plant Specialized
 Metabolism and Development of Value-Added Crops” at the award ceremony for Prof. Sushil
@@ -2456,9 +2508,9 @@ Germany, October 13, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p071_rec_0087"></a>
-### Chunk `NIPGR_22_23_p071_rec_0087` — [Page 71] Participation in National/International
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Participation in National/International`
+<a id="NIPGR_22_23_p071_rec_0092"></a>
+### Chunk `NIPGR_22_23_p071_rec_0092` — [Page 71] Participation in National/International
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Participation in National/International`
 
 Participation in National/International
 Conference/Workshops
@@ -2502,9 +2554,9 @@ organized by IICB, Kolkata during March 16-18, 2023.
 
 ---
 
-<a id="NIPGR_22_23_p072_rec_0088"></a>
-### Chunk `NIPGR_22_23_p072_rec_0088` — [Page 72] Dr. Niranjan Chakraborty
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Dr. Niranjan Chakraborty`
+<a id="NIPGR_22_23_p072_rec_0093"></a>
+### Chunk `NIPGR_22_23_p072_rec_0093` — [Page 72] Dr. Niranjan Chakraborty
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Dr. Niranjan Chakraborty`
 
 Dr. Niranjan Chakraborty
  Participated in Proteomics Day’ at BITS Pilani KK Birla Goa campus, March 18, 2023.
@@ -2551,9 +2603,9 @@ Medicine, Jammu, J&K, India, September 05 - 07, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p073_rec_0089"></a>
-### Chunk `NIPGR_22_23_p073_rec_0089` — [Page 73] Dr. Gitanjali Yadav
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Dr. Gitanjali Yadav`
+<a id="NIPGR_22_23_p073_rec_0094"></a>
+### Chunk `NIPGR_22_23_p073_rec_0094` — [Page 73] Dr. Gitanjali Yadav
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Dr. Gitanjali Yadav`
 
 Dr. Gitanjali Yadav
  Participated in “National Frontiers of Science” Meeting, Parwanoo, Himachal Pradesh,
@@ -2594,9 +2646,9 @@ Srinagar, Kashmir, September 05 – 07, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p074_rec_0090"></a>
-### Chunk `NIPGR_22_23_p074_rec_0090` — [Page 74] December 09, 2022.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `December 09, 2022.`
+<a id="NIPGR_22_23_p074_rec_0095"></a>
+### Chunk `NIPGR_22_23_p074_rec_0095` — [Page 74] December 09, 2022.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `December 09, 2022.`
 
  Participated and delivered an invited talk on “Understanding Microbe-Microbe Interactions
 for Effective Control of Plant Diseases” in Advances in Plant Biology 2022, Hansraj College,
@@ -2639,9 +2691,9 @@ Kamaraj University (MKU), Madurai, September 17, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p075_rec_0091"></a>
-### Chunk `NIPGR_22_23_p075_rec_0091` — [Page 75] Convention Centre JNU, New Delhi, November 24 – 26, 2022.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Convention Centre JNU, New Delhi, November 24 – 26, 2022.`
+<a id="NIPGR_22_23_p075_rec_0096"></a>
+### Chunk `NIPGR_22_23_p075_rec_0096` — [Page 75] Convention Centre JNU, New Delhi, November 24 – 26, 2022.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Convention Centre JNU, New Delhi, November 24 – 26, 2022.`
 
  Participated as Director’s nominee at STREE 2020, National Conference & Expo:Role of
 Women in Science and Technology for sustainable Development of Atmanirbhar Bharat.
@@ -2680,9 +2732,9 @@ Mohali on 1st April 2022.
 
 ---
 
-<a id="NIPGR_22_23_p076_rec_0092"></a>
-### Chunk `NIPGR_22_23_p076_rec_0092` — [Page 76] Panjab University, Chandigarh, July, 28, 2022.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Panjab University, Chandigarh, July, 28, 2022.`
+<a id="NIPGR_22_23_p076_rec_0097"></a>
+### Chunk `NIPGR_22_23_p076_rec_0097` — [Page 76] Panjab University, Chandigarh, July, 28, 2022.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Panjab University, Chandigarh, July, 28, 2022.`
 
  Participated and delivered a key lecture in workshop “Plant Tissue Culture: Nature in Room”
 at Division of Genetics, Indian Agricultural Research Institute, June 03, 2022.
@@ -2718,9 +2770,9 @@ March 15 - 16, 2023.
 
 ---
 
-<a id="NIPGR_22_23_p077_rec_0093"></a>
-### Chunk `NIPGR_22_23_p077_rec_0093` — [Page 77] K. Parida - Students (PI: Dr. Subhra Chakraborty)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida - Students (PI: Dr. Subhra Chakraborty)`
+<a id="NIPGR_22_23_p077_rec_0098"></a>
+### Chunk `NIPGR_22_23_p077_rec_0098` — [Page 77] K. Parida - Students (PI: Dr. Subhra Chakraborty)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida - Students (PI: Dr. Subhra Chakraborty)`
 
 Students
 
@@ -2729,56 +2781,54 @@ Mr. Mohit Kumar (PI: Dr. Subhra Chakraborty)
 
 ---
 
-<a id="NIPGR_22_23_p077_rec_0094"></a>
-### Chunk `NIPGR_22_23_p077_rec_0094` — [Page 77] K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Subhra Chakraborty)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Subhra Chakraborty)`
+<a id="NIPGR_22_23_p077_rec_0099"></a>
+### Chunk `NIPGR_22_23_p077_rec_0099` — [Page 77] K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Subhra Chakraborty)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Subhra Chakraborty)`
 
-Proteomics 2022 organized by CSIR-IICB, Kolkata during November 3
+Proteomics 2022 organized by CSIR-IICB, Kolkata during November 3-5, 2022.
 
 Ms. Pragya Nalwa (PI: Dr. Subhra Chakraborty)
  Participated in Proteomics Society of India-International Conference on Proteins and
 
 ---
 
-<a id="NIPGR_22_23_p077_rec_0095"></a>
-### Chunk `NIPGR_22_23_p077_rec_0095` — [Page 77] K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Subhra Chakraborty)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Subhra Chakraborty)`
+<a id="NIPGR_22_23_p077_rec_0100"></a>
+### Chunk `NIPGR_22_23_p077_rec_0100` — [Page 77] K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Subhra Chakraborty)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Subhra Chakraborty)`
 
-Proteomics 2022 organized by CSIR-IICB, Kolkata during November 3
+Proteomics 2022 organized by CSIR-IICB, Kolkata during November 3-5, 2022.
 
 Ms. Atreyee Sengupta (PI: Dr. Subhra Chakraborty)
  Participated in Proteomics Society of India-International Conference on Proteins and
 
 ---
 
-<a id="NIPGR_22_23_p077_rec_0096"></a>
-### Chunk `NIPGR_22_23_p077_rec_0096` — [Page 77] K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Subhra Chakraborty)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Subhra Chakraborty)`
+<a id="NIPGR_22_23_p077_rec_0101"></a>
+### Chunk `NIPGR_22_23_p077_rec_0101` — [Page 77] K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Subhra Chakraborty)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Subhra Chakraborty)`
 
-Proteomics 2022 organized by CSIR-IICB, Kolkata during November 3
+Proteomics 2022 organized by CSIR-IICB, Kolkata during November 3-5, 2022.
 
 Mr. Sunil Kumar (PI: Dr. Subhra Chakraborty)
  Participated in Proteomics Society of India-International Conference on Proteins and
 
 ---
 
-<a id="NIPGR_22_23_p077_rec_0097"></a>
-### Chunk `NIPGR_22_23_p077_rec_0097` — [Page 77] K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Saloni Mathur)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Saloni Mathur)`
+<a id="NIPGR_22_23_p077_rec_0102"></a>
+### Chunk `NIPGR_22_23_p077_rec_0102` — [Page 77] K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Saloni Mathur)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida - Proteomics 2022 organized by CSIR-IICB, Kol (PI: Dr. Saloni Mathur)`
 
-Proteomics 2022 organized by CSIR-IICB, Kolkata during November 3
+Proteomics 2022 organized by CSIR-IICB, Kolkata during November 3-5, 2022.
 
 Ms. Jaishri Rubina Das (PI: Dr. Saloni Mathur)
 
- Participated and delivered an oral talk on ‘HSFA7 and Sly-MIR4200:HSFB4a modulate
-
 ---
 
-<a id="NIPGR_22_23_p077_rec_0098"></a>
-### Chunk `NIPGR_22_23_p077_rec_0098` — [Page 77] K. Parida -  Participated and delivered an oral talk o (PI: Dr. Saloni Mathur)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida -  Participated and delivered an oral talk o (PI: Dr. Saloni Mathur)`
+<a id="NIPGR_22_23_p077_rec_0103"></a>
+### Chunk `NIPGR_22_23_p077_rec_0103` — [Page 77] K. Parida -  Participated and delivered an oral talk o (PI: Dr. Saloni Mathur)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida -  Participated and delivered an oral talk o (PI: Dr. Saloni Mathur)`
 
- Participated and delivered an oral talk on ‘HSFA7 and Sly-MIR42
+ Participated and delivered an oral talk on ‘HSFA7 and Sly-MIR4200:HSFB4a modulate high-temperature tolerance in cultivar-biased manner in tomato” at Recent Trends in Plant Biology Conference at Srinagar, Jammu and Kashmir, September 05 - 07, 2022.
 
 Ms. Monika Shrivastava (PI: Dr. Saloni Mathur)
 
@@ -2788,15 +2838,13 @@ on heat stress response in contrasting tomato cultivars at International Symposi
 “Advances in Plant Biotechnology and Nutritional Security” (APBNS-2022), April 28 – 30, 
 2022.
 
- Participated and presented a poster on Delving into the impact of DNA polymorphism in
-
 ---
 
-<a id="NIPGR_22_23_p077_rec_0099"></a>
-### Chunk `NIPGR_22_23_p077_rec_0099` — [Page 77] K. Parida -  Participated and presented a poster on In (PI: Dr. Saloni Mathur)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida -  Participated and presented a poster on In (PI: Dr. Saloni Mathur)`
+<a id="NIPGR_22_23_p077_rec_0104"></a>
+### Chunk `NIPGR_22_23_p077_rec_0104` — [Page 77] K. Parida -  Participated and presented a poster on De (PI: Dr. Saloni Mathur)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida -  Participated and presented a poster on De (PI: Dr. Saloni Mathur)`
 
- Participated and presented a poster on Investigating the impact
+ Participated and presented a poster on Delving into the impact of DNA polymorphism in tomato cultivars showing contrasting response to heat stress at National Conference on “Recent Trends in Plant Biology” by CSIR-IIIM, September 05 – 07, 2022.
 
 Mr. Adesh (PI: Dr. Saloni Mathur)
 
@@ -2810,9 +2858,9 @@ September 05 – 07, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p078_rec_0100"></a>
-### Chunk `NIPGR_22_23_p078_rec_0100` — [Page 78] K. Parida - Research Project (PI: Dr. Saloni Mathur)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida - Research Project (PI: Dr. Saloni Mathur)`
+<a id="NIPGR_22_23_p078_rec_0105"></a>
+### Chunk `NIPGR_22_23_p078_rec_0105` — [Page 78] K. Parida - Research Project (PI: Dr. Saloni Mathur)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida - Research Project (PI: Dr. Saloni Mathur)`
 
 Research Project
 
@@ -2828,63 +2876,53 @@ Generation Scientists Symposium, Estonia, July 19 – 22, 2022.
 confers thermotolerance in Arabidopsis and tomato” at National Conference on Recent 
 Trends in Plant Biology, organised by IIIM Kashmir, September 05 – 07, 2022.
 
- Participated and presented a poster on “Elucidating the role of microRNA169:NF-YA module
-
 ---
 
-<a id="NIPGR_22_23_p078_rec_0101"></a>
-### Chunk `NIPGR_22_23_p078_rec_0101` — [Page 78] K. Parida -  Participated and presented a poster on “D (PI: Dr. Saloni Mathur)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida -  Participated and presented a poster on “D (PI: Dr. Saloni Mathur)`
+<a id="NIPGR_22_23_p078_rec_0106"></a>
+### Chunk `NIPGR_22_23_p078_rec_0106` — [Page 78] K. Parida -  Participated and presented a poster on “E (PI: Dr. Saloni Mathur)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida -  Participated and presented a poster on “E (PI: Dr. Saloni Mathur)`
 
- Participated and presented a poster on “Deciphering the role of
+ Participated and presented a poster on “Elucidating the role of microRNA169:NF-YA module in heat stress” at 43rd Annual Meeting of Plant Tissue Culture Association (India) International Symposium on Advances in Plant Biotechnology and Nutritional Security (APBNS-2022), IARI, New Delhi, April 28 – 30, 2022.
 
 Ms. Jaishri Rubina Das (PI: Dr. Saloni Mathur)
 
- Participated and presented a poster (Online) on “Cultivar-biased regulation of HSFA7 and
-
 ---
 
-<a id="NIPGR_22_23_p078_rec_0102"></a>
-### Chunk `NIPGR_22_23_p078_rec_0102` — [Page 78] K. Parida -  Participated and presented a poster (Onli (PI: Dr. Pinky Agarwal)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida -  Participated and presented a poster (Onli (PI: Dr. Pinky Agarwal)`
+<a id="NIPGR_22_23_p078_rec_0107"></a>
+### Chunk `NIPGR_22_23_p078_rec_0107` — [Page 78] K. Parida -  Participated and presented a poster (Onli (PI: Dr. Pinky Agarwal)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida -  Participated and presented a poster (Onli (PI: Dr. Pinky Agarwal)`
 
- Participated and presented a poster (Online) on “Cultivar-biase
+ Participated and presented a poster (Online) on “Cultivar-biased regulation of HSFA7 and Sly-MIR4200: HSFB4a in governing thermotolerance in contrasting tomato cultivar from Indian sub-continent” (2022) at New Phytologist Next Generation Scientists Symposium, Estonia, July 19 – 22, 2022.
 
 Ms. Antima Yadav (PI: Dr. Pinky Agarwal)
 
- Participated and presented a poster presented by Antima Yadav at “National Conference
-
 ---
 
-<a id="NIPGR_22_23_p078_rec_0103"></a>
-### Chunk `NIPGR_22_23_p078_rec_0103` — [Page 78] K. Parida -  Participated and presented a poster prese (PI: Dr. Jyothilakshmi Vadassery)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida -  Participated and presented a poster prese (PI: Dr. Jyothilakshmi Vadassery)`
+<a id="NIPGR_22_23_p078_rec_0108"></a>
+### Chunk `NIPGR_22_23_p078_rec_0108` — [Page 78] K. Parida -  Participated and presented a poster prese (PI: Dr. Jyothilakshmi Vadassery)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida -  Participated and presented a poster prese (PI: Dr. Jyothilakshmi Vadassery)`
 
- Participated and presented a poster presented by Antima Yadav a
+ Participated and presented a poster presented by Antima Yadav at “National Conference on Recent Trends in Plant Biology” entitled “Putative miRNA-target modules controlling rice grain size”, Indian Institute of Integrative Medicine, Srinagar, September 05 – 07, 2022.
 
 Dr. Balasubramiaam (PI: Dr. Jyothilakshmi Vadassery)
 
- Participated and presented a poster on “Towards structure determination of plant cyclic
-
 ---
 
-<a id="NIPGR_22_23_p078_rec_0104"></a>
-### Chunk `NIPGR_22_23_p078_rec_0104` — [Page 78] K. Parida -  Participated and presented a poster on “T (PI: Dr. Jyothilakshmi Vadassery)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida -  Participated and presented a poster on “T (PI: Dr. Jyothilakshmi Vadassery)`
+<a id="NIPGR_22_23_p078_rec_0109"></a>
+### Chunk `NIPGR_22_23_p078_rec_0109` — [Page 78] K. Parida -  Participated and presented a poster on “T (PI: Dr. Jyothilakshmi Vadassery)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida -  Participated and presented a poster on “T (PI: Dr. Jyothilakshmi Vadassery)`
 
- Participated and presented a poster on “Towards structure deter
+ Participated and presented a poster on “Towards structure determination of plant cyclic nucleotide-gated channel- CNGC19: a key channel in calcium cascade against herbivory defense” in EMBO practical course- Cryo Electron Microscopy and 3D Image processing (CEM3DIP) at IISER, Pune, December 04 - 16, 2022.
 
 Dr. Sameer Dixit (PI: Dr. Jyothilakshmi Vadassery)
 
- Participated and presented a poster on “Screening and identification of Spodoptera
-
 ---
 
-<a id="NIPGR_22_23_p078_rec_0105"></a>
-### Chunk `NIPGR_22_23_p078_rec_0105` — [Page 78] K. Parida -  Participated and presented a poster on “S (PI: Dr. Jyothilakshmi Vadassery)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida -  Participated and presented a poster on “S (PI: Dr. Jyothilakshmi Vadassery)`
+<a id="NIPGR_22_23_p078_rec_0110"></a>
+### Chunk `NIPGR_22_23_p078_rec_0110` — [Page 78] K. Parida -  Participated and presented a poster on “S (PI: Dr. Jyothilakshmi Vadassery)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida -  Participated and presented a poster on “S (PI: Dr. Jyothilakshmi Vadassery)`
 
- Participated and presented a poster on “Screening and identific
+ Participated and presented a poster on “Screening and identification of Spodoptera litura effectors proteins using RNA interference and its functional validation in plants” at Ramalingaswami Re-Entry Fellowship & MK Bhan, Young Researcher Fellowship Joint Conclave 2022-23 at RGCB, Trivandrum, December 01, 2022.
 
 Ms. Shruti Mishra (PI: Dr. Jyothilakshmi Vadassery)
  Participated and delivered an oral presentation on “Identification of novel genes involved
@@ -2896,9 +2934,9 @@ Signaling Conference at University of Milan, Italy, July 11 - 13, 2022.
 
 ---
 
-<a id="NIPGR_22_23_p079_rec_0106"></a>
-### Chunk `NIPGR_22_23_p079_rec_0106` — [Page 79] K. Parida, Dr - Research Project (PI: Dr. Jyothilakshmi Vadassery)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida, Dr - Research Project (PI: Dr. Jyothilakshmi Vadassery)`
+<a id="NIPGR_22_23_p079_rec_0111"></a>
+### Chunk `NIPGR_22_23_p079_rec_0111` — [Page 79] K. Parida, Dr - Research Project (PI: Dr. Jyothilakshmi Vadassery)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida, Dr - Research Project (PI: Dr. Jyothilakshmi Vadassery)`
 
 Research Project
 
@@ -2907,11 +2945,11 @@ Dr. Ramgopal Prajapati (PI: Dr. Jyothilakshmi Vadassery)
 
 ---
 
-<a id="NIPGR_22_23_p079_rec_0107"></a>
-### Chunk `NIPGR_22_23_p079_rec_0107` — [Page 79] K. Parida, Dr - an important calcium channel regulating (PI: Dr. Jyothilakshmi Vadassery)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida, Dr - an important calcium channel regulating (PI: Dr. Jyothilakshmi Vadassery)`
+<a id="NIPGR_22_23_p079_rec_0112"></a>
+### Chunk `NIPGR_22_23_p079_rec_0112` — [Page 79] K. Parida, Dr - an important calcium channel regulating (PI: Dr. Jyothilakshmi Vadassery)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida, Dr - an important calcium channel regulating (PI: Dr. Jyothilakshmi Vadassery)`
 
-an important calcium channel regulating Arabidopsis defence again
+an important calcium channel regulating Arabidopsis defence against Spodoptera herbivory” in International Plant Calcium Signaling Conference at University of Milan, Italy, July 11 - 13, 2022.
 
 Mr. Vinod Kumar Prajapati (PI: Dr. Jyothilakshmi Vadassery)
  Participated and virtually attended 25th Biennial International Plant Resistance to Insects
@@ -2920,40 +2958,37 @@ Workshop (25IPRI), Malmo, Sweden, May 31 - June 02, 2022.
 
 Mr. Anirban Chakraborty, Mr. Alim Junaid, Dr. Swarup K. Parida, Dr. Sabhyata Bhatia (PI:
 
-Dr. Sabhyata Bhatia)
- Participated and presented a poster on “Delineation of novel QTL(s) and a potential
-
 ---
 
-<a id="NIPGR_22_23_p079_rec_0108"></a>
-### Chunk `NIPGR_22_23_p079_rec_0108` — [Page 79] K. Parida, Dr - Workshop (25IPRI), Malmo, Sweden, May 3 (PI: Dr. Sabhyata Bhatia)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida, Dr - Workshop (25IPRI), Malmo, Sweden, May 3 (PI: Dr. Sabhyata Bhatia)`
+<a id="NIPGR_22_23_p079_rec_0113"></a>
+### Chunk `NIPGR_22_23_p079_rec_0113` — [Page 79] K. Parida, Dr - Dr. Sabhyata Bhatia)  Participated and (PI: Dr. Sabhyata Bhatia)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida, Dr - Dr. Sabhyata Bhatia)  Participated and (PI: Dr. Sabhyata Bhatia)`
 
-Workshop (25IPRI), Malmo, Sweden, May 31 - June 02, 2022. Mr. Ani
+Dr. Sabhyata Bhatia)  Participated and presented a poster on “Delineation of novel QTL(s) and a potential candidate gene regulating seed protein content of chickpea” at International Conference on Food & Nutritional Security & 5th International Plant Physiology Congress & 44th Annual Meeting of Plant Tissue culture Association (India), NABI, January 06 - 09, 2023.
 
 Ms. Sapna Sharma, Dr. Sabhyata Bhatia (PI: Dr. Sabhyata Bhatia)
  Participated and presented a poster on “Dissecting the genetic basis of seed carotenoid
 
 ---
 
-<a id="NIPGR_22_23_p079_rec_0109"></a>
-### Chunk `NIPGR_22_23_p079_rec_0109` — [Page 79] K. Parida, Dr - content in lentil” at International Con (PI: Dr. Sabhyata Bhatia)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida, Dr - content in lentil” at International Con (PI: Dr. Sabhyata Bhatia)`
+<a id="NIPGR_22_23_p079_rec_0114"></a>
+### Chunk `NIPGR_22_23_p079_rec_0114` — [Page 79] K. Parida, Dr - content in lentil” at International Con (PI: Dr. Sabhyata Bhatia)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida, Dr - content in lentil” at International Con (PI: Dr. Sabhyata Bhatia)`
 
-content in lentil” at International Conference on Food & Nutritio
+content in lentil” at International Conference on Food & Nutritional Security & 5th International Plant Physiology Congress & 44th Annual Meeting of Plant Tissue culture Association (India), NABI, January 06 - 09, 2023.
 
 Ms. Manisha Yadav, Dr. Sabhyata Bhatia (PI: Dr. Sabhyata Bhatia)
  Participated and presented a poster on “Understanding the labyrinth of TF CabHLH mediated
 
 ---
 
-<a id="NIPGR_22_23_p079_rec_0110"></a>
-### Chunk `NIPGR_22_23_p079_rec_0110` — [Page 79] K. Parida, Dr - root nodule development in chickpea (Ci (PI: Dr. Sabhyata 
+<a id="NIPGR_22_23_p079_rec_0115"></a>
+### Chunk `NIPGR_22_23_p079_rec_0115` — [Page 79] K. Parida, Dr - root nodule development in chickpea (Ci (PI: Dr. Sabhyata 
 Bhatia)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `K. Parida, Dr - root nodule development in chickpea (Ci (PI: Dr. Sabhyata 
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `K. Parida, Dr - root nodule development in chickpea (Ci (PI: Dr. Sabhyata 
 Bhatia)`
 
-root nodule development in chickpea (Cicer arietinum L)” at Inter
+root nodule development in chickpea (Cicer arietinum L)” at International Conference on Food & Nutritional Security & 5th International Plant Physiology Congress & 44th Annual Meeting of Plant Tissue culture Association (India), NABI, January 06 - 09, 2023.
 
 Mr. Asish Kumar Padhy, Mr. Baljinder Singh, S Singh, Dr. Sabhyata Bhatia (PI: Dr. Sabhyata 
 Bhatia)
@@ -2968,9 +3003,9 @@ Congress & 44th Annual Meeting of Plant Tissue culture Association (India), NABI
 
 ---
 
-<a id="NIPGR_22_23_p080_rec_0111"></a>
-### Chunk `NIPGR_22_23_p080_rec_0111` — [Page 80] Study Tours of the Institute
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Study Tours of the Institute`
+<a id="NIPGR_22_23_p080_rec_0116"></a>
+### Chunk `NIPGR_22_23_p080_rec_0116` — [Page 80] Study Tours of the Institute
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Study Tours of the Institute`
 
 Study Tours of the Institute
 The students of the following Universities/Colleges/School(s) were given virtual tour of NIPGR to
@@ -3000,9 +3035,9 @@ Technology, Meerut, March 29, 2023.
 
 ---
 
-<a id="NIPGR_22_23_p081_rec_0112"></a>
-### Chunk `NIPGR_22_23_p081_rec_0112` — [Page 81] Symposia/Workshop/
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Symposia/Workshop/`
+<a id="NIPGR_22_23_p081_rec_0117"></a>
+### Chunk `NIPGR_22_23_p081_rec_0117` — [Page 81] Symposia/Workshop/
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Symposia/Workshop/`
 
 Symposia/Workshop/
 Special Lectures/Events Organized
@@ -3029,9 +3064,9 @@ including hygiene and cleanliness of the work place.
 
 ---
 
-<a id="NIPGR_22_23_p082_rec_0113"></a>
-### Chunk `NIPGR_22_23_p082_rec_0113` — [Page 82] 20, 2022)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `20, 2022)`
+<a id="NIPGR_22_23_p082_rec_0118"></a>
+### Chunk `NIPGR_22_23_p082_rec_0118` — [Page 82] 20, 2022)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `20, 2022)`
 
 Activities under Bharat Ka Amrit Mahotsava (India@75) at NIPGR (Science Setu 2021) (May
 20, 2022)
@@ -3054,9 +3089,9 @@ objective of this exercise is not just a one-day celebration but it aims to make
 
 ---
 
-<a id="NIPGR_22_23_p083_rec_0114"></a>
-### Chunk `NIPGR_22_23_p083_rec_0114` — [Page 83] International Yoga Day (June 21, 2022) & Yogabhyaas
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `International Yoga Day (June 21, 2022) & Yogabhyaas`
+<a id="NIPGR_22_23_p083_rec_0119"></a>
+### Chunk `NIPGR_22_23_p083_rec_0119` — [Page 83] International Yoga Day (June 21, 2022) & Yogabhyaas
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `International Yoga Day (June 21, 2022) & Yogabhyaas`
 
 of the immense rewards that the pursuit of Yoga can bring to the individual and thereby inspire
 them to practice Yoga on regular basis. Yoga is an invaluable gift of India’s ancient tradition. It is
@@ -3078,9 +3113,9 @@ students and researchers have participated. Besides, the Institute building has 
 
 ---
 
-<a id="NIPGR_22_23_p084_rec_0115"></a>
-### Chunk `NIPGR_22_23_p084_rec_0115` — [Page 84] Independence Day Celebrations (August 13 - 15, 2022) & Independence Da
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Independence Day Celebrations (August 13 - 15, 2022) & Independence Da`
+<a id="NIPGR_22_23_p084_rec_0120"></a>
+### Chunk `NIPGR_22_23_p084_rec_0120` — [Page 84] Independence Day Celebrations (August 13 - 15, 2022) & Independence Da
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Independence Day Celebrations (August 13 - 15, 2022) & Independence Da`
 
 to mark the 75th year of India’s independence under the ‘Azadi Ka Amrit Mahotsava’ campaign,
 during August 13-15, 2022.
@@ -3103,9 +3138,9 @@ Institute.
 
 ---
 
-<a id="NIPGR_22_23_p085_rec_0116"></a>
-### Chunk `NIPGR_22_23_p085_rec_0116` — [Page 85] workshop.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `workshop.`
+<a id="NIPGR_22_23_p085_rec_0121"></a>
+### Chunk `NIPGR_22_23_p085_rec_0121` — [Page 85] workshop.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `workshop.`
 
 Hindi Workshop on ^^dk;kZy; esa iz;qDr ikfjHkkf"kd 'kCnkoyh ,oa okD;ka'k** (September 29, 2022)
 In pursuance of Official Language Act/Rules of the Government of India, the use of Hindi Language
@@ -3133,9 +3168,9 @@ Integrity Pledge
 
 ---
 
-<a id="NIPGR_22_23_p086_rec_0117"></a>
-### Chunk `NIPGR_22_23_p086_rec_0117` — [Page 86] Section (Page 86)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Section (Page 86)`
+<a id="NIPGR_22_23_p086_rec_0122"></a>
+### Chunk `NIPGR_22_23_p086_rec_0122` — [Page 86] Section (Page 86)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Section (Page 86)`
 
 National Conference on ‘Akash for Life’ at Dehradun (November 05 - 06, 2022)
 NIPGR participated in the National Conference ‘Akash for Life’ held during November 05 - 06,
@@ -3157,18 +3192,18 @@ participated in the deliberations of the symposia.
 
 ---
 
-<a id="NIPGR_22_23_p087_rec_0118"></a>
-### Chunk `NIPGR_22_23_p087_rec_0118` — [Page 87] Participants of Cultural Programme
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Participants of Cultural Programme`
+<a id="NIPGR_22_23_p087_rec_0123"></a>
+### Chunk `NIPGR_22_23_p087_rec_0123` — [Page 87] Participants of Cultural Programme
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Participants of Cultural Programme`
 
 Inauguration of Annual Student’s Research Symposium – SciEfflux-2022
 Participants of Cultural Programme
 
 ---
 
-<a id="NIPGR_22_23_p088_rec_0119"></a>
-### Chunk `NIPGR_22_23_p088_rec_0119` — [Page 88] Constitution Day (November 25, 2022)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Constitution Day (November 25, 2022)`
+<a id="NIPGR_22_23_p088_rec_0124"></a>
+### Chunk `NIPGR_22_23_p088_rec_0124` — [Page 88] Constitution Day (November 25, 2022)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Constitution Day (November 25, 2022)`
 
 Constitution Day (November 25, 2022)
 The ‘Constitution Day’ has been observed on November 25, 2022 at NIPGR. On this occasion,
@@ -3191,9 +3226,9 @@ Foundation Day Celebrations
 
 ---
 
-<a id="NIPGR_22_23_p089_rec_0120"></a>
-### Chunk `NIPGR_22_23_p089_rec_0120` — [Page 89] Workshop
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Workshop`
+<a id="NIPGR_22_23_p089_rec_0125"></a>
+### Chunk `NIPGR_22_23_p089_rec_0125` — [Page 89] Workshop
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Workshop`
 
 Hindi Workshop on ^^la?k dh jktHkk"kk uhfr% ,d ifjp; ,oa fofHkUu fganh VwYl** (December 15,
 2022)
@@ -3216,9 +3251,9 @@ Workshop
 
 ---
 
-<a id="NIPGR_22_23_p090_rec_0121"></a>
-### Chunk `NIPGR_22_23_p090_rec_0121` — [Page 90] Section (Page 90)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Section (Page 90)`
+<a id="NIPGR_22_23_p090_rec_0126"></a>
+### Chunk `NIPGR_22_23_p090_rec_0126` — [Page 90] Section (Page 90)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Section (Page 90)`
 
 India International Science Festival (IISF) 2022 (January 21 - 24, 2023)
 In order to give wide publicity to IISF 2022 and as part of the public outreach program to popularize
@@ -3237,9 +3272,9 @@ the Institute. The staff members of the Institute enthusiastically participated 
 
 ---
 
-<a id="NIPGR_22_23_p091_rec_0122"></a>
-### Chunk `NIPGR_22_23_p091_rec_0122` — [Page 91] Other activities at NIPGR
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Other activities at NIPGR`
+<a id="NIPGR_22_23_p091_rec_0127"></a>
+### Chunk `NIPGR_22_23_p091_rec_0127` — [Page 91] Other activities at NIPGR
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Other activities at NIPGR`
 
 Other activities at NIPGR
 Promotion of progressive use of Hindi in official working
@@ -3259,9 +3294,9 @@ Ram Thakur, Hon’ble Chief Minister of Himachal Pradesh along with Shri Anurag 
 
 ---
 
-<a id="NIPGR_22_23_p092_rec_0123"></a>
-### Chunk `NIPGR_22_23_p092_rec_0123` — [Page 92] Govt. of India for Samagra Shiksha Abhiyan and Jan-Bhagidari.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Govt. of India for Samagra Shiksha Abhiyan and Jan-Bhagidari.`
+<a id="NIPGR_22_23_p092_rec_0128"></a>
+### Chunk `NIPGR_22_23_p092_rec_0128` — [Page 92] Govt. of India for Samagra Shiksha Abhiyan and Jan-Bhagidari.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Govt. of India for Samagra Shiksha Abhiyan and Jan-Bhagidari.`
 
 Hon’ble Minister of Sports, Youth Affairs, Information & Broadcasting, and Dr. Jitendra Singh,
 Hon’ble Minister of State (I/C), Minister of Science & Technology & Earth Sciences, Government
@@ -3283,9 +3318,9 @@ Department of Biotechnology (DBT) at the National Institute of Plant Genome Rese
 
 ---
 
-<a id="NIPGR_22_23_p093_rec_0124"></a>
-### Chunk `NIPGR_22_23_p093_rec_0124` — [Page 93] Advanced Inter-Institutional Proteomics Facility
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Advanced Inter-Institutional Proteomics Facility`
+<a id="NIPGR_22_23_p093_rec_0129"></a>
+### Chunk `NIPGR_22_23_p093_rec_0129` — [Page 93] Advanced Inter-Institutional Proteomics Facility
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Advanced Inter-Institutional Proteomics Facility`
 
 genomics-based solutions to the custom research stakeholders of Biotechnology. The highthroughput genotyping and sequencing platforms as well as the high throughput computational
 facility have been established and now completely functional at the facility for National use. This
@@ -3327,9 +3362,9 @@ are established for high throughput analysis of phytohormones, amino acids, flav
 
 ---
 
-<a id="NIPGR_22_23_p094_rec_0125"></a>
-### Chunk `NIPGR_22_23_p094_rec_0125` — [Page 94] Advanced Inter-Institutional Proteomics Facility (Part 1)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Advanced Inter-Institutional Proteomics Facility (Part 1)`
+<a id="NIPGR_22_23_p094_rec_0130"></a>
+### Chunk `NIPGR_22_23_p094_rec_0130` — [Page 94] Advanced Inter-Institutional Proteomics Facility (Part 1)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Advanced Inter-Institutional Proteomics Facility (Part 1)`
 
 targeted metabolites as envisaged in the project and metabolomics data has been generated in
 varying stress conditions in diverse plants. The staff at the facility were trained for phytohormone
@@ -3357,9 +3392,9 @@ engineered plants in tomato. Chickpea is one of the mandate crops of the institu
 
 ---
 
-<a id="NIPGR_22_23_p094_rec_0126"></a>
-### Chunk `NIPGR_22_23_p094_rec_0126` — [Page 94] Advanced Inter-Institutional Proteomics Facility (Part 2)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Advanced Inter-Institutional Proteomics Facility (Part 2)`
+<a id="NIPGR_22_23_p094_rec_0131"></a>
+### Chunk `NIPGR_22_23_p094_rec_0131` — [Page 94] Advanced Inter-Institutional Proteomics Facility (Part 2)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Advanced Inter-Institutional Proteomics Facility (Part 2)`
 
 Chickpea is one of the mandate crops of the institution and the facility
 is associated with routine transformation of chickpea. Additionally, the facility has developed an
@@ -3382,9 +3417,9 @@ tomato, mustard, millets, banana, and groundnut plus the model plants Arabidopsi
 
 ---
 
-<a id="NIPGR_22_23_p095_rec_0127"></a>
-### Chunk `NIPGR_22_23_p095_rec_0127` — [Page 95] growth and yield under abiotic and biotic stress conditions.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `growth and yield under abiotic and biotic stress conditions.`
+<a id="NIPGR_22_23_p095_rec_0132"></a>
+### Chunk `NIPGR_22_23_p095_rec_0132` — [Page 95] growth and yield under abiotic and biotic stress conditions.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `growth and yield under abiotic and biotic stress conditions.`
 
 Nicotiana benthamiana. The facility has benefitted plant scientists and researchers by allowing
 propagation and breeding of plants around the year and providing a better assessment of plant
@@ -3430,9 +3465,9 @@ found that miPEP398 is phosphorylated by MAP Kinase 3/4/6.
 
 ---
 
-<a id="NIPGR_22_23_p096_rec_0128"></a>
-### Chunk `NIPGR_22_23_p096_rec_0128` — [Page 96] progress as all construct were being prepared.
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `progress as all construct were being prepared.`
+<a id="NIPGR_22_23_p096_rec_0133"></a>
+### Chunk `NIPGR_22_23_p096_rec_0133` — [Page 96] progress as all construct were being prepared.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `progress as all construct were being prepared.`
 
 •
 Study of miPEPs binding to its own promoter via Y1H, luciferase and EMSA assays is in
@@ -3472,9 +3507,9 @@ docking investigations using vasicinone are under process.
 
 ---
 
-<a id="NIPGR_22_23_p097_rec_0129"></a>
-### Chunk `NIPGR_22_23_p097_rec_0129` — [Page 97] Science Setu Webinar Series
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Science Setu Webinar Series`
+<a id="NIPGR_22_23_p097_rec_0134"></a>
+### Chunk `NIPGR_22_23_p097_rec_0134` — [Page 97] Science Setu Webinar Series
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Science Setu Webinar Series`
 
 Science Setu Webinar Series
 Institute have been organizing Science Setu webinar series as a part of “Azadi ka Amrit Mahotsav”
@@ -3492,9 +3527,9 @@ May 20, 2022
 
 ---
 
-<a id="NIPGR_22_23_p098_rec_0130"></a>
-### Chunk `NIPGR_22_23_p098_rec_0130` — [Page 98] Science Setu Webinar Series
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Science Setu Webinar Series`
+<a id="NIPGR_22_23_p098_rec_0135"></a>
+### Chunk `NIPGR_22_23_p098_rec_0135` — [Page 98] Science Setu Webinar Series
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Science Setu Webinar Series`
 
 Seminar Series (2022-23)
 Sl.
@@ -3623,9 +3658,9 @@ February
 
 ---
 
-<a id="NIPGR_22_23_p099_rec_0131"></a>
-### Chunk `NIPGR_22_23_p099_rec_0131` — [Page 99] Science Setu Webinar Series
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Science Setu Webinar Series`
+<a id="NIPGR_22_23_p099_rec_0136"></a>
+### Chunk `NIPGR_22_23_p099_rec_0136` — [Page 99] Science Setu Webinar Series
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Science Setu Webinar Series`
 
 Sl.
 No.
@@ -3699,7 +3734,7 @@ March 28, 2023
 
 <a id="NIPGR_22_23_roster_anchor_98_99"></a>
 ### Chunk `NIPGR_22_23_roster_anchor_98_99` — [Page 98] Table Summary: Science Setu Webinar Series
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Table Summary: Science Setu Webinar Series`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Table Summary: Science Setu Webinar Series`
 
 [Table Summary & Roster Anchor | Page Span: 98–99 | Section: Science Setu Webinar Series]
 Document: NIPGR-22-23.pdf | Pages: 98–99
@@ -3711,9 +3746,9 @@ Last Item: ripathy CSIR-IICB, Kolkata Early Effectors of crop destroyers could h
 
 ---
 
-<a id="NIPGR_22_23_p100_rec_0133"></a>
-### Chunk `NIPGR_22_23_p100_rec_0133` — [Page 100] Academic Courses and Training Programmes - Ph. D. Programme
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Academic Courses and Training Programmes - Ph. D. Programme`
+<a id="NIPGR_22_23_p100_rec_0138"></a>
+### Chunk `NIPGR_22_23_p100_rec_0138` — [Page 100] Academic Courses and Training Programmes - Ph. D. Programme
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Academic Courses and Training Programmes - Ph. D. Programme`
 
 Academic Courses and
 Training Programmes
@@ -3800,9 +3835,9 @@ Dr. Hasthi Ram
 
 ---
 
-<a id="NIPGR_22_23_p101_rec_0134"></a>
-### Chunk `NIPGR_22_23_p101_rec_0134` — [Page 101] Academic Courses and Training Programmes - Ph. D. Programme
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Academic Courses and Training Programmes - Ph. D. Programme`
+<a id="NIPGR_22_23_p101_rec_0139"></a>
+### Chunk `NIPGR_22_23_p101_rec_0139` — [Page 101] Academic Courses and Training Programmes - Ph. D. Programme
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Academic Courses and Training Programmes - Ph. D. Programme`
 
 Sl. No.
 Name of the Student
@@ -3839,7 +3874,7 @@ Dr. Jyothilakshmi Vadassery
 
 <a id="NIPGR_22_23_roster_anchor_100_101"></a>
 ### Chunk `NIPGR_22_23_roster_anchor_100_101` — [Page 100] Table Summary: Academic Courses and Training Programmes - Ph. D. Programme
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Table Summary: Academic Courses and Training Programmes - Ph. D. Programme`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Table Summary: Academic Courses and Training Programmes - Ph. D. Programme`
 
 [Table Summary & Roster Anchor | Page Span: 100–101 | Section: Academic Courses and Training Programmes - Ph. D. Programme]
 Document: NIPGR-22-23.pdf | Pages: 100–101
@@ -3851,9 +3886,9 @@ Last Item: a Seni Dr. Manoj Prasad 29 Upasana Das Dr. Pinky Agarwal 30 Vikash Bh
 
 ---
 
-<a id="NIPGR_22_23_p101_rec_0136"></a>
-### Chunk `NIPGR_22_23_p101_rec_0136` — [Page 101] Academic Courses and Training Programmes - Students pursuing Ph. D. at
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Academic Courses and Training Programmes - Students pursuing Ph. D. at`
+<a id="NIPGR_22_23_p101_rec_0141"></a>
+### Chunk `NIPGR_22_23_p101_rec_0141` — [Page 101] Academic Courses and Training Programmes - Students pursuing Ph. D. at
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Academic Courses and Training Programmes - Students pursuing Ph. D. at`
 
 Students pursuing Ph. D. at the Institute (excluding those enrolled during 2022-23)
 Sl. No.
@@ -3937,9 +3972,9 @@ Dr. Subhra Chakraborty
 
 ---
 
-<a id="NIPGR_22_23_p102_rec_0137"></a>
-### Chunk `NIPGR_22_23_p102_rec_0137` — [Page 102] Academic Courses and Training Programmes - Students pursuing Ph. D. at
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Academic Courses and Training Programmes - Students pursuing Ph. D. at`
+<a id="NIPGR_22_23_p102_rec_0142"></a>
+### Chunk `NIPGR_22_23_p102_rec_0142` — [Page 102] Academic Courses and Training Programmes - Students pursuing Ph. D. at
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Academic Courses and Training Programmes - Students pursuing Ph. D. at`
 
 Sl. No.
 Name of the Student
@@ -4061,9 +4096,9 @@ Dr. Pinky Agarwal
 
 ---
 
-<a id="NIPGR_22_23_p103_rec_0138"></a>
-### Chunk `NIPGR_22_23_p103_rec_0138` — [Page 103] Academic Courses and Training Programmes - Students pursuing Ph. D. at
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Academic Courses and Training Programmes - Students pursuing Ph. D. at`
+<a id="NIPGR_22_23_p103_rec_0143"></a>
+### Chunk `NIPGR_22_23_p103_rec_0143` — [Page 103] Academic Courses and Training Programmes - Students pursuing Ph. D. at
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Academic Courses and Training Programmes - Students pursuing Ph. D. at`
 
 Sl. No.
 Name of the Student
@@ -4185,9 +4220,9 @@ Dr. Gopaljee Jha
 
 ---
 
-<a id="NIPGR_22_23_p104_rec_0139"></a>
-### Chunk `NIPGR_22_23_p104_rec_0139` — [Page 104] Academic Courses and Training Programmes - Students pursuing Ph. D. at
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Academic Courses and Training Programmes - Students pursuing Ph. D. at`
+<a id="NIPGR_22_23_p104_rec_0144"></a>
+### Chunk `NIPGR_22_23_p104_rec_0144` — [Page 104] Academic Courses and Training Programmes - Students pursuing Ph. D. at
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Academic Courses and Training Programmes - Students pursuing Ph. D. at`
 
 Sl. No.
 Name of the Student
@@ -4218,7 +4253,7 @@ Dr. Aashish Ranjan
 
 <a id="NIPGR_22_23_roster_anchor_101_104"></a>
 ### Chunk `NIPGR_22_23_roster_anchor_101_104` — [Page 101] Table Summary: Academic Courses and Training Programmes - Students pursuing Ph. D. at
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Table Summary: Academic Courses and Training Programmes - Students pursuing Ph. D. at`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Table Summary: Academic Courses and Training Programmes - Students pursuing Ph. D. at`
 
 [Table Summary & Roster Anchor | Page Span: 101–104 | Section: Academic Courses and Training Programmes - Students pursuing Ph. D. at]
 Document: NIPGR-22-23.pdf | Pages: 101–104
@@ -4232,7 +4267,7 @@ Last Item: il-Kumar Muthappa 106. Mr. Tuhin Das Dr. Manoj Prasad 107. Mr. Uttam 
 
 <a id="NIPGR_22_23_parent_roster_anchor_100_104"></a>
 ### Chunk `NIPGR_22_23_parent_roster_anchor_100_104` — [Page 100] Table Summary: Academic Courses and Training Programmes
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Table Summary: Academic Courses and Training Programmes`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Table Summary: Academic Courses and Training Programmes`
 
 [Table Summary & Parent Roster Anchor | Page Span: 100–104 | Section: Academic Courses and Training Programmes]
 Document: NIPGR-22-23.pdf | Pages: 100–104
@@ -4245,9 +4280,9 @@ Grand Total: 139 Academic Courses and Training Programmes (31 Ph. D. Programme +
 
 ---
 
-<a id="NIPGR_22_23_p105_rec_0142"></a>
-### Chunk `NIPGR_22_23_p105_rec_0142` — [Page 105] Ph. D. Degree awarded to NIPGR Scholars
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ph. D. Degree awarded to NIPGR Scholars`
+<a id="NIPGR_22_23_p105_rec_0147"></a>
+### Chunk `NIPGR_22_23_p105_rec_0147` — [Page 105] Ph. D. Degree awarded to NIPGR Scholars
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ph. D. Degree awarded to NIPGR Scholars`
 
 Ph. D. Degree awarded to
 NIPGR Scholars
@@ -4326,9 +4361,9 @@ Dr. Swarup K. Parida
 
 ---
 
-<a id="NIPGR_22_23_p106_rec_0143"></a>
-### Chunk `NIPGR_22_23_p106_rec_0143` — [Page 106] Ph. D. Degree awarded to NIPGR Scholars
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ph. D. Degree awarded to NIPGR Scholars`
+<a id="NIPGR_22_23_p106_rec_0148"></a>
+### Chunk `NIPGR_22_23_p106_rec_0148` — [Page 106] Ph. D. Degree awarded to NIPGR Scholars
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ph. D. Degree awarded to NIPGR Scholars`
 
 Name of the
 supervisor /
@@ -4339,9 +4374,9 @@ Identification and characterization of
 
 ---
 
-<a id="NIPGR_22_23_p106_rec_0144"></a>
-### Chunk `NIPGR_22_23_p106_rec_0144` — [Page 106] Ph. D. Degree awarded to NIPGR Scholars
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ph. D. Degree awarded to NIPGR Scholars`
+<a id="NIPGR_22_23_p106_rec_0149"></a>
+### Chunk `NIPGR_22_23_p106_rec_0149` — [Page 106] Ph. D. Degree awarded to NIPGR Scholars
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ph. D. Degree awarded to NIPGR Scholars`
 
 genes involved in bacterial mycophagy
 Sl.
@@ -4424,9 +4459,9 @@ Bisht
 
 ---
 
-<a id="NIPGR_22_23_p107_rec_0145"></a>
-### Chunk `NIPGR_22_23_p107_rec_0145` — [Page 107] Ph. D. Degree awarded to NIPGR Scholars
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ph. D. Degree awarded to NIPGR Scholars`
+<a id="NIPGR_22_23_p107_rec_0150"></a>
+### Chunk `NIPGR_22_23_p107_rec_0150` — [Page 107] Ph. D. Degree awarded to NIPGR Scholars
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ph. D. Degree awarded to NIPGR Scholars`
 
 Name of the
 supervisor /
@@ -4438,9 +4473,9 @@ Characterization of F-box Protein
 
 ---
 
-<a id="NIPGR_22_23_p107_rec_0146"></a>
-### Chunk `NIPGR_22_23_p107_rec_0146` — [Page 107] Ph. D. Degree awarded to NIPGR Scholars
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ph. D. Degree awarded to NIPGR Scholars`
+<a id="NIPGR_22_23_p107_rec_0151"></a>
+### Chunk `NIPGR_22_23_p107_rec_0151` — [Page 107] Ph. D. Degree awarded to NIPGR Scholars
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ph. D. Degree awarded to NIPGR Scholars`
 
 (SKIP31) in Arabidopsis thaliana
 Sl.
@@ -4511,7 +4546,7 @@ Vadassery
 
 <a id="NIPGR_22_23_roster_anchor_105_107"></a>
 ### Chunk `NIPGR_22_23_roster_anchor_105_107` — [Page 105] Table Summary: Ph. D. Degree awarded to NIPGR Scholars
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Table Summary: Ph. D. Degree awarded to NIPGR Scholars`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Table Summary: Ph. D. Degree awarded to NIPGR Scholars`
 
 [Table Summary & Roster Anchor | Page Span: 105–107 | Section: Ph. D. Degree awarded to NIPGR Scholars]
 Document: NIPGR-22-23.pdf | Pages: 105–107
@@ -4523,9 +4558,9 @@ Last Item: apati Identification of effector proteins from generalist herbivore, 
 
 ---
 
-<a id="NIPGR_22_23_p108_rec_0148"></a>
-### Chunk `NIPGR_22_23_p108_rec_0148` — [Page 108] Researchers other than Ph.D. students - Research Associates
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Researchers other than Ph.D. students - Research Associates`
+<a id="NIPGR_22_23_p108_rec_0153"></a>
+### Chunk `NIPGR_22_23_p108_rec_0153` — [Page 108] Researchers other than Ph.D. students - Research Associates
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Researchers other than Ph.D. students - Research Associates`
 
 Researchers other than
 Ph.D. students
@@ -4663,9 +4698,9 @@ Sathish Sundarajan
 
 ---
 
-<a id="NIPGR_22_23_p109_rec_0149"></a>
-### Chunk `NIPGR_22_23_p109_rec_0149` — [Page 109] Researchers other than Ph.D. students - Research Associates
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Researchers other than Ph.D. students - Research Associates`
+<a id="NIPGR_22_23_p109_rec_0154"></a>
+### Chunk `NIPGR_22_23_p109_rec_0154` — [Page 109] Researchers other than Ph.D. students - Research Associates
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Researchers other than Ph.D. students - Research Associates`
 
 Sl.
 No.
@@ -4732,7 +4767,7 @@ Nandita Pasari
 
 <a id="NIPGR_22_23_roster_anchor_108_109"></a>
 ### Chunk `NIPGR_22_23_roster_anchor_108_109` — [Page 108] Table Summary: Researchers other than Ph.D. students - Research Associates
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Table Summary: Researchers other than Ph.D. students - Research Associates`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Table Summary: Researchers other than Ph.D. students - Research Associates`
 
 [Table Summary & Roster Anchor | Page Span: 108–109 | Section: Researchers other than Ph.D. students - Research Associates]
 Document: NIPGR-22-23.pdf | Pages: 108–109
@@ -4744,9 +4779,9 @@ Last Item:  Kaladhar 42 Megha Gupta 87 Vijay Wardhan 43 Mrinalini Manna 88 Vimal
 
 ---
 
-<a id="NIPGR_22_23_p109_rec_0151"></a>
-### Chunk `NIPGR_22_23_p109_rec_0151` — [Page 109] Researchers other than Ph.D. students - Project Fellows
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Researchers other than Ph.D. students - Project Fellows`
+<a id="NIPGR_22_23_p109_rec_0156"></a>
+### Chunk `NIPGR_22_23_p109_rec_0156` — [Page 109] Researchers other than Ph.D. students - Project Fellows
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Researchers other than Ph.D. students - Project Fellows`
 
 Project Fellows
 Sl.
@@ -4830,9 +4865,9 @@ Rajul Tayal
 
 ---
 
-<a id="NIPGR_22_23_p110_rec_0152"></a>
-### Chunk `NIPGR_22_23_p110_rec_0152` — [Page 110] Researchers other than Ph.D. students - Project Fellows
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Researchers other than Ph.D. students - Project Fellows`
+<a id="NIPGR_22_23_p110_rec_0157"></a>
+### Chunk `NIPGR_22_23_p110_rec_0157` — [Page 110] Researchers other than Ph.D. students - Project Fellows
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Researchers other than Ph.D. students - Project Fellows`
 
 Chetan Rawat
 65
@@ -4948,7 +4983,7 @@ Manvi Sharma
 
 <a id="NIPGR_22_23_roster_anchor_109_110"></a>
 ### Chunk `NIPGR_22_23_roster_anchor_109_110` — [Page 109] Table Summary: Researchers other than Ph.D. students - Project Fellows
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Table Summary: Researchers other than Ph.D. students - Project Fellows`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Table Summary: Researchers other than Ph.D. students - Project Fellows`
 
 [Table Summary & Roster Anchor | Page Span: 109–110 | Section: Researchers other than Ph.D. students - Project Fellows]
 Document: NIPGR-22-23.pdf | Pages: 109–110
@@ -4962,7 +4997,7 @@ Last Item: ta Pal 88 Vishnu S Babu 43 Mahendra Pawar 89 Vivek Kumar 44 Manish Ku
 
 <a id="NIPGR_22_23_parent_roster_anchor_108_110"></a>
 ### Chunk `NIPGR_22_23_parent_roster_anchor_108_110` — [Page 108] Table Summary: Researchers other than Ph.D. students
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Table Summary: Researchers other than Ph.D. students`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Table Summary: Researchers other than Ph.D. students`
 
 [Table Summary & Parent Roster Anchor | Page Span: 108–110 | Section: Researchers other than Ph.D. students]
 Document: NIPGR-22-23.pdf | Pages: 108–110
@@ -4975,9 +5010,9 @@ Grand Total: 180 Researchers other than Ph.D. students (89 Research Associates +
 
 ---
 
-<a id="NIPGR_22_23_p111_rec_0155"></a>
-### Chunk `NIPGR_22_23_p111_rec_0155` — [Page 111] Training Programme
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Training Programme`
+<a id="NIPGR_22_23_p111_rec_0160"></a>
+### Chunk `NIPGR_22_23_p111_rec_0160` — [Page 111] Training Programme
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Training Programme`
 
 Training Programme
 The Institute accepts students from different Universities/Institutes as trainees and provides them
@@ -5034,9 +5069,9 @@ M.Sc. Biotechnology, Amity University, Kolkata
 
 ---
 
-<a id="NIPGR_22_23_p112_rec_0156"></a>
-### Chunk `NIPGR_22_23_p112_rec_0156` — [Page 112] Ms. Shweta Hiralkar
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ms. Shweta Hiralkar`
+<a id="NIPGR_22_23_p112_rec_0161"></a>
+### Chunk `NIPGR_22_23_p112_rec_0161` — [Page 112] Ms. Shweta Hiralkar
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ms. Shweta Hiralkar`
 
 Ms. Shweta Hiralkar
 M.Sc. (Bioinformatics), School of Biotechnology Devi Ahilya
@@ -5100,9 +5135,9 @@ M.Sc. Bioinformatics, Jamia Millia Islamia, New Delhi
 
 ---
 
-<a id="NIPGR_22_23_p113_rec_0157"></a>
-### Chunk `NIPGR_22_23_p113_rec_0157` — [Page 113] Ms. Amanpreet Kaur
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
+<a id="NIPGR_22_23_p113_rec_0162"></a>
+### Chunk `NIPGR_22_23_p113_rec_0162` — [Page 113] Ms. Amanpreet Kaur
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
 
 Ms. Amanpreet Kaur
 M.Sc. Bioinformatics, Amity University, Noida
@@ -5119,9 +5154,9 @@ M.Sc., St. Berchmans College, Kerala
 
 ---
 
-<a id="NIPGR_22_23_p114_rec_0158"></a>
-### Chunk `NIPGR_22_23_p114_rec_0158` — [Page 114] Ms. Amanpreet Kaur
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
+<a id="NIPGR_22_23_p114_rec_0163"></a>
+### Chunk `NIPGR_22_23_p114_rec_0163` — [Page 114] Ms. Amanpreet Kaur
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
 
 Grant-in-Aid Schemes
 Sl.
@@ -5219,9 +5254,9 @@ Govt. of India
 
 ---
 
-<a id="NIPGR_22_23_p115_rec_0159"></a>
-### Chunk `NIPGR_22_23_p115_rec_0159` — [Page 115] Ms. Amanpreet Kaur
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
+<a id="NIPGR_22_23_p115_rec_0164"></a>
+### Chunk `NIPGR_22_23_p115_rec_0164` — [Page 115] Ms. Amanpreet Kaur
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
 
 Sl.
 No.
@@ -5339,9 +5374,9 @@ Govt. of UK
 
 ---
 
-<a id="NIPGR_22_23_p116_rec_0160"></a>
-### Chunk `NIPGR_22_23_p116_rec_0160` — [Page 116] Ms. Amanpreet Kaur
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
+<a id="NIPGR_22_23_p116_rec_0165"></a>
+### Chunk `NIPGR_22_23_p116_rec_0165` — [Page 116] Ms. Amanpreet Kaur
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
 
 Sl.
 No.
@@ -5444,9 +5479,9 @@ Govt. of India
 
 ---
 
-<a id="NIPGR_22_23_p117_rec_0161"></a>
-### Chunk `NIPGR_22_23_p117_rec_0161` — [Page 117] Ms. Amanpreet Kaur
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
+<a id="NIPGR_22_23_p117_rec_0166"></a>
+### Chunk `NIPGR_22_23_p117_rec_0166` — [Page 117] Ms. Amanpreet Kaur
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
 
 Sl.
 No.
@@ -5550,9 +5585,9 @@ Govt. of India
 
 ---
 
-<a id="NIPGR_22_23_p118_rec_0162"></a>
-### Chunk `NIPGR_22_23_p118_rec_0162` — [Page 118] Ms. Amanpreet Kaur
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
+<a id="NIPGR_22_23_p118_rec_0167"></a>
+### Chunk `NIPGR_22_23_p118_rec_0167` — [Page 118] Ms. Amanpreet Kaur
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
 
 Sl.
 No.
@@ -5655,9 +5690,9 @@ Govt. of India
 
 ---
 
-<a id="NIPGR_22_23_p119_rec_0163"></a>
-### Chunk `NIPGR_22_23_p119_rec_0163` — [Page 119] Ms. Amanpreet Kaur
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
+<a id="NIPGR_22_23_p119_rec_0168"></a>
+### Chunk `NIPGR_22_23_p119_rec_0168` — [Page 119] Ms. Amanpreet Kaur
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
 
 Sl.
 No.
@@ -5753,9 +5788,9 @@ Govt. of India
 
 ---
 
-<a id="NIPGR_22_23_p120_rec_0164"></a>
-### Chunk `NIPGR_22_23_p120_rec_0164` — [Page 120] Ms. Amanpreet Kaur
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
+<a id="NIPGR_22_23_p120_rec_0169"></a>
+### Chunk `NIPGR_22_23_p120_rec_0169` — [Page 120] Ms. Amanpreet Kaur
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
 
 Sl.
 No.
@@ -5871,9 +5906,9 @@ Govt. of India
 
 ---
 
-<a id="NIPGR_22_23_p121_rec_0165"></a>
-### Chunk `NIPGR_22_23_p121_rec_0165` — [Page 121] Ms. Amanpreet Kaur
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
+<a id="NIPGR_22_23_p121_rec_0170"></a>
+### Chunk `NIPGR_22_23_p121_rec_0170` — [Page 121] Ms. Amanpreet Kaur
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Ms. Amanpreet Kaur`
 
 Sl.
 No.
@@ -5902,7 +5937,7 @@ Govt. of India
 
 <a id="NIPGR_22_23_roster_anchor_114_121"></a>
 ### Chunk `NIPGR_22_23_roster_anchor_114_121` — [Page 114] Table Summary: Ms. Amanpreet Kaur
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Table Summary: Ms. Amanpreet Kaur`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Table Summary: Ms. Amanpreet Kaur`
 
 [Table Summary & Roster Anchor | Page Span: 114–121 | Section: Ms. Amanpreet Kaur]
 Document: NIPGR-22-23.pdf | Pages: 114–121
@@ -5914,22 +5949,23 @@ Last Item: ns/QTLs associated with salt tolerance traits in Lentil (Lens culinar
 
 ---
 
-<a id="NIPGR_22_23_p123_rec_0167"></a>
-### Chunk `NIPGR_22_23_p123_rec_0167` — [Page 123] Collaboratingl
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Collaboratingl`
+<a id="NIPGR_22_23_p123_rec_0172"></a>
+### Chunk `NIPGR_22_23_p123_rec_0172` — [Page 123] Collaboratingl
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Collaboratingl`
 
 Collaboratingl
 Interacting Institutions
 
 ---
 
-<a id="NIPGR_22_23_p125_rec_0168"></a>
-### Chunk `NIPGR_22_23_p125_rec_0168` — [Page 125] IV 1 3 2 5 IUm A#W 9 Vu 5 0 3 2 Hi 3 1 1 Hu 9 0 ]
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `IV 1 3 2 5 IUm A#W 9 Vu 5 0 3 2 Hi 3 1 1 Hu 9 0 ]`
+<a id="NIPGR_22_23_p125_rec_0173"></a>
+### Chunk `NIPGR_22_23_p125_rec_0173` — [Page 125] Collaboratingl
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Collaboratingl`
 
 IV 1 3 2 5 IUm A#W 9 Vu 5 0 3 2 Hi 3 1 1 Hu 9 0 ]
-1 1 | 1' L 9 2 0 3 H] V# 3 5 J 8 2 HHH ] JI 8 L BHh J 1 1 Wix Ii 8 HH W
-VL 3 8 6 | JI 1 jii 1 5 J 1 5 0
+| 1 1 | 1' L 9 2 0 3 H] V# 3 5 J 8 2 HHH ] JI 8 L BHh J 1 1 Wix Ii 8 HH W |
+| --- | --- |
+| VL 3 8 6 | JI 1 jii 1 5 J 1 5 0 |
 h 1 2 8 L ] ] jji| I 2 hb H # 8 1 3 1 81 7 H" 8 HW 1 5 1 J 3
 JH l W 5 6 3 Ji 3 HL 03 1 0 3 V 3 HHHV 9 J 2 Wl J Ip L 1 Jh 5 aku 0
 Hl 5 1 5 1 HIH 9 1 3 ] 1 3 3 1 3 8 1 Hi 1 1 L Hw 1 0 1 1 ] # 0 2
@@ -5938,9 +5974,9 @@ Hl 5 1 5 1 HIH 9 1 3 ] 1 3 3 1 3 8 1 Hi 1 1 L Hw 1 0 1 1 ] # 0 2
 
 ---
 
-<a id="NIPGR_22_23_p126_rec_0169"></a>
-### Chunk `NIPGR_22_23_p126_rec_0169` — [Page 126] 5 | ] | 5
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `5 | ] | 5`
+<a id="NIPGR_22_23_p126_rec_0174"></a>
+### Chunk `NIPGR_22_23_p126_rec_0174` — [Page 126] 5 | ] | 5
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `5 | ] | 5`
 
 5 | ] | 5
 L 6 1 5 J 6
@@ -5953,18 +5989,18 @@ H
 
 ---
 
-<a id="NIPGR_22_23_p127_rec_0170"></a>
-### Chunk `NIPGR_22_23_p127_rec_0170` — [Page 127] Committees of the
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Committees of the`
+<a id="NIPGR_22_23_p127_rec_0175"></a>
+### Chunk `NIPGR_22_23_p127_rec_0175` — [Page 127] Committees of the
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Committees of the`
 
 Committees of the
 Institute
 
 ---
 
-<a id="NIPGR_22_23_p129_rec_0171"></a>
-### Chunk `NIPGR_22_23_p129_rec_0171` — [Page 129] Society
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Society`
+<a id="NIPGR_22_23_p129_rec_0176"></a>
+### Chunk `NIPGR_22_23_p129_rec_0176` — [Page 129] Society
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Society`
 
 Society
 Dr. Jitendra Singh
@@ -6037,9 +6073,9 @@ New Delhi
 
 ---
 
-<a id="NIPGR_22_23_p130_rec_0172"></a>
-### Chunk `NIPGR_22_23_p130_rec_0172` — [Page 130] Governing Body
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Governing Body`
+<a id="NIPGR_22_23_p130_rec_0177"></a>
+### Chunk `NIPGR_22_23_p130_rec_0177` — [Page 130] Governing Body
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Governing Body`
 
 Governing Body
 Dr. Rajesh S. Gokhale
@@ -6105,9 +6141,9 @@ New Delhi
 
 ---
 
-<a id="NIPGR_22_23_p131_rec_0173"></a>
-### Chunk `NIPGR_22_23_p131_rec_0173` — [Page 131] Finance Committee
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Finance Committee`
+<a id="NIPGR_22_23_p131_rec_0178"></a>
+### Chunk `NIPGR_22_23_p131_rec_0178` — [Page 131] Finance Committee
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Finance Committee`
 
 Finance Committee
 Shri Vishwajit Sahay
@@ -6150,9 +6186,9 @@ New Delhi
 
 ---
 
-<a id="NIPGR_22_23_p132_rec_0174"></a>
-### Chunk `NIPGR_22_23_p132_rec_0174` — [Page 132] Scientific Advisory Committee
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Scientific Advisory Committee`
+<a id="NIPGR_22_23_p132_rec_0179"></a>
+### Chunk `NIPGR_22_23_p132_rec_0179` — [Page 132] Scientific Advisory Committee
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Scientific Advisory Committee`
 
 Scientific Advisory Committee
 Prof. Umesh Varshney
@@ -6208,9 +6244,9 @@ New Delhi (Member-Secretary)
 
 ---
 
-<a id="NIPGR_22_23_p133_rec_0175"></a>
-### Chunk `NIPGR_22_23_p133_rec_0175` — [Page 133] Academic Committee
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Academic Committee`
+<a id="NIPGR_22_23_p133_rec_0180"></a>
+### Chunk `NIPGR_22_23_p133_rec_0180` — [Page 133] Academic Committee
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Academic Committee`
 
 Academic Committee
 Dr. Subhra Chakraborty
@@ -6249,9 +6285,9 @@ New Delhi – 110067
 
 ---
 
-<a id="NIPGR_22_23_p134_rec_0176"></a>
-### Chunk `NIPGR_22_23_p134_rec_0176` — [Page 134] Building Committee
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Building Committee`
+<a id="NIPGR_22_23_p134_rec_0181"></a>
+### Chunk `NIPGR_22_23_p134_rec_0181` — [Page 134] Building Committee
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Building Committee`
 
 Building Committee
 Dr. Dinakar M. Salunke
@@ -6279,9 +6315,9 @@ NIPGR, New Delhi
 
 ---
 
-<a id="NIPGR_22_23_p135_rec_0177"></a>
-### Chunk `NIPGR_22_23_p135_rec_0177` — [Page 135] Institutional Biosafety Committee
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Institutional Biosafety Committee`
+<a id="NIPGR_22_23_p135_rec_0182"></a>
+### Chunk `NIPGR_22_23_p135_rec_0182` — [Page 135] Institutional Biosafety Committee
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Institutional Biosafety Committee`
 
 Institutional Biosafety Committee
 Dr. Subhra Chakraborty
@@ -6312,17 +6348,17 @@ NIPGR, New Delhi
 
 ---
 
-<a id="NIPGR_22_23_p137_rec_0178"></a>
-### Chunk `NIPGR_22_23_p137_rec_0178` — [Page 137] Staff of the Institute
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Staff of the Institute`
+<a id="NIPGR_22_23_p137_rec_0183"></a>
+### Chunk `NIPGR_22_23_p137_rec_0183` — [Page 137] Staff of the Institute
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Staff of the Institute`
 
 Staff of the Institute
 
 ---
 
-<a id="NIPGR_22_23_p139_rec_0179"></a>
-### Chunk `NIPGR_22_23_p139_rec_0179` — [Page 139] Scientific Staff
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Scientific Staff`
+<a id="NIPGR_22_23_p139_rec_0184"></a>
+### Chunk `NIPGR_22_23_p139_rec_0184` — [Page 139] Scientific Staff
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Scientific Staff`
 
 Scientific Staff
 1.
@@ -6396,9 +6432,9 @@ Dr. Mukesh Kumar Meena, Scientist II
 
 ---
 
-<a id="NIPGR_22_23_p140_rec_0180"></a>
-### Chunk `NIPGR_22_23_p140_rec_0180` — [Page 140] Technical Staff
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Technical Staff`
+<a id="NIPGR_22_23_p140_rec_0185"></a>
+### Chunk `NIPGR_22_23_p140_rec_0185` — [Page 140] Technical Staff
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Technical Staff`
 
 Technical Staff
 1.
@@ -6472,9 +6508,9 @@ Shri Mahender Singh, Multi-Tasking Staff
 
 ---
 
-<a id="NIPGR_22_23_p141_rec_0181"></a>
-### Chunk `NIPGR_22_23_p141_rec_0181` — [Page 141] Administrative and Finance Staff
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Administrative and Finance Staff`
+<a id="NIPGR_22_23_p141_rec_0186"></a>
+### Chunk `NIPGR_22_23_p141_rec_0186` — [Page 141] Administrative and Finance Staff
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Administrative and Finance Staff`
 
 Administrative and Finance Staff
 1.
@@ -6522,18 +6558,18 @@ Shri Manmohan Singh Rawat, Multi-Tasking Staff
 
 ---
 
-<a id="NIPGR_22_23_p143_rec_0182"></a>
-### Chunk `NIPGR_22_23_p143_rec_0182` — [Page 143] BudgetlAuditor's Reports
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `BudgetlAuditor's Reports`
+<a id="NIPGR_22_23_p143_rec_0187"></a>
+### Chunk `NIPGR_22_23_p143_rec_0187` — [Page 143] BudgetlAuditor's Reports
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `BudgetlAuditor's Reports`
 
 BudgetlAuditor's Reports
 & Audited Accounts
 
 ---
 
-<a id="NIPGR_22_23_p144_rec_0183"></a>
-### Chunk `NIPGR_22_23_p144_rec_0183` — [Page 144] BUDGET
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `BUDGET`
+<a id="NIPGR_22_23_p144_rec_0188"></a>
+### Chunk `NIPGR_22_23_p144_rec_0188` — [Page 144] Capital Assets, Grants-in-Aid Salaries and Grants-in-Aid General.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Capital Assets, Grants-in-Aid Salaries and Grants-in-Aid General.`
 
 BUDGET
 The Financial resources of the National Institute of Plant Genome Research are the core grant
@@ -6545,9 +6581,10 @@ source and application of funds during the financial year 2022-2023 in respect o
 Sources_of Funds
 The Govt of India, Department of Biotechnology, released grants of < 8450.00 lakhs during 2022-
 2023 as detailed below:
-Grants for Creation of Capital Assets | <3600.00 lakhs
-Grants-in-Aid Salaries | ? 1450.00 lakhs
-Grants-in-Aid General | <3400.00 lakhs
+| Grants for Creation of Capital Assets | <3600.00 lakhs |
+| --- | --- |
+| Grants-in-Aid Salaries | ? 1450.00 lakhs |
+| Grants-in-Aid General | <3400.00 lakhs |
 Besides, the Institute has earned, an interest of < 66,31,700/- on bank deposits of the Institute and
 miscellaneous receipts including User Charges & Overhead Charges of ? 1,06,34,140/- during the
 year; apart from the opening balance of < 1,86,69,901/- (including balance of accumulated Internal
@@ -6557,39 +6594,45 @@ Application of_ Funds
 The total expenditure on research activities and infrastructure development during the year 2022-2023
 was < 84,42,90,277/- including < 36,00,00,000/- on infrastructure development
 OVER ALL EXPENDITURE AT A GLANCE
-A-Grants for creation of Capital Assets | Amount in&
-1. Land & Building | 17,04,17,735
-2. Equipment | 18,46,28,976
-3_ Furniture & Fixtures | 13,29,135
+| A-Grants for creation of Capital Assets | Amount in& |
+| --- | --- |
+| 1. Land & Building | 17,04,17,735 |
+| 2. Equipment | 18,46,28,976 |
+| 3_ Furniture & Fixtures | 13,29,135 |
 4_ Vehicle
-5. Books/Scientific Journals | 36.24.154
-Total | 36,00,00,000
+| 5. Books/Scientific Journals | 36.24.154 |
+| --- | --- |
+| Total | 36,00,00,000 |
 B-Grants-in-Salaries
-Manpower | 1443.00.476
-Total | 144300,476
+| Manpower | 1443.00.476 |
+| --- | --- |
+| Total | 144300,476 |
 C-Grant-in-Aid General
-Consumables | 7,69,04,675
-2. Contingencies (Infrastructure Maintenance) | 22,22,58,517
-3_ Training/Networking/Fellowship | 2,62,10,798
-4_ Campus/Field Development | 84,98,658
-5_ Travel | 61.17.153
+| Consumables | 7,69,04,675 |
+| --- | --- |
+| 2. Contingencies (Infrastructure Maintenance) | 22,22,58,517 |
+| 3_ Training/Networking/Fellowship | 2,62,10,798 |
+| 4_ Campus/Field Development | 84,98,658 |
+| 5_ Travel | 61.17.153 |
 Total 3399,89,801
 D- Refund of Interest during the year 2022-2023 to DBT | 88,64,308
 through Bharatkosh
 Closing balance at the end of the year 2022-2023
-Accumulated Internal Receipts | 2,30,40,948
-Balance against Assignment of Grants- in- Aid | 69,72,816
-Interest to be refunded to DBT | 6631700
+| Accumulated Internal Receipts | 2,30,40,948 |
+| --- | --- |
+| Balance against Assignment of Grants- in- Aid | 69,72,816 |
+| Interest to be refunded to DBT | 6631700 |
 Total 366,45464
 
 ---
 
-<a id="NIPGR_22_23_p145_rec_0184"></a>
-### Chunk `NIPGR_22_23_p145_rec_0184` — [Page 145] AO | 78,] Exlension, 30 FIcr ,
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `AO | 78,] Exlension, 30 FIcr ,`
+<a id="NIPGR_22_23_p145_rec_0189"></a>
+### Chunk `NIPGR_22_23_p145_rec_0189` — [Page 145] Capital Assets, Grants-in-Aid Salaries and Grants-in-Aid General.
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Capital Assets, Grants-in-Aid Salaries and Grants-in-Aid General.`
 
-Goyal Parul & Co. Chartered Accountants | B,O 54.55,Mcrdo Camplcx. Near Suhuranpur Chowk DEHEADUN Ph: 9I 9811324387 248 (Q1.Umatakhand_ 9899612243
-AO | 78,] Exlension, 30 FIcr ,
+| Goyal Parul & Co. Chartered Accountants | B,O 54.55,Mcrdo Camplcx. Near Suhuranpur Chowk DEHEADUN Ph: 9I 9811324387 248 (Q1.Umatakhand_ 9899612243 |
+| --- | --- |
+| AO | 78,] Exlension, 30 FIcr , |
 Nour{iutli | Nagar Echuol
 Laxmi Nagar, DELHT- 10092
 Fh 0[1-22451632 Fux: O[I- "2057847
@@ -6634,9 +6677,9 @@ VAr Gulrot |KanTIR KaNOpMH RAATINDA]
 
 ---
 
-<a id="NIPGR_22_23_p146_rec_0185"></a>
-### Chunk `NIPGR_22_23_p146_rec_0185` — [Page 146] confirmation:
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `confirmation:`
+<a id="NIPGR_22_23_p146_rec_0190"></a>
+### Chunk `NIPGR_22_23_p146_rec_0190` — [Page 146] confirmation:
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `confirmation:`
 
 3. In the financial statement of "NIPGR" , Rs. 32,08,213is as"Sponsored fellowship payable"
 as at 31st March, 2023.For want ol sufficient appropriate audit evidence it is subjecl to
@@ -6671,9 +6714,9 @@ RWWu
 
 ---
 
-<a id="NIPGR_22_23_p147_rec_0186"></a>
-### Chunk `NIPGR_22_23_p147_rec_0186` — [Page 147] Section (Page 147)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Section (Page 147)`
+<a id="NIPGR_22_23_p147_rec_0191"></a>
+### Chunk `NIPGR_22_23_p147_rec_0191` — [Page 147] Section (Page 147)
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Section (Page 147)`
 
 Responsibilities_pL Management& _Those_Charged_with Governance for_the_Financial
 Slatcment togetherwith notes andsummary OLsignificanLaccounting policies _Lhereon:
@@ -6694,9 +6737,9 @@ process:
 
 ---
 
-<a id="NIPGR_22_23_p148_rec_0187"></a>
-### Chunk `NIPGR_22_23_p148_rec_0187` — [Page 148] bogetherwith notes and summary ofsiguilicanLaccounting policies
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `bogetherwith notes and summary ofsiguilicanLaccounting policies`
+<a id="NIPGR_22_23_p148_rec_0192"></a>
+### Chunk `NIPGR_22_23_p148_rec_0192` — [Page 148] bogetherwith notes and summary ofsiguilicanLaccounting policies
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `bogetherwith notes and summary ofsiguilicanLaccounting policies`
 
 Auditor's Responsihilities fr the Auditol the Consolidated Financial Statements
 bogetherwith notes and summary ofsiguilicanLaccounting policies
@@ -6738,9 +6781,9 @@ deficiencies in internal control that we identify during our audit
 
 ---
 
-<a id="NIPGR_22_23_p149_rec_0188"></a>
-### Chunk `NIPGR_22_23_p149_rec_0188` — [Page 149] Beport on othec matters;
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Beport on othec matters;`
+<a id="NIPGR_22_23_p149_rec_0193"></a>
+### Chunk `NIPGR_22_23_p149_rec_0193` — [Page 149] Beport on othec matters;
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Beport on othec matters;`
 
 Beport on othec matters;
 1. We have sought and obtained all the information and explanations which to the best Of our
@@ -6771,9 +6814,9 @@ UDIN:
 
 ---
 
-<a id="NIPGR_22_23_p150_rec_0189"></a>
-### Chunk `NIPGR_22_23_p150_rec_0189` — [Page 150] 64.655 Secureu Loans and Borrowings Vnsecuredl Loans and Bcxrrn
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `64.655 Secureu Loans and Borrowings Vnsecuredl Loans and Bcxrrn`
+<a id="NIPGR_22_23_p150_rec_0194"></a>
+### Chunk `NIPGR_22_23_p150_rec_0194` — [Page 150] NATIONAL INSTITUTE (F PLANTGENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITUTE (F PLANTGENOME RESEARCH`
 
 NATIONAL INSTITUTE (F PLANTGENOME RESEARCH
 (Formerky Narional Centre For Plant Genume Keseareh)
@@ -6781,8 +6824,9 @@ MALANCE SHEET AS ON MMMARCIZOS
 AMQUNT IN <
 LIARILITIES | Schedule | CurrengWcr | Frevioua Year
 (Corpuy ( apital Fund | 1,43244304 | 1.42861,03
-Res TYC: uEd Surnlus | {7,74.79,S0o)
-EurmarkedEndtvient Funds | 1,401,33,9,} | "57,64.655
+| Category | Res TYC: uEd Surnlus | {7,74.79,S0o) |
+| --- | --- | --- |
+| EurmarkedEndtvient Funds | 1,401,33,9,} | "57,64.655 |
 Secureu Loans and Borrowings
 Vnsecuredl Loans and Bcxrrnwings
 Delened Credit |iabiliiz 5
@@ -6790,23 +6834,18 @@ CurewlLiakilities wnd Frovisions | 24.16.504577 | 2*5848058
 TOTAL | LijlSW
 ASSETS
 Huddsthi
-Tangihle Assets | 1,37,07,.99,774 | 46,3j,41504
-Inungitle A5xrt5 | 1,05.415J6 | 1,14,
-
----
-
-<a id="NIPGR_22_23_p150_rec_0190"></a>
-### Chunk `NIPGR_22_23_p150_rec_0190` — [Page 150] 70.444 Investnens
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `70.444 Investnens`
-
-70.444
-Investnens-From Earmarked EndowIeni Fund: | 1067,52 496 | 97671,253
-nyeslmenis- Olher | I
-Current A ssets, Luins_ Advunces E8 | 7771,07,658 | 44.14.74,V44
+| Tangihle Assets | 1,37,07,.99,774 | 46,3j,41504 |
+| --- | --- | --- |
+| Inungitle A5xrt5 | 1,05.415J6 | 1,14,70.444 |
+| Investnens-From Earmarked EndowIeni Fund: | 1067,52 496 | 97671,253 |
+| Category | nyeslmenis- Olher | I |
+| --- | --- | --- |
+| Current A ssets, Luins_ Advunces E8 | 7771,07,658 | 44.14.74,V44 |
 Miscelluncous Expenditure
 LI+ Ihe' ExLen) nol wrien off or adjustcd
-TOTAL | 62710L,654
-Signilicant Acctmting Policies andl notes ( ACCOUnts | 24
+| TOTAL | 62710L,654 |
+| --- | --- |
+| Signilicant Acctmting Policies andl notes ( ACCOUnts | 24 |
 ContingentLiwhiltcs
 Schedules [ tn 24 furm the Integral part of Accownts
 OFF FTFN MTF ATTACHFI
@@ -6825,9 +6864,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p151_rec_0191"></a>
-### Chunk `NIPGR_22_23_p151_rec_0191` — [Page 151] NATIONALINSTITUTE OFPLANTGENOME RESEARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATIONALINSTITUTE OFPLANTGENOME RESEARCH`
+<a id="NIPGR_22_23_p151_rec_0195"></a>
+### Chunk `NIPGR_22_23_p151_rec_0195` — [Page 151] NATIONALINSTITUTE OFPLANTGENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONALINSTITUTE OFPLANTGENOME RESEARCH`
 
 NATIONALINSTITUTE OFPLANTGENOME RESEARCH
 (Fomerly National Centre For Flant Oienome Rescunch)
@@ -6843,14 +6882,16 @@ Incame from Roynlty. Publication Etc | 16
 lInlerssi Eurned | 17 | 1,14,65.496 | 1,6,83940
 Other Inccmt | 18 | 1.14.63.876 | 1,20+1375
 [Delened Incomc- Fixed A saets | Ix | 4,30.7.878 | 6,28,80,543
-Lncrcase Ldecrease)_in_slock ol Linishedgoeds ane works-in-ErogESS | I"
-TOTAL | 64.17J1,742 | 50,1.,07591
+| Category | Lncrcase Ldecrease)_in_slock ol Linishedgoeds ane works-in-ErogESS | I" |
+| --- | --- | --- |
+| TOTAL | 64.17J1,742 | 50,1.,07591 |
 EFENWTURE
 Income from Invesimens {Income on Investment fratm Cnrmarked Fund | 98,91,495 | 34,26,217
 Endaumneni Fund trans fcrred to NIFGR Fund A/c
-Interest earned transfzred 1D Tespective Frojecl' Curtent Liabilitics | 14221,69] | 1,44,27,174
-Establishmcnt Expenses | 20 | 15,40,67.160 | 13,86,75,724
-Othcr Administrative Expenses eIc. | 11 | 33,4.76.134 | 30,57.31,754
+| Category | Interest earned transfzred 1D Tespective Frojecl' Curtent Liabilitics | 14221,69] | 1,44,27,174 |
+| --- | --- | --- | --- |
+| Establishmcnt Expenses | 20 | 15,40,67.160 | 13,86,75,724 |
+| Othcr Administrative Expenses eIc. | 11 | 33,4.76.134 | 30,57.31,754 |
 Priar Feriod Expenses | 21 | 41,95,045
 Expenditure nI Grunis Subsidics eic, | 11
 Iule 6251 | 23
@@ -6878,9 +6919,9 @@ UTGTEON
 
 ---
 
-<a id="NIPGR_22_23_p152_rec_0192"></a>
-### Chunk `NIPGR_22_23_p152_rec_0192` — [Page 152] NATONAL INSTITUTE OF FLANTGENOME RESEARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATONAL INSTITUTE OF FLANTGENOME RESEARCH`
+<a id="NIPGR_22_23_p152_rec_0196"></a>
+### Chunk `NIPGR_22_23_p152_rec_0196` — [Page 152] NATONAL INSTITUTE OF FLANTGENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATONAL INSTITUTE OF FLANTGENOME RESEARCH`
 
 NATONAL INSTITUTE OF FLANTGENOME RESEARCH
 (Furmrly Naticwla] Centre For Plant (clnw Resrurch}
@@ -6891,16 +6932,19 @@ CURFLECWA,WND | Curreoi Yar | Frevitus Vewt
 Grands 17 Aiu Non recurring
 pe; inning nfthe ytir | 50.71.0S.Z02
 M: Cnlnbwions receivdl dunng Ihe {eor
-L Crants Iapsed (41 Ciavenueng | %ij650
-[c Rsclused dluring tlz }var | 440 42576 | 024,80541
+| Category | L Crants Iapsed (41 Ciavenueng | %ij650 |
+| --- | --- | --- |
+| [c Rsclused dluring tlz }var | 440 42576 | 024,80541 |
 85445.00,533 | 58,95,33,04
 Fixed Asscts F una
 Balxke #X at Iha brginning o/the }ear | 65,2117234 | 74,.0".47.261
-Add: Confribulicns recrived during Ile year | 1,91.19045 | 13.45.444.714
-Less: { cribulton retunded apsed during the }ear | 21.10.183 | 1,35.61.914
+| Add: Confribulicns recrived during Ile year | 1,91.19045 | 13.45.444.714 |
+| --- | --- | --- |
+| Less: { cribulton retunded apsed during the }ear | 21.10.183 | 1,35.61.914 |
 Add Vlue nf Project Equipuerii !rnsEzrred hack
-Less Retluced during Ihe yeal | 1814.78.375
-4875.47.X1 | 61,33,13.214
+| Less Retluced during Ihe yeal | 1814.78.375 |
+| --- | --- |
+| 4875.47.X1 | 61,33,13.214 |
 HeseaFch Fun]
 Balana 45 a1 Ihe beginning O th' Year | 862.600 | X62 69
 Add : Contributions necived during Ihe !eor
@@ -6922,9 +6966,9 @@ D167J*N
 
 ---
 
-<a id="NIPGR_22_23_p153_rec_0193"></a>
-### Chunk `NIPGR_22_23_p153_rec_0193` — [Page 153] NATIONAL INSTITUTE OF FLANT GENOME RESLARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATIONAL INSTITUTE OF FLANT GENOME RESLARCH`
+<a id="NIPGR_22_23_p153_rec_0197"></a>
+### Chunk `NIPGR_22_23_p153_rec_0197` — [Page 153] NATIONAL INSTITUTE OF FLANT GENOME RESLARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITUTE OF FLANT GENOME RESLARCH`
 
 NATIONAL INSTITUTE OF FLANT GENOME RESLARCH
 (Fornierly Nutional Centre For Flant Gcnoiie Rescarch )
@@ -6964,9 +7008,9 @@ EJN
 
 ---
 
-<a id="NIPGR_22_23_p154_rec_0194"></a>
-### Chunk `NIPGR_22_23_p154_rec_0194` — [Page 154] 25.09 b) Additions to Ihc fund DonationsErini ii) Income fromt
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `25.09 b) Additions to Ihc fund DonationsErini ii) Income fromt`
+<a id="NIPGR_22_23_p154_rec_0198"></a>
+### Chunk `NIPGR_22_23_p154_rec_0198` — [Page 154] NATIONAL INSTITUTEOF FLANTGENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITUTEOF FLANTGENOME RESEARCH`
 
 NATIONAL INSTITUTEOF FLANTGENOME RESEARCH
 (Fonerly Natirnal Cenre Fur Plant Genome Rescarch}
@@ -6977,17 +7021,10 @@ Fund Deht Employees Provident Fund
 Opening balance of Iie' Fund | 9,87.64,u55 | 8,74,25.09
 b) Additions to Ihc fund
 DonationsErini
-ii) Income fromt Investments Savirgs Account | 08,44,405 | 34,
-
----
-
-<a id="NIPGR_22_23_p154_rec_0195"></a>
-### Chunk `NIPGR_22_23_p154_rec_0195` — [Page 154] 26.217 Repular Subseriplion
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `26.217 Repular Subseriplion`
-
-26.217
-Repular Subseriplion/Refund of A vance received | 70,62,40( | 65,91.S00
-Receipl lawards Management share & Inleresl | 6.1.182 | 39.6Y40
+| ii) Income fromt Investments Savirgs Account | 08,44,405 | 34,26.217 |
+| --- | --- | --- |
+| Repular Subseriplion/Refund of A vance received | 70,62,40( | 65,91.S00 |
+| Receipl lawards Management share & Inleresl | 6.1.182 | 39.6Y40 |
 KDeticit enly]
 Total (4+b4 | 1,61,62,332 | ICLLZSJO
 e)Urilization Expenditure fowards objectives 01 fund
@@ -6996,16 +7033,9 @@ Fixed A 33C0S
 Olhers | 205
 RcVenue Expenliture
 Advance [alyinent to Subacribers
-Part final Withcrawul | G,DQOQO
-Final pMueWl lo Subscribers | 17,38,354 | 26,
-
----
-
-<a id="NIPGR_22_23_p154_rec_0196"></a>
-### Chunk `NIPGR_22_23_p154_rec_0196` — [Page 154] 47.910 Total(
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `47.910 Total(`
-
-47.910
+| Category | Part final Withcrawul | G,DQOQO |
+| --- | --- | --- |
+| Final pMueWl lo Subscribers | 17,38,354 | 26,47.910 |
 Total(4) | 23,3810Q
 TOTaL atb-c) | (Amnexurt-M0) | 1,41,23,93} | 0,37,.64,655
 FsGCYAlPARUL : Co
@@ -7018,9 +7048,9 @@ FPN;
 
 ---
 
-<a id="NIPGR_22_23_p155_rec_0197"></a>
-### Chunk `NIPGR_22_23_p155_rec_0197` — [Page 155] NATIONALINSTITUTE OF PLANTGENOMF RESEARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATIONALINSTITUTE OF PLANTGENOMF RESEARCH`
+<a id="NIPGR_22_23_p155_rec_0199"></a>
+### Chunk `NIPGR_22_23_p155_rec_0199` — [Page 155] NATIONALINSTITUTE OF PLANTGENOMF RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONALINSTITUTE OF PLANTGENOMF RESEARCH`
 
 NATIONALINSTITUTE OF PLANTGENOMF RESEARCH
 (Furmerly National Centie For Pluni Genue Research)
@@ -7070,9 +7100,9 @@ R N
 
 ---
 
-<a id="NIPGR_22_23_p156_rec_0198"></a>
-### Chunk `NIPGR_22_23_p156_rec_0198` — [Page 156] NATIONAL INSTITUTE OF TLANTGENOME RESEARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATIONAL INSTITUTE OF TLANTGENOME RESEARCH`
+<a id="NIPGR_22_23_p156_rec_0200"></a>
+### Chunk `NIPGR_22_23_p156_rec_0200` — [Page 156] NATIONAL INSTITUTE OF TLANTGENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITUTE OF TLANTGENOME RESEARCH`
 
 NATIONAL INSTITUTE OF TLANTGENOME RESEARCH
 Formerly Nmional Cenlre Far Plont Cicrme Rescarch}
@@ -7093,15 +7123,17 @@ Add: Voriationa uring the yew
 Lcss: Varialions during tle yenr
 iii) Hastel Sexurity From Stuclenta | J.S,I
 Add: Variulics during the }4r
-Less: Varintinns during !lic yeir | En
-1xsmi | 3 [5_(1C)Q)
+| Less: Varintinns during !lic yeir | En |
+| --- | --- |
+| 1xsmi | 3 [5_(1C)Q) |
 LProjects Grants'Fcllu wships
 WCSI | 3,22] | 10,0,ODR
 4iDT | 6,36,000J7 | 1 | 1035,50498 | 1
 jii}DST SRKI | 97.58.691 | 1.54.1543
 WNASI
-(v) TNSA' ICAREMA[NYAS | 36 04.662 | 11,57,482
-vi} Felluwshps | 32.0*21} | JJ10613
+| (v) TNSA' ICAREMA[NYAS | 36 04.662 | 11,57,482 |
+| --- | --- | --- |
+| vi} Felluwshps | 32.0*21} | JJ10613 |
 {vii) PSI &4OAFO Conicrenae
 VII Sallelile Stmpesium
 Annexure-| [0 [MP | 7,41,44,427 | 13.20,36,051
@@ -7111,13 +7143,15 @@ Annexure-| [0 [MP | 7,41,44,427 | 13.20,36,051
 6.Sttutory Liahilities
 0 GSTVS TDS | 16.14.J5 | 1 | 2,7878] | 1
 bp OtheTs(NPS}
-Orher Current Liahilitics: | 16,44,385 | 31,75,283
-Aullt Ees puyuble | 47.2m | 17-200
-Outsliinding Expetses yuhle | 1.8826.085 | 4771657
+| Orher Current Liahilitics: | 16,44,385 | 31,75,283 |
+| --- | --- | --- |
+| Aullt Ees puyuble | 47.2m | 17-200 |
+| Outsliinding Expetses yuhle | 1.8826.085 | 4771657 |
 2,88-73.283 | 171.14852
 #MisceIlangous Llahvilities; | 210.528 | 11,578 | 2.1,J40 | 301,340
-66,L,JM | 88.6/Jux | XX6|,J0x
-TOTi | 4396.4242 | 484131367
+| 66,L,JM | 88.6/Jux | XX6|,J0x |
+| --- | --- | --- |
+| TOTi | 4396.4242 | 484131367 |
 K. FROHOR
 For Taxiti
 Grwity | 3,03,M.840 | 451,95.114
@@ -7137,17 +7171,18 @@ GTEON
 
 ---
 
-<a id="NIPGR_22_23_p157_rec_0199"></a>
-### Chunk `NIPGR_22_23_p157_rec_0199` — [Page 157] 4 1 1 MM ri 9 1 1 6 J 7 Y 1 1 1 H1 # 1 2
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `4 1 1 MM ri 9 1 1 6 J 7 Y 1 1 1 H1 # 1 2`
+<a id="NIPGR_22_23_p157_rec_0201"></a>
+### Chunk `NIPGR_22_23_p157_rec_0201` — [Page 157] 4 1 1 MM ri 9 1 1 6 J 7 Y 1 1 1 H1 # 1 2
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `4 1 1 MM ri 9 1 1 6 J 7 Y 1 1 1 H1 # 1 2`
 
 4 1 1 MM ri 9 1 1 6 J 7 Y 1 1 1 H1 # 1 2
 !
 h 1 4 3 1 0 IP 0 31 4 R | 2 1
 77 | 8 | 0 | 1
 3 1 1 1 1 0 1 1 1 1 1 V ] 1
-h M 1 J | 0 1 3 7 3 | J |
-U L 8 J | 5 | 1 1
+| h M 1 J | 0 1 3 7 3 | J | |
+| --- | --- | --- |
+| U L 8 J | 5 | 1 1 |
 J
 H 1 J 1 1 1 0 5 7 MM { F 2 # 4 1 H 3 1
 1 | 0 4 09 | 1
@@ -7156,9 +7191,9 @@ H 1 J 1 1 1 0 5 7 MM { F 2 # 4 1 H 3 1
 
 ---
 
-<a id="NIPGR_22_23_p158_rec_0200"></a>
-### Chunk `NIPGR_22_23_p158_rec_0200` — [Page 158] 76.71253 IAL
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `76.71253 IAL`
+<a id="NIPGR_22_23_p158_rec_0202"></a>
+### Chunk `NIPGR_22_23_p158_rec_0202` — [Page 158] NATIONAL INSTITUTE QF PLANT GENOME RESEARCI
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITUTE QF PLANT GENOME RESEARCI`
 
 NATIONAL INSTITUTE QF PLANT GENOME RESEARCI
 {Formerly National Centre Fer Plant Genome Rescarch,
@@ -7172,16 +7207,9 @@ Qther appavesl Securities
 Shares
 Dcbentures znd Hords
 5. Subsidinries and Joitt Ventures
-6,Othzrs-Financial Institutions | 1u07.52.406 | 9,76.71253
-IAL | 1007,52.496 40u7 51.406 | 276,72.353 9,
-
----
-
-<a id="NIPGR_22_23_p158_rec_0201"></a>
-### Chunk `NIPGR_22_23_p158_rec_0201` — [Page 158] 76.71153 AMOUNT IN
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `76.71153 AMOUNT IN`
-
-76.71153
+| 6,Othzrs-Financial Institutions | 1u07.52.406 | 9,76.71253 |
+| --- | --- | --- |
+| IAL | 1007,52.496 40u7 51.406 | 276,72.353 9,76.71153 |
 AMOUNT IN ?
 SCWVULE W
 WNVESTMENTS QIHERS | Current Year | Previnus Yent
@@ -7204,9 +7232,9 @@ DcSuN
 
 ---
 
-<a id="NIPGR_22_23_p159_rec_0202"></a>
-### Chunk `NIPGR_22_23_p159_rec_0202` — [Page 159] NATIONAL [NSTITUTE OF PLANTGENOME RESEARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATIONAL [NSTITUTE OF PLANTGENOME RESEARCH`
+<a id="NIPGR_22_23_p159_rec_0203"></a>
+### Chunk `NIPGR_22_23_p159_rec_0203` — [Page 159] NATIONAL [NSTITUTE OF PLANTGENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL [NSTITUTE OF PLANTGENOME RESEARCH`
 
 NATIONAL [NSTITUTE OF PLANTGENOME RESEARCH
 (Fermerly National €entre Fot Plant Cicnome Rescarch)
@@ -7229,15 +7257,17 @@ D) Othcr;
 LukBalmces;
 Wih Schedule; Ruuky:
 In Cunent Accnunts
-Ou Depcsit AccoUEs (includes margin HOeY / | 7140,.171 | 33,37,87,340
-On SBI Savings Accouni | k,Ru,90,657 | 1300,30,777
-~IPGR CTF Account | 1,18,63,340 | 58,849
-NIPGR Account | 13,75,130 | 1456.63;
-NIFGR IIDFC' Savings Aecoun[ | 1104J0 | 04,7,091
-NIPGR-NCs-TCP Suvings Accxn[ | 1,13,72,342 | Ju,44,22[
-NIPCiR BRD Scheme- ICICIZBS A | 9,0+.12.72X
-NIPGR DST Scheme- Bank of Maharashtr ZBSA | 3371713
-2045,32630 | 47,1*,79,910
+| Ou Depcsit AccoUEs (includes margin HOeY / | 7140,.171 | 33,37,87,340 |
+| --- | --- | --- |
+| On SBI Savings Accouni | k,Ru,90,657 | 1300,30,777 |
+| ~IPGR CTF Account | 1,18,63,340 | 58,849 |
+| NIPGR Account | 13,75,130 | 1456.63; |
+| NIFGR IIDFC' Savings Aecoun[ | 1104J0 | 04,7,091 |
+| NIPGR-NCs-TCP Suvings Accxn[ | 1,13,72,342 | Ju,44,22[ |
+| NIPCiR BRD Scheme- ICICIZBS A | 9,0+.12.72X |
+| --- | --- |
+| NIPGR DST Scheme- Bank of Maharashtr ZBSA | 3371713 |
+| 2045,32630 | 47,1*,79,910 |
 b) Wilw-Scheduled Bauky;
 ~On cutrent Accounts
 On Deposit Acccunts
@@ -7253,9 +7283,9 @@ FRA
 
 ---
 
-<a id="NIPGR_22_23_p160_rec_0203"></a>
-### Chunk `NIPGR_22_23_p160_rec_0203` — [Page 160] MATIONAL [NSTITLTE OFPLANT CENOME RESEA RCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `MATIONAL [NSTITLTE OFPLANT CENOME RESEA RCH`
+<a id="NIPGR_22_23_p160_rec_0204"></a>
+### Chunk `NIPGR_22_23_p160_rec_0204` — [Page 160] MATIONAL [NSTITLTE OFPLANT CENOME RESEA RCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `MATIONAL [NSTITLTE OFPLANT CENOME RESEA RCH`
 
 MATIONAL [NSTITLTE OFPLANT CENOME RESEA RCH
 (Fommerly Natitnal (entre Fof Plant Cenume Reseurch)
@@ -7274,14 +7304,16 @@ c) Contingencies Advance | 7,396 | 16.W41
 d) Consumalle A lvince | 18.880 | 3664
 E) Advance for Assel3
 Sccurity
-Delhi Vidyut Roard | 24,0l | 24,
-Rcliunzz Inds Lid, | Zo iol | 26,0mI
-iii) BSES (consumption depasit} | 2043,0 | 30,3,Dm
-VSNL (Internct Lcase) | 70,OI | 701,0ud
+| Delhi Vidyut Roard | 24,0l | 24, |
+| --- | --- | --- |
+| Rcliunzz Inds Lid, | Zo iol | 26,0mI |
+| iii) BSES (consumption depasit} | 2043,0 | 30,3,Dm |
+| VSNL (Internct Lcase) | 70,OI | 701,0ud |
 Relienge Cemm Inlrast | td,Telephene) | 2,Quv | 2,QuO
-vil Queens Rold Sevico Station | Su_oul
-vii} Tatz Communications Lud | 44.68R | 74,688
-viii) Indraprastha Gas Lid (PNC; Conneetion) | 452.102 | 414574
+| Category | vil Queens Rold Sevico Station | Su_oul |
+| --- | --- | --- |
+| vii} Tatz Communications Lud | 44.68R | 74,688 |
+| viii) Indraprastha Gas Lid (PNC; Conneetion) | 452.102 | 414574 |
 ix | Ms Dalmer Lawric % Company Rolling Deposill | I_odo
 46,38,0u6 | 41,7,3/7
 4) Ou Invcstments from Farmarked Enduwmeat Fundls
@@ -7290,8 +7322,9 @@ On Louns ind Advances
 Ollirs -(Ns KITES Lid) | 741.260 | 74126
 e) BSES | .85405 | 1,85,40}
 {ircludes income due unrealised - {Nil}
-9.28.069 | 4,28,669
-A) Refund @Icm Income Tux | 18,13,429 | 1438,11
+| Category | 9.28.069 | 4,28,669 |
+| --- | --- | --- |
+| A) Refund @Icm Income Tux | 18,13,429 | 1438,11 |
 b} Othet Receivables | 1,05,170 | 19,18,.808 | 1,08,028 | 1S,6u1
 24,630
 34,6x0
@@ -7309,9 +7342,9 @@ FRM
 
 ---
 
-<a id="NIPGR_22_23_p161_rec_0204"></a>
-### Chunk `NIPGR_22_23_p161_rec_0204` — [Page 161] NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATIONAL INSTITUTE OF PLANT GENOME RESEARCH`
+<a id="NIPGR_22_23_p161_rec_0205"></a>
+### Chunk `NIPGR_22_23_p161_rec_0205` — [Page 161] NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITUTE OF PLANT GENOME RESEARCH`
 
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
 (Fonerly National Centre For Planc (enome Research)
@@ -7333,15 +7366,17 @@ AMOUNT IN ?
 SCHEOULE -[3
 GENTSISWKSWEZ | Current Yeur | Prexiqus Year
 (Irrevncatle Grants & Suksidies Reccived)
-4) Central Governmeni | 48,50,,id
-Less #Lapsed t0 Government | 48,50,(1U,(1uu | 40,99,74,516
+| Category | 4) Central Governmeni | 48,50,,id |
+| --- | --- | --- |
+| Less #Lapsed t0 Government | 48,50,(1U,(1uu | 40,99,74,516 |
 b) State Govermenus)
 c) Goverment Agencics
 Insticuliong'Welfarc Bodies
 l2) Trtern aLianal Orpanisaticn
 Olhers { Specily)
-45vu,WuU | 40.59.74,516
-TOLAL | 48,50,M,WuU | 4u,99,74,516
+| Category | 45vu,WuU | 40.59.74,516 |
+| --- | --- | --- |
+| TOLAL | 48,50,M,WuU | 4u,99,74,516 |
 Foi GCYML PARULBCo
 CHARTERED ACCOUMTANT
 Finn Roglatrallon No.. 01675ON
@@ -7355,9 +7390,9 @@ MczsoN
 
 ---
 
-<a id="NIPGR_22_23_p162_rec_0205"></a>
-### Chunk `NIPGR_22_23_p162_rec_0205` — [Page 162] NATIONALINSTITUTE OFMLANTGENOMERESEARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATIONALINSTITUTE OFMLANTGENOMERESEARCH`
+<a id="NIPGR_22_23_p162_rec_0206"></a>
+### Chunk `NIPGR_22_23_p162_rec_0206` — [Page 162] NATIONALINSTITUTE OFMLANTGENOMERESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONALINSTITUTE OFMLANTGENOMERESEARCH`
 
 NATIONALINSTITUTE OFMLANTGENOMERESEARCH
 (ormerly Natitnal ( enlre For Flant Gienone Reseaurch|
@@ -7393,9 +7428,9 @@ TINANCE OFFICEK | DJIFECTOR | PARTNER
 
 ---
 
-<a id="NIPGR_22_23_p163_rec_0206"></a>
-### Chunk `NIPGR_22_23_p163_rec_0206` — [Page 163] NATIONAL INSTITITEOF PLANTCENOME RESEARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATIONAL INSTITITEOF PLANTCENOME RESEARCH`
+<a id="NIPGR_22_23_p163_rec_0207"></a>
+### Chunk `NIPGR_22_23_p163_rec_0207` — [Page 163] NATIONAL INSTITITEOF PLANTCENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITITEOF PLANTCENOME RESEARCH`
 
 NATIONAL INSTITITEOF PLANTCENOME RESEARCH
 (Formerly Naticnal ( enbre" Far Plant Cicnome Research)
@@ -7444,9 +7479,9 @@ FAN
 
 ---
 
-<a id="NIPGR_22_23_p164_rec_0207"></a>
-### Chunk `NIPGR_22_23_p164_rec_0207` — [Page 164] NMTIONAL INSTITUTE OFPLANT GENOME RESEARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NMTIONAL INSTITUTE OFPLANT GENOME RESEARCH`
+<a id="NIPGR_22_23_p164_rec_0208"></a>
+### Chunk `NIPGR_22_23_p164_rec_0208` — [Page 164] 56.340 Qthzis ( Spccily
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `56.340 Qthzis ( Spccily`
 
 NMTIONAL INSTITUTE OFPLANT GENOME RESEARCH
 Formerly Natiait] Cenlre For Flunt Gicnonc Rescarch/
@@ -7459,15 +7494,17 @@ b} Assets aequired oul of grnts Or recu; (Tee 0l cost
 Expurt [ncentives realised
 Ulher Income
 Licenee fr Trom Stalf Qunner Cmnlven | 1,81.126 | 3,90617
-X,7o8 | 1.90,935
-9,20,6841 | 10J},J81
+| X,7o8 | 1.90,935 |
+| --- | --- |
+| 9,20,6841 | 10J},J81 |
 Miseellemuus Inconl RTI charges, #alical Subsuripliun | 11,25,75 | 141,020
 med
 Sample Anulysis Charges | 57,447,640 | 30,R.SM
 Uverhzid Chirres
-Tp Funcling Agencies | 21,2/51 | 30,82.5Z
-II) Frum DB [ | 1,52,/Qu | 13,5 WIQ
-Delete [ncome Fired A5CTS | 239.02.875 | 6.28,50.54)
+| Tp Funcling Agencies | 21,2/51 | 30,82.5Z |
+| --- | --- | --- |
+| II) Frum DB [ | 1,52,/Qu | 13,5 WIQ |
+| Delete [ncome Fired A5CTS | 239.02.875 | 6.28,50.54) |
 730,24,418
 TOIL | 702194R
 AMOUNT IN ?
@@ -7483,8 +7520,9 @@ Wurk-in-progTeSS
 NLNCRRASFIFCREASE u-b]
 AMOUNT IN ?
 BCIEDULE Z0
-ESWALLISHMENT EXPENSES | Curreni Tcar | Pret [ous Yepr
-Salaries #c] Wages | 147,00.859 | 12J5.49.930
+| ESWALLISHMENT EXPENSES | Curreni Tcar | Pret [ous Yepr |
+| --- | --- | --- |
+| Salaries #c] Wages | 147,00.859 | 12J5.49.930 |
 bJ Alluwances und Bonus
 cl Contrihution w Fravudeni Fun:l | 00.81 | 44,69,4M
 4) Contribution F Other Fuund (Spesily)
@@ -7492,7 +7530,15 @@ c} Staff Welfare FxpIES
 Expen,an Empl. RetireIent :Ifidl Terminal Benelils | 1.7.15.[9 | 1.1,56.340
 Qthzis ( Spccily
 15,9067,I6n
-JLL | 15,90.67,16n | 71J,86.75.724
+JLL | 15,90.67,16n | 71J,86.
+
+---
+
+<a id="NIPGR_22_23_p164_rec_0209"></a>
+### Chunk `NIPGR_22_23_p164_rec_0209` — [Page 164] 75.724 FaGotalpWRUL
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `75.724 FaGotalpWRUL`
+
+75.724
 FaGotalpWRUL%C3
 CHARTERED ACCOUNTANT
 FIrm Raglatrnfion No DIGTsM
@@ -7506,9 +7552,9 @@ FR
 
 ---
 
-<a id="NIPGR_22_23_p165_rec_0208"></a>
-### Chunk `NIPGR_22_23_p165_rec_0208` — [Page 165] 3242.135 Electricity und waier charges
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `3242.135 Electricity und waier charges`
+<a id="NIPGR_22_23_p165_rec_0210"></a>
+### Chunk `NIPGR_22_23_p165_rec_0210` — [Page 165] WATIONAL INSTITUTEOF PLANT GENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `WATIONAL INSTITUTEOF PLANT GENOME RESEARCH`
 
 WATIONAL INSTITUTEOF PLANT GENOME RESEARCH
 (Formerly National Centre For Plant Ciename Rescarch
@@ -7516,54 +7562,44 @@ SCHEDULES FORMING FART OF RALANCE SIEET ASON3Is MARCI 2033
 AMOUNT IN <
 VTHER A MMINFTELL EENSESFTC | Current Year | Frevious Year
 Consumnbles
-". Chemleuly tilassware5 & Consumables | 7,78,70,037 | 7.73,00.09}
-Other Lak [tems | 7.78.74,037 | 7,73,0.0"5
+| ". Chemleuly tilassware5 & Consumables | 7,78,70,037 | 7.73,00.09} |
+| --- | --- | --- |
+| Other Lak [tems | 7.78.74,037 | 7,73,0.0"5 |
 Contingen civs
 Publication af' Papers | 33,06,684 | 3242.135
-Electricity und waier charges | 945.16,812 | 4,13,.117
-c seminar_Conferenca & Workshups | 18.19.425 | 655,626
-4 Mainter MCL af Equipment | 2.78,61,323 | 169,57416
-Generator Running Expenses | 5444,770 | 7,J0,345
-[Mainlenanct ofAC Flanr | 14>,05,835 | 70.13,9M
-Mimenane Dl Building | 67,62431 | 34,08,612
-(Housekerping ; Sanitation Services | 79,75,813 | 77,5,76
+| Electricity und waier charges | 945.16,812 | 4,13,.117 |
+| --- | --- | --- |
+| c seminar_Conferenca & Workshups | 18.19.425 | 655,626 |
+| 4 Mainter MCL af Equipment | 2.78,61,323 | 169,57416 |
+| Generator Running Expenses | 5444,770 | 7,J0,345 |
+| [Mainlenanct ofAC Flanr | 14>,05,835 | 70.13,9M |
+| Mimenane Dl Building | 67,62431 | 34,08,612 |
+| (Housekerping ; Sanitation Services | 79,75,813 | 77,5,76 |
 Vehicles Running ad Maintenance
 Petrol Oil * Lubricunts | 6.014,521 | 7,88315
-Mainlenance | 99,056 | ;,
-
----
-
-<a id="NIPGR_22_23_p165_rec_0209"></a>
-### Chunk `NIPGR_22_23_p165_rec_0209` — [Page 165] 70.166 Postage, Telephore
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `70.166 Postage, Telephore`
-
-70.166
+Mainlenance | 99,056 | ;,70.166
 Postage, Telephore: und €omm. Churges
 Posluge | 18.947 | 15441
 Tclephone * Fax | 3,4437 | 3,29,917
 Vrintlng und Stalionary | 15,57524 | 24,82.7j0
-Security expenses | 1,60,20.*66 | 1,.87,72,602
-Auditors | ees | 47,200 | 47_u
-Contimnlutee Meeling Expenses | 19,35,944 | 6436,0W
-Legal f2es | 4Go,xz | 436406
-p. Jaumnals and periodicals | Jjibuv | 2.99,384
-Advenilsement and Publicity | 78,DSu | 1,15,374
-Miscellaneous Coniingencics | 3,
-
----
-
-<a id="NIPGR_22_23_p165_rec_0210"></a>
-### Chunk `NIPGR_22_23_p165_rec_0210` — [Page 165] 50.299 Contruciual Manpower Services
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `50.299 Contruciual Manpower Services`
-
-50.299
-Contruciual Manpower Services | 2.17.84.445 | 1,7053717
-Rates ? Taxes | 4103,810 | 13,05,8/0
-IPR' Patent Filing Charges | 42015 | 37,[5,827
-Extn Curricular Activities For Students | 1,65,495 | 52,925
-NNCR Cluster Expenses | 81387 | 1,044404
-(Ftior Period Expenses | 41,96,049
-Scicnce Outreach Aulivitie's | 4006,067 21,94,08.516 | 19,2L,10,315
+| Category | Security expenses | 1,60,20.*66 | 1,.87,72,602 |
+| --- | --- | --- | --- |
+| Auditors | ees | 47,200 | 47_u |
+| Contimnlutee Meeling Expenses | 19,35,944 | 6436,0W |
+| --- | --- | --- |
+| Legal f2es | 4Go,xz | 436406 |
+| p. Jaumnals and periodicals | Jjibuv | 2.99,384 |
+| Advenilsement and Publicity | 78,DSu | 1,15,374 |
+| Category | Miscellaneous Coniingencics | 3,50.299 |
+| --- | --- | --- |
+| Contruciual Manpower Services | 2.17.84.445 | 1,7053717 |
+| Rates ? Taxes | 4103,810 | 13,05,8/0 |
+| IPR' Patent Filing Charges | 42015 | 37,[5,827 |
+| Extn Curricular Activities For Students | 1,65,495 | 52,925 |
+| NNCR Cluster Expenses | 81387 | 1,044404 |
+| Category | (Ftior Period Expenses | 41,96,049 |
+| --- | --- | --- |
+| Scicnce Outreach Aulivitie's | 4006,067 21,94,08.516 | 19,2L,10,315 |
 Cumpus Field Developuemt | 847J08 | 83.17,308 | 1,44,5315 | 14,4,95,325
 Aa. Training afliliation and Others | 23,3,8]1 | 26,60,134
 Ab INIPCR Fellowship | 2j083,302 | 1,59,7.133 | 1.86.20,087 | 2,14,30221
@@ -7586,7 +7622,7 @@ FRN;
 
 <a id="NIPGR_22_23_p166_rec_0211"></a>
 ### Chunk `NIPGR_22_23_p166_rec_0211` — [Page 166] NATIONAL INSTITUTF OF FLANT GENOME RESEARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATIONAL INSTITUTF OF FLANT GENOME RESEARCH`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITUTF OF FLANT GENOME RESEARCH`
 
 NATIONAL INSTITUTF OF FLANT GENOME RESEARCH
 (Farmerly Narional Centre For Plant GztDne Rescarch)
@@ -7618,7 +7654,7 @@ FRN
 
 <a id="NIPGR_22_23_p167_rec_0212"></a>
 ### Chunk `NIPGR_22_23_p167_rec_0212` — [Page 167] Schedule 4 (Part 1)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Schedule 4 (Part 1)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Schedule 4 (Part 1)`
 
 Schedule 4
 NATIONAL INETTVEOFLANTGENQME EESEARCH
@@ -7650,7 +7686,7 @@ year,No depreciation is provided during the year of dlisposal ol assets
 
 <a id="NIPGR_22_23_p167_rec_0213"></a>
 ### Chunk `NIPGR_22_23_p167_rec_0213` — [Page 167] Schedule 4 (Part 2)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Schedule 4 (Part 2)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Schedule 4 (Part 2)`
 
 (b) Full depreeiation is charged during the year of acquisition in Case Ihe assets is aquired in the first
 half and 50Ro of rate of depreciation for asset5 acquired during the second half of the linancial
@@ -7679,7 +7715,7 @@ Body #> per Institutional noriis.
 
 <a id="NIPGR_22_23_p167_rec_0214"></a>
 ### Chunk `NIPGR_22_23_p167_rec_0214` — [Page 167] Schedule 4 (Part 3)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Schedule 4 (Part 3)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `Schedule 4 (Part 3)`
 
 glass-ware, consumahles and stationery havc been charged t0
 consumption a Ihe time of purchase: However ar the end of the aecounting year the value of the
@@ -7697,7 +7733,7 @@ Cukl ,
 
 <a id="NIPGR_22_23_p168_rec_0215"></a>
 ### Chunk `NIPGR_22_23_p168_rec_0215` — [Page 168] 2.10 Crore with the Hon (Part 1)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `2.10 Crore with the Hon (Part 1)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `2.10 Crore with the Hon (Part 1)`
 
 7 | The Institute has & policy of allocating the overheads and transfer of expenditure from Institule [0
 different projects at the end of year O proportionate basis alter taking into account the amount of
@@ -7727,7 +7763,7 @@ NIPGR buildings ) and the Arbitrator has awarded an amount ofz4.873 Crore alongw
 
 <a id="NIPGR_22_23_p168_rec_0216"></a>
 ### Chunk `NIPGR_22_23_p168_rec_0216` — [Page 168] 2.10 Crore with the Hon (Part 2)
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `2.10 Crore with the Hon (Part 2)`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `2.10 Crore with the Hon (Part 2)`
 
 Pvt: Lid (a Comlraclor Engaged
 by Mls RITES Ltd. Construction Management Consultants of NIPGR for construction of
@@ -7759,7 +7795,7 @@ RRN
 
 <a id="NIPGR_22_23_p169_rec_0217"></a>
 ### Chunk `NIPGR_22_23_p169_rec_0217` — [Page 169] NATIONAL INSTITUTE OF PLANI GENONE RESEARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATIONAL INSTITUTE OF PLANI GENONE RESEARCH`
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITUTE OF PLANI GENONE RESEARCH`
 
 NATIONAL INSTITUTE OF PLANI GENONE RESEARCH
 (Funerly Natianal Cenlre For Plani Genme Research)
@@ -7773,31 +7809,35 @@ Grunts Reecived from Deptt nf' Bintechnolugy
 Non recurring
 (Recurring | 48_50I(,Quu
 Projects & Fellotyships
-Sponsured Frajects (Including ull receipts, | Rel 24,79,17,107
-[ssignments' Axsignmenis & reeoverable Amauris) | 325584,37 | 01.75.11,809
-Spnsored Fellowship | 1,30.W4,IJO | 81,87,379
+| Category | Sponsured Frajects (Including ull receipts, | Rel 24,79,17,107 |
+| --- | --- | --- |
+| [ssignments' Axsignmenis & reeoverable Amauris) | 325584,37 | 01.75.11,809 |
+| Spnsored Fellowship | 1,30.W4,IJO | 81,87,379 |
 FSI & AOAPO Conlerce W0lt
 Sponsored Seminar' Conference' Conclave
-(nteresi Eamneal | 1.12.24,t3 | 1,44,27.174
-Seeuriry Deposil run Contractors | S19L,68 | J6.99.671
-Ne pension Seheme | HAx.80 | 17311
-GSTDS receivedlrecavere GGST Fayable | [,0459,02 | 58.99,516
-Remilianecs | 5.80,976 | 05454
-Oiher |iahilicites | 17.700 | 19,631
+| (nteresi Eamneal | 1.12.24,t3 | 1,44,27.174 |
+| --- | --- | --- |
+| Seeuriry Deposil run Contractors | S19L,68 | J6.99.671 |
+| Ne pension Seheme | HAx.80 | 17311 |
+| GSTDS receivedlrecavere GGST Fayable | [,0459,02 | 58.99,516 |
+| Remilianecs | 5.80,976 | 05454 |
+| Oiher |iahilicites | 17.700 | 19,631 |
 Relund of' Consumahle udvance
 Refind of Eqquipubent & vunze
 Refilnd of Contingency Bcvunce | 245302 | 31135
 Rerrivakles fiom Incoma Tax | 1,9x,7041 | 5.85334
-HosteVMess Security | 33,iu | 26.0o
-(Cther Incame | 57,51,917 | 40.13.862
-TOTAL | 1,30,94,36,484 | 1,64145731
+| HosteVMess Security | 33,iu | 26.0o |
+| --- | --- | --- |
+| (Cther Incame | 57,51,917 | 40.13.862 |
+| TOTAL | 1,30,94,36,484 | 1,64145731 |
 ASFEK OUKSEFARATE RFFORT
 OF EVEN MTEATMACHED
 ForGcYAL PARULECc
 CHARTERED ACCOUNTANT
 Finn RegisLraticn No:: D1GzJoN
-AA Xh~B | {aull Gul
-IRARESI MOMN | (5ANDEFPDATTA) | TPARUL CoXALI
+| Category | AA Xh~B | {aull Gul |
+| --- | --- | --- |
+| IRARESI MOMN | (5ANDEFPDATTA) | TPARUL CoXALI |
 FINANCE OHICER | CONTROLLER OF | DIRECTOR | PARTNER
 ADMINSTEATION
 Membalgp No 0E9173
@@ -7808,8 +7848,8 @@ DATE: August 28 10z3 | FRN
 ---
 
 <a id="NIPGR_22_23_p170_rec_0218"></a>
-### Chunk `NIPGR_22_23_p170_rec_0218` — [Page 170] 12.061 Capulen Fenpherals
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `12.061 Capulen Fenpherals`
+### Chunk `NIPGR_22_23_p170_rec_0218` — [Page 170] NATIONAL INSTITCTE OFPNTGENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITCTE OFPNTGENOME RESEARCH`
 
 NATIONAL INSTITCTE OFPNTGENOME RESEARCH
 (Foneily Naional Centre Fur FLnt Licnone Reseirch}
@@ -7824,71 +7864,53 @@ Remiltince of Refiuuul of Tux to NIPGR C P Fund | 4030M4 | 8,50949
 Fuilding under Consltucticn ( WIF) | 17,04,17,733 | 12.,42,4",087
 Lh Equipieni | 30677,030
 Olfice Equipmcnt | 4545,103 | L,21,12.061
-Capulen Fenpherals | 15,34,n.843 | 1,272,M1
-Furvi(ure # Fixtun | 113435 | 304,33]
-Foks * Sclenlitic Jollthals' E-Journal; | 3614.154 | 33,03,751
+| Capulen Fenpherals | 15,34,n.843 | 1,272,M1 |
+| --- | --- | --- |
+| Furvi(ure # Fixtun | 113435 | 304,33] |
+| Foks * Sclenlitic Jollthals' E-Journal; | 3614.154 | 33,03,751 |
 Yehicle | [6,65,439
 Mupowgc
 saldes Ind Wages | 14,30,59,10| | 1240441717
-emlribution 10 Frvileni fund | ML,8? | 30,
-
----
-
-<a id="NIPGR_22_23_p170_rec_0219"></a>
-### Chunk `NIPGR_22_23_p170_rec_0219` — [Page 170] 09.404 Chemicals ,Classwares & Consumables
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `09.404 Chemicals ,Classwares & Consumables`
-
-09.404
-Chemicals ,Classwares & Consumables | 7.030136 | 7,47,004,0449
+| emlribution 10 Frvileni fund | ML,8? | 30,09.404 |
+| --- | --- | --- |
+| Chemicals ,Classwares & Consumables | 7.030136 | 7,47,004,0449 |
 b) Othcr Lph Itent?
 Lunliwequcict
 0 Pubhcaciuno F"prrs | 45,68,883 | 30,0524
-b} Ekcciricily url wnter chaiex | 9,741,07,83
-€) Seminar Confierence & Wankshops | 10,122J | 6,36,0129
-Malennnce of EquipMcnt | 1,91,71,053 | 2,60432,133
-2I Meincenonce&/ AC Plant | 1444,94364 | 71,03,645
-Mninlenjict or 'Building | 81,63.4044 | 1784,7x
+| Category | b} Ekcciricily url wnter chaiex | 9,741,07,83 |
+| --- | --- | --- |
+| €) Seminar Confierence & Wankshops | 10,122J | 6,36,0129 |
+| Malennnce of EquipMcnt | 1,91,71,053 | 2,60432,133 |
+| 2I Meincenonce&/ AC Plant | 1444,94364 | 71,03,645 |
+| Mninlenjict or 'Building | 81,63.4044 | 1784,7x |
 Vchicles Running und Mainlenance
 Petrul Uil & Lubric_ts | $,81.662 | 74,04
 ii) M:emic? | 1,70.571 | 4,87,079
 h) Pas1agu; Telephone and Cunin (hnrges
 {i} Postare | 12,277 | 1,761
 (i) Teleplae | 16d7 | 3,0,4QU
-Printinx | 6,29 02}
-Security expenscs | 98,47 Mo | 1,74,61,777
-k) Audilors Reinunciililxt | Jo,ou | 47.Z00
-Commilet Mcting Lxpenses | 1.45,6501 | 6,2,009
-m} Legal @eez | 1,83,727 | 65 2461
-nb Newspart und Perindicals | 1,32,614 | 3,06,927
-6} AdvertESemcnI and Publiculy | 62,30 | 01,858
-P) Mis contingencies | 405,1 |
-
----
-
-<a id="NIPGR_22_23_p170_rec_0220"></a>
-### Chunk `NIPGR_22_23_p170_rec_0220` — [Page 170] 184.716 Houskecp ing, sinitatton & Contrali stylcS
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `184.716 Houskecp ing, sinitatton & Contrali stylcS`
-
-184.716
-Houskecp ing, sinitatton & Contrali stylcS | 3,10.25,70] | 25028 055
+| Category | Printinx | 6,29 02} |
+| --- | --- | --- |
+| Security expenscs | 98,47 Mo | 1,74,61,777 |
+| k) Audilors Reinunciililxt | Jo,ou | 47.Z00 |
+| Commilet Mcting Lxpenses | 1.45,6501 | 6,2,009 |
+| m} Legal @eez | 1,83,727 | 65 2461 |
+| nb Newspart und Perindicals | 1,32,614 | 3,06,927 |
+| 6} AdvertESemcnI and Publiculy | 62,30 | 01,858 |
+| P) Mis contingencies | 405,1 | 184.716 |
+| Houskecp ing, sinitatton & Contrali stylcS | 3,10.25,70] | 25028 055 |
 Filing Charges | 34,17103
 FRete; + Taxes | 4105,410 | 4103,X1
 41,76,Xux | 3715
 w Gcnerator RunnIne Expenses | 541,77 | 7,14,745
-(vCampus' Fiela Development | 41.76,8'1 | 1.4350,0[
-WI Traininp afiillution jd Oihctx | J833,81 | 26,
-
----
-
-<a id="NIPGR_22_23_p170_rec_0221"></a>
-### Chunk `NIPGR_22_23_p170_rec_0221` — [Page 170] 60.134 NIPGk Fellowships
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `60.134 NIPGk Fellowships`
-
-60.134
-NIPGk Fellowships | 133,36,967 | 149},30544
+| (vCampus' Fiela Development | 41.76,8'1 | 1.4350,0[ |
+| --- | --- | --- |
+| WI Traininp afiillution jd Oihctx | J833,81 | 26,60.134 |
+| NIPGk Fellowships | 133,36,967 | 149},30544 |
 Tmvelling ana Cteyince Expcnses
-Trevellig | 1, 05
-li Conyeyance & Trnsport | SV,Jou | 123
+| Category | Trevellig | 1, 05 |
+| --- | --- | --- |
+| li Conyeyance & Trnsport | SV,Jou | 123 |
 NIFGR NCR Clusler Expunses | X1,j87
 Comlnued
 ZL kk]
@@ -7896,32 +7918,44 @@ ZL kk]
 
 ---
 
-<a id="NIPGR_22_23_p171_rec_0222"></a>
-### Chunk `NIPGR_22_23_p171_rec_0222` — [Page 171] Qhers
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `Qhers`
+<a id="NIPGR_22_23_p171_rec_0219"></a>
+### Chunk `NIPGR_22_23_p171_rec_0219` — [Page 171] NATIONAL INSTITCTE OFPNTGENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITCTE OFPNTGENOME RESEARCH`
 
 Qhers
-4) Contipency Advance | T0,90,013 | 5,74,458
-6i Con-umahl Advanct | 4,8210 | 497734
+| 4) Contipency Advance | T0,90,013 | 5,74,458 |
+| --- | --- | --- |
+| 6i Con-umahl Advanct | 4,8210 | 497734 |
 E) Equipunent udvice
-d} Sscurily Dcnosii Wid | 50,38,176 | 7%71,153
-2) New Fensicn Schene Subscripiion | 1,48,480 | [,W0}|68
-HoseVMess Security | 44_5 | 6U,(Q
-2} Remil:nces | 6,14,30g | 90251
+| d} Sscurily Dcnosii Wid | 50,38,176 | 7%71,153 |
+| --- | --- | --- |
+| 2) New Fensicn Schene Subscripiion | 1,48,480 | [,W0}|68 |
+| HoseVMess Security | 44_5 | 6U,(Q |
+| 2} Remil:nces | 6,14,30g | 90251 |
+
+---
+
+<a id="NIPGR_22_23_p171_rec_0220"></a>
+### Chunk `NIPGR_22_23_p171_rec_0220` — [Page 171] h Rescr? & Surplus
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `h Rescr? & Surplus`
+
 h Rescr? & Surplus
-Interesr relunded i pJRT | 8X6Jux | 1,30,.44,666
-Sponsnre | Frojees | 44,91,25,94? | 46,.86,73 A18
-Relund In AgcnciesDBTASTVFunds lapsed | J6,4u,94,215 | 2,89_20,47X
-Sporxured Fellowship | 1,41,05,6162 | X3 /8.,844
-[Reeeivabl: fiamn Income Txx | 39,037 | 11J08
+| Category | Interesr relunded i pJRT | 8X6Jux | 1,30,.44,666 |
+| --- | --- | --- | --- |
+| Sponsnre | Frojees | 44,91,25,94? | 46,.86,73 A18 |
+| Relund In AgcnciesDBTASTVFunds lapsed | J6,4u,94,215 | 2,89_20,47X |
+| --- | --- | --- |
+| Sporxured Fellowship | 1,41,05,6162 | X3 /8.,844 |
+| [Reeeivabl: fiamn Income Txx | 39,037 | 11J08 |
 Sponsored Seminar} Centerence' Corclav:
 Miscellnatus Liabiliticx
 GSTDS GSTITDS Deposited | L,74,20 | 47,70,157
 Szcurily [epogil (IGLW Balmer Lawtic} | 17,128
 GST Inju Tax | 19,150 | 31,"50
 Jusing Ilgc
-20,26,69,240 | 47.27,04,062
-TOm | 1,5.J,7]
+| 20,26,69,240 | 47.27,04,062 |
+| --- | --- |
+| TOm | 1,5.J,7] |
 ASFFROUK SEP IRATE KEFORT
 For GOYALFARUL # Co
 CHARTCRED ACCOUNTANT
@@ -7937,9 +7971,9 @@ Diozson Frn
 
 ---
 
-<a id="NIPGR_22_23_p172_rec_0223"></a>
-### Chunk `NIPGR_22_23_p172_rec_0223` — [Page 172] ANNEXUREI
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREI`
+<a id="NIPGR_22_23_p172_rec_0221"></a>
+### Chunk `NIPGR_22_23_p172_rec_0221` — [Page 172] ANNEXUREI
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREI`
 
 ANNEXUREI
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -7968,8 +8002,9 @@ Rolund bo Aqencx
 Interest | 14,686
 Recurring | 11,030
 CLQSING BALANCE
-Wvith Bark in Saving Nc | 475 892
-TOTAL | 4,76,158 | 490,578
+| Category | Wvith Bark in Saving Nc | 475 892 |
+| --- | --- | --- |
+| TOTAL | 4,76,158 | 490,578 |
 For GOYAL PARULEC?
 charTercD AccQWntanT
 Fim
@@ -7982,9 +8017,9 @@ FRN;
 
 ---
 
-<a id="NIPGR_22_23_p173_rec_0224"></a>
-### Chunk `NIPGR_22_23_p173_rec_0224` — [Page 173] ANNEXUREZ
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREZ`
+<a id="NIPGR_22_23_p173_rec_0222"></a>
+### Chunk `NIPGR_22_23_p173_rec_0222` — [Page 173] ANNEXUREZ
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREZ`
 
 ANNEXUREZ
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -7999,15 +8034,17 @@ PARTICULARS | CURRENT YEAR | pREvIOUS YEAR
 QPENNG BALANCE
 Wth Bank In Saving Ac | 3775 | 1 | 34,229
 Gnt-ln_Aid fo
-Staff | 4,51,114
-Contingencies | 4,S0,DQQ
+| Staff | 4,51,114 |
+| --- | --- |
+| Contingencies | 4,S0,DQQ |
 Overheads
 Interest Earngd | 05
 TOTAL | 3,860 | 1 | 9,25,442
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIQUS YEAR
-Sia6 | 4,72,193
-Contingencies | 1 | 449,474
+| Category | Sia6 | 4,72,193 |
+| --- | --- | --- |
+| Contingencies | 1 | 449,474 |
 I) Overhead:
 Refund Lo Aqency
 Interes| | 637
@@ -8027,9 +8064,9 @@ Dtezsun
 
 ---
 
-<a id="NIPGR_22_23_p174_rec_0225"></a>
-### Chunk `NIPGR_22_23_p174_rec_0225` — [Page 174] ANNEXURE?
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE?`
+<a id="NIPGR_22_23_p174_rec_0223"></a>
+### Chunk `NIPGR_22_23_p174_rec_0223` — [Page 174] ANNEXURE?
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE?`
 
 ANNEXURE?
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -8044,8 +8081,9 @@ PARTICULARS | CURRENT YEAR | prEviQuS YEAR
 QPENNGBALANCE
 Wilh Bank in Saving Nlc | 520,341 | 13,515
 GrntlnAld for
-Stafi | 5,03,710
-Contingencies | 5,92,639
+| Stafi | 5,03,710 |
+| --- | --- |
+| Contingencies | 5,92,639 |
 II) Ovurheads
 Intarest Earned | 12,878 | 365
 TOTAL | 5,33,219 | 11,10,229
@@ -8057,8 +8095,9 @@ Iiq} Overheads
 Refundto Anonoy
 Recurring | 5,33,218
 CLOSING BALANCE
-With Bank in Savirg NJIc | 5,20,341
-TOTAL | 5,33,219 | 11,10,229
+| Category | With Bank in Savirg NJIc | 5,20,341 |
+| --- | --- | --- |
+| TOTAL | 5,33,219 | 11,10,229 |
 Fct OOYALPARUL { Co,
 CHARTFRFD #CCOUNTAMT
 M107504
@@ -8069,9 +8108,9 @@ FrN
 
 ---
 
-<a id="NIPGR_22_23_p175_rec_0226"></a>
-### Chunk `NIPGR_22_23_p175_rec_0226` — [Page 175] 18.785 PAYMENTS
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `18.785 PAYMENTS`
+<a id="NIPGR_22_23_p175_rec_0224"></a>
+### Chunk `NIPGR_22_23_p175_rec_0224` — [Page 175] 18.785 PAYMENTS
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `18.785 PAYMENTS`
 
 ANNEXUREJ
 NATIONAL INSTITUTE QF PLANT GENOME RESEARCH
@@ -8102,9 +8141,9 @@ Manpower | 1,
 
 ---
 
-<a id="NIPGR_22_23_p175_rec_0227"></a>
-### Chunk `NIPGR_22_23_p175_rec_0227` — [Page 175] 05.139 Consumable Wv
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `05.139 Consumable Wv`
+<a id="NIPGR_22_23_p175_rec_0225"></a>
+### Chunk `NIPGR_22_23_p175_rec_0225` — [Page 175] 05.139 Consumable Wv
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `05.139 Consumable Wv`
 
 05.139
 Consumable
@@ -8129,9 +8168,9 @@ CTUTSON
 
 ---
 
-<a id="NIPGR_22_23_p176_rec_0228"></a>
-### Chunk `NIPGR_22_23_p176_rec_0228` — [Page 176] ANNEXURE [
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE [`
+<a id="NIPGR_22_23_p176_rec_0226"></a>
+### Chunk `NIPGR_22_23_p176_rec_0226` — [Page 176] ANNEXURE [
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE [`
 
 ANNEXURE [
 NATIONAL InsTitUTE OF PLANT GENOME RESEARCH
@@ -8154,8 +8193,9 @@ liv} Cantingenc es
 Lnterest Earad | 132 | 1 | 2,046 | 1
 TOTAL | 77,939 | 1 | 77,807
 PAYMENTS | AMOUNT-IN-RUPEES
-PARTICULARS | CURRENT YEAR | PREVIQUS YEAR
-Manpower | 59,056 | 1 | 1
+| Category | PARTICULARS | CURRENT YEAR | PREVIQUS YEAR |
+| --- | --- | --- | --- |
+| Manpower | 59,056 | 1 | 1 |
 Consumabl
 Travel
 iv) Canlinigericies
@@ -8176,9 +8216,9 @@ uigtsoh
 
 ---
 
-<a id="NIPGR_22_23_p177_rec_0229"></a>
-### Chunk `NIPGR_22_23_p177_rec_0229` — [Page 177] ANNEXUREE
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREE`
+<a id="NIPGR_22_23_p177_rec_0227"></a>
+### Chunk `NIPGR_22_23_p177_rec_0227` — [Page 177] ANNEXUREE
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREE`
 
 ANNEXUREE
 NATIONAL INsTITUTE OF PLANT GeNOwE RESEARCH
@@ -8216,9 +8256,9 @@ FRN:
 
 ---
 
-<a id="NIPGR_22_23_p178_rec_0230"></a>
-### Chunk `NIPGR_22_23_p178_rec_0230` — [Page 178] ANNEXUREZ
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREZ`
+<a id="NIPGR_22_23_p178_rec_0228"></a>
+### Chunk `NIPGR_22_23_p178_rec_0228` — [Page 178] ANNEXUREZ
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREZ`
 
 ANNEXUREZ
 NATIONAL INSTITUTE OF PLANT GEnOmE RESEARCH
@@ -8269,9 +8309,9 @@ Vemberghip No 08017Z
 
 ---
 
-<a id="NIPGR_22_23_p179_rec_0231"></a>
-### Chunk `NIPGR_22_23_p179_rec_0231` — [Page 179] ANNEXURE:
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE:`
+<a id="NIPGR_22_23_p179_rec_0229"></a>
+### Chunk `NIPGR_22_23_p179_rec_0229` — [Page 179] ANNEXURE:
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE:`
 
 ANNEXURE:
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -8287,9 +8327,10 @@ OPENING BALANCE
 With Bank In Saving Alc
 Recutring | 500,230 | 8,740
 GnklAld Jor
-Consumat eConlinjurc auTravel | 4,91,490
-IInterost Eamed | 3,376 | 231
-TOTAL | 5,03,605 | 5,00,460
+| Category | Consumat eConlinjurc auTravel | 4,91,490 |
+| --- | --- | --- |
+| IInterost Eamed | 3,376 | 231 |
+| TOTAL | 5,03,605 | 5,00,460 |
 PAYMENTS | AMOUNT-N-RUPEES
 PARTICULARS | CURRENT YEAR | prEvIOUS YEAR
 Consumableccrlngonc e9Travel
@@ -8298,8 +8339,9 @@ Interast | 230
 Recurirg | 5,03,605
 CLOSIG BALANCE
 With Bark In Saving Alc
-Recurring | 5,00,230
-TOTAL | 5,03,605 | 5.,00.480
+| Category | Recurring | 5,00,230 |
+| --- | --- | --- |
+| TOTAL | 5,03,605 | 5.,00.480 |
 For CoYalPARUL : Co
 charteRedAccounTant
 (RARESH MOHANI | (SANDEEP DATTA) (DR SUBHRA CHAKRABORY | (RARUL GOYAL)
@@ -8310,9 +8352,9 @@ dletsn
 
 ---
 
-<a id="NIPGR_22_23_p180_rec_0232"></a>
-### Chunk `NIPGR_22_23_p180_rec_0232` — [Page 180] ANNEXURE;S
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE;S`
+<a id="NIPGR_22_23_p180_rec_0230"></a>
+### Chunk `NIPGR_22_23_p180_rec_0230` — [Page 180] ANNEXURE;S
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE;S`
 
 ANNEXURE;S
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -8347,8 +8389,9 @@ Interesl
 Recurring | 102,228
 CLosinG BALANCE
 Wilh Bank in Saving AYc
-IRecurring | 1,00,866
-TOTAL | 1,02,228
+| IRecurring | 1,00,866 |
+| --- | --- |
+| TOTAL | 1,02,228 |
 1,03,518
 Fcr OOYAL PARUL E Co
 CHARTCRED ACCOUNTANT
@@ -8359,9 +8402,9 @@ Mernbershlp No 099172
 
 ---
 
-<a id="NIPGR_22_23_p181_rec_0233"></a>
-### Chunk `NIPGR_22_23_p181_rec_0233` — [Page 181] 14.38413 GontIn
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `14.38413 GontIn`
+<a id="NIPGR_22_23_p181_rec_0231"></a>
+### Chunk `NIPGR_22_23_p181_rec_0231` — [Page 181] ANNEXURE-1Q
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-1Q`
 
 ANNEXURE-1Q
 NATIONAL INSTITUTE QF PLANT GENOME RESEARCH
@@ -8378,32 +8421,28 @@ Racurring | 4925,54 | 8,80,446
 Equipmeni | 1,14.38413
 GontIn_Aid for
 Equlpment
-Manpower | 57 52,118 | 59,04,304
-Consumabie | 13,53,333 | 54,73,678
+| Manpower | 57 52,118 | 59,04,304 |
+| --- | --- | --- |
+| Consumabie | 13,53,333 | 54,73,678 |
 iY) Travel
-Contingenc %2 | 5,80,044 | 11,54,035
-Interet Enrned | 6872 | 14,625
-TOTAL | 96,16,821 | 2,48,46,401
+| Contingenc %2 | 5,80,044 | 11,54,035 |
+| --- | --- | --- |
+| Interet Enrned | 6872 | 14,625 |
+| TOTAL | 96,16,821 | 2,48,46,401 |
 PAYMENTS
 PARTICULARS | cURRENT YEAR | AMOUNT In-rupeeS
 PREVIOUS YEAR
 Equlpment
-Manpowar | 50,73,865 | 41,33,550
-Consumable | 14,52,862 | 53,
-
----
-
-<a id="NIPGR_22_23_p181_rec_0234"></a>
-### Chunk `NIPGR_22_23_p181_rec_0234` — [Page 181] 53.333 Iv) Travei Contingercios
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `53.333 Iv) Travei Contingercios`
-
-53.333
+| Manpowar | 50,73,865 | 41,33,550 |
+| --- | --- | --- |
+| Consumable | 14,52,862 | 53,53.333 |
 Iv) Travei
 Contingercios | 5,25,051 | 13,87,044
 Refundto Aqency
 IInterast | 20,497 | 467,071
-Recutring | QC,0oo
-Rofund of Equipment Arant | 14,38,413
+| Recutring | QC,0oo |
+| --- | --- |
+| Rofund of Equipment Arant | 14,38,413 |
 Goul Account
 ELQBING BALANCE | 140,636
 wvith Bank In Savirg AYc
@@ -8422,9 +8461,9 @@ Membership No.09917Z
 
 ---
 
-<a id="NIPGR_22_23_p182_rec_0235"></a>
-### Chunk `NIPGR_22_23_p182_rec_0235` — [Page 182] ANNEXURE-11
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-11`
+<a id="NIPGR_22_23_p182_rec_0232"></a>
+### Chunk `NIPGR_22_23_p182_rec_0232` — [Page 182] ANNEXURE-11
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-11`
 
 ANNEXURE-11
 NATIONAL INstituTE OF PLANT GENOME RESEARCH
@@ -8438,8 +8477,9 @@ RECEIPTS | AMOUNT-N-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIOUS YEAR
 OPENIG AALANCE
 Wh Dank In Saving AJc
-Recurnng | ,03,074 | 9,65,462
-Equipmont | -1,48,081 | -1,48,081
+| Recurnng | ,03,074 | 9,65,462 |
+| --- | --- | --- |
+| Equipmont | -1,48,081 | -1,48,081 |
 Gont-W_Ald Joc
 Equipmont
 Manpower
@@ -8462,8 +8502,9 @@ Interagt | 1,304 | 1 | 4,573
 Recutring
 CLOSING BALANCE
 Wth Bank In Saving A/c
-Rccurring | 1,48,031 | 1,83,074
-Equipmemt | -1,49,081 | F| 4B,08|
+| Rccurring | 1,48,031 | 1,83,074 |
+| --- | --- | --- |
+| Equipmemt | -1,49,081 | F| 4B,08| |
 TOTAL | 1 | 35,437 | 0,18,301
 Fc GOYALPARULOCO
 Chartered AccovkIANT
@@ -8476,9 +8517,9 @@ FrN
 
 ---
 
-<a id="NIPGR_22_23_p183_rec_0236"></a>
-### Chunk `NIPGR_22_23_p183_rec_0236` — [Page 183] ANNEXURE-12
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-12`
+<a id="NIPGR_22_23_p183_rec_0233"></a>
+### Chunk `NIPGR_22_23_p183_rec_0233` — [Page 183] ANNEXURE-12
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-12`
 
 ANNEXURE-12
 NATIONAL INSTITUTE OF PLANT CENOME RESEARCH
@@ -8492,8 +8533,9 @@ RECEIPTS | AMOUNTJN-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIOVS YEAR
 QPENING DALANCE
 IWith Bank In Saving Ac
-Recuiring | 1,31,797 | 1,56,721
-Equlpmani | 2,83,154 | 2,63.154
+| Recuiring | 1,31,797 | 1,56,721 |
+| --- | --- | --- |
+| Equlpmani | 2,83,154 | 2,63.154 |
 GnneIn- Aidfor
 Equipmeni
 Manpower
@@ -8513,18 +8555,21 @@ Continganctus
 W} Ovcthead Chargea
 Refudto Anengy
 Untejeet | 12,077 | 35,307
-Recuming | 1,21,14
-Equlpmont | 4,63,154
+| Recuming | 1,21,14 |
+| --- | --- |
+| Equlpmont | 4,63,154 |
 CLQaiNGBALANCE
 Wvith Dank in Saving A/c
-(Recurting | 1,31,797
-Equipmeni | 2,63 154
-TOTAL | 3,96,690
+| (Recurting | 1,31,797 |
+| --- | --- |
+| Equipmeni | 2,63 154 |
+| TOTAL | 3,96,690 |
 130,258
 For COYAL PARUL &Co
 CHARTERED AccDunTANT
-Ll_Chhl | Ctf
-(RAKESH MOHAN) | 48ANDEEP DATTA) (DR; SUBHRA CHAKRABOR | {RARVL GOYAL)
+| Category | Ll_Chhl | Ctf |
+| --- | --- | --- |
+| (RAKESH MOHAN) | 48ANDEEP DATTA) (DR; SUBHRA CHAKRABOR | {RARVL GOYAL) |
 FINANCE OFFICER | COA | DIRECTOR | PARTNER
 Memhcrship Naj 00917Z
 ParL
@@ -8533,9 +8578,9 @@ ERN
 
 ---
 
-<a id="NIPGR_22_23_p184_rec_0237"></a>
-### Chunk `NIPGR_22_23_p184_rec_0237` — [Page 184] ANNEXURE-I3
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-I3`
+<a id="NIPGR_22_23_p184_rec_0234"></a>
+### Chunk `NIPGR_22_23_p184_rec_0234` — [Page 184] ANNEXURE-I3
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-I3`
 
 ANNEXURE-I3
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -8548,35 +8593,42 @@ RECEIPTS | AMOUNT -IN-RUPEES
 PARTICULARS | CURRENT YEAR | previous YEAR
 OPENNG BALANCF
 Wilh Bank in Saving AJc
-Recurnng | 3,67 36,505 | 2,29,20,249
-Equ Fmeni | 152997Cod | 11,30,11,095
+| Recurnng | 3,67 36,505 | 2,29,20,249 |
+| --- | --- | --- |
+| Equ Fmeni | 152997Cod | 11,30,11,095 |
 Gran-In_Ad Ior
-EquipinenVNan-recuming | 23,85,905
-Manpower | 50,92,254
-It) Consumable | 1D Do,ggo
+| EquipinenVNan-recuming | 23,85,905 |
+| --- | --- |
+| Manpower | 50,92,254 |
+| It) Consumable | 1D Do,ggo |
 Iv' Travel
-V) Conlingencios | 20,0Q,QQQ
-vi) Other Expensus | 552 33,482
-vil) Overhuad Charges | 10,00 QQ0
-21,20,454 | 32,90.921
+| V) Conlingencios | 20,0Q,QQQ |
+| --- | --- |
+| vi) Other Expensus | 552 33,482 |
+| vil) Overhuad Charges | 10,00 QQ0 |
+| 21,20,454 | 32,90.921 |
 Advinco Recelpls lowards
-Bapla Analyeie | 262.16,650
-TOTAL | 19,18.53.959 | 21,22,83,492
+| Category | Bapla Analyeie | 262.16,650 |
+| --- | --- | --- |
+| TOTAL | 19,18.53.959 | 21,22,83,492 |
 PAYMENTS | AMOUNL IN RUPEES
-PARTICULARS | CURRENT YEAR | PREvIOVS YEAR
-EqulpmentNon-rccurting | 15,28,24,337 | 30,00 DCD
-Manjower | 32 36 607 | 61,A6710
-Iij} Consumable | 26212,588 | 29,51,797
+| PARTICULARS | CURRENT YEAR | PREvIOVS YEAR |
+| --- | --- | --- |
+| EqulpmentNon-rccurting | 15,28,24,337 | 30,00 DCD |
+| Manjower | 32 36 607 | 61,A6710 |
+| Iij} Consumable | 26212,588 | 29,51,797 |
 Iw) Travel
 v} Contngencies | 25,55,507 | 13,84,514
 Nij Other Exponses | 44,326
-Vi) Overhejd Charges | 10,OD,CCD
-Relund of Interest | 54.11,375 | 00,66,966
+| Category | Vi) Overhejd Charges | 10,OD,CCD |
+| --- | --- | --- |
+| Relund of Interest | 54.11,375 | 00,66,966 |
 CLoaig BALANCE
 With Bank in Saving AIc
-(Rocurring | 13,86,150 | 3,67,36,505
-Equipment | 172.663 | 15,25,97,002
-TOTAL | 419,10,53,950 | 21,22,83,492
+| (Rocurring | 13,86,150 | 3,67,36,505 |
+| --- | --- | --- |
+| Equipment | 172.663 | 15,25,97,002 |
+| TOTAL | 419,10,53,950 | 21,22,83,492 |
 FGT GOYAL PARUL%Co
 chartered AccouNtANT
 IRIKFEHMOHANI | {SANDFEP BATTA) 4PR,Bubhnn | FAROCGOTAL 44 wl Ge
@@ -8587,9 +8639,9 @@ Vtotsca
 
 ---
 
-<a id="NIPGR_22_23_p185_rec_0238"></a>
-### Chunk `NIPGR_22_23_p185_rec_0238` — [Page 185] ENNEXURELi
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ENNEXURELi`
+<a id="NIPGR_22_23_p185_rec_0235"></a>
+### Chunk `NIPGR_22_23_p185_rec_0235` — [Page 185] ENNEXURELi
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ENNEXURELi`
 
 ENNEXURELi
 NATIONAL InsTiTUTE OF PLANT GENOME RESEARCH
@@ -8603,22 +8655,26 @@ RECEIPTS | AMOUNT-IN RUPEES
 PARTICULARS | CURRENTYEAR | PREvIOUS YEAR
 @PENINGRALANCE
 With Bank in Snvirg Nc
-Recuring | 49,70,341 | 18,75,165
-Equlpment | 11,62,826 | 11,62,025
+| Recuring | 49,70,341 | 18,75,165 |
+| --- | --- | --- |
+| Equlpment | 11,62,826 | 11,62,025 |
 Srant_J_Ald Jor
 Equipment
-Ip Manpower | 33,62A00
-II} Consumabla | 5,57,894
+| Ip Manpower | 33,62A00 |
+| --- | --- |
+| II} Consumabla | 5,57,894 |
 Travel
 Contingencics | 61,00
-Wi} Overhead Charges | 50,d00
-Intarest Earnad | 58.957 | 72,580
-TCTAL | 80,92,124 | 70,80,965
+| Category | Wi} Overhead Charges | 50,d00 |
+| --- | --- | --- |
+| Intarest Earnad | 58.957 | 72,580 |
+| TCTAL | 80,92,124 | 70,80,965 |
 AYHENTS | AMQUNT-IN-rupees
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
 Equipment
-Manpawor | 6,33,522 | 8,85,544
-Consumable | 5,68,65 | 27,200
+| Manpawor | 6,33,522 | 8,85,544 |
+| --- | --- | --- |
+| Consumable | 5,68,65 | 27,200 |
 Twv} Travel
 Vi Coniingoncies | 72 998 | 26,300
 Vi} Overhoad Charges | 71 | 50,084
@@ -8628,8 +8684,9 @@ Equipmeni | 11,62,876
 CLQSING RALANCE
 Vvith Bank in Saving AYc
 Recurring | 35,22646 | 48,70,341
-(EquIpmeni | 11,62,826
-TOTAL | 60,92.,124 | 70,10,865
+| Category | (EquIpmeni | 11,62,826 |
+| --- | --- | --- |
+| TOTAL | 60,92.,124 | 70,10,865 |
 ForcoYalparu L Co
 CHARTERCD ACCCUNTAMT
 Firm
@@ -8642,9 +8699,9 @@ Frn
 
 ---
 
-<a id="NIPGR_22_23_p186_rec_0239"></a>
-### Chunk `NIPGR_22_23_p186_rec_0239` — [Page 186] ENNEXUEE-lE
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ENNEXUEE-lE`
+<a id="NIPGR_22_23_p186_rec_0236"></a>
+### Chunk `NIPGR_22_23_p186_rec_0236` — [Page 186] ENNEXUEE-lE
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ENNEXUEE-lE`
 
 ENNEXUEE-lE
 NATIONAL INsTiTUTE OF PLANT GENOME RESEARCH
@@ -8662,19 +8719,21 @@ Recurirg | 44,14.,497 | 4,79,980
 Equlpment | 28,750
 Grnt:Ailfor
 Equipmert
-Manpower | 33,56,200
-Consumable | 2104,855
-Travel | 14,065
-Contingercios | 50,0oQ
+| Manpower | 33,56,200 |
+| --- | --- |
+| Consumable | 2104,855 |
+| Travel | 14,065 |
+| Contingercios | 50,0oQ |
 Weres Earned | 28,T68 | 5,385
 IOTAL | 44,3,266 | 62,30,235
 PAYMENTS | ANOUNT IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIQUS YEAR
 Equipment
 Manpowar | 17,84,708 | 17,50,168
-Consumanle | 73,62,445
-Travel | 16 128
-" Contingencies | 45,141
+| Consumanle | 73,62,445 |
+| --- | --- |
+| Travel | 16 128 |
+| " Contingencies | 45,141 |
 Retund of Interest | 34,153 | 44,320
 Rolund to Anency
 Equipment | 28,750
@@ -8695,9 +8754,9 @@ Dictson
 
 ---
 
-<a id="NIPGR_22_23_p187_rec_0240"></a>
-### Chunk `NIPGR_22_23_p187_rec_0240` — [Page 187] ANNEXURE:l6
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE:l6`
+<a id="NIPGR_22_23_p187_rec_0237"></a>
+### Chunk `NIPGR_22_23_p187_rec_0237` — [Page 187] ANNEXURE:l6
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE:l6`
 
 ANNEXURE:l6
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -8715,9 +8774,10 @@ Recutnna | 1,14,035 | 8,00,674
 Equipment
 grualo-Aidfor
 Equipment
-Manpowur | 10,10,774
-I Consumable | 5,00 000
-Iv) Travel | (1,80,2851
+| Manpowur | 10,10,774 |
+| --- | --- |
+| I Consumable | 5,00 000 |
+| Iv) Travel | (1,80,2851 |
 v) Contingencios
 w) Otnera
 Intorgst Earned | 453 | 2,958
@@ -8749,9 +8809,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p188_rec_0241"></a>
-### Chunk `NIPGR_22_23_p188_rec_0241` — [Page 188] 52.500 Ingrest Earnud
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `52.500 Ingrest Earnud`
+<a id="NIPGR_22_23_p188_rec_0238"></a>
+### Chunk `NIPGR_22_23_p188_rec_0238` — [Page 188] AMNEXURE-Z
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `AMNEXURE-Z`
 
 AMNEXURE-Z
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -8765,34 +8825,30 @@ RECEIPTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | previDuS YeAR
 QPENING BALANCE
 With Bank in Savlng Nc
-Recuming | 8C,187 | 8,54,869
-Equ pment | 71 | 47,263
+| Recuming | 8C,187 | 8,54,869 |
+| --- | --- | --- |
+| Equ pment | 71 | 47,263 |
 @nntIn_Ad Jor
 Equ pmert
 Manpower
 Consumabl | 200,d00
 Travel
-Contingencics | 20 Q0o
-v} Overheads Charges | 52.500
+| Contingencics | 20 Q0o |
+| --- | --- |
+| v} Overheads Charges | 52.500 |
 Ingrest Earnud | 832 | 2,108
 TOTAL | 3,53,569 | 7.04,230
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | previouS YEAR
 Equlpmcni
-Manpowur | 5,
-
----
-
-<a id="NIPGR_22_23_p188_rec_0242"></a>
-### Chunk `NIPGR_22_23_p188_rec_0242` — [Page 188] 74.194 Consumable
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `74.194 Consumable`
-
-74.194
-Consumable | 99,733
+| Manpowur | 5,74.194 |
+| --- | --- |
+| Consumable | 99,733 |
 iv) Trave |
 Cortingencivs | 10,960
-Ovorheada Charges | 52,60Q
-Relund of Interest | 2100 | 2,590
+| Category | Ovorheada Charges | 52,60Q |
+| --- | --- | --- |
+| Relund of Interest | 2100 | 2,590 |
 Retund n Aqencx
 Equipment
 47 753
@@ -8810,9 +8866,9 @@ FrN
 
 ---
 
-<a id="NIPGR_22_23_p189_rec_0243"></a>
-### Chunk `NIPGR_22_23_p189_rec_0243` — [Page 189] ANNEXUREIB
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREIB`
+<a id="NIPGR_22_23_p189_rec_0239"></a>
+### Chunk `NIPGR_22_23_p189_rec_0239` — [Page 189] ANNEXUREIB
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREIB`
 
 ANNEXUREIB
 NATIONAL InsTItUTE OF PLANT GENOME RESEARCH
@@ -8827,20 +8883,23 @@ QPENING BALANCE
 With Bank in Saving A/c
 Recurring | 8,28,840 | 10,27.603
 Grant_l_Aid for
-Slali Furd | 9,05,505
-Resaarch Fund | 6,01,593 | 34,36,252
+| Category | Slali Furd | 9,05,505 |
+| --- | --- | --- |
+| Resaarch Fund | 6,01,593 | 34,36,252 |
 Ovarhands
 IInterost Eamed | 5,220 | 3,031
 TOTAL | 14,36,650 | 63,72.,396
 PAYMENTS | AMOUNT-IN-RVPEES
 PARTICULARS | CURRENT YEAR | PREVIQUS YEAR
-Staff Fund | 11,67,742
-Research Fund | 740,171 | 33,75,314
+| Category | Staff Fund | 11,67,742 |
+| --- | --- | --- |
+| Research Fund | 740,171 | 33,75,314 |
 Iil) Overhezos
 CLOSING BALANCE
 Wuith Bank In Saving Nc
-Rocuiring | 6,95,479 | 8,20,842
-TOTAL | 14,35,650 | 53,72,306
+| Rocuiring | 6,95,479 | 8,20,842 |
+| --- | --- | --- |
+| TOTAL | 14,35,650 | 53,72,306 |
 For GOXAL PARUL % Co
 cHARTERED ACCOUNTANT
 DIeTS0N
@@ -8852,9 +8911,9 @@ TU
 
 ---
 
-<a id="NIPGR_22_23_p190_rec_0244"></a>
-### Chunk `NIPGR_22_23_p190_rec_0244` — [Page 190] ANNEXUREI
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREI`
+<a id="NIPGR_22_23_p190_rec_0240"></a>
+### Chunk `NIPGR_22_23_p190_rec_0240` — [Page 190] ANNEXUREI
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREI`
 
 ANNEXUREI
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -8880,8 +8939,9 @@ TOTAL | 5,93,434 | 20,00,956
 PAYMENTS | AMOVNT-IN- RUPEES
 PARTICULARS | CURRENT YEAR | PREVIOUS YEAR
 Equipmeni
-Manpowat | 3,73,000
-Ccnsuniable | 9,60,028
+| Manpowat | 3,73,000 |
+| --- | --- |
+| Ccnsuniable | 9,60,028 |
 Travel
 Contingencics | 30,288
 Boludto Agency
@@ -8902,9 +8962,9 @@ FRLN
 
 ---
 
-<a id="NIPGR_22_23_p191_rec_0245"></a>
-### Chunk `NIPGR_22_23_p191_rec_0245` — [Page 191] ANNEXURE-ZQ
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-ZQ`
+<a id="NIPGR_22_23_p191_rec_0241"></a>
+### Chunk `NIPGR_22_23_p191_rec_0241` — [Page 191] NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITUTE OF PLANT GENOME RESEARCH`
 
 ANNEXURE-ZQ
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -8918,13 +8978,15 @@ RECEIPTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | previDUS YEAR
 OPENNG BALANCE
 With Bank In Saving NJc
-Recurning | 6,89,055 | 5,08,323
-Equipment | 2,841 | 2,841
+| Recurning | 6,89,055 | 5,08,323 |
+| --- | --- | --- |
+| Equipment | 2,841 | 2,841 |
 SrnblAidfor
 Equlpment
-Manpower | 5,87.309
-Ill Cons umablo | 99,562
-Wi Trvel | 776
+| Manpower | 5,87.309 |
+| --- | --- |
+| Ill Cons umablo | 99,562 |
+| Wi Trvel | 776 |
 v Contingencies
 Intereat Eamed | 5,565 | 3,343
 TOTAL | 6,98,261 | 12,02,236
@@ -8937,12 +8999,14 @@ Travel
 Contingencios
 Rofuto Aqengy
 Interest | 8,8gA | 59
-Recurting | 4,00,632
-Equipment | 2,841 | 1
+| Category | Recurting | 4,00,632 |
+| --- | --- | --- |
+| Equipment | 2,841 | 1 |
 CLQSING RALANCE
 with Bank In Saving Alc
-Recurrng | 6,89.855
-Equipment | 2.841
+| Recurrng | 6,89.855 |
+| --- | --- |
+| Equipment | 2.841 |
 TOTAL | 6,98,251 | 1302,235
 FoI GOYAL PARUL &C0
 charterFD ACCCUNTART
@@ -8954,9 +9018,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p192_rec_0246"></a>
-### Chunk `NIPGR_22_23_p192_rec_0246` — [Page 192] 78.954 Equip nent
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `78.954 Equip nent`
+<a id="NIPGR_22_23_p192_rec_0242"></a>
+### Chunk `NIPGR_22_23_p192_rec_0242` — [Page 192] ANNEXURE Z1
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE Z1`
 
 ANNEXURE Z1
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -8973,30 +9037,26 @@ With Bank in Saving AJ/c
 Recurring | 0,98,587 | 7,78.954
 Equip nent | 36,306
 WEqupment
-Manpcwer | 9,33,041
-Consumablo |
-
----
-
-<a id="NIPGR_22_23_p192_rec_0247"></a>
-### Chunk `NIPGR_22_23_p192_rec_0247` — [Page 192] 14.56416 Travai
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `14.56416 Travai`
-
-14.56416
-Travai | 2.26 174
-Vi Contngencies | 26,645
-VijOthers | 40,468
-7.354 | 9,524
+| Manpcwer | 9,33,041 |
+| --- | --- |
+| Consumablo | 14.56416 |
+| Travai | 2.26 174 |
+| Vi Contngencies | 26,645 |
+| VijOthers | 40,468 |
+| 7.354 | 9,524 |
 TOTAL | 9,03,941 | 36,16,619
 PAYMENTS | AMOUNT-IN-RUPECS
 PARTICULARS | CURRENT YEAR | PrevIous YEAR
 IJEJU Fmeni
-Manpower | 3,27,940 | 9,83,570
-ConsuMabla | 33,995 | 14.94 485
-IVj Travel | 3,00,906
-Coniingencies | 19,993 | 29,958
-VjOthers | S6, 148
-Rolund of Interest Eamed | 16,878 | 18,517
+| Manpower | 3,27,940 | 9,83,570 |
+| --- | --- | --- |
+| ConsuMabla | 33,995 | 14.94 485 |
+| Category | IVj Travel | 3,00,906 |
+| --- | --- | --- |
+| Coniingencies | 19,993 | 29,958 |
+| Category | VjOthers | S6, 148 |
+| --- | --- | --- |
+| Rolund of Interest Eamed | 16,878 | 18,517 |
 Refundto Adencx
 Equipment | 36,366
 CLOSING BALANCF
@@ -9015,9 +9075,9 @@ RRN
 
 ---
 
-<a id="NIPGR_22_23_p193_rec_0248"></a>
-### Chunk `NIPGR_22_23_p193_rec_0248` — [Page 193] ANNEXURE-2Z
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-2Z`
+<a id="NIPGR_22_23_p193_rec_0243"></a>
+### Chunk `NIPGR_22_23_p193_rec_0243` — [Page 193] ANNEXURE-2Z
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-2Z`
 
 ANNEXURE-2Z
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -9035,22 +9095,26 @@ Recurring | 19,33,043 | 22 83 847
 Equlpmont
 Grnt_l_Aidfor
 Equipmert
-Marpcwer | 16,92,617
-I Consumable | 16,35,349
-Jv) Travel | -1,50,020
+| Marpcwer | 16,92,617 |
+| --- | --- |
+| I Consumable | 16,35,349 |
+| Jv) Travel | -1,50,020 |
 v) Contingencles
-vijolhers | 3.16,620
-Lterest Earoed | 16,453 | 24,279
-TOTAL | 19,49,496 | 50,51,612
+| Category | vijolhers | 3.16,620 |
+| --- | --- | --- |
+| Lterest Earoed | 16,453 | 24,279 |
+| TOTAL | 19,49,496 | 50,51,612 |
 PAYMENTS | AMOUNT-IM-RupeeS
 PARTICULARS | CURRENT YEAR | PREMOUS YEAR
 IJEqupmeni
-Manpower | 8,10,880 | 14,62.,704
-DConsumable | 5,67,652 | 21,94 552
+| Manpower | 8,10,880 | 14,62.,704 |
+| --- | --- | --- |
+| DConsumable | 5,67,652 | 21,94 552 |
 Traval | 38,086
 Conungencies | 91,880
-violhers | 2,53,033
-Rolund ol Interest | 40,732 | 8,280
+| Category | violhers | 2,53,033 |
+| --- | --- | --- |
+| Rolund ol Interest | 40,732 | 8,280 |
 CLOING BALANCE
 Wvuh Bank in Saving Alc
 Recurring | 4,09,806 | 1933043
@@ -9067,9 +9131,9 @@ Mombarship No-099172
 
 ---
 
-<a id="NIPGR_22_23_p194_rec_0249"></a>
-### Chunk `NIPGR_22_23_p194_rec_0249` — [Page 194] ANNEXURE.Z3
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE.Z3`
+<a id="NIPGR_22_23_p194_rec_0244"></a>
+### Chunk `NIPGR_22_23_p194_rec_0244` — [Page 194] ANNEXURE.Z3
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE.Z3`
 
 ANNEXURE.Z3
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -9086,8 +9150,9 @@ With Bank In Saving ACC
 Recutring | 6,055 | 8,620 | 1
 Grant-In_Aid fet
 Consumable Contingenciesr
-Travel | 4,94.104
-BD | 159
+| Travel | 4,94.104 |
+| --- | --- |
+| BD | 159 |
 TOTAL | 5,00,239 | 8,779
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICVLARS | CURRENT YEAR | PREVIQUS YEAR
@@ -9111,9 +9176,9 @@ ERN
 
 ---
 
-<a id="NIPGR_22_23_p195_rec_0250"></a>
-### Chunk `NIPGR_22_23_p195_rec_0250` — [Page 195] ANNEXUREZI
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREZI`
+<a id="NIPGR_22_23_p195_rec_0245"></a>
+### Chunk `NIPGR_22_23_p195_rec_0245` — [Page 195] ANNEXUREZI
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREZI`
 
 ANNEXUREZI
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -9128,34 +9193,38 @@ QPENING BALANCE
 With Bank In Saving AYc
 Rocurring | 2,62.,537 | 2,17,848
 Grnt-ln-Aid fof
-Fellowship | 14,22,ODC | 14,22,030
-Reseach Contingency grani | 7, 50,000 | 7,30,233
-iOverhead Chargos | S0,000 | 50,d02
-Interest Enrnod | 18,718 | 534
-TOTAL | 25,03,266 | 24,20,616
+| Fellowship | 14,22,ODC | 14,22,030 |
+| --- | --- | --- |
+| Reseach Contingency grani | 7, 50,000 | 7,30,233 |
+| iOverhead Chargos | S0,000 | 50,d02 |
+| Interest Enrnod | 18,718 | 534 |
+| TOTAL | 25,03,266 | 24,20,616 |
 PAYMENTS | AMOUNT-IN-RUPEES
-PARTICULARS | CURRENT YEAR | PREVIQUS YEAR
-FellowshIp | 4,54,887 | 14,22,coD
-Reseach'Contingency grant | 3,15,309 | 6,83,377
-liOvemead Charges | S,DoD | 50,jd0
-Rofund of Interest | 534 | 2,701
+| PARTICULARS | CURRENT YEAR | PREVIQUS YEAR |
+| --- | --- | --- |
+| FellowshIp | 4,54,887 | 14,22,coD |
+| Reseach'Contingency grant | 3,15,309 | 6,83,377 |
+| liOvemead Charges | S,DoD | 50,jd0 |
+| Rofund of Interest | 534 | 2,701 |
 CLOSIG BALANCE
 Wvilh Bark in Saving Nc
-Recurting | 16,82,525 | 262 537
-TOTAL | 25,03,255 | 24,20,615
+| Recurting | 16,82,525 | 262 537 |
+| --- | --- | --- |
+| TOTAL | 25,03,255 | 24,20,615 |
 FOrOOYALPARUL & Co
 CHARTERED ACCDUNTANT
 GnIGo
-IRAKESH MOHAN) | (SANDEEP DATTAI (dR SVBHRA CHAKRABOR | IPARUL GOYAL)
-FINANCE OFFICER | CO4 | DIRECTOR | PARTNER
+| Category | IRAKESH MOHAN) | (SANDEEP DATTAI (dR SVBHRA CHAKRABOR | IPARUL GOYAL) |
+| --- | --- | --- | --- |
+| FINANCE OFFICER | CO4 | DIRECTOR | PARTNER |
 Memhership No,099172
 FRN
 
 ---
 
-<a id="NIPGR_22_23_p196_rec_0251"></a>
-### Chunk `NIPGR_22_23_p196_rec_0251` — [Page 196] ANNEXURE-26
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-26`
+<a id="NIPGR_22_23_p196_rec_0246"></a>
+### Chunk `NIPGR_22_23_p196_rec_0246` — [Page 196] ANNEXURE-26
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-26`
 
 ANNEXURE-26
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -9170,17 +9239,20 @@ QPENING BALANCE
 Wvlth Bank In Savlng A/c
 Recuning | 52,174 | 1 | 665,299
 Grant-In_Ald Jor
-Manpowet | 422,04B
-Consumable | 4.,27.00d
+| Manpowet | 422,04B |
+| --- | --- |
+| Consumable | 4.,27.00d |
 Travel
 Conlingencies
-Owerhead Charges | 1,C0,cod
-Interesl Eamed | 491 | 1,372
-TOTAL | 52,665 | 16,15,710
+| Category | Owerhead Charges | 1,C0,cod |
+| --- | --- | --- |
+| Interesl Eamed | 491 | 1,372 |
+| TOTAL | 52,665 | 16,15,710 |
 PAYMENTS | ANQVNT-IN RUPEES
-PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
-Manpower | 14,400 | 1 | 9,15,360
-Consumable | 26,675 | 1 | 490,720
+| Category | PARTICULARS | CURRENT YEAR | PREvIOUS YEAR |
+| --- | --- | --- | --- |
+| Manpower | 14,400 | 1 | 9,15,360 |
+| Consumable | 26,675 | 1 | 490,720 |
 L} Travel
 Coniingencics | 1 | 48,541
 W) Ovethead Charges | 1,00,d00
@@ -9201,9 +9273,9 @@ FRM
 
 ---
 
-<a id="NIPGR_22_23_p197_rec_0252"></a>
-### Chunk `NIPGR_22_23_p197_rec_0252` — [Page 197] ANNEXURE-?6
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-?6`
+<a id="NIPGR_22_23_p197_rec_0247"></a>
+### Chunk `NIPGR_22_23_p197_rec_0247` — [Page 197] ANNEXURE-?6
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-?6`
 
 ANNEXURE-?6
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -9219,20 +9291,24 @@ QPENING BALANGE
 With Bank in Saving Ne
 Recurring | 63,766 | 1 | 85,540
 Grnt-In-Ald Jof
-Manpower | 6,00,000
-Ccnsumable | 3,/49,670
+| Manpower | 6,00,000 |
+| --- | --- |
+| Ccnsumable | 3,/49,670 |
 Travel
 Conlingences | 1 | 13,850
-W) Ovethead Chanes | 45,0Q0
-Inberestt Earned | 419 | 676
+| Category | W) Ovethead Chanes | 45,0Q0 |
+| --- | --- | --- |
+| Inberestt Earned | 419 | 676 |
 TOTAL | 64,185 | 1 | 11,01,745
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIOUS YEAR
-Manpower | 6,00,000
-Consumable | 3,48.336
+| Manpower | 6,00,000 |
+| --- | --- |
+| Consumable | 3,48.336 |
 Travel
-iv} Contingencics | 42 394
-v) Ovarhead Chorges | 45 0OQ
+| iv} Contingencics | 42 394 |
+| --- | --- |
+| v) Ovarhead Chorges | 45 0OQ |
 Rolundto Aqency
 Interest | 1,676 | 1 | 2,249
 Recurring | 62,509 | 1
@@ -9252,9 +9328,9 @@ Qietson_
 
 ---
 
-<a id="NIPGR_22_23_p198_rec_0253"></a>
-### Chunk `NIPGR_22_23_p198_rec_0253` — [Page 198] 39.552 PAYMENTS
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `39.552 PAYMENTS`
+<a id="NIPGR_22_23_p198_rec_0248"></a>
+### Chunk `NIPGR_22_23_p198_rec_0248` — [Page 198] ANNEXUREZ
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREZ`
 
 ANNEXUREZ
 NATIONAL INSTITUTE OF PLANTGENOME RESEARCH
@@ -9267,37 +9343,33 @@ RECEIPTS | AMOUNT-IN-RUPEES
 PARTCULARS | CURRENT YEAR | previouS YEAR
 QPENNG BALINCE
 With Bank In Saving Nc
-Recurring | 16 55,614 | 70,54,444
-Equipment | ,54,380 | 1,54,360
+| Recurring | 16 55,614 | 70,54,444 |
+| --- | --- | --- |
+| Equipment | ,54,380 | 1,54,360 |
 @ntIn_Ald fon
 WEquipemni
-Marpcver | 3,26,399
-Consumable | ~1,51,075
-Travel | 1,73,459
-v} Contingonc E5 | 41,885
+| Marpcver | 3,26,399 |
+| --- | --- |
+| Consumable | ~1,51,075 |
+| Travel | 1,73,459 |
+| v} Contingonc E5 | 41,885 |
 Intereat Eamod | 16.603 | 39,468
 TOTAL | 15,17,057 | 78,39.552
 PAYMENTS | AMOVNTIN-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIOUS YEAR
 WEquIpemnt
-Manpower | 2,36,902 | 25,9*,369
-Consumiable | 3,09,005 | 36,33,153
+| Manpower | 2,36,902 | 25,9*,369 |
+| --- | --- | --- |
+| Consumiable | 3,09,005 | 36,33,153 |
 Wv} Travel | 867
 v} Contingoncies | 1,27.051 | 62,817
 Refund of Interest Eared | 56 0T1 | 47,959
 CLQSING BALANCE
 JWth Bank in Saving AJc
-Rocurring | 3,60,721 | 16,
-
----
-
-<a id="NIPGR_22_23_p198_rec_0254"></a>
-### Chunk `NIPGR_22_23_p198_rec_0254` — [Page 198] 55.614 Equipment
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `55.614 Equipment`
-
-55.614
-Equipment | -1,54,360 | -1,54,360
-TOTAL | 15.17,867 | 78,39,552
+| Rocurring | 3,60,721 | 16,55.614 |
+| --- | --- | --- |
+| Equipment | -1,54,360 | -1,54,360 |
+| TOTAL | 15.17,867 | 78,39,552 |
 For GOYALPARUL Ca
 cixrterED ACCOUNTANT
 Firm Aog
@@ -9309,9 +9381,9 @@ FR N
 
 ---
 
-<a id="NIPGR_22_23_p199_rec_0255"></a>
-### Chunk `NIPGR_22_23_p199_rec_0255` — [Page 199] ANNEXURE-2!
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-2!`
+<a id="NIPGR_22_23_p199_rec_0249"></a>
+### Chunk `NIPGR_22_23_p199_rec_0249` — [Page 199] ANNEXURE-2!
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-2!`
 
 ANNEXURE-2!
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -9330,8 +9402,9 @@ Recurting | 18,89,431 | 20,17.573
 Equiomart | 48,32 407
 GmukIo_Ald Jor
 @Equlpment
-Manpower | 4,48,213 | 29,33,774
-Contumable | 3,97,778 | 84,235
+| Manpower | 4,48,213 | 29,33,774 |
+| --- | --- | --- |
+| Contumable | 3,97,778 | 84,235 |
 Fv) Outsourcing | 1,90,00,QoQ
 Travel
 ") Contingoncies | 49,936 | 35,211
@@ -9342,8 +9415,9 @@ PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
 WEquipmeni
 Manpower | 21,33,761 | 24,32,053
 Consumabl | 407,778
-Outsourcing | 5,48,808
-Travel | 9,702
+| Outsourcing | 5,48,808 |
+| --- | --- |
+| Travel | 9,702 |
 vli Contingencios | 71 | 44,935
 Refund of Interest Earnud | 58770 | ,03,894
 Refund to Anengx
@@ -9363,9 +9437,9 @@ FRM
 
 ---
 
-<a id="NIPGR_22_23_p200_rec_0256"></a>
-### Chunk `NIPGR_22_23_p200_rec_0256` — [Page 200] ANNEXURE. 29
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE. 29`
+<a id="NIPGR_22_23_p200_rec_0250"></a>
+### Chunk `NIPGR_22_23_p200_rec_0250` — [Page 200] ANNEXURE. 29
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE. 29`
 
 ANNEXURE. 29
 NATIONAL INSTITVTE QF PLANT GENOME RESEARCH
@@ -9382,9 +9456,10 @@ With Bank In Saving Nc
 Recuring | 30,936 | 1,09,853
 Grant-ln:Ald for
 Cash Awar
-Rasearcn Grant | 3,93,035
-Intereat Ejrngd | 59 | 813
-TOTAL | 30,995 | 5,03,701
+| Category | Rasearcn Grant | 3,93,035 |
+| --- | --- | --- |
+| Intereat Ejrngd | 59 | 813 |
+| TOTAL | 30,995 | 5,03,701 |
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIQUS YEAR
 Cash Award
@@ -9408,9 +9483,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p201_rec_0257"></a>
-### Chunk `NIPGR_22_23_p201_rec_0257` — [Page 201] ANNEXURE.30
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE.30`
+<a id="NIPGR_22_23_p201_rec_0251"></a>
+### Chunk `NIPGR_22_23_p201_rec_0251` — [Page 201] ANNEXURE.30
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE.30`
 
 ANNEXURE.30
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -9430,15 +9505,17 @@ Equlpmeni | 213 | 3,75,063
 Gont-ln_Ald Jot
 MEqupMeni
 Manpower | 6,54,72] | 11,.90.400
-Cans Umablu | 7 Do,jdd
-iv) Travel | 50,00Q
-Contingencios | 75,QQQ
+| Cans Umablu | 7 Do,jdd |
+| --- | --- |
+| iv) Travel | 50,00Q |
+| Contingencios | 75,QQQ |
 Lnterest Ejrngd | 1,952 | 1,049
 TOTAL | 17,42,021 | 17,56,267
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
-WEquipment | 3,74,350
-Manpower | 8,71,206 | 1069,160
+| Category | WEquipment | 3,74,350 |
+| --- | --- | --- |
+| Manpower | 8,71,206 | 1069,160 |
 Conzumable | 6,99915
 Iv} Travel | 20,288 | 13,125
 Conilngoncies | 73,879
@@ -9450,17 +9527,18 @@ Equpmont | 213 | 213
 TOTAL | 17.42.,021 | 17,56,257
 Fcr GOYALPARULECo
 chratered AccOWNTANT
-Flrm | No HOIEN
-IRARESH MOHAN) | (SANDEE? DATTA} (DR; SUBHRA CHAKRABORA | (RAROCGOYALI 4wl Gut
+| Category | Flrm | No HOIEN |
+| --- | --- | --- |
+| IRARESH MOHAN) | (SANDEE? DATTA} (DR; SUBHRA CHAKRABORA | (RAROCGOYALI 4wl Gut |
 FINANCE OFFICER | CO | DIRECTCR | PARTNER
 Mcmbership No 099172
 #ictson_ FrN
 
 ---
 
-<a id="NIPGR_22_23_p202_rec_0258"></a>
-### Chunk `NIPGR_22_23_p202_rec_0258` — [Page 202] 86.420 Manpowor
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `86.420 Manpowor`
+<a id="NIPGR_22_23_p202_rec_0252"></a>
+### Chunk `NIPGR_22_23_p202_rec_0252` — [Page 202] ANNEXUREJ1
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREJ1`
 
 ANNEXUREJ1
 NATIONAL INSTITUTE OF PLANT GENOME ResEARCH
@@ -9473,29 +9551,24 @@ RECEIPTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREvIQVS YEAR
 QPENING BALANCE
 Wvllh Bark in Saving AIc
-Recuring | 7,55,702 | 23,66.,485
-Equipmenl | 2,62,380 | 25,00,0Q0
+| Recuring | 7,55,702 | 23,66.,485 |
+| --- | --- | --- |
+| Equipmenl | 2,62,380 | 25,00,0Q0 |
 Grant-In:Ald Jer
-WEquipment | 49,86.420
-Manpowor | 23,95,6B0
-ii) Ccnsumable | 4,00,DCO
-iv} Travel | 50,C03
-v) Conlingancies | 50,000
-vi) Others | 5,00,d00
-7775 | 26786
+| WEquipment | 49,86.420 |
+| --- | --- |
+| Manpowor | 23,95,6B0 |
+| ii) Ccnsumable | 4,00,DCO |
+| iv} Travel | 50,C03 |
+| v) Conlingancies | 50,000 |
+| vi) Others | 5,00,d00 |
+| 7775 | 26786 |
 TOTAL | 94,01,957 | 40,93,254
 PymentS | AMOuNTAN-rupees
-PARTICULARS | CURRENT YEAR | PREvIOVS YEAR
-equipmenl | 2,48,800 | 22
-
----
-
-<a id="NIPGR_22_23_p202_rec_0259"></a>
-### Chunk `NIPGR_22_23_p202_rec_0259` — [Page 202] 37.620 Manpower
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `37.620 Manpower`
-
-37.620
-Manpower | 15,37,829 | 16,02,920
+| PARTICULARS | CURRENT YEAR | PREvIOVS YEAR |
+| --- | --- | --- |
+| equipmenl | 2,48,800 | 22 37.620 |
+| Manpower | 15,37,829 | 16,02,920 |
 Consumabl | 1,04,056
 Travel
 Yi Contingoncies | 4,029 | 2,000
@@ -9503,9 +9576,10 @@ vI) Othars
 Relund of Interest Eamed | 28,541 | 32,629
 CLOSING BALANCE
 Wih Bank in Saving AXc
-Recurring | 24,77,903 | 7,55,702
-Equlpment | BoQ0QQ | 3,62, 380
-TOtal | 94,01,957 | 48,93,251
+| Recurring | 24,77,903 | 7,55,702 |
+| --- | --- | --- |
+| Equlpment | BoQ0QQ | 3,62, 380 |
+| TOtal | 94,01,957 | 48,93,251 |
 FoTGOYALPARUL : Co;
 CRARTERFD ACCCUNTANT
 Frm Rial | Jnr
@@ -9517,9 +9591,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p203_rec_0260"></a>
-### Chunk `NIPGR_22_23_p203_rec_0260` — [Page 203] ANNEXURE-3Z
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-3Z`
+<a id="NIPGR_22_23_p203_rec_0253"></a>
+### Chunk `NIPGR_22_23_p203_rec_0253` — [Page 203] ANNEXURE-3Z
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-3Z`
 
 ANNEXURE-3Z
 NATIONAL INSTITUTE OF PLANTGENOME RESEARCH
@@ -9534,36 +9608,42 @@ RECEIPTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
 OPENNS BALANCE
 WVith Bank In Saving AYc
-Recutring | 37,16,767 | 26,49,830
-Equlpment | 1,59,62,905 | 1,BE.EC,BOD
+| Recutring | 37,16,767 | 26,49,830 |
+| --- | --- | --- |
+| Equlpment | 1,59,62,905 | 1,BE.EC,BOD |
 GrntIn_Aidlor Qther Aqgnties
-Non-Rocurrng | 2,19,14,500
-Recutring | 544248,279 | 7,85,01,080
+| Category | Non-Rocurrng | 2,19,14,500 |
+| --- | --- | --- |
+| Recutring | 544248,279 | 7,85,01,080 |
 Gnnto-Aidor NPGR
 VJEqUpMeni
 Il; Worrs
-Manpcwer | 11,11,779 | 12,27 G00
-Travel | 1,21,934 | 1,00,Q00
-Conlingencies | 2,00,QQo | 1,QD,oDo
-Other Expenses | 17,93,GQD | T0SO,CCO
-Interegt Ejmad | 1,73,437 | 4,48,440
-TOTAL | 47128,001 | 7,26,51,430
+| Manpcwer | 11,11,779 | 12,27 G00 |
+| --- | --- | --- |
+| Travel | 1,21,934 | 1,00,Q00 |
+| Conlingencies | 2,00,QQo | 1,QD,oDo |
+| Other Expenses | 17,93,GQD | T0SO,CCO |
+| Interegt Ejmad | 1,73,437 | 4,48,440 |
+| TOTAL | 47128,001 | 7,26,51,430 |
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | prEVIOUS YEAR
 Released t0 Othcr Agenclos
-Non-Recurring | 2,19,14,502
-Recurring | 544248,270 | 2,05,01,080
-WEqujment | 1,58,64,610 | 6,97.095
-ii} Manpower | 10,48,000 | 11,11,079
-M} Travel | 1,09,546 | 10,730
-Iv) Coningencies | 2,19,497 | 1,71,456
-Olher Expenxes | 2,93,b00
-Refund of interust Earned | 6,21,877 | 1,772.238
+| Category | Non-Recurring | 2,19,14,502 |
+| --- | --- | --- |
+| Recurring | 544248,270 | 2,05,01,080 |
+| WEqujment | 1,58,64,610 | 6,97.095 |
+| ii} Manpower | 10,48,000 | 11,11,079 |
+| M} Travel | 1,09,546 | 10,730 |
+| Iv) Coningencies | 2,19,497 | 1,71,456 |
+| Category | Olher Expenxes | 2,93,b00 |
+| --- | --- | --- |
+| Refund of interust Earned | 6,21,877 | 1,772.238 |
 CLOSING BALANCE
 With Bank In Saving AJc
-Recurnng | 42.17,897 | 37,16,767
-EqupMan | 50,205 | 59,02,905
-TOTAL | 7,73,20,001 | 7.26,51,438
+| Recurnng | 42.17,897 | 37,16,767 |
+| --- | --- | --- |
+| EqupMan | 50,205 | 59,02,905 |
+| TOTAL | 7,73,20,001 | 7.26,51,438 |
 FONGCY LPARUL & Co
 charterEd Aeeduntant
 IRAKESH MOHANI FINANCE OFFICER | ISANDEEPDATTA) CON f1 IDR SUBHRA CHAKRABORI DIRECTOR Ckkul (PARUL GOYAL) XenIGX PARTNER @1
@@ -9573,9 +9653,9 @@ O1C760N
 
 ---
 
-<a id="NIPGR_22_23_p204_rec_0261"></a>
-### Chunk `NIPGR_22_23_p204_rec_0261` — [Page 204] ENNEXURE-33
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ENNEXURE-33`
+<a id="NIPGR_22_23_p204_rec_0254"></a>
+### Chunk `NIPGR_22_23_p204_rec_0254` — [Page 204] ENNEXURE-33
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ENNEXURE-33`
 
 ENNEXURE-33
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -9589,32 +9669,36 @@ receiPTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREVOUS YEAR
 DPENNG BALANCE
 With Bank in Savina A'c
-Recurring | 46,445,311 | 4,13,95,059
-Equlpment | 1,64,27,377 | 1,48,63,750
+| Recurring | 46,445,311 | 4,13,95,059 |
+| --- | --- | --- |
+| Equlpment | 1,64,27,377 | 1,48,63,750 |
 Granklo_Ad Jer
-@JEquipmeni & Works | 1,33,34,250
-Manpawer | 38,70, 816 | 32,43,840
-Consumable | 239,25,323 | 3,75,00,O00
-liv} Travel | 50,000 | 25,0OD
-vV) Contingencies | 23,726 | 25,DDD
-vl} Field & Farr Expenses | 2,00 0Q0 | 1,00,020
+| Category | @JEquipmeni & Works | 1,33,34,250 |
+| --- | --- | --- |
+| Manpawer | 38,70, 816 | 32,43,840 |
+| Consumable | 239,25,323 | 3,75,00,O00 |
+| liv} Travel | 50,000 | 25,0OD |
+| vV) Contingencies | 23,726 | 25,DDD |
+| vl} Field & Farr Expenses | 2,00 0Q0 | 1,00,020 |
 Ivil} Overhead Charges
 terest Eamud | 2,45,452 | 79.948
 TOTAL | 4,93,88,005 | 11,09,67,4147
 PAYMENTS | AMQUNTIN RUPEES
-PARTICULARS | currENT YEAR | PREvIOUS YEAR
-WEqulpment | 1,04,29996 | 1,17,70,823
-Manpower | 48.10,585 | 38,70,816
-Consumable | 2,51,62,195 | 7,35,00,780
-Travel | 16114 | 67,075
-v) Contingonces | 40,403 | 23,726
-W} Fiad & Farm Expenses | 2,35,005 | 1,59,920
-Refund of Interest Earned | 7,25,400 | 5,01,810
+| PARTICULARS | currENT YEAR | PREvIOUS YEAR |
+| --- | --- | --- |
+| WEqulpment | 1,04,29996 | 1,17,70,823 |
+| Manpower | 48.10,585 | 38,70,816 |
+| Consumable | 2,51,62,195 | 7,35,00,780 |
+| Travel | 16114 | 67,075 |
+| v) Contingonces | 40,403 | 23,726 |
+| W} Fiad & Farm Expenses | 2,35,005 | 1,59,920 |
+| Refund of Interest Earned | 7,25,400 | 5,01,810 |
 CLosing BALANCE
 With Bank in Saving Nc
-Recurring | 19,70,486 | 46.45,311
-Equipmeni | 59,97,381 | 1,61,27,377
-TOTAL | 4,93,88,005 | 11,09,67,447
+| Recurring | 19,70,486 | 46.45,311 |
+| --- | --- | --- |
+| Equipmeni | 59,97,381 | 1,61,27,377 |
+| TOTAL | 4,93,88,005 | 11,09,67,447 |
 For GOYAL PARML #C0
 chariered AccQUNIAVT
 Fim Rude
@@ -9627,9 +9711,9 @@ FrN
 
 ---
 
-<a id="NIPGR_22_23_p205_rec_0262"></a>
-### Chunk `NIPGR_22_23_p205_rec_0262` — [Page 205] ANNEXLRE 34
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXLRE 34`
+<a id="NIPGR_22_23_p205_rec_0255"></a>
+### Chunk `NIPGR_22_23_p205_rec_0255` — [Page 205] 07.970 Equlpmenl GrankIn
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `07.970 Equlpmenl GrankIn`
 
 ANNEXLRE 34
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -9646,23 +9730,41 @@ Recuning | 1,07.970
 Equlpmenl
 GrankIn-Ald Jot
 IEquIPMont
-Manpowet | 4,17.200 | 5,20,820
-Consumable | 2,98,469 | 3,00,joo
+| Manpowet | 4,17.200 | 5,20,820 |
+| --- | --- | --- |
+| Consumable | 2,98,469 | 3,00,joo |
 iv} Travel
 w) Contingencies
-Inters] Earmed | 52 | 2.839
+Inters] Earmed | 52 |
+
+---
+
+<a id="NIPGR_22_23_p205_rec_0256"></a>
+### Chunk `NIPGR_22_23_p205_rec_0256` — [Page 205] 2.839 TOTAL
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `2.839 TOTAL`
+
+2.839
 TOTAL | 8,23,691 | 8,23,630
 [PAYMENTS | AMOUNT-IN-ruPEES
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
 WEqupMenI
-Manpower | 4,05,087 | 4,17,200
-Consumabia | 2,72,469 | 298.469
+| Manpower | 4,05,087 | 4,17,200 |
+| --- | --- | --- |
+| Consumabia | 2,72,469 | 298.469 |
 Wv) Travel
 Conlingenicies
 [Refund of Interest Earnud | 2,891
 CLOSING BALANCE
 NNth Bank In Saving AIc
-Recurring | 143,284 | 1,07.970
+Recurring | 143,284 | 1,
+
+---
+
+<a id="NIPGR_22_23_p205_rec_0257"></a>
+### Chunk `NIPGR_22_23_p205_rec_0257` — [Page 205] 07.970 Equlpment TOTAL
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `07.970 Equlpment TOTAL`
+
+07.970
 Equlpment
 TOTAL | 8,23,691 | 0,23,639
 FOrOCYALPARUL:CC
@@ -9677,9 +9779,9 @@ RRN
 
 ---
 
-<a id="NIPGR_22_23_p206_rec_0263"></a>
-### Chunk `NIPGR_22_23_p206_rec_0263` — [Page 206] ANNEXuRE3F
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXuRE3F`
+<a id="NIPGR_22_23_p206_rec_0258"></a>
+### Chunk `NIPGR_22_23_p206_rec_0258` — [Page 206] ANNEXuRE3F
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXuRE3F`
 
 ANNEXuRE3F
 NATIONAL INsTituTE OF PLANT GENOME RESEARCH
@@ -9696,13 +9798,15 @@ With Bank !n Saving N/c
 Rccuring | 43,232 | 1 | 1
 Equlpmert
 Granbn-Al Jor
-Research Grant | 5,01,000
-IiCash Award | 2,00,qoQ
-Ibtresl Earned | 793
+| Research Grant | 5,01,000 |
+| --- | --- |
+| IiCash Award | 2,00,qoQ |
+| Ibtresl Earned | 793 |
 TOTAL | 1 | 42,349 | 3 | 7.00,793
 PAYMENTS | AMOUNT-IN-RUPEES
-PARTICULARS | CURRENT YEAR | prEvIQUS YEAR
-WReseaich Grart | 40,182 | 1 | 4,58,561
+| Category | PARTICULARS | CURRENT YEAR | prEvIQUS YEAR |
+| --- | --- | --- | --- |
+| WReseaich Grart | 40,182 | 1 | 4,58,561 |
 WCash Award | 2,00,072
 Refund ol Interest Earned | 810 | 1 | 1
 CLOSING DALANCE
@@ -9723,9 +9827,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p207_rec_0264"></a>
-### Chunk `NIPGR_22_23_p207_rec_0264` — [Page 207] ANNEXURE.JE
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE.JE`
+<a id="NIPGR_22_23_p207_rec_0259"></a>
+### Chunk `NIPGR_22_23_p207_rec_0259` — [Page 207] ANNEXURE.JE
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE.JE`
 
 ANNEXURE.JE
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -9742,8 +9846,9 @@ Recurting
 Equiprert
 Grn-ln-Aid for
 WequpMenl
-Manpower | 5,20,800 | 5,20,800
-Ill; Consumabla | 9,20,000 | 9.20,Q0Q
+| Manpower | 5,20,800 | 5,20,800 |
+| --- | --- | --- |
+| Ill; Consumabla | 9,20,000 | 9.20,Q0Q |
 I) Travel
 Contingences
 Intereat Eamed
@@ -9751,8 +9856,9 @@ TOTAL | 1440,800 | 14,40,800
 PAYMENTS | AMOUNTHN-RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
 (WEquipmeri
-@i) Manpower | 2,38,700 | 2,54,B00
-II} Consumable | 9,19,894 | 8,98,483
+| @i) Manpower | 2,38,700 | 2,54,B00 |
+| --- | --- | --- |
+| II} Consumable | 9,19,894 | 8,98,483 |
 liv} Travel
 Contingenciez
 Rolund ot Interest Earnod
@@ -9773,9 +9879,9 @@ ERN
 
 ---
 
-<a id="NIPGR_22_23_p208_rec_0265"></a>
-### Chunk `NIPGR_22_23_p208_rec_0265` — [Page 208] ANNEXURE-JZ
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-JZ`
+<a id="NIPGR_22_23_p208_rec_0260"></a>
+### Chunk `NIPGR_22_23_p208_rec_0260` — [Page 208] NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITUTE OF PLANT GENOME RESEARCH`
 
 ANNEXURE-JZ
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -9788,33 +9894,39 @@ RECEIPTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
 QPENING BALANCE
 With Bank In Savlng AJc
-Recurring | 45,72,341
-Equipment | 11,96,0Q0
+| Recurring | 45,72,341 |
+| --- | --- |
+| Equipment | 11,96,0Q0 |
 GrankIn_Ald for
-WEqulpment | 11,96,0DD
-Mandower | 13,24,370
-Consumable | 25,00,0C0
-Hv} Travel | 60,CCD
-W}Contingencles | S0,Wo0
-vijother Exponges | 8,00,0o0
+| WEqulpment | 11,96,0DD |
+| --- | --- |
+| Mandower | 13,24,370 |
+| Consumable | 25,00,0C0 |
+| Hv} Travel | 60,CCD |
+| W}Contingencles | S0,Wo0 |
+| vijother Exponges | 8,00,0o0 |
 [nterest Earnou | 67,053 | 51,452
 TOTAL | 58,36,404 | 59,71,772
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PreviQUS YEAR
-INEquipment | 10,91,14
-Manpower | 11,18,781 | 2,03431
-Consumable | 24,73,365
-Travel | 18,618
-Contingoncies | 32,095
-Vother Expanses | 04738
+| Category | INEquipment | 10,91,14 |
+| --- | --- | --- |
+| Manpower | 11,18,781 | 2,03431 |
+| Consumable | 24,73,365 |
+| --- | --- |
+| Travel | 18,618 |
+| Contingoncies | 32,095 |
+| Vother Expanses | 04738 |
 IRefund to Agency
-Inletes Earned | 1,18,515
-Equipmunt | 04,505
+| Inletes Earned | 1,18,515 |
+| --- | --- |
+| Equipmunt | 04,505 |
 GLosing BALANGE
 With Bank in Saving Nlc
 Rucutring | 1,75,312 | 45,72,341
-Equipmgnt | 11,96,000
-TOTAL | 58,.36,404 | 59,71,772
+| Category | Equipmgnt | 11,96,000 |
+| --- | --- | --- |
+| TOTAL | 58,.36,404 | 59,71,772 |
 For COYALPARULRCO;
 chartekco AcCouNTANI
 IGe
@@ -9826,9 +9938,9 @@ FrN
 
 ---
 
-<a id="NIPGR_22_23_p209_rec_0266"></a>
-### Chunk `NIPGR_22_23_p209_rec_0266` — [Page 209] ANNEXURE 38 Poge-1
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE 38 Poge-1`
+<a id="NIPGR_22_23_p209_rec_0261"></a>
+### Chunk `NIPGR_22_23_p209_rec_0261` — [Page 209] ANNEXURE 38 Poge-1
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE 38 Poge-1`
 
 ANNEXURE 38 Poge-1
 {Formeny Nalional Centre for Plant Genone Research}
@@ -9840,30 +9952,36 @@ RECEIPTS | AMQUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIOUS YEAR
 CPENING BALANCE
 Wih Bank in Saving Nlc
-Recurring | 149,70,758
-Equipment | 15,03,837
+| Recurring | 149,70,758 |
+| --- | --- |
+| Equipment | 15,03,837 |
 Grnll_Allor QLher Aqencies
-Non-Recurring | 1,22,43,550
-Recurring | 96 64.240
+| Non-Recurring | 1,22,43,550 |
+| --- | --- |
+| Recurring | 96 64.240 |
 Gqn-ln-Aid for
-lWNon-recurring | 24,98,00D
-WVebsite Developmeni | 19,24,0DQ
-Manpcwer | 54 17,000
+| lWNon-recurring | 24,98,00D |
+| --- | --- |
+| WVebsite Developmeni | 19,24,0DQ |
+| Manpcwer | 54 17,000 |
 Website Maintenance
-Orgariaaticn cf Site VIsits | 15,00,080
-Wi) Organizing mocling of APEX | 3,01,01]
-Wii) Org= janizing awareress | 10,00,002
+| Orgariaaticn cf Site VIsits | 15,00,080 |
+| --- | --- |
+| Wi) Organizing mocling of APEX | 3,01,01] |
+| Wii) Org= janizing awareress | 10,00,002 |
 programs Stakeholders meel
 wiii) Outsourcing for | 10,00,000
 Management
-ix} Consumables | 10,00,0oQ
-Contingencies | 3 Q0 Qo0
-K CONSUMABLES Including | 1,50,00,DOD
+| ix} Consumables | 10,00,0oQ |
+| --- | --- |
+| Contingencies | 3 Q0 Qo0 |
+| K CONSUMABLES Including | 1,50,00,DOD |
 Diagnostic Kits
 Receipts against | 249,49,842 | 30,41,250
 Testing/Cerilication
-Intorost Earnad | 2,97,503 | 1,71,081
-TTOTAL | 4,17,.22,338 | 6,55,59,131
+| Intorost Earnad | 2,97,503 | 1,71,081 |
+| --- | --- | --- |
+| TTOTAL | 4,17,.22,338 | 6,55,59,131 |
 For GoyALPARULECo
 charterED ACCQUNTANT
 Finm | an
@@ -9877,9 +9995,9 @@ FR N
 
 ---
 
-<a id="NIPGR_22_23_p210_rec_0267"></a>
-### Chunk `NIPGR_22_23_p210_rec_0267` — [Page 210] ANNEXURE-JA (Pagn-Zi
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-JA (Pagn-Zi`
+<a id="NIPGR_22_23_p210_rec_0262"></a>
+### Chunk `NIPGR_22_23_p210_rec_0262` — [Page 210] ANNEXURE-JA (Pagn-Zi
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-JA (Pagn-Zi`
 
 ANNEXURE-JA (Pagn-Zi
 NATIONAL INSTITUTE QF PLANT GENOME RESEARCH
@@ -9891,20 +10009,23 @@ recEIPT AND PAYMENT AcCOUNT For THE periOD FROM Ist APRIL 2022 TO 3ist MARCH 202
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CurRENT YeAR | previQUS YEAR
 Releasadto Qthor Aqonciog
-Non-Recurring | 1,22,43,550
-Recurning | 1,95,64,240
+| Non-Recurring | 1,22,43,550 |
+| --- | --- |
+| Recurning | 1,95,64,240 |
 iNon-recuring | 15,30,549 | 9,32,163
-Webs tc Dovolopriant | 4,99,99}
-Manpower | 48,C0,163 | 3,20,552
-i) Website Maintenance | 2,10,857 | 24599
-vj Organisation 0/ Slte Visits | 14,/43,131 | 48,0Q0
+| Category | Webs tc Dovolopriant | 4,99,99} |
+| --- | --- | --- |
+| Manpower | 48,C0,163 | 3,20,552 |
+| i) Website Maintenance | 2,10,857 | 24599 |
+| vj Organisation 0/ Slte Visits | 14,/43,131 | 48,0Q0 |
 vI) Organizing Meeting of APEX | 50,890
 viI} Organlzing awareness
 progratna 'Stakeholders maet
 vill} Oulsoursing for | 49,936
-Consumablas | 3,99,018 | 5,79,692
-Conlingencies | 2,22.155 | 21,426
-xi) CONSUMABLES Including | 39,858 | 1,48,85,753
+| Consumablas | 3,99,018 | 5,79,692 |
+| --- | --- | --- |
+| Conlingencies | 2,22.155 | 21,426 |
+| xi) CONSUMABLES Including | 39,858 | 1,48,85,753 |
 Diagnostic Kits
 Refund to Agoncy
 Interest Eared | 3,92.870
@@ -9914,9 +10035,10 @@ Amount undcr TSA Iapsed to
 Govt account | 3,84,583
 CLOsING BALANCE
 With Bank in Saving Alc
-Recurring | 1,51,50,759 | 49,70,756
-Equipment | 426.7421 | 15,03,837
-TOTAL | 4,17,22,338 | 6,55,59,131
+| Recurring | 1,51,50,759 | 49,70,756 |
+| --- | --- | --- |
+| Equipment | 426.7421 | 15,03,837 |
+| TOTAL | 4,17,22,338 | 6,55,59,131 |
 ForGOYAL PARUL & Co
 chaRTERED ACCDUNTANT
 IRAKESH MOHANI FINANCE OfficeR | (SANDEEP DATTA} (DR. SUBHRA CHAKRABOR) COA DIRECTOR | (PARUL GOYALI PARTNER Gun IGoI
@@ -9926,9 +10048,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p211_rec_0268"></a>
-### Chunk `NIPGR_22_23_p211_rec_0268` — [Page 211] ANNEXURE J9
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE J9`
+<a id="NIPGR_22_23_p211_rec_0263"></a>
+### Chunk `NIPGR_22_23_p211_rec_0263` — [Page 211] ANNEXURE J9
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE J9`
 
 ANNEXURE J9
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -9946,10 +10068,11 @@ Recurring | 9,87,247
 Equ pment
 fer
 WEquipMont
-Marpower | 6.91,920
-WIl} Consurabla | 5 Q0 QoD
-Traxel | 30,QQQ
-Contingencies | Z0,DC0
+| Marpower | 6.91,920 |
+| --- | --- |
+| WIl} Consurabla | 5 Q0 QoD |
+| Traxel | 30,QQQ |
+| Contingencies | Z0,DC0 |
 Intereat Eamed | 8700 | 6405
 TOTAL | 9,75,947 | 12,48,405
 PAYMENTS | AMQUNTJN-RUPEES
@@ -9976,9 +10099,9 @@ FrN
 
 ---
 
-<a id="NIPGR_22_23_p212_rec_0269"></a>
-### Chunk `NIPGR_22_23_p212_rec_0269` — [Page 212] ANNEXURE 4
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE 4`
+<a id="NIPGR_22_23_p212_rec_0264"></a>
+### Chunk `NIPGR_22_23_p212_rec_0264` — [Page 212] ANNEXURE 4
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE 4`
 
 ANNEXURE 4
 NATIONAL INSTITUTE OFPLANT GENOME RESEARCH
@@ -9991,20 +10114,24 @@ recEIPTS | AMOUNT-IN-RUFEES
 PARTICULARS | CVRRENT YEAR | PREVIQUS YEAR
 QPENINs BALANCE
 Wilh Bank In Saving Nc
-Rocutnng | 37 50,100
-Equipmeni | 3,53,34 CCD
+| Rocutnng | 37 50,100 |
+| --- | --- |
+| Equipmeni | 3,53,34 CCD |
 Grnt l-Aid Joq
-IJEQU Fmant | 3,53,34,0o0
-Manpowet | 21,87,360
-Consumable | 16,00,000
-Travel | 50,000
-Contingencies | 50,000
-Intaraat Earned | 5,24,098 | 2,62,042
-TOTAL | 3,96,08.198 | 3,94,83.409
+| IJEQU Fmant | 3,53,34,0o0 |
+| --- | --- |
+| Manpowet | 21,87,360 |
+| Consumable | 16,00,000 |
+| Travel | 50,000 |
+| Contingencies | 50,000 |
+| Intaraat Earned | 5,24,098 | 2,62,042 |
+| --- | --- | --- |
+| TOTAL | 3,96,08.198 | 3,94,83.409 |
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CuRRENT YEAR | PREVIOUS YEAR
-W)Equipment | 4,49,nn0
-Manpciyor | 4,39,041
+| W)Equipment | 4,49,nn0 |
+| --- | --- |
+| Manpciyor | 4,39,041 |
 Consumable | 11,99,676 | 3,99,309
 @v) Travel | 46,903
 V) Conlingencies | 49,000
@@ -10012,8 +10139,9 @@ Relund of Interest Eamned | 7,86147
 CLOENG BALANCE
 Wuath Dank in Saving AJlc
 Recurnng | 1753431 | 37,50,100
-Equpment | 3,48,85,0n0 | 3,53,31000
-TOTAL | 3,96,08,196 | 3,94,83,409
+| Equpment | 3,48,85,0n0 | 3,53,31000 |
+| --- | --- | --- |
+| TOTAL | 3,96,08,196 | 3,94,83,409 |
 For GoYAl PARULECO
 chartered ACcowntaNT
 10 IGo'
@@ -10025,9 +10153,9 @@ FrN
 
 ---
 
-<a id="NIPGR_22_23_p213_rec_0270"></a>
-### Chunk `NIPGR_22_23_p213_rec_0270` — [Page 213] ANNEXURE-41
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-41`
+<a id="NIPGR_22_23_p213_rec_0265"></a>
+### Chunk `NIPGR_22_23_p213_rec_0265` — [Page 213] ANNEXURE-41
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-41`
 
 ANNEXURE-41
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -10041,31 +10169,36 @@ RECEIPTS | AMOUNT-IN-RUPEES
 PARTICULARS | curRENT YEAR | PREvIOUS YEAR
 QPENNG BALANCE
 WVith Bark in Saving AJc
-Recurring | 52,77,107
-Equipmcnt | 5,72,00,000
+| Recurring | 52,77,107 |
+| --- | --- |
+| Equipmcnt | 5,72,00,000 |
 Gnnt:Ald Uor
 ijEquipment | 1,07.,72/35 | 5,72,00,QoQ
-Manpower | 31,47,120
-Cunsuniable | 15,00,000
-Iv) Traval | 50,000
-Conlingencics | 2,0Q QQQ
-vI) Other Expenses | 1,0o,0o0
-8,35,661 | 279,887
+| Manpower | 31,47,120 |
+| --- | --- |
+| Cunsuniable | 15,00,000 |
+| Iv) Traval | 50,000 |
+| Conlingencics | 2,0Q QQQ |
+| vI) Other Expenses | 1,0o,0o0 |
+| 8,35,661 | 279,887 |
 TOTAL | 7,40,05,103 | 6,21,77,007
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
-@Equipment | 5,59,31,878
-Manpower | 11,27.223
-Consumable | 714,98,148
+| @Equipment | 5,59,31,878 |
+| --- | --- |
+| Manpower | 11,27.223 |
+| Consumable | 714,98,148 |
 Ivi Travel
 v} Contingencies | 745,630
-Wi} Otter Expensas | 2CC0
-Refund of Intorest Earned | 11,15,540
+| Wi} Otter Expensas | 2CC0 |
+| --- | --- |
+| Refund of Intorest Earned | 11,15,540 |
 CLDIING BALANCE
 Vvlth Bank In Savirg AIc
-Recurring | 22,24,049 | 52,77, D07
-Equipment | 20.40,557 | 37200,CC0
-TOTAL | 7,40,85,103 | 6,34,77,007
+| Recurring | 22,24,049 | 52,77, D07 |
+| --- | --- | --- |
+| Equipment | 20.40,557 | 37200,CC0 |
+| TOTAL | 7,40,85,103 | 6,34,77,007 |
 For Coyalparul & Co
 charTerED accDunTANT
 diavadn
@@ -10077,9 +10210,9 @@ FrM
 
 ---
 
-<a id="NIPGR_22_23_p214_rec_0271"></a>
-### Chunk `NIPGR_22_23_p214_rec_0271` — [Page 214] ANNEXURE 42
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE 42`
+<a id="NIPGR_22_23_p214_rec_0266"></a>
+### Chunk `NIPGR_22_23_p214_rec_0266` — [Page 214] ANNEXURE 42
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE 42`
 
 ANNEXURE 42
 NATIONAL INSTITUTE QF PLANT GENOME ReseARCH
@@ -10097,10 +10230,11 @@ Recurring | 20,92,789
 Equ pmeni
 Gmnt-In-Aid Ifor
 iEquipment
-Manpower | 12,05,280
-Consumanie | 9,00,000
-Iv} Travel | 50,0o0
-Coniingancics | 50,0oO
+| Manpower | 12,05,280 |
+| --- | --- |
+| Consumanie | 9,00,000 |
+| Iv} Travel | 50,0o0 |
+| Coniingancics | 50,0oO |
 Interest Earned | 16,960 | 2712
 TOTAL | 21,09,629 | 22,07,992
 PAYMENTS | AMOUNT-IN-RUPEES
@@ -10127,9 +10261,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p215_rec_0272"></a>
-### Chunk `NIPGR_22_23_p215_rec_0272` — [Page 215] ANNEXUREJk
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREJk`
+<a id="NIPGR_22_23_p215_rec_0267"></a>
+### Chunk `NIPGR_22_23_p215_rec_0267` — [Page 215] ANNEXUREJk
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREJk`
 
 ANNEXUREJk
 NATIONAL INSTITUTE OF PLANTGENOME RESEARCH
@@ -10147,15 +10281,17 @@ Recurring | 11,34,345
 Equimeni
 gn-lAidq
 WEquIpment
-Manpower | 6,91,920
-Consumable | 50,000
+| Manpower | 6,91,920 |
+| --- | --- |
+| Consumable | 50,000 |
 Interest Earned | 10,563 | 5,082
 TTOTAL | 1144,914 | 11,47,002
 PAYMENTS | AMOUNT IN RUPEES
 PARTICULARS | CuRRENT YEAR | PREvIOVS YEAR
 IEqulpment
-Marpower | 3,28,916
-Consumabla | 4,16,047 | 12,657
+| Category | Marpower | 3,28,916 |
+| --- | --- | --- |
+| Consumabla | 4,16,047 | 12,657 |
 Refund of Interest Earned | 15,651
 CLOSING DALANCE
 With Bank In Saving Alc
@@ -10172,9 +10308,9 @@ Memberehip No 09917?
 
 ---
 
-<a id="NIPGR_22_23_p216_rec_0273"></a>
-### Chunk `NIPGR_22_23_p216_rec_0273` — [Page 216] ANNEXURE 4
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE 4`
+<a id="NIPGR_22_23_p216_rec_0268"></a>
+### Chunk `NIPGR_22_23_p216_rec_0268` — [Page 216] ANNEXURE 4
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE 4`
 
 ANNEXURE 4
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -10187,29 +10323,33 @@ RECEIPTS | AMOUNTAN-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIOVS YEAR
 OPANING BALANCE
 (WVith Bank in Savig Nc
-Racurring | 19,44,620
-Equipneni | 30,13,DCD
+| Racurring | 19,44,620 |
+| --- | --- |
+| Equipneni | 30,13,DCD |
 GontlnAdlo
-iJEquipment | 30,13,000
-Manpowar | 10,43,520
-Congumable | 8,00,do0
-Travol | 50,000
-Contingencies | 50,0QQ
+| iJEquipment | 30,13,000 |
+| --- | --- |
+| Manpowar | 10,43,520 |
+| Congumable | 8,00,do0 |
+| Travol | 50,000 |
+| Contingencies | 50,0QQ |
 Iturd Ewrngd | 55,148 | 1,100
 TOTAL | 50,12,768 | 49,57,620
 PAYMENTS | AMOVNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIOUS YEAR
-WEquipieni | 7 46.232
-Manpower | 9,50,677
-Consumable | 7,90,168
-Travel | 16,061
-Contingencies | 22,093
-Rolund of Interest Earned | 56,248
+| WEquipieni | 7 46.232 |
+| --- | --- |
+| Manpower | 9,50,677 |
+| Consumable | 7,90,168 |
+| Travel | 16,061 |
+| Contingencies | 22,093 |
+| Rolund of Interest Earned | 56,248 |
 CLQEING BALANCE
 With Bank in Saving Nc
-Racuring | 1.63,721 | 19,44,620
-Equipment | 22 E6,710 | 30,13,d00
-TOTAL | 50,12,768 | 49,57. 620
+| Racuring | 1.63,721 | 19,44,620 |
+| --- | --- | --- |
+| Equipment | 22 E6,710 | 30,13,d00 |
+| TOTAL | 50,12,768 | 49,57. 620 |
 For COYAL PARUL ECo
 ciiaktered ACcQuNTANT
 Ftm N4q
@@ -10221,9 +10361,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p217_rec_0274"></a>
-### Chunk `NIPGR_22_23_p217_rec_0274` — [Page 217] 3.41 Qo Ill) Consumable
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `3.41 Qo Ill) Consumable`
+<a id="NIPGR_22_23_p217_rec_0269"></a>
+### Chunk `NIPGR_22_23_p217_rec_0269` — [Page 217] ANNEXURE 46
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE 46`
 
 ANNEXURE 46
 NATIONAL INSTITUTE QF PLANT GENOME RESEARCH
@@ -10239,28 +10379,32 @@ With Bank In Saving AJYc
 Recutting | 192 | 1
 Equipment | 9 QooCC
 Grant-In-Aid for
-WEquipment | 900,00Q
-Manpowet | 4,61,280
-Consumable | 7,00,0od
-Wv} Trayel | 20,000
-v) Contingencies | 50,010
-wi} Overhead Charges | 50,0jQ
+| WEquipment | 900,00Q |
+| --- | --- |
+| Manpowet | 4,61,280 |
+| Consumable | 7,00,0od |
+| Wv} Trayel | 20,000 |
+| v) Contingencies | 50,010 |
+| wi} Overhead Charges | 50,0jQ |
 Wtorod Eurngd | 12,150 | 192
 TOTAL | 21,03,622 | 9,00,192
 PAYMENTS | AMOUNT-IN-ruPEES
 PARTICULARS | CVrRENT YEAR | PREVIOUS YEAR
 (ijEquipment
-Manpower | 3.41 Qo
-Ill) Consumable | 6,98,279
+| Manpower | 3.41 Qo |
+| --- | --- |
+| Ill) Consumable | 6,98,279 |
 W) Travel
 #J Contingencies | 42,700
-Ivl} Owerhead Charges | 50,0d0
-Refund of Interost Earned | 12,342
+| Ivl} Owerhead Charges | 50,0d0 |
+| --- | --- |
+| Refund of Interost Earned | 12,342 |
 CLQSING BALANCE
 With Bank In Saving Alc
 Recurring | 1,49,301 | 192
-Equipment | 9,00,042 | 9,00,QOD
-TOTAL | 21,93,622 | 9,00,192
+| Equipment | 9,00,042 | 9,00,QOD |
+| --- | --- | --- |
+| TOTAL | 21,93,622 | 9,00,192 |
 For GoYAl PARUL & Co
 charTERED AccouNTANT
 FIm R
@@ -10273,9 +10417,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p218_rec_0275"></a>
-### Chunk `NIPGR_22_23_p218_rec_0275` — [Page 218] ANNEXURE 46
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE 46`
+<a id="NIPGR_22_23_p218_rec_0270"></a>
+### Chunk `NIPGR_22_23_p218_rec_0270` — [Page 218] ANNEXURE 46
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE 46`
 
 ANNEXURE 46
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -10294,8 +10438,9 @@ Equipmeni
 Gonk-lo-Ald Jor
 WEquipitent | 10,C0,000
 Manpower
-Consumablu Travul/Contingjoncy | 10,oo,080
-Felloxihip | 9,00,080
+| Consumablu Travul/Contingjoncy | 10,oo,080 |
+| --- | --- |
+| Felloxihip | 9,00,080 |
 Iburgst Eumgd | 25465 | 8,491
 TOTAL | 24,83,950 | 29,08,491
 PAYMENTS | AMOUNT-IN-RUPEES
@@ -10308,8 +10453,9 @@ Rctund of Interest Eamed | 33950
 CLOsInG BALANCE
 With Bank in Saving Alc
 Recurring | 221,703 | 14,50,491
-Equipment | 0,CD,DED | 101,0Q0
-TOTAL | 24,83,956 | 29,08,491
+| Equipment | 0,CD,DED | 101,0Q0 |
+| --- | --- | --- |
+| TOTAL | 24,83,956 | 29,08,491 |
 Fer GOYAL PARUL &Co
 chakterEd ACCOVNTANT
 IGwle Ga"
@@ -10322,9 +10468,9 @@ W16/SCN
 
 ---
 
-<a id="NIPGR_22_23_p219_rec_0276"></a>
-### Chunk `NIPGR_22_23_p219_rec_0276` — [Page 219] NATIONAL INsTITUTE OF PLANT GENOME RESEARCH
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `NATIONAL INsTITUTE OF PLANT GENOME RESEARCH`
+<a id="NIPGR_22_23_p219_rec_0271"></a>
+### Chunk `NIPGR_22_23_p219_rec_0271` — [Page 219] NATIONAL INsTITUTE OF PLANT GENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INsTITUTE OF PLANT GENOME RESEARCH`
 
 NATIONAL INsTITUTE OF PLANT GENOME RESEARCH
 (Formerly National Cenko Ior Plant Genome Rezearch)
@@ -10340,26 +10486,30 @@ With Bank in Saving Alc
 Recurring | 17,68,040
 Equipmant
 Grant-I_Bld fot
-WEqU pineni | 10,02,020
-Manpowar | 6,91,920
-Consumabio ravelContingoncy | 5,39,720
-Wv} Fellcwship | 9,00,000
+| WEqU pineni | 10,02,020 |
+| --- | --- |
+| Manpowar | 6,91,920 |
+| Consumabio ravelContingoncy | 5,39,720 |
+| Wv} Fellcwship | 9,00,000 |
 Interest Enmnad | 28,738 | 12,4j0
 TOTAL | 27,96,778 | 31,43,040
 PAYMENTS | AMOUNT-N-RUPEES
 PARTICULARS | CURRENT YEAR | PrEvIQUS YEAR
 IEquipmant | 242,757
 Manpcwer | 37,324
-Corsumable Trave Conbngency | 2,75,680
-Fellawship | 1,57,500 | 3,75,0Q0
+| Category | Corsumable Trave Conbngency | 2,75,680 |
+| --- | --- | --- |
+| Fellawship | 1,57,500 | 3,75,0Q0 |
 Fefundto Aqency
 Interesi | 41138
-Rucurring | 12,85,130
-Equipment | 7,57,243
+| Rucurring | 12,85,130 |
+| --- | --- |
+| Equipment | 7,57,243 |
 CLO:NG BALANCE
 Wh Dunk In Saving Ac
-Rocurring | 17,68,040
-Equipment | 10,20,QOQ
+| Rocurring | 17,68,040 |
+| --- | --- |
+| Equipment | 10,20,QOQ |
 TOTAL | 27.96,778 | 31,43,040
 For GoYAlPARUL&CD
 CiakTeRED ACCOUNTAMT
@@ -10373,9 +10523,9 @@ PR,N
 
 ---
 
-<a id="NIPGR_22_23_p220_rec_0277"></a>
-### Chunk `NIPGR_22_23_p220_rec_0277` — [Page 220] ANNEXURE4B
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE4B`
+<a id="NIPGR_22_23_p220_rec_0272"></a>
+### Chunk `NIPGR_22_23_p220_rec_0272` — [Page 220] ANNEXURE4B
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE4B`
 
 ANNEXURE4B
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -10392,8 +10542,9 @@ Recuring
 Equipment
 Grnbl_Aidfor
 Wequlpment
-Marpower | 4,32,165
-Congumabla | 20,00,000
+| Marpower | 4,32,165 |
+| --- | --- |
+| Congumabla | 20,00,000 |
 Travol
 Coningencies | 50,000
 vi) Ovethead Chargab
@@ -10423,9 +10574,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p221_rec_0278"></a>
-### Chunk `NIPGR_22_23_p221_rec_0278` — [Page 221] ANNEXURE4
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE4`
+<a id="NIPGR_22_23_p221_rec_0273"></a>
+### Chunk `NIPGR_22_23_p221_rec_0273` — [Page 221] ANNEXURE4
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE4`
 
 ANNEXURE4
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -10443,17 +10594,19 @@ Recurring
 Equipment
 Grant-lo-Aidfor
 WEquipment
-Manpcwer | 4,61,282
-Iiii) ConsumablefTraveUConbinganzy | 5,38,720
-iwj Fellowship | 9,00,dd0
+| Manpcwer | 4,61,282 |
+| --- | --- |
+| Iiii) ConsumablefTraveUConbinganzy | 5,38,720 |
+| iwj Fellowship | 9,00,dd0 |
 Intarest Earned
 TOTAL | 19,00,000
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
 MMEquipment
-t) Manpower | 1,31,440
-Jlv} ConsumaNle Travel/Contingency | 5,37,716
-iv} Fellcwship | 9,0o,CCD
+| t) Manpower | 1,31,440 |
+| --- | --- |
+| Jlv} ConsumaNle Travel/Contingency | 5,37,716 |
+| iv} Fellcwship | 9,0o,CCD |
 cLosing BALANCE
 With Bank In Saving Alc
 IRecurring | 3,30,844
@@ -10471,9 +10624,9 @@ TRLN
 
 ---
 
-<a id="NIPGR_22_23_p222_rec_0279"></a>
-### Chunk `NIPGR_22_23_p222_rec_0279` — [Page 222] ANNEXURE-so
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-so`
+<a id="NIPGR_22_23_p222_rec_0274"></a>
+### Chunk `NIPGR_22_23_p222_rec_0274` — [Page 222] ANNEXURE-so
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-so`
 
 ANNEXURE-so
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -10519,9 +10672,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p223_rec_0280"></a>
-### Chunk `NIPGR_22_23_p223_rec_0280` — [Page 223] ANNEXURE6
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE6`
+<a id="NIPGR_22_23_p223_rec_0275"></a>
+### Chunk `NIPGR_22_23_p223_rec_0275` — [Page 223] ANNEXURE6
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE6`
 
 ANNEXURE6
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -10538,8 +10691,9 @@ Wvlth Bank in Savirg Alc
 Recuning | 10,54,203 | 4,26,451
 Grnt-Wo Allo
 Manpower
-Consumablc Conlngeroe8 Travel | 10,16,437
-iOveroads | 1,83,563
+| Consumablc Conlngeroe8 Travel | 10,16,437 |
+| --- | --- |
+| iOveroads | 1,83,563 |
 Interest Eamod | 14 | 993
 TOTAL | 10,54,617 | 16,27,444
 PAYMENTS | AMOUNT-IN-RUPEES
@@ -10551,8 +10705,9 @@ Relund lo Aqaugi
 Recurring | 37,251
 cLosinG BALANCE
 Wvith Ponk in Saving Nc
-Rocurring | 10,54,203
-TOTAL | 10,54,617 | 16,27,444
+| Category | Rocurring | 10,54,203 |
+| --- | --- | --- |
+| TOTAL | 10,54,617 | 16,27,444 |
 For GoYaparUL : Co
 CMARTERED ACCOUNTANT
 Fin Renis Iralic n No : 0162JON
@@ -10566,9 +10721,9 @@ RRN
 
 ---
 
-<a id="NIPGR_22_23_p224_rec_0281"></a>
-### Chunk `NIPGR_22_23_p224_rec_0281` — [Page 224] ANNEXURE-62
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-62`
+<a id="NIPGR_22_23_p224_rec_0276"></a>
+### Chunk `NIPGR_22_23_p224_rec_0276` — [Page 224] ANNEXURE-62
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-62`
 
 ANNEXURE-62
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -10588,14 +10743,16 @@ Equipment
 Manpower | 1,52 D80 | 94,040
 3,97,920 | 3,55,080
 IIi SSR
-Wviovarhead: | 1,C0,co0
-luteot4 Fand | 615 | 1410
-TOTA | 6,00,336 | 10,63,872
+| Category | Wviovarhead: | 1,C0,co0 |
+| --- | --- | --- |
+| luteot4 Fand | 615 | 1410 |
+| TOTA | 6,00,336 | 10,63,872 |
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PRevIouS YEAR
 Equipment
-Manpower | 1,33,713 | 4,97,883
-Congumable Contingencies Travel | 3,53,389 | 3,97,076
+| Manpower | 1,33,713 | 4,97,883 |
+| --- | --- | --- |
+| Congumable Contingencies Travel | 3,53,389 | 3,97,076 |
 SSR
 livjoverheadg | 1,d,0d0
 Relund to Aqengy
@@ -10620,9 +10777,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p225_rec_0282"></a>
-### Chunk `NIPGR_22_23_p225_rec_0282` — [Page 225] 4.15762 ConsumableConiingencles Trayel
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `4.15762 ConsumableConiingencles Trayel`
+<a id="NIPGR_22_23_p225_rec_0277"></a>
+### Chunk `NIPGR_22_23_p225_rec_0277` — [Page 225] 4.15762 ConsumableConiingencles Trayel
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `4.15762 ConsumableConiingencles Trayel`
 
 ANNEXVRE 62
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -10640,8 +10797,9 @@ Recuring | 37,628 | 1 | 81,945
 Equlpment | 19,140 | 1 | 19M40
 Grnt_Jo Al Ior
 Equlpment
-Manpowur | 4,2000Q
-Consumable Contingoncie: Trvc] | 510,QQ0
+| Manpowur | 4,2000Q |
+| --- | --- |
+| Consumable Contingoncie: Trvc] | 510,QQ0 |
 Ip SSR
 mviOvcihcads | 1 | 70,000
 Lntores Ewned | 1 | 1,490
@@ -10663,17 +10821,18 @@ Equipmont | 1 | 1 |
 
 ---
 
-<a id="NIPGR_22_23_p225_rec_0283"></a>
-### Chunk `NIPGR_22_23_p225_rec_0283` — [Page 225] 19.140 TOTAL
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `19.140 TOTAL`
+<a id="NIPGR_22_23_p225_rec_0278"></a>
+### Chunk `NIPGR_22_23_p225_rec_0278` — [Page 225] 19.140 TOTAL
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `19.140 TOTAL`
 
 19.140
 TOTAL | 66,668 | 1102,675
 Far GDYiLPARULACo
 chartcrcd ACCOUNTANT
 Fimm Rogubaban No
-i_ Ll | GwIG
-(RAKESH MOHAN) | (SANDEEP DATTA) (DR; 8uBhRA CHAKRABORTY) (PaRUC GOYAL)
+| i_ Ll | GwIG |
+| --- | --- |
+| (RAKESH MOHAN) | (SANDEEP DATTA) (DR; 8uBhRA CHAKRABORTY) (PaRUC GOYAL) |
 FINANCE OFFICER | COA | DIRECTOR | PARTNER
 Mombership No.099172
 FRN
@@ -10681,9 +10840,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p226_rec_0284"></a>
-### Chunk `NIPGR_22_23_p226_rec_0284` — [Page 226] ANNEXURE.54
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE.54`
+<a id="NIPGR_22_23_p226_rec_0279"></a>
+### Chunk `NIPGR_22_23_p226_rec_0279` — [Page 226] ANNEXURE.54
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE.54`
 
 ANNEXURE.54
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -10701,8 +10860,9 @@ Recuriing | 47,400 | 95,404
 Equrornont | 393 | 393
 Grant WLA Jot
 Equipment
-Manpowcr | 4,22.,840
-II) Ccnsumable; Canl nguncu"Travcl | 4,00,00D | 2,81,733
+| Category | Manpowcr | 4,22.,840 |
+| --- | --- | --- |
+| II) Ccnsumable; Canl nguncu"Travcl | 4,00,00D | 2,81,733 |
 S5R
 Wvoverheads | 1,45427
 Werest Earad | 538 | 1,258
@@ -10710,8 +10870,9 @@ TOTAL | 4,48,391 | 9,47,055
 PAYMENTS | AMOUNT-N-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIOUS YEAR
 Equipment
-Manpower | 1,37,766 | 3,07. 520
-Ccnsumable CoringercieyTravel | 2,48,210 | 446.255
+| Manpower | 1,37,766 | 3,07. 520 |
+| --- | --- | --- |
+| Ccnsumable CoringercieyTravel | 2,48,210 | 446.255 |
 SSR
 Wovetheads | 1,45,427
 Rehind to Aqengx
@@ -10735,9 +10896,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p227_rec_0285"></a>
-### Chunk `NIPGR_22_23_p227_rec_0285` — [Page 227] ANNEXURE-6s
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-6s`
+<a id="NIPGR_22_23_p227_rec_0280"></a>
+### Chunk `NIPGR_22_23_p227_rec_0280` — [Page 227] ANNEXURE-6s
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-6s`
 
 ANNEXURE-6s
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -10759,15 +10920,18 @@ iiOvetheads | 1,00,0od | 1,00,0QQ
 919 | 526
 TOTAL | 18,89,605 | 19,19,506
 PAYMENTS | AMOUNT-IN-RUPEES
-PARTICULARS | CURRENT YEAR | prEvIQuS YEAR
-Fellcwship | 3,00,000 | 3,do,dod
+| PARTICULARS | CURRENT YEAR | prEvIQuS YEAR |
+| --- | --- | --- |
+| Fellcwship | 3,00,000 | 3,do,dod |
 Consumable Traveli
-Contingenc L5 JEqulpment | 12,62.293 | 14,10,819
-MOverheads | 1,QD,QoC | 1,d,000
+| Contingenc L5 JEqulpment | 12,62.293 | 14,10,819 |
+| --- | --- | --- |
+| MOverheads | 1,QD,QoC | 1,d,000 |
 GLosing BALANCE
 With Bank in Saving AIc
-Recurring | 2,37,310 | 1,08,886
-Total | 18,99,605 | 19,19,505
+| Recurring | 2,37,310 | 1,08,886 |
+| --- | --- | --- |
+| Total | 18,99,605 | 19,19,505 |
 For GOYALPARUL & Cc
 CHARTCRLD ACCDUNTANT
 L LLkL 14" ~IGox
@@ -10778,9 +10942,9 @@ FrN
 
 ---
 
-<a id="NIPGR_22_23_p228_rec_0286"></a>
-### Chunk `NIPGR_22_23_p228_rec_0286` — [Page 228] ANNEXURE-66
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-66`
+<a id="NIPGR_22_23_p228_rec_0281"></a>
+### Chunk `NIPGR_22_23_p228_rec_0281` — [Page 228] ANNEXURE-66
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-66`
 
 ANNEXURE-66
 NATIONAL INSTITUTE QF PLANT GENOME RESEARCH
@@ -10796,17 +10960,20 @@ QPENING BALANCE
 Gpn-lo-idior
 Manpower | 15,70,533
 ii}Corsumablu Contingency
-TraveVEquipmeni | 6,00,582
-IlI} Ovorhead Charges | 31,610
+| TraveVEquipmeni | 6,00,582 |
+| --- | --- |
+| IlI} Ovorhead Charges | 31,610 |
 Interest Eamed | 59 | 1,870
 TOTAL | 22,73,929 | 23,18,790
 PAYMENTS | AMOUNT-IN-RUPEES
-PARTICULARS | CURRENT YEAR | PREVIOUS YEAR
-Manpower | 15,70,041 | 16,17,967
+| PARTICULARS | CURRENT YEAR | PREVIOUS YEAR |
+| --- | --- | --- |
+| Manpower | 15,70,041 | 16,17,967 |
 li) Consumable'Contingency/
-Travel | 6,37,718 | 6,23,521
-IlI) Overhead Charges | 62,056 | 4
-(Relund of Interest Earned | 870 | 6.157
+| Travel | 6,37,718 | 6,23,521 |
+| --- | --- | --- |
+| IlI) Overhead Charges | 62,056 | 4 |
+| (Relund of Interest Earned | 870 | 6.157 |
 CLOsING BALANCE
 With Bank in Saving Alc | 2,243 | 71,145
 TOTAL | 22,73,929 | 23,18,790
@@ -10823,9 +10990,9 @@ Q1C750N,
 
 ---
 
-<a id="NIPGR_22_23_p229_rec_0287"></a>
-### Chunk `NIPGR_22_23_p229_rec_0287` — [Page 229] ANNEXUREW
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREW`
+<a id="NIPGR_22_23_p229_rec_0282"></a>
+### Chunk `NIPGR_22_23_p229_rec_0282` — [Page 229] ANNEXUREW
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREW`
 
 ANNEXUREW
 NATIONAL InsTITVTE QF PLANT GENOME RESEARCH
@@ -10869,9 +11036,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p230_rec_0288"></a>
-### Chunk `NIPGR_22_23_p230_rec_0288` — [Page 230] ANNEXURE-58
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-58`
+<a id="NIPGR_22_23_p230_rec_0283"></a>
+### Chunk `NIPGR_22_23_p230_rec_0283` — [Page 230] ANNEXURE-58
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-58`
 
 ANNEXURE-58
 NATIONAL INSTITUTE QF PLANT GENOME RESEARCH
@@ -10886,16 +11053,18 @@ OPENING BALANCE
 Wuith Bank in Saving Alc
 Recurrng | 47,082 | 2,95,357
 Grant Jp-Ador
-Manpower | 2,3,002
-Consunable 'Contingencies Travel | 8,65732 | 670,00d
+| Category | Manpower | 2,3,002 |
+| --- | --- | --- |
+| Consunable 'Contingencies Travel | 8,65732 | 670,00d |
 SSR
 WiOvarhend? | 84,268 | 1,00,0oD
 Interest Eared | 530 | 230
 TOTAL | 9,97.612 | 10,96,595
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIOUS YEAR
-Manpowar | 2,22,249
-ConsunablexContingencies Trawel | 5,91,046 | 7,27,284
+| Category | Manpowar | 2,22,249 |
+| --- | --- | --- |
+| ConsunablexContingencies Trawel | 5,91,046 | 7,27,284 |
 SSR
 WiOvarhoad: | 84,.268 | 1,00,000
 Rotundo Anoncx
@@ -10915,9 +11084,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p231_rec_0289"></a>
-### Chunk `NIPGR_22_23_p231_rec_0289` — [Page 231] ANNEXURE 69
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE 69`
+<a id="NIPGR_22_23_p231_rec_0284"></a>
+### Chunk `NIPGR_22_23_p231_rec_0284` — [Page 231] ANNEXURE 69
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE 69`
 
 ANNEXURE 69
 NKTIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -10943,15 +11112,17 @@ TOTAL | 8,67.80} | 8,20,673
 PAYMENTS | AMOUNT-IN-RupEES
 PARTICULARS | CVRRENT YEAR | PREvIOUS YEAR
 Equipmeni
-Manpowor | 2,92,600 | 2,55,755
-Ccrgumable Ceningancica/Ttavei | 3,3,215 | 2.10,233
+| Manpowor | 2,92,600 | 2,55,755 |
+| --- | --- | --- |
+| Ccrgumable Ceningancica/Ttavei | 3,3,215 | 2.10,233 |
 i) SSR | 9,070
 vioverheads | 31,SQ0 | 81,5q0
 cLOSIGBALANCE
 With Bank in Saving Nc
-Recurring | 2,13,278 | 2,63,045
-Equpmont | 340 | 340
-TOTAL | 8,67,803 | 820,673
+| Recurring | 2,13,278 | 2,63,045 |
+| --- | --- | --- |
+| Equpmont | 340 | 340 |
+| TOTAL | 8,67,803 | 820,673 |
 For COYALPARUL#Co
 CHARTEREV ACCOUNTANT
 Fr | Juanne cinte
@@ -10965,9 +11136,9 @@ oie7fon
 
 ---
 
-<a id="NIPGR_22_23_p232_rec_0290"></a>
-### Chunk `NIPGR_22_23_p232_rec_0290` — [Page 232] ANNEXURE-6Q
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-6Q`
+<a id="NIPGR_22_23_p232_rec_0285"></a>
+### Chunk `NIPGR_22_23_p232_rec_0285` — [Page 232] ANNEXURE-6Q
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-6Q`
 
 ANNEXURE-6Q
 NATIONALINSTITUTE OF PLANT CENOME RESEARCH
@@ -11014,9 +11185,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p233_rec_0291"></a>
-### Chunk `NIPGR_22_23_p233_rec_0291` — [Page 233] ANNEZURE 61
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEZURE 61`
+<a id="NIPGR_22_23_p233_rec_0286"></a>
+### Chunk `NIPGR_22_23_p233_rec_0286` — [Page 233] ANNEZURE 61
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEZURE 61`
 
 ANNEZURE 61
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -11031,16 +11202,19 @@ QPENNG BALANCE
 With Bank In Saving Nlc
 Recuring | 88 162 | 1,C0,925
 GnnIo_Ajd for
-Fellowzhip | 3,CJ,qoq | 3,00,000
-Corsumable Traval | 14 CD,mon | 13,50,000
+| Fellowzhip | 3,CJ,qoq | 3,00,000 |
+| --- | --- | --- |
+| Corsumable Traval | 14 CD,mon | 13,50,000 |
 Cortingencles 'Equlpment
-WOvatheads | 1,00,0oo | 1,d0,ooQ
-Interest Eamed | 1,040 | 509
-TOTAL | 18,70.002 | 19,41,434
+| WOvatheads | 1,00,0oo | 1,d0,ooQ |
+| --- | --- | --- |
+| Interest Eamed | 1,040 | 509 |
+| TOTAL | 18,70.002 | 19,41,434 |
 IPAYMENTS | AMOUNT IN-RUPEES
-IPARTICULARS | CURRENTYEAR | PREVIOUS YEAR
-Fellowship | 3,Q0,DCD | 2,94,828
-Consumab & Travel | 13,30,672 | 14,48,444
+| IPARTICULARS | CURRENTYEAR | PREVIOUS YEAR |
+| --- | --- | --- |
+| Fellowship | 3,Q0,DCD | 2,94,828 |
+| Consumab & Travel | 13,30,672 | 14,48,444 |
 Canlingercies 'Equipmeni
 W)Ovetheads | OD,CCD | do,0QQ
 CLOBING BALANCE
@@ -11058,9 +11232,9 @@ J1675on
 
 ---
 
-<a id="NIPGR_22_23_p234_rec_0292"></a>
-### Chunk `NIPGR_22_23_p234_rec_0292` — [Page 234] ANNEXURE 62
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE 62`
+<a id="NIPGR_22_23_p234_rec_0287"></a>
+### Chunk `NIPGR_22_23_p234_rec_0287` — [Page 234] ANNEXURE 62
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE 62`
 
 ANNEXURE 62
 NATIONAL INsTITUTE OF PLANT GENOME RESEARCH
@@ -11082,9 +11256,10 @@ Ii} Consuitable Contingencies Travel | 8 46,787 | 3,84,161
 Interest Eamed | 1,766 | 1,720
 TOTAL | 18,67, 182 | 19,93,296
 IPAYMENTS | AMOUNT-IN-RUPEES
-PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
-lixManpower | 8,03,520 | 6,02,640
-Ccnsumable Conlingercie Tiavel | 8,18,439 | 12,09,400
+| PARTICULARS | CURRENT YEAR | PREvIOUS YEAR |
+| --- | --- | --- |
+| lixManpower | 8,03,520 | 6,02,640 |
+| Ccnsumable Conlingercie Tiavel | 8,18,439 | 12,09,400 |
 it) S5R | 8,226
 ivOverheacs | 1,49,693 | 1,15,839
 CLOBIG BALANCE
@@ -11104,9 +11279,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p235_rec_0293"></a>
-### Chunk `NIPGR_22_23_p235_rec_0293` — [Page 235] ANNEXURE-63
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-63`
+<a id="NIPGR_22_23_p235_rec_0288"></a>
+### Chunk `NIPGR_22_23_p235_rec_0288` — [Page 235] ANNEXURE-63
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-63`
 
 ANNEXURE-63
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -11120,28 +11295,33 @@ reCEIPTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
 QPENING BALANCE
 Vvitn Bank in Savirg AXc
-Recurring | 1,77,137 | 1,56,758
-Equipment | 3,19,993 | 3.19,998
+| Recurring | 1,77,137 | 1,56,758 |
+| --- | --- | --- |
+| Equipment | 3,19,993 | 3.19,998 |
 Grant JB Jor
 i) Equipment
-i}Manpower | 2,82,400 | 5,20,800
-Cotsumable'Comingenzic; Trovcl | 4,32,969 | 572470
+| i}Manpower | 2,82,400 | 5,20,800 |
+| --- | --- | --- |
+| Cotsumable'Comingenzic; Trovcl | 4,32,969 | 572470 |
 Iv} &8R
-wOvetheade | 1,08,731 | 1,06,730
-Intetest Enrned | 2,119 | 11,701
-TOTAL | 12,49,264 | 16.88,457
+| wOvetheade | 1,08,731 | 1,06,730 |
+| --- | --- | --- |
+| Intetest Enrned | 2,119 | 11,701 |
+| TOTAL | 12,49,264 | 16.88,457 |
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
-Equipmeng | 3,15,998
-WpManpowor | 3,03 800 | 5,20,BC0
-M Consumadleicontingencie:Trvei | 38 1Z0 | 6,13,702
+| Category | Equipmeng | 3,15,998 |
+| --- | --- | --- |
+| WpManpowor | 3,03 800 | 5,20,BC0 |
+| M Consumadleicontingencie:Trvei | 38 1Z0 | 6,13,702 |
 Lv) SSR
 "ovemncads | 1,06,731 | 1,06,730
 CLOSiG BALANCE
 With Bank in Saving Avc
 Recurring | 80,605 | 1,27.137
-EquipMeni | 3.19,998
-TOTAL | 1244,254 | 16,88,457
+| Category | EquipMeni | 3.19,998 |
+| --- | --- | --- |
+| TOTAL | 1244,254 | 16,88,457 |
 For GCYALPIRUL & Co
 CIARTEREDACCOUNIANT
 (RARESH MOHAN) FINANCEOfficeR | (SANDEEF DATTA) GOA {DR, SUBHRA AA _ DIRECTOR FCHOKRABORTY) CLJ TRRTNER 21GL
@@ -11151,9 +11331,9 @@ OtGtson
 
 ---
 
-<a id="NIPGR_22_23_p236_rec_0294"></a>
-### Chunk `NIPGR_22_23_p236_rec_0294` — [Page 236] ANNEXURE-64
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-64`
+<a id="NIPGR_22_23_p236_rec_0289"></a>
+### Chunk `NIPGR_22_23_p236_rec_0289` — [Page 236] ANNEXURE-64
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-64`
 
 ANNEXURE-64
 NATIONAL INSTITUTE QF PLANT GENOME RESEARCH
@@ -11176,8 +11356,9 @@ Iit} Overhead Charges
 Interest Earned | 2,690 | 2,619
 TOTAL | 4,02,312 | 9,07,586
 PAYMENTS | AMOuNT-IN-RUPEES
-PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
-Fellawship | 3,00,003 | 3,25 0Q0
+| PARTICULARS | CURRENT YEAR | PREvIOUS YEAR |
+| --- | --- | --- |
+| Fellawship | 3,00,003 | 3,25 0Q0 |
 Cansumablal
 TravovConlingenc e9 | 78219
 VEqupmeni
@@ -11185,8 +11366,9 @@ Ii} Overhead Charges
 Rcfund of Interest Earned | 4745
 CLOSING BALANCE
 With Bank in Saving Alc
-Recurring | 1,02,312 | 3,99,622
-TOTAL | 4,02,312 | 9,07,586
+| Recurring | 1,02,312 | 3,99,622 |
+| --- | --- | --- |
+| TOTAL | 4,02,312 | 9,07,586 |
 Fcr GOYAL PARUL [ Co
 CHARTEKLD ACCDUNTANT
 Fua
@@ -11198,9 +11380,9 @@ FrN
 
 ---
 
-<a id="NIPGR_22_23_p237_rec_0295"></a>
-### Chunk `NIPGR_22_23_p237_rec_0295` — [Page 237] ANNEXURE-6E
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-6E`
+<a id="NIPGR_22_23_p237_rec_0290"></a>
+### Chunk `NIPGR_22_23_p237_rec_0290` — [Page 237] ANNEXURE-6E
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-6E`
 
 ANNEXURE-6E
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -11213,26 +11395,30 @@ RECEIPTS | AMOUNT-N-RUPEES
 PARTICULARS | CurRENTYEAR | prEviQUS YEAR
 QPENING BALANCE
 With Bank In Savina Nlc
-Recuring | 23,42,085 | 2,33,506
-Equipment | 30,408 | 75,916
+| Recuring | 23,42,085 | 2,33,506 |
+| --- | --- | --- |
+| Equipment | 30,408 | 75,916 |
 Granl_W-Ad for
 Equipment
-i}Marpower | 13,56,380
-ii) Consumable Conlinge Iries Travel | 19,40,168
-y Ovcmeads | 4,01,452
+| i}Marpower | 13,56,380 |
+| --- | --- |
+| ii) Consumable Conlinge Iries Travel | 19,40,168 |
+| y Ovcmeads | 4,01,452 |
 Inorest Bjrnod | 8,053 | 6,271
 TOTAL | 23,79,146 | 40,15,773
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREVIOUS YEAR
 Equinment | 45,508
 I Manpower | 927,120 | 7,81,021
-Congumablc'Conbngenc ey/Travel | 11,03,053 | 5,33,439
-iv Overheads | 18,740 | 2,82,712
+| Congumablc'Conbngenc ey/Travel | 11,03,053 | 5,33,439 |
+| --- | --- | --- |
+| iv Overheads | 18,740 | 2,82,712 |
 CLOSING BALANCE
 Wvilh Gank in Saving Nc
-Recurring | 1,53,825 | 23,42,635
-EquipMani | 30,408 | 30.408
-Total | 23,79,146 | 40.16,773
+| Recurring | 1,53,825 | 23,42,635 |
+| --- | --- | --- |
+| EquipMani | 30,408 | 30.408 |
+| Total | 23,79,146 | 40.16,773 |
 For COYALPARUL:Co
 ChARTERED ACCOVKTANT
 Frm
@@ -11246,9 +11432,9 @@ UJGTSON
 
 ---
 
-<a id="NIPGR_22_23_p238_rec_0296"></a>
-### Chunk `NIPGR_22_23_p238_rec_0296` — [Page 238] ANNEXURE-66
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-66`
+<a id="NIPGR_22_23_p238_rec_0291"></a>
+### Chunk `NIPGR_22_23_p238_rec_0291` — [Page 238] ANNEXURE-66
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-66`
 
 ANNEXURE-66
 NATIONAL InsTituTE OF PLANT GENOME RESEARCH
@@ -11277,8 +11463,9 @@ Ovorhaad Chaiges
 Rotundto Angngx
 Recurring | 1,39,749
 CLQ:NG BALANCE
-With Bank In Saving AIc | 1,39,740
-TOTAL | 1,39,749 | 1,39,749
+| Category | With Bank In Saving AIc | 1,39,740 |
+| --- | --- | --- |
+| TOTAL | 1,39,749 | 1,39,749 |
 ForGOYALPARUL & Co
 ChaktekLD ACCDUNTANT
 tel Ge'
@@ -11290,9 +11477,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p239_rec_0297"></a>
-### Chunk `NIPGR_22_23_p239_rec_0297` — [Page 239] ANNEXURE-6Z
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-6Z`
+<a id="NIPGR_22_23_p239_rec_0292"></a>
+### Chunk `NIPGR_22_23_p239_rec_0292` — [Page 239] ANNEXURE-6Z
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-6Z`
 
 ANNEXURE-6Z
 NATIONAL INSTITVTE OF PLANT GENOME RESEARCH
@@ -11335,9 +11522,9 @@ DI67SON)
 
 ---
 
-<a id="NIPGR_22_23_p240_rec_0298"></a>
-### Chunk `NIPGR_22_23_p240_rec_0298` — [Page 240] ANNEXURE-BR
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-BR`
+<a id="NIPGR_22_23_p240_rec_0293"></a>
+### Chunk `NIPGR_22_23_p240_rec_0293` — [Page 240] NATIONAL NSTITUTE OF PLANT GENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL NSTITUTE OF PLANT GENOME RESEARCH`
 
 ANNEXURE-BR
 NATIONAL NSTITUTE OF PLANT GENOME RESEARCH
@@ -11353,8 +11540,9 @@ OPENING BALANCE
 With Bank In Saving Jc | 8i,074 | 1 | 14,485
 GotlnAdfor
 iConsumable/Contingency Trav
-el | 5,00,000
-Overhead Charges | 1,0o,000
+| el | 5,00,000 |
+| --- | --- |
+| Overhead Charges | 1,0o,000 |
 Itereg Earned | 1,852 | 391
 TOTAL | 1 | 082,726 | 6,14,876
 PAYMENTS | AMOUNT-IN-RUPEES
@@ -11375,9 +11563,9 @@ WetsoN,
 
 ---
 
-<a id="NIPGR_22_23_p241_rec_0299"></a>
-### Chunk `NIPGR_22_23_p241_rec_0299` — [Page 241] ANNEXURE-69
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-69`
+<a id="NIPGR_22_23_p241_rec_0294"></a>
+### Chunk `NIPGR_22_23_p241_rec_0294` — [Page 241] ANNEXURE-69
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-69`
 
 ANNEXURE-69
 NATIDNAL INSTITUTE QF PLANT GENOME RESEARCH
@@ -11394,16 +11582,19 @@ Recuming | 8,53,654 | 2,93,160
 Grnb-o Ad Kor
 Folloxship | 2,75,QQQ | 1,75,000
 Consumzble Traveli
-Conlingancies {Equipment | 6,71,000 | 13.25,00D
-loverheads | 1,d0,000 | 1,Q,QDD
-Inareat Earned | 516 | 2,209
-TOTAL | 19,00,170 | 18,95,369
+| Conlingancies {Equipment | 6,71,000 | 13.25,00D |
+| --- | --- | --- |
+| loverheads | 1,d0,000 | 1,Q,QDD |
+| Inareat Earned | 516 | 2,209 |
+| TOTAL | 19,00,170 | 18,95,369 |
 PAYMENTS | AMOUNT-IN-RUPEES
-PARTICULARS | CURRENT YEAR | PREvIQUS YEAR
-Fellowship | 3,00,000 | 3 Q0,Qoo
+| PARTICULARS | CURRENT YEAR | PREvIQUS YEAR |
+| --- | --- | --- |
+| Fellowship | 3,00,000 | 3 Q0,Qoo |
 Consumablo' Travel
-IContingancies JEqu pment | 14,00,538 | 6,41,715
-InOvorhoads | 1,00 QQQ | 1,0C,CCO
+| IContingancies JEqu pment | 14,00,538 | 6,41,715 |
+| --- | --- | --- |
+| InOvorhoads | 1,00 QQQ | 1,0C,CCO |
 CLoaing BALANCE
 With Bank in Saving Nc
 IRecurring | 19,632 | 8,53,654
@@ -11419,9 +11610,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p242_rec_0300"></a>
-### Chunk `NIPGR_22_23_p242_rec_0300` — [Page 242] ANNEXURED
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURED`
+<a id="NIPGR_22_23_p242_rec_0295"></a>
+### Chunk `NIPGR_22_23_p242_rec_0295` — [Page 242] ANNEXURED
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURED`
 
 ANNEXURED
 NATIONAL InsTITUTE OF PLANT GENOME RESEARCH
@@ -11442,8 +11633,9 @@ Overhead Chargas
 lbed Ejed | 179 | 174
 TOTAL | 2,06,B05 | 5,08,252
 PAYMENTS | AMOUNT-IN-RUPEES
-PARTICULARS | CURRENT YEAR | prEvIouS YEAR
-Followship | 2,00,0o0 | 30,0C0
+| PARTICULARS | CURRENT YEAR | prEvIouS YEAR |
+| --- | --- | --- |
+| Followship | 2,00,0o0 | 30,0C0 |
 W Congumable' Travell
 Ccntingencies {Equipment
 iilj} Overhead Charges
@@ -11464,9 +11656,9 @@ FRM
 
 ---
 
-<a id="NIPGR_22_23_p243_rec_0301"></a>
-### Chunk `NIPGR_22_23_p243_rec_0301` — [Page 243] 240.352 Iurost Earned
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `240.352 Iurost Earned`
+<a id="NIPGR_22_23_p243_rec_0296"></a>
+### Chunk `NIPGR_22_23_p243_rec_0296` — [Page 243] ANNEXUREZI
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREZI`
 
 ANNEXUREZI
 NATIONAC INSTITUTE OF PLANT GENOME RESEARCH
@@ -11481,26 +11673,20 @@ QPENIG BALANCE
 With Bank in Saving Alc
 Recuring | 27,58.491 | 23,71,029
 Grn I Aid for
-iManpower | 7,09,648
-Conaumabla | 15,00,d00
-Traval | 2,25,000
-Conhingoncios | 25,C00
-viOverheads | 240.352
+| iManpower | 7,09,648 |
+| --- | --- |
+| Conaumabla | 15,00,d00 |
+| Traval | 2,25,000 |
+| Conhingoncios | 25,C00 |
+| viOverheads | 240.352 |
 Iurost Earned | 11,826 | 20 472
 TOTAL | 27 70,317 | 50,91,501
 PAYMENTS | AMOUNT-N-RUPEES
-PARTICULARS | CURRENT YEAR | PREVIQUS YEAR
-@Manpower | 8,03,520 | 6,69,603
-Consumable | 14,46,861 | 13,89,458
-Travel |
-
----
-
-<a id="NIPGR_22_23_p243_rec_0302"></a>
-### Chunk `NIPGR_22_23_p243_rec_0302` — [Page 243] 43.212 Iv) Contingencies
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `43.212 Iv) Contingencies`
-
-43.212
+| PARTICULARS | CURRENT YEAR | PREVIQUS YEAR |
+| --- | --- | --- |
+| @Manpower | 8,03,520 | 6,69,603 |
+| Consumable | 14,46,861 | 13,89,458 |
+Travel | 43.212
 Iv) Contingencies | 26,903 | 23,ec0
 wOverheadb | 2,40,352
 CLOSING BALANCE
@@ -11520,9 +11706,9 @@ OI6TGON
 
 ---
 
-<a id="NIPGR_22_23_p244_rec_0303"></a>
-### Chunk `NIPGR_22_23_p244_rec_0303` — [Page 244] 7.322 TOTAL
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `7.322 TOTAL`
+<a id="NIPGR_22_23_p244_rec_0297"></a>
+### Chunk `NIPGR_22_23_p244_rec_0297` — [Page 244] 7.322 TOTAL
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `7.322 TOTAL`
 
 ANNEXUREZZ
 NATICNAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -11539,17 +11725,19 @@ Vvith Bank In Savlng Alc
 Recurring | 11,76,105 | 1217610
 Equinmant | 4743 | 1
 Gont In-Ador
-Equifmeni | '50,0o0
-Manpower | 6,90,3080
-I) Consumabkzi TrayeUCominganci? | 4,01,758
+| Equifmeni | '50,0o0 |
+| --- | --- |
+| Manpower | 6,90,3080 |
+| I) Consumabkzi TrayeUCominganci? | 4,01,758 |
 Kiwv) SSR
 v} Owerhead Chargcs | 98,882
 Interes] Earned | 2,371 | 7.322
 TOTAL | 11,03,279 | 25,75,132
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | prEvIQUS YEAR
-Equlpmert | 1,45,257
-Manpcwer | 6,82,216 | 6,59,880
+| Category | Equlpmert | 1,45,257 |
+| --- | --- | --- |
+| Manpcwer | 6,82,216 | 6,59,880 |
 4,00,873 | 4,90.205
 (lv) SSR
 v) Ovarhead Charge; | 98,882
@@ -11559,9 +11747,9 @@ Recurting | 85,447 | 11,
 
 ---
 
-<a id="NIPGR_22_23_p244_rec_0304"></a>
-### Chunk `NIPGR_22_23_p244_rec_0304` — [Page 244] 76.165 Equipmani
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `76.165 Equipmani`
+<a id="NIPGR_22_23_p244_rec_0298"></a>
+### Chunk `NIPGR_22_23_p244_rec_0298` — [Page 244] 76.165 Equipmani
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `76.165 Equipmani`
 
 76.165
 Equipmani | 4743 | 4743
@@ -11576,9 +11764,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p245_rec_0305"></a>
-### Chunk `NIPGR_22_23_p245_rec_0305` — [Page 245] ANNEXUREZ}
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREZ}`
+<a id="NIPGR_22_23_p245_rec_0299"></a>
+### Chunk `NIPGR_22_23_p245_rec_0299` — [Page 245] ANNEXUREZ}
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREZ}`
 
 ANNEXUREZ}
 NATIONAL InsTITUTE QF PLANT CENONE RESEARCH
@@ -11594,16 +11782,18 @@ QPENNG BALANCE
 With Bank in Saving Alc
 Recurirg | 8,53,3384 | 15,02,734
 Grant In - Hid or
-Manpower | 4,67,0QQ
-Consunatle' Trvelconiigoncins | 2,18,000 | 50 @OD
-Ovathead Charges | 65,000 | IQQ QQQ
-Intrgzl Earned | 4615 | 20,330
-TOTAL | 16,08,499 | 20,73,064
+| Category | Manpower | 4,67,0QQ |
+| --- | --- | --- |
+| Consunatle' Trvelconiigoncins | 2,18,000 | 50 @OD |
+| Ovathead Charges | 65,000 | IQQ QQQ |
+| Intrgzl Earned | 4615 | 20,330 |
+| TOTAL | 16,08,499 | 20,73,064 |
 PAYMENTS | AMOUNT-N-RUPEES
-PARTICULARS | CURRENTYEAR | PREvIOUS YEAR
-Manpoier | 6,.98,360 | 3,78,820
-CansuMabk' Trave Contingenties | 6,68,586 | 7,40,360
-I) Overhead Charges | 65,DC0 | 1,02,d00
+| PARTICULARS | CURRENTYEAR | PREvIOUS YEAR |
+| --- | --- | --- |
+| Manpoier | 6,.98,360 | 3,78,820 |
+| CansuMabk' Trave Contingenties | 6,68,586 | 7,40,360 |
+| I) Overhead Charges | 65,DC0 | 1,02,d00 |
 CLOSINGBALANCE
 With Bank In Saving Alc
 Recutning | 75,553 | 8,53.,884
@@ -11620,9 +11810,9 @@ CT67sOm
 
 ---
 
-<a id="NIPGR_22_23_p246_rec_0306"></a>
-### Chunk `NIPGR_22_23_p246_rec_0306` — [Page 246] ANNEXUREZ4
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREZ4`
+<a id="NIPGR_22_23_p246_rec_0300"></a>
+### Chunk `NIPGR_22_23_p246_rec_0300` — [Page 246] ANNEXUREZ4
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREZ4`
 
 ANNEXUREZ4
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -11639,13 +11829,15 @@ With Bank in Saving AIc | 3,757 | 9.56,614
 Goitlo_Aid
 Manpower | 8,18,400
 I)Censumable/Contingency
-Travel | 2,00,QoD
-Overhead Charges | 50,Q00
+| Travel | 2,00,QoD |
+| --- | --- |
+| Overhead Charges | 50,Q00 |
 Interesl Eatqed | 91 | 99
 TOTAL | 10,72,248 | 9,55,713
 PAYMENTS | AMOUNT-IN RUPEES
-PARTICULARS | CurRENT YEAR | PREvIQUS YEAR
-Manpower | 8,18,400 | 752.400
+| PARTICULARS | CurRENT YEAR | PREvIQUS YEAR |
+| --- | --- | --- |
+| Manpower | 8,18,400 | 752.400 |
 I}Consumable Conllrgercw/
 Traval | 2,02,401 | 1,99,556
 Iil} Overhead Charges | e0,00
@@ -11666,9 +11858,9 @@ QigteoN
 
 ---
 
-<a id="NIPGR_22_23_p247_rec_0307"></a>
-### Chunk `NIPGR_22_23_p247_rec_0307` — [Page 247] ANNEXURE-76
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-76`
+<a id="NIPGR_22_23_p247_rec_0301"></a>
+### Chunk `NIPGR_22_23_p247_rec_0301` — [Page 247] ANNEXURE-76
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-76`
 
 ANNEXURE-76
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -11712,9 +11904,9 @@ FRN;
 
 ---
 
-<a id="NIPGR_22_23_p248_rec_0308"></a>
-### Chunk `NIPGR_22_23_p248_rec_0308` — [Page 248] ANNEXURE-Z6
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-Z6`
+<a id="NIPGR_22_23_p248_rec_0302"></a>
+### Chunk `NIPGR_22_23_p248_rec_0302` — [Page 248] ANNEXURE-Z6
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-Z6`
 
 ANNEXURE-Z6
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -11731,17 +11923,19 @@ Recurring | 277,634 | 12,30,900
 Equipment | 2,559 | 3,00,020
 GoanklAld Jor
 Equipmeni
-ii)Manpoiver | 4,34,020
-Corsumabla Conlingendes Travcl | 4,67,Ajq
+| ii)Manpoiver | 4,34,020 |
+| --- | --- |
+| Corsumabla Conlingendes Travcl | 4,67,Ajq |
 Iv) SSR
 VOverheads | 98,200
 Interest Earned | 889 | 9.943
 TOTAL | 12,81,082 | 15,43,843
 PAYMENTS | AMOuNT-IN-RUPEES
 PARTICULARS | curRENT YEAR | PREVIOUS YEAR
-Equlpment | 2,97.441
-ii)Manpower | 5,20,802 | 4,34 QQQ
-Corgumable Conlingenriea Tiawel | 6,28,276 | 4,39.209
+| Category | Equlpment | 2,97.441 |
+| --- | --- | --- |
+| ii)Manpower | 5,20,802 | 4,34 QQQ |
+| Corgumable Conlingenriea Tiawel | 6,28,276 | 4,39.209 |
 iv) SSR
 viovarhoads | 68,200 | 98, QQQ
 cLosing BALANCE
@@ -11760,9 +11954,9 @@ Qtatson
 
 ---
 
-<a id="NIPGR_22_23_p249_rec_0309"></a>
-### Chunk `NIPGR_22_23_p249_rec_0309` — [Page 249] ANNEXUREJZ
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREJZ`
+<a id="NIPGR_22_23_p249_rec_0303"></a>
+### Chunk `NIPGR_22_23_p249_rec_0303` — [Page 249] ANNEXUREJZ
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREJZ`
 
 ANNEXUREJZ
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -11792,8 +11986,9 @@ Relundto Aqencx
 Interest | 6,355
 Recuring | 12,372
 CLoaiG BALANCE
-Wilh Bank In Saving AIc | 5,04,275
-TOTAL | 6,84,521 | 12,46,519
+| Category | Wilh Bank In Saving AIc | 5,04,275 |
+| --- | --- | --- |
+| TOTAL | 6,84,521 | 12,46,519 |
 Far GOYALPAZUL %Co
 CMARTERED AECDuNTANT
 [u7
@@ -11806,9 +12001,9 @@ DIETEQN
 
 ---
 
-<a id="NIPGR_22_23_p250_rec_0310"></a>
-### Chunk `NIPGR_22_23_p250_rec_0310` — [Page 250] ANNEXuRE-Z!
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXuRE-Z!`
+<a id="NIPGR_22_23_p250_rec_0304"></a>
+### Chunk `NIPGR_22_23_p250_rec_0304` — [Page 250] ANNEXuRE-Z!
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXuRE-Z!`
 
 ANNEXuRE-Z!
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -11822,27 +12017,31 @@ RECEIPTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | prEVIOUS YEAR
 QPENNG BALANCE
 With Bank in Saving Alc
-Racurring | 12,00,180
-Equipment | 8,00,00]
+| Racurring | 12,00,180 |
+| --- | --- |
+| Equipment | 8,00,00] |
 Granb-ln- Aid for
-Equipmeni | B,00,CCC
-lmManpower | 4,81,120
-iil} Consumab 2Continpencies Travel | 7,00,CCC
-Wv) SSR | 10,000
-VOverneads | 1,15,080
+| Equipmeni | B,00,CCC |
+| --- | --- |
+| lmManpower | 4,81,120 |
+| iil} Consumab 2Continpencies Travel | 7,00,CCC |
+| Wv) SSR | 10,000 |
+| VOverneads | 1,15,080 |
 Intereat Ezmed | 23,720 | 8,96]
 TOTAL | 20,23,800 | 21,16,160
 PAYMENTS | AMDUNT-N-RUPEES
 PARTICULARS | CuRRENT YEAR | PREVIQUS YEAR
 Equrpmeni | 45,950
-WManpoiyer | 4,21,8J0
-ConsumablelCoringenjeyTraxel | 6,49,939
+| WManpoiyer | 4,21,8J0 |
+| --- | --- |
+| ConsumablelCoringenjeyTraxel | 6,49,939 |
 #iSSR
 viOverheads | 1,16,080
 CLoSING BALANCE
 With Bank In Saving Alc
-Recurring | 1,52,201 | 12,00,08]
-Equipment | 7,50,050 | 8,00,0o0
+| Recurring | 1,52,201 | 12,00,08] |
+| --- | --- | --- |
+| Equipment | 7,50,050 | 8,00,0o0 |
 20,23,800 | 21,16,160
 For COYAL PARUL: Co
 Chartered AccountAMT
@@ -11855,9 +12054,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p251_rec_0311"></a>
-### Chunk `NIPGR_22_23_p251_rec_0311` — [Page 251] ANNEXUREZ2
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXUREZ2`
+<a id="NIPGR_22_23_p251_rec_0305"></a>
+### Chunk `NIPGR_22_23_p251_rec_0305` — [Page 251] ANNEXUREZ2
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXUREZ2`
 
 ANNEXUREZ2
 NATIQNAL InsTITUTE QF PLANT GENOME RESEARCH
@@ -11871,27 +12070,32 @@ RECEIPTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | prEVIOUS YEAR
 QPENING BALANCE
 With Bank in Savlng Alc
-[Recuning | 11,28,612
-Equipment | 4,58,898
+| [Recuning | 11,28,612 |
+| --- | --- |
+| Equipment | 4,58,898 |
 (GrankIn-Bid fr
-Equipment | 6,30,0CC
-Wmanpower | 4,61,200
-Ill) Consum ebleiContingencies Travel | 6,50,220
-Iv) SSR | 10,CCo
-VOverne3os | 1,14,601
+| Equipment | 6,30,0CC |
+| --- | --- |
+| Wmanpower | 4,61,200 |
+| Ill) Consum ebleiContingencies Travel | 6,50,220 |
+| Iv) SSR | 10,CCo |
+| VOverne3os | 1,14,601 |
 Inorgst Eamgd | 205 | 7,112
 TOTAL | 15,91,716 | 18,73,112
 PAYMENTS | AMOUNT-IN-RUPEES
-PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
-Equipment | 4,58,172 | 1,71,102
-i}Manpcwer | 3,13,720
-iii) Ccnsumable Ccnlingencles Travel | 649,869
-W) SSR | 10,000
-WOverheads | 1,14,500
+| PARTICULARS | CURRENT YEAR | PREvIOUS YEAR |
+| --- | --- | --- |
+| Equipment | 4,58,172 | 1,71,102 |
+| i}Manpcwer | 3,13,720 |
+| --- | --- |
+| iii) Ccnsumable Ccnlingencles Travel | 649,869 |
+| W) SSR | 10,000 |
+| WOverheads | 1,14,500 |
 CLosing BALANCE
 With Bank in Saving Ac
-Recurring | 1,59,228 | 11,28,612
-Equipment | 726 | 4,58,898
+| Recurring | 1,59,228 | 11,28,612 |
+| --- | --- | --- |
+| Equipment | 726 | 4,58,898 |
 15,91,715 | 18,73,112
 Fo GOYALPARUL ECo
 CHARTERED ACCDUNTANT
@@ -11906,9 +12110,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p252_rec_0312"></a>
-### Chunk `NIPGR_22_23_p252_rec_0312` — [Page 252] ANNEXURE BQ
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE BQ`
+<a id="NIPGR_22_23_p252_rec_0306"></a>
+### Chunk `NIPGR_22_23_p252_rec_0306` — [Page 252] ANNEXURE BQ
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE BQ`
 
 ANNEXURE BQ
 NATIONAL INSTITUTE QF PLANT GENOME RESEARCH
@@ -11925,13 +12129,15 @@ Recuring | 264,764
 Gon Jo_Adfor
 Fello ship | 1,40,002 | 3,00,QqQ
 Consumable Traval
-Conlingencies 'Equlpment | 3 70,002 | 15,00,000
-ii)Overheads | 1,00,080 | 1,d0,000
-Interast Earned | 882 | 2945
-TOTAL | 8,76,646 | 19,02.045
+| Conlingencies 'Equlpment | 3 70,002 | 15,00,000 |
+| --- | --- | --- |
+| ii)Overheads | 1,00,080 | 1,d0,000 |
+| Interast Earned | 882 | 2945 |
+| TOTAL | 8,76,646 | 19,02.045 |
 PAYMENTS | AMOUNT IN RUPEES
-PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
-Fallowship | 3,00,00 | 1,38,516
+| PARTICULARS | CURRENT YEAR | PREvIOUS YEAR |
+| --- | --- | --- |
+| Fallowship | 3,00,00 | 1,38,516 |
 ConsumableTTravell
 Coningoncics {Equipment | 442115 | 13,08,685
 Movemeads | 1,0o,coo | 1,08,00
@@ -11951,9 +12157,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p253_rec_0313"></a>
-### Chunk `NIPGR_22_23_p253_rec_0313` — [Page 253] ANNEXREB
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXREB`
+<a id="NIPGR_22_23_p253_rec_0307"></a>
+### Chunk `NIPGR_22_23_p253_rec_0307` — [Page 253] NATIONAL INSTITUTE OF PLANT CENOME RESEARCH
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `NATIONAL INSTITUTE OF PLANT CENOME RESEARCH`
 
 ANNEXREB
 NATIONAL INSTITUTE OF PLANT CENOME RESEARCH
@@ -11967,19 +12173,23 @@ PARTICULARS | CURRENT YEAR | PREvIQUS YEAR
 QPENNG BALANCE
 Wvlin Bank mn Saving A/c
 Recurring | 40,817
-Grnl | Ior
-Fellovaship | 3,00,000 | 3,00,QQ0
+| Category | Grnl | Ior |
+| --- | --- | --- |
+| Fellovaship | 3,00,000 | 3,00,QQ0 |
 Consumable Travel
-Contingencies 'Equipment | 14,5 95,0Q0 | 15 00,O00
-ioverheads | Co,doo | 1,00, QQo
-Interest Earned | 513 | 1,073
-TOTAL | 19,36,330 | 19.01,073
+| Contingencies 'Equipment | 14,5 95,0Q0 | 15 00,O00 |
+| --- | --- | --- |
+| ioverheads | Co,doo | 1,00, QQo |
+| Interest Earned | 513 | 1,073 |
+| TOTAL | 19,36,330 | 19.01,073 |
 PAYMENTS | AMQUNT-IN-RUPEES
-PARTICULARS | CuRRENT YEAR | PREVIOUS YEAR
-Followship | 3,0Q QQo | 2,58,333
+| PARTICULARS | CuRRENT YEAR | PREVIOUS YEAR |
+| --- | --- | --- |
+| Followship | 3,0Q QQo | 2,58,333 |
 Consumablo Travell
-Contingenc 88 {Equipmeni | 13 48430 | 14,61,923
-Ii) Cverheads | QC,oco | 1,0o,00
+| Contingenc 88 {Equipmeni | 13 48430 | 14,61,923 |
+| --- | --- | --- |
+| Ii) Cverheads | QC,oco | 1,0o,00 |
 CLoaING BALANCE
 With Bank In Saving AYc
 Recurring | ,87,9d0 | 40,817
@@ -11997,9 +12207,9 @@ D187S0N
 
 ---
 
-<a id="NIPGR_22_23_p254_rec_0314"></a>
-### Chunk `NIPGR_22_23_p254_rec_0314` — [Page 254] ANNEXURE-82
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-82`
+<a id="NIPGR_22_23_p254_rec_0308"></a>
+### Chunk `NIPGR_22_23_p254_rec_0308` — [Page 254] ANNEXURE-82
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-82`
 
 ANNEXURE-82
 NATIONAL INSTITUTE QF PLANT GENOME RESEARCH
@@ -12022,8 +12232,9 @@ TOTAL | 10,78,659 | 10,80,Jz8
 PAYMENTS | AMOUNT-IN RUPEES
 PARTICULARS | CuRRENT YEAR | PREvIOUS YEAR
 ii} ConsumableTTravel
-Contingancies 'Equipment | 0,04,611 | 9,81,775
-@) Ovemheads | 80,0QQ | 80,DoD
+| Contingancies 'Equipment | 0,04,611 | 9,81,775 |
+| --- | --- | --- |
+| @) Ovemheads | 80,0QQ | 80,DoD |
 CLOSIGBALANCE
 With Bank In Saving Alc
 Recurnng | ,040 | 18,553
@@ -12040,9 +12251,9 @@ RRN
 
 ---
 
-<a id="NIPGR_22_23_p255_rec_0315"></a>
-### Chunk `NIPGR_22_23_p255_rec_0315` — [Page 255] ANNEXURE-83
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-83`
+<a id="NIPGR_22_23_p255_rec_0309"></a>
+### Chunk `NIPGR_22_23_p255_rec_0309` — [Page 255] ANNEXURE-83
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-83`
 
 ANNEXURE-83
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12059,24 +12270,27 @@ Wvlth Bank in Saving Nc
 Recurring
 Equjment
 EnnlAldlo
-Equlpmert | 4,99,590
-WManpuwyer | 0,09,380
-CeraumablCctlingoncic; Travcl | 5,0d,q00
-Iv) SSR | 10,000
-voverhead: | 141,510
-Interest Earned | 18,748
-TOTAL | 22,66,208
+| Equlpmert | 4,99,590 |
+| --- | --- |
+| WManpuwyer | 0,09,380 |
+| CeraumablCctlingoncic; Travcl | 5,0d,q00 |
+| Iv) SSR | 10,000 |
+| voverhead: | 141,510 |
+| Interest Earned | 18,748 |
+| TOTAL | 22,66,208 |
 PAYMENTS | AMOUNT-IN RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
 Equlpmtent
-WManpower | 2,52 DS0
-ConsutnatleContngenciesyTravel | 7.92,531
+| WManpower | 2,52 DS0 |
+| --- | --- |
+| ConsutnatleContngenciesyTravel | 7.92,531 |
 iv) SSR
 WOvarhead; | 1,41,510
 CLOsING BALANCE
 Wvith Bank In Saving AJc
-@Recuring | 5,81,521
-Equipntent | 4.93,590
+| @Recuring | 5,81,521 |
+| --- | --- |
+| Equipntent | 4.93,590 |
 22,66,200
 Fcr GOYAlPARUL C0.
 chaRTcRED ACCOVMTANT
@@ -12090,9 +12304,9 @@ FFN
 
 ---
 
-<a id="NIPGR_22_23_p256_rec_0316"></a>
-### Chunk `NIPGR_22_23_p256_rec_0316` — [Page 256] ANNEXURE-34
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-34`
+<a id="NIPGR_22_23_p256_rec_0310"></a>
+### Chunk `NIPGR_22_23_p256_rec_0310` — [Page 256] ANNEXURE-34
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-34`
 
 ANNEXURE-34
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12109,18 +12323,20 @@ With Bank in Saving Alc
 Recurting
 Equloment
 Grant-In-Aid for
-Equipment | 0o,QQQ
-hm)Manpawer | 6,99,000
-II} Consumable Ceniingenclc Travel | 7,45,000
-Iw) SSR | 10,Q0
-wiOverheads | 1,26,Q0o
-Interert Famed | 8 579
-TOTAL | 19,88,579
+| Equipment | 0o,QQQ |
+| --- | --- |
+| hm)Manpawer | 6,99,000 |
+| II} Consumable Ceniingenclc Travel | 7,45,000 |
+| Iw) SSR | 10,Q0 |
+| wiOverheads | 1,26,Q0o |
+| Interert Famed | 8 579 |
+| TOTAL | 19,88,579 |
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOS YEAR
-Equipmeni | 4,C0,CoD
-iiyManpowver | 1,65,440
-JIl) CansumabloiCctingencie3 {Travel | 7,43,854
+| Equipmeni | 4,C0,CoD |
+| --- | --- |
+| iiyManpowver | 1,65,440 |
+| JIl) CansumabloiCctingencie3 {Travel | 7,43,854 |
 W) SSR
 Woverheads | 26 QQQ
 CLOSING BALANCE
@@ -12140,9 +12356,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p257_rec_0317"></a>
-### Chunk `NIPGR_22_23_p257_rec_0317` — [Page 257] ANNEXURE-86
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-86`
+<a id="NIPGR_22_23_p257_rec_0311"></a>
+### Chunk `NIPGR_22_23_p257_rec_0311` — [Page 257] ANNEXURE-86
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-86`
 
 ANNEXURE-86
 NATIONAL InsTITUTE OF PLANT GENOME RESEARCH
@@ -12159,24 +12375,27 @@ With Bank in Saving Avc
 Recurring
 Equipment
 GrntIn-Ajd Ufor
-Equipmeni | 3,14,002
-WManpower | 6,99,00]
-Consumable C onungencieTrayel | 8,23,003
-iv} SSR | 10,cCO
-HOverhcads | 1,30,000
-Interest Eamed | B,001
-TOTAL | 19,02,001
+| Equipmeni | 3,14,002 |
+| --- | --- |
+| WManpower | 6,99,00] |
+| Consumable C onungencieTrayel | 8,23,003 |
+| iv} SSR | 10,cCO |
+| HOverhcads | 1,30,000 |
+| Interest Eamed | B,001 |
+| TOTAL | 19,02,001 |
 PAYMENTS | AMOUNT-N-RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
-Equipment | 3,05,0ed
-WpManpower | 3,19,Coo
-iii} Consunablecoritingjoncio:Trvul | 7,76,328
+| Equipment | 3,05,0ed |
+| --- | --- |
+| WpManpower | 3,19,Coo |
+| iii} Consunablecoritingjoncio:Trvul | 7,76,328 |
 W) SSR
 VOverneads | 1,30 QQQ
 cloaig BALANCE
 With Bank In Saving Ac
-Recurring | 4,41,573
-Equipmeni | 8,920
+| Recurring | 4,41,573 |
+| --- | --- |
+| Equipmeni | 8,920 |
 19,82,001
 For GCYML PARUL & Cc
 charTERED AccouNTANT
@@ -12191,9 +12410,9 @@ FRN,
 
 ---
 
-<a id="NIPGR_22_23_p258_rec_0318"></a>
-### Chunk `NIPGR_22_23_p258_rec_0318` — [Page 258] ANNEXURE-86
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-86`
+<a id="NIPGR_22_23_p258_rec_0312"></a>
+### Chunk `NIPGR_22_23_p258_rec_0312` — [Page 258] ANNEXURE-86
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-86`
 
 ANNEXURE-86
 NATIONAL INSTITUTE QF PLANT GENOME RESEARCH
@@ -12210,24 +12429,27 @@ With Bank in Saving AYc
 Recurning
 Equrpmeni
 Grntln_Aldlqt
-Equipment | 8,97,459
-@)Manpower | 4,61,280
-W} Consumablecontingencies Travel | 4,95.420
-Iv) SSR | 10,0o0
-VOverheads | 1.12,8C0
-Interest Eamad | 8,254
-TOTAL | 19,85,213
+| Equipment | 8,97,459 |
+| --- | --- |
+| @)Manpower | 4,61,280 |
+| W} Consumablecontingencies Travel | 4,95.420 |
+| Iv) SSR | 10,0o0 |
+| VOverheads | 1.12,8C0 |
+| Interest Eamad | 8,254 |
+| TOTAL | 19,85,213 |
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CuRRENT YEAR | prEvIcuS YEAR
-Equipment | 35 A4B
-WManpower | 96,720
-Consumable'Conbigcncids Trayel | 79,118
+| Equipment | 35 A4B |
+| --- | --- |
+| WManpower | 96,720 |
+| Consumable'Conbigcncids Trayel | 79,118 |
 iv} SSR
 viOverheads | 1,12,800
 CLOSIGBALANCE
 With Bank In Savng Nc
-Recurring | 3,99,118
-Equipmort | 0,32,011
+| Recurring | 3,99,118 |
+| --- | --- |
+| Equipmort | 0,32,011 |
 19,85,213
 ForGOYAlPARUL & Co
 'CHARTEREC ACCDUNTANT
@@ -12241,9 +12463,9 @@ ERN
 
 ---
 
-<a id="NIPGR_22_23_p259_rec_0319"></a>
-### Chunk `NIPGR_22_23_p259_rec_0319` — [Page 259] ANNEXURE-8Z
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-8Z`
+<a id="NIPGR_22_23_p259_rec_0313"></a>
+### Chunk `NIPGR_22_23_p259_rec_0313` — [Page 259] ANNEXURE-8Z
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-8Z`
 
 ANNEXURE-8Z
 NATIONAL INSTITVTE QF PLANT GENOME RESEARCH
@@ -12260,13 +12482,14 @@ Wlh Bank In Savlng Nlc
 Recurring
 Equipmenl
 Grnt-In-Aid for
-I) Equipmert | 65,o00
-lilManpower | 4,81,120
-i) Ccxtsumabla'Coningendjes (Travel | 7,30,060
-W}SSR | 10,0j0
-viOvarheads | 57,820
-Interest Earned | 5,708
-TOTAL | 13,89,788
+| I) Equipmert | 65,o00 |
+| --- | --- |
+| lilManpower | 4,81,120 |
+| i) Ccxtsumabla'Coningendjes (Travel | 7,30,060 |
+| W}SSR | 10,0j0 |
+| viOvarheads | 57,820 |
+| Interest Earned | 5,708 |
+| TOTAL | 13,89,788 |
 PAYMENTS | AMOUNT -IN RUPEES
 PARTICULARS | CURRENT YEAR | PREVIOUS YEAR
 Equipmeni
@@ -12276,8 +12499,9 @@ Iv} SSR
 viOverheads | 97,820
 cLosinG BALANCE
 Wih Bank in Saving AIc
-Recurring | 12,26,968
-Equipmeni | 65,000
+| Recurring | 12,26,968 |
+| --- | --- |
+| Equipmeni | 65,000 |
 13,89,788
 FOrCOYAL FARUL & Co
 chRTERED AccOVNTANT
@@ -12292,9 +12516,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p260_rec_0320"></a>
-### Chunk `NIPGR_22_23_p260_rec_0320` — [Page 260] ANNEXURE BB
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE BB`
+<a id="NIPGR_22_23_p260_rec_0314"></a>
+### Chunk `NIPGR_22_23_p260_rec_0314` — [Page 260] ANNEXURE BB
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE BB`
 
 ANNEXURE BB
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12310,19 +12534,22 @@ With Bank in Saving AIc
 Gran-In_Aid for
 Manpowar | 15,00 Qoo
 (i)Consumable'Contingencyr
-TravelEquipmant | 6,05.Q00
-Ovemead Charges | 35,Dod
+| TravelEquipmant | 6,05.Q00 |
+| --- | --- |
+| Ovemead Charges | 35,Dod |
 Interes eamed
 TOTAL | 22,00,000
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | prEVIQUS YEAR
 Manpowur | 9,11,290
 WCcnsumable Conungency/
-Travel | 5,08,410
-I) Overhead Charges | 35,DCD
+| Travel | 5,08,410 |
+| --- | --- |
+| I) Overhead Charges | 35,DCD |
 CLOsInG BALANCE
-With Bank in Saving Alc | 7,45,300
-TOTAL | 22,00,@00
+| With Bank in Saving Alc | 7,45,300 |
+| --- | --- |
+| TOTAL | 22,00,@00 |
 ForGOYALPARUL &Co
 CharTERED ACCOUNTANT
 IamIGo
@@ -12334,9 +12561,9 @@ GRN
 
 ---
 
-<a id="NIPGR_22_23_p261_rec_0321"></a>
-### Chunk `NIPGR_22_23_p261_rec_0321` — [Page 261] ANNEXURE-82
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-82`
+<a id="NIPGR_22_23_p261_rec_0315"></a>
+### Chunk `NIPGR_22_23_p261_rec_0315` — [Page 261] ANNEXURE-82
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-82`
 
 ANNEXURE-82
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12352,11 +12579,12 @@ QPENNGBALANCE
 Wllh Bank In Savlng Nc
 Recuning
 Grant In Aid for
-WManpower | 8,38,200
-Consumabla | 2,00,000
-Travel | 25,d00
-i) Contingencie? | 25,000
-vjOverheads | 87,056
+| WManpower | 8,38,200 |
+| --- | --- |
+| Consumabla | 2,00,000 |
+| Travel | 25,d00 |
+| i) Contingencie? | 25,000 |
+| vjOverheads | 87,056 |
 Interest Earned
 TOTAL | 11,75,256
 IPAYMENTS | AMOUNT-IN-RUPEES
@@ -12368,8 +12596,9 @@ iv} Contingencies
 vjOverheads | 87,056
 CLOSINO BALANCE
 With Bank In Saving Alc
-IRecuiing | 9,34.199
-TOTAL | 11,75,256
+| IRecuiing | 9,34.199 |
+| --- | --- |
+| TOTAL | 11,75,256 |
 Fc GOYAL PARUL C
 CHARTERED ACcouNTAMT
 Firm Ragi
@@ -12382,9 +12611,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p262_rec_0322"></a>
-### Chunk `NIPGR_22_23_p262_rec_0322` — [Page 262] ANNeXuRE 90
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNeXuRE 90`
+<a id="NIPGR_22_23_p262_rec_0316"></a>
+### Chunk `NIPGR_22_23_p262_rec_0316` — [Page 262] ANNeXuRE 90
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNeXuRE 90`
 
 ANNeXuRE 90
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12400,8 +12629,9 @@ WIth Bank in Saving Alc
 GrnbIn_Aldlot
 Manpower | 8,18,400
 i)CorisumableIContingency
-Travel | 2,00,0q0
-Ili) Overhaad Charges | 1,00,000
+| Travel | 2,00,0q0 |
+| --- | --- |
+| Ili) Overhaad Charges | 1,00,000 |
 5.609
 TOTAL | 11,24,009
 PAYMENTS | AMOUNT-IN-RUPEES
@@ -12411,8 +12641,9 @@ Marpoiwer | 71,600
 Travel | 15,878
 (liz) Ovarhead Charges | 1,0,000
 cloaiobaLANCE
-With Bank In Saving AIc | 8,36,531
-TOTAL | 11,24,009
+| With Bank In Saving AIc | 8,36,531 |
+| --- | --- |
+| TOTAL | 11,24,009 |
 FoT GOYAL PARUL &Co
 CharTCRLD ACCDUNTANT
 TuoN
@@ -12425,9 +12656,9 @@ diczemk
 
 ---
 
-<a id="NIPGR_22_23_p263_rec_0323"></a>
-### Chunk `NIPGR_22_23_p263_rec_0323` — [Page 263] ANNEXURE-91
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-91`
+<a id="NIPGR_22_23_p263_rec_0317"></a>
+### Chunk `NIPGR_22_23_p263_rec_0317` — [Page 263] ANNEXURE-91
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-91`
 
 ANNEXURE-91
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12444,8 +12675,9 @@ Wvith Bank In Saving Nc
 Grant-InAidor
 Manpowbr | 8,18,400
 MjConisumable Contingency
-WTravel | 2,00,000
-jli} Overhead Charge; | 1,00,0QQ
+| WTravel | 2,00,000 |
+| --- | --- |
+| jli} Overhead Charge; | 1,00,0QQ |
 5,716
 TOTAL | 11,24,116
 PAYMENTS | AMOUNT-IN-RUPEES
@@ -12455,8 +12687,9 @@ Manpoviet | 1,71 600
 Travel
 I) Ovcmead Charges | 1,00,ood
 cLosING BALANCE
-With Bank In Sawing Alc | 8.52,516
-TOTAL | 11,24,116
+| With Bank In Sawing Alc | 8.52,516 |
+| --- | --- |
+| TOTAL | 11,24,116 |
 For GOYAL PARUL *CP
 CHARTERED ACCOUNTANT
 c ~l ko
@@ -12468,9 +12701,9 @@ Qi6t50n; FRN,
 
 ---
 
-<a id="NIPGR_22_23_p264_rec_0324"></a>
-### Chunk `NIPGR_22_23_p264_rec_0324` — [Page 264] ANNEXURE-92
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-92`
+<a id="NIPGR_22_23_p264_rec_0318"></a>
+### Chunk `NIPGR_22_23_p264_rec_0318` — [Page 264] ANNEXURE-92
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-92`
 
 ANNEXURE-92
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12485,17 +12718,19 @@ IPARTICULARS | CURRENT YEAR | PREvIOUS YEAR
 QPENNG BALANCE
 Wth Bank in Saving Alc | 5,86,354 | 63,549
 Gnnt Jn- Ald for
-Manpower | 4,63,760
-Consumablos | 5,80,719
-TravaUWorkshop | 6,009
+| Manpower | 4,63,760 |
+| --- | --- |
+| Consumablos | 5,80,719 |
+| TravaUWorkshop | 6,009 |
 liv) Contingencies
 Overheads | 52,940
 Interust Eamed | 1,375 | 1,716
 TOTAL | 5,87.769 | 11,67,684
 PAYMENTS | AMOuNT IN-RUPEES
-IPARTICULARS | CURRENT YEAR | PREvIOUS YEAR
-Manpower | 2 17,000 | 2,30,640
-Consumables | 3,00,000 | 2,97710
+| IPARTICULARS | CURRENT YEAR | PREvIOUS YEAR |
+| --- | --- | --- |
+| Manpower | 2 17,000 | 2,30,640 |
+| Consumables | 3,00,000 | 2,97710 |
 It) Travel | 10,750
 iv) Contirigencies
 V) Overheads | 52.940
@@ -12513,9 +12748,9 @@ Q1UFCN _
 
 ---
 
-<a id="NIPGR_22_23_p265_rec_0325"></a>
-### Chunk `NIPGR_22_23_p265_rec_0325` — [Page 265] ANNEXURE-93
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-93`
+<a id="NIPGR_22_23_p265_rec_0319"></a>
+### Chunk `NIPGR_22_23_p265_rec_0319` — [Page 265] ANNEXURE-93
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-93`
 
 ANNEXURE-93
 NATIONAL INsTiTuTE OF PLANT GenoME RESEARCH
@@ -12529,12 +12764,14 @@ QPENNG BALANCE
 With Bank In Saving Alc
 Recufring | 6,39,160 | 5,96,047
 gnILln_Ad Jar
-Recearch Grant | 5,34,880
-Interest Eamed | 437 | 2,777
-TOTAL | 6,39,597 | 11,34,413
+| Category | Recearch Grant | 5,34,880 |
+| --- | --- | --- |
+| Interest Eamed | 437 | 2,777 |
+| TOTAL | 6,39,597 | 11,34,413 |
 PAYMENTS | AMOUNT-IN-RUPEES
-PARTICULARS | CURRENT YEAR | PREvIQVS YEAR
-Research Expendiiure | 6,22,986 | 4,95,253
+| PARTICULARS | CURRENT YEAR | PREvIQVS YEAR |
+| --- | --- | --- |
+| Research Expendiiure | 6,22,986 | 4,95,253 |
 GLOSIG BALANCE
 With Bank In Saving AJc
 Recutring | 16,611 | 6,39,180
@@ -12549,9 +12786,9 @@ FRN,
 
 ---
 
-<a id="NIPGR_22_23_p266_rec_0326"></a>
-### Chunk `NIPGR_22_23_p266_rec_0326` — [Page 266] ANNEXURE %
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE %`
+<a id="NIPGR_22_23_p266_rec_0320"></a>
+### Chunk `NIPGR_22_23_p266_rec_0320` — [Page 266] ANNEXURE %
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE %`
 
 ANNEXURE %
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12563,19 +12800,22 @@ ReceIPTS | AMQuNT -In-RUPECS
 PARTICULARS | CURRENT YEAR | PREVIQUS YEAR
 OPENING BALANCE
 With Bark in Saving Avc
-Recurting | 20,31,028
-Equipment | 1,03,020
+| Recurting | 20,31,028 |
+| --- | --- |
+| Equipment | 1,03,020 |
 Grm_In_ Ald Jer
-Equipment | 0O,QQQ
-iilConsumables | 5,00,576 | 12700D0
-liii}Manpower | 1,27.144 | 2,30,DDD
-NiTravel | 1,65,840 | 2,60 DDD
-ViContingency | 1,93.480 | 3,5D,DDD
-ulj Field TrailxFroni Lira Dcnonstrallons | 693 480 | DD,oor
-vii} Awaroness Program | 38,Z00 | Co,080
-viii} Cxerhead | 55 280
-lInterest Eared | 14,755 | 33,057
-TOTAL | 35,28,683 | 26,33,057
+| Category | Equipment | 0O,QQQ |
+| --- | --- | --- |
+| iilConsumables | 5,00,576 | 12700D0 |
+| liii}Manpower | 1,27.144 | 2,30,DDD |
+| NiTravel | 1,65,840 | 2,60 DDD |
+| ViContingency | 1,93.480 | 3,5D,DDD |
+| ulj Field TrailxFroni Lira Dcnonstrallons | 693 480 | DD,oor |
+| vii} Awaroness Program | 38,Z00 | Co,080 |
+| Category | viii} Cxerhead | 55 280 |
+| --- | --- | --- |
+| lInterest Eared | 14,755 | 33,057 |
+| TOTAL | 35,28,683 | 26,33,057 |
 PAYMENTS | AMOUMT-N-RUPEES
 PARTICULARS | CVRRENT YEAR | prEvIQUS YEAR
 W) Equipment | 09,263
@@ -12588,9 +12828,10 @@ vil} Awareness Program
 vIll} Overhaad | 55,280 | 1,00,000
 CLOUING BALANCE
 With Bank In Saving AIc
-Recurring | 13,98,090 | 20,31,928
-Equipment | 737 | 1,DD DDD
-TOTAL | 35,28,683 | 26,33,057
+| Recurring | 13,98,090 | 20,31,928 |
+| --- | --- | --- |
+| Equipment | 737 | 1,DD DDD |
+| TOTAL | 35,28,683 | 26,33,057 |
 For GOYALPARUL &Co
 charTeRED ACCQUNTANT
 NI | Icaun
@@ -12601,9 +12842,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p267_rec_0327"></a>
-### Chunk `NIPGR_22_23_p267_rec_0327` — [Page 267] ANNEXuRE-96
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXuRE-96`
+<a id="NIPGR_22_23_p267_rec_0321"></a>
+### Chunk `NIPGR_22_23_p267_rec_0321` — [Page 267] ANNEXuRE-96
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXuRE-96`
 
 ANNEXuRE-96
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12618,34 +12859,38 @@ PARTICULARS | CURRENT YEAR | PREvIQUS YEAR
 OPENNG BALANCE
 With Bank In Saving Alc
 Grnbl_Aid Joc
-Manpowver | 5,82,8C0
-liContingancy | 10,Qo0
-Fj Olhors | 3,97 200
-Intereat Eamad | 3,369
-TOTAL | 9,93,369
+| Manpowver | 5,82,8C0 |
+| --- | --- |
+| liContingancy | 10,Qo0 |
+| Fj Olhors | 3,97 200 |
+| Intereat Eamad | 3,369 |
+| TOTAL | 9,93,369 |
 PAYMENTS | AMOUNT-N-rupeES
 PARTICULARS | CURRENT YEAR | PREYIDVS YEAR
-Manpower | 2,71,973
-WConlingency | 6,411
-I) Others | 212,514
+| Manpower | 2,71,973 |
+| --- | --- |
+| WConlingency | 6,411 |
+| I) Others | 212,514 |
 CLoSiNG BALANCE
-With Bank in Saving A/c | 5,02,471
-TOTAL | 9,93,369
+| With Bank in Saving A/c | 5,02,471 |
+| --- | --- |
+| TOTAL | 9,93,369 |
 For GDYAL PARUL & Co
 charterED ACCOUNTANT
 FIN Ranye
 L_ ukly | Gnl Go
-(RAKESH MOHAN) | (SANDEEP DATTA) (Dr. SuBHRA CHAKRABORT | (PARUL GOYAL)
-FINANCE OFFICER | CO4 | DIRECTOR | PARTNER
+| Category | (RAKESH MOHAN) | (SANDEEP DATTA) (Dr. SuBHRA CHAKRABORT | (PARUL GOYAL) |
+| --- | --- | --- | --- |
+| FINANCE OFFICER | CO4 | DIRECTOR | PARTNER |
 Memborship Nu099172
 FrN,
 QiG7501}
 
 ---
 
-<a id="NIPGR_22_23_p268_rec_0328"></a>
-### Chunk `NIPGR_22_23_p268_rec_0328` — [Page 268] ANEXURE 96
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANEXURE 96`
+<a id="NIPGR_22_23_p268_rec_0322"></a>
+### Chunk `NIPGR_22_23_p268_rec_0322` — [Page 268] ANEXURE 96
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANEXURE 96`
 
 ANEXURE 96
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12656,20 +12901,23 @@ RECEIPT AND PAYMENT AcCOUNT FoR ThE peRIOD FROM Ist ApriL 20z2 TQ 31s MARCH 2023
 ReceIPTS | AMOUNT-IN-RUPEES
 parTiCULARS | CURRENT YEAR | prEviQuS YEAR
 QPENING BALANCE
-WNth Bark In Saving Nc | 14,17, 383 | 10,10,717
-Ami recaived from DST | 22,69,955 | 15,36,505
+| WNth Bark In Saving Nc | 14,17, 383 | 10,10,717 |
+| --- | --- | --- |
+| Ami recaived from DST | 22,69,955 | 15,36,505 |
 lior Research Fellowships
 Aaacciatships
 InbaresL Eangd | 4.132 | 5,598
 Total | 36,91,490 | 25,52,820
 PAYMENTS | AMOUNT-N-RUPEES
-PARTICULARS | CURRENT YEAR | PREVIOVS YEAR
-Amount paid far Research | 28,61,306 | 11,35,427
+| PARTICULARS | CURRENT YEAR | PREVIOVS YEAR |
+| --- | --- | --- |
+| Amount paid far Research | 28,61,306 | 11,35,427 |
 Fellovships &
 Associaiships
 CLQSING BALANCE
-With Bank In Saving Alc | 8,30.184 | 14,17,393
-TOTAL | 36,91.490 | 26,52,820
+| With Bank In Saving Alc | 8,30.184 | 14,17,393 |
+| --- | --- | --- |
+| TOTAL | 36,91.490 | 26,52,820 |
 FOT GOYALPARUL : Co
 CHARTERED aCCQuNTANT
 Futa Reqie Ilon No:: D167GN
@@ -12681,9 +12929,9 @@ PARUP
 
 ---
 
-<a id="NIPGR_22_23_p269_rec_0329"></a>
-### Chunk `NIPGR_22_23_p269_rec_0329` — [Page 269] ANNEXURE.9
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE.9`
+<a id="NIPGR_22_23_p269_rec_0323"></a>
+### Chunk `NIPGR_22_23_p269_rec_0323` — [Page 269] ANNEXURE.9
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE.9`
 
 ANNEXURE.9
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12697,8 +12945,9 @@ QPENING BALANCE
 With Bank in Savirg Alc | 5,61,357 | 9,24,396
 Amt receivad ftom CSIR
 Ioi Research Fellowships
-Assucialsnips | 6,09,779 | 1,53,637
-TOTAL | 11,71,136 | 10,.70,033
+| Assucialsnips | 6,09,779 | 1,53,637 |
+| --- | --- | --- |
+| TOTAL | 11,71,136 | 10,.70,033 |
 PAYMENTS | AMOUNT-IN RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOVS YEAR
 Amount pa d for Research
@@ -12706,8 +12955,9 @@ FFellowships &
 Asscclatships | 4,73,101 | 472782
 Relundto Agenty | 32,575 | 43,894
 CLOSING BALANCE
-Wilh Bank In Saxing Alc | 6 65,480 | 5,61,357
-TOTAL | 11,71,136 | 10,78,033
+| Wilh Bank In Saxing Alc | 6 65,480 | 5,61,357 |
+| --- | --- | --- |
+| TOTAL | 11,71,136 | 10,78,033 |
 Fc GOYALPARUL :C
 charteRED ACCCUNTANT
 FM
@@ -12719,9 +12969,9 @@ RrN
 
 ---
 
-<a id="NIPGR_22_23_p270_rec_0330"></a>
-### Chunk `NIPGR_22_23_p270_rec_0330` — [Page 270] ANNEXURE 98
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE 98`
+<a id="NIPGR_22_23_p270_rec_0324"></a>
+### Chunk `NIPGR_22_23_p270_rec_0324` — [Page 270] ANNEXURE 98
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE 98`
 
 ANNEXURE 98
 NATIONAL INSTITUTE OF PLANT GENOHE RESEARCH
@@ -12735,17 +12985,20 @@ QPENING BALANCE
 With Bank In Saving Arc | 13,26,231 | 15,50,947
 Amireceived irom DBT
 Ifor Research Fellowships
-& Assoc aleships | 1,11,19,386 | 64,37,237
-toTAL | 1,24,46,217 | 79,88.184
+| & Assoc aleships | 1,11,19,386 | 64,37,237 |
+| --- | --- | --- |
+| toTAL | 1,24,46,217 | 79,88.184 |
 PAYMENTS | AMOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | PREvIOUS YEAR
 Amounl paa Ior Rusarch
 Fellowships &
-Associatesh pS | 1,07.09,613 | 65,64,529
-Rotund to Funding Agoncy | 20,167 | 96,824
+| Associatesh pS | 1,07.09,613 | 65,64,529 |
+| --- | --- | --- |
+| Rotund to Funding Agoncy | 20,167 | 96,824 |
 CLosig BALANCE
-Wilh Bank in Saving Arc | 17,07,537 | 13,26,831
-TOTAL | 1,2446,217 | 79,88,184
+| Wilh Bank in Saving Arc | 17,07,537 | 13,26,831 |
+| --- | --- | --- |
+| TOTAL | 1,2446,217 | 79,88,184 |
 ForGOYALPARUL & Co
 CHAkTEREO AcCouNTANT
 L | Geuli Goxe]
@@ -12756,9 +13009,9 @@ Memberzhip No 099172
 
 ---
 
-<a id="NIPGR_22_23_p271_rec_0331"></a>
-### Chunk `NIPGR_22_23_p271_rec_0331` — [Page 271] ANNeXuRE 92
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNeXuRE 92`
+<a id="NIPGR_22_23_p271_rec_0325"></a>
+### Chunk `NIPGR_22_23_p271_rec_0325` — [Page 271] ANNeXuRE 92
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNeXuRE 92`
 
 ANNeXuRE 92
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12794,9 +13047,9 @@ jarU
 
 ---
 
-<a id="NIPGR_22_23_p272_rec_0332"></a>
-### Chunk `NIPGR_22_23_p272_rec_0332` — [Page 272] ANNEXURE-IqQ
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-IqQ`
+<a id="NIPGR_22_23_p272_rec_0326"></a>
+### Chunk `NIPGR_22_23_p272_rec_0326` — [Page 272] ANNEXURE-IqQ
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-IqQ`
 
 ANNEXURE-IqQ
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12832,9 +13085,9 @@ FRN
 
 ---
 
-<a id="NIPGR_22_23_p273_rec_0333"></a>
-### Chunk `NIPGR_22_23_p273_rec_0333` — [Page 273] ANNEXURE-101
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `ANNEXURE-101`
+<a id="NIPGR_22_23_p273_rec_0327"></a>
+### Chunk `NIPGR_22_23_p273_rec_0327` — [Page 273] ANNEXURE-101
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `ANNEXURE-101`
 
 ANNEXURE-101
 NATIONAL INSTITUTE OF PLANT GENOME RESEARCH
@@ -12858,14 +13111,16 @@ Oiner Receipts
 TOTAL | 11,49,54,235 | 40,03,79,277
 PAYMENTS | AHOUNT-IN-RUPEES
 PARTICULARS | CURRENT YEAR | prEvIQUS YEAR
-Advances pald t0 Subscribers | 6,01,000
-Part Final #Ithdrawal | 2647.910
-Other Charges | 265
-Full € Fina] paymerl of Subsciitarg | 17,38,399
+| Advances pald t0 Subscribers | 6,01,000 |
+| --- | --- |
+| Part Final #Ithdrawal | 2647.910 |
+| Other Charges | 265 |
+| Full € Fina] paymerl of Subsciitarg | 17,38,399 |
 CLQaWg BALANCE
 In Savings Account | 1,18,63,340 | 58,849
-In Flxed Doposil | 10,07,52.496 | 5,76,72,253
-ToTaL | 11,49,54,236 | 10,03,79,277
+| In Flxed Doposil | 10,07,52.496 | 5,76,72,253 |
+| --- | --- | --- |
+| ToTaL | 11,49,54,236 | 10,03,79,277 |
 Fc GOYAlPARUL &Co
 ChARTeRED ACCOUNTANT
 FnnR
@@ -12877,9 +13132,9 @@ Mcmburghip Np049172
 
 ---
 
-<a id="NIPGR_22_23_p274_rec_0334"></a>
-### Chunk `NIPGR_22_23_p274_rec_0334` — [Page 274] COMMENTS ON AUDITOR'S REPORT ON ACCOUNTS FOR THE
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `COMMENTS ON AUDITOR'S REPORT ON ACCOUNTS FOR THE`
+<a id="NIPGR_22_23_p274_rec_0328"></a>
+### Chunk `NIPGR_22_23_p274_rec_0328` — [Page 274] COMMENTS ON AUDITOR'S REPORT ON ACCOUNTS FOR THE
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `COMMENTS ON AUDITOR'S REPORT ON ACCOUNTS FOR THE`
 
 COMMENTS ON AUDITOR'S REPORT ON ACCOUNTS FOR THE
 YEAR ENDED MARCH 31,2023
@@ -12919,9 +13174,9 @@ Finance Officer | Controller of Administration | Director
 
 ---
 
-<a id="NIPGR_22_23_p276_rec_0335"></a>
-### Chunk `NIPGR_22_23_p276_rec_0335` — [Page 276] National Institute of Plant Genome Research
-> **Context Breadcrumb:** `National Institute of Plant Genome Research (NIPGR)` ➔ `2022-23` ➔ `National Institute of Plant Genome Research`
+<a id="NIPGR_22_23_p276_rec_0329"></a>
+### Chunk `NIPGR_22_23_p276_rec_0329` — [Page 276] National Institute of Plant Genome Research
+> **Context Breadcrumb:** `Nipgr` ➔ `2022-23` ➔ `National Institute of Plant Genome Research`
 
 National Institute of Plant Genome Research
 Aruna Asaf Ali Marg; JNU Campus, PO. Box 10531, New Delhi

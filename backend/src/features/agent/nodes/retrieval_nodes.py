@@ -22,8 +22,69 @@ from src.retrieval.fusion import (
     search_multi_doc_balanced,
     balance_chunks_by_doc,
 )
+from src.retrieval.reranker import ensure_visual_page_images
 
 logger = logging.getLogger("raise.features.agent.retrieval_nodes")
+
+
+def _select_embedding_task_type(query: str) -> str:
+    """Choose 'qa' for natural-language questions and 'search' for keyword queries."""
+    q_s = str(query or "").strip()
+    q_l = q_s.lower()
+    if "?" in q_s or re.match(
+        r"^(?:what|how|why|who|whom|whose|which|when|where|explain|describe|connect|compare|calculate|report|read|inspect|list|using|across|from|in)\b",
+        q_l,
+    ):
+        return "qa"
+    return "search"
+
+
+def _make_vector_search_fn(vector_engine: Any, query: str):
+    """Wrap vector_engine.search with task_type='qa' when supported, falling back cleanly for mocks."""
+    task_t = _select_embedding_task_type(query)
+
+    def _search_fn(**kwargs: Any):
+        try:
+            return vector_engine.search(**kwargs, task_type=task_t)
+        except TypeError:
+            return vector_engine.search(**kwargs)
+
+    return _search_fn
+
+
+def _rank_networkx_seeds(
+    graph: Any,
+    query_text: str,
+    tokens: list[str],
+    top_chunks: list[Dict[str, Any]],
+    limit: int = 20,
+) -> list[Any]:
+    """Score and select highest-relevance NetworkX seed nodes rather than stopping at arbitrary insertion order."""
+    query_lower = (query_text or "").lower()
+    scored: list[tuple[float, Any]] = []
+    chunk_texts = [str(ch.get("text") or ch.get("plain_text") or "").lower() for ch in top_chunks[:6]]
+    chunk_ids = {str(ch.get("id") or ch.get("chunk_id") or "").split("_prop_")[0] for ch in top_chunks[:8]}
+
+    for nid, ndata in graph.nodes(data=True):
+        lbl = str(ndata.get("label", nid)).lower().strip()
+        nid_str = str(nid).lower()
+        score = 0.0
+        if len(lbl) >= 3 and lbl in query_lower:
+            score += 10.0 + min(5.0, len(lbl) * 0.1)
+        elif len(nid_str) >= 3 and nid_str in query_lower:
+            score += 6.0
+        tok_hits = sum(1 for tok in tokens if len(tok) >= 3 and (tok in lbl or tok in nid_str))
+        if tok_hits > 0:
+            score += tok_hits * 3.0
+        if str(nid) in chunk_ids:
+            score += 5.0
+        elif len(lbl) >= 4 and any(lbl in ct for ct in chunk_texts):
+            score += 2.5
+        if score > 0.0:
+            scored.append((score, nid))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [nid for _, nid in scored[:limit]]
 
 
 class RetrievalNodesMixin:
@@ -109,7 +170,7 @@ class RetrievalNodesMixin:
         retrieval_k = max(state.get("top_k", 16), 24)
         for q_sub in queries_to_search:
             chunks = search_multi_doc_balanced(
-                self.rag_engine.vector_engine.search,
+                _make_vector_search_fn(self.rag_engine.vector_engine, q_sub),
                 query=q_sub,
                 top_k=retrieval_k,
                 doc_filter=state.get("document_filter"),
@@ -157,14 +218,23 @@ class RetrievalNodesMixin:
                         b_meta["chunk_id"] = b.get("chunk_id")
                     if "doc_id" not in b_meta:
                         b_meta["doc_id"] = b.get("document_id")
+                    b_plain = b.get("plain_text") or b.get("text") or ""
+                    b_head = str(b_meta.get("heading") or "").strip()
+                    b_enriched = b.get("enriched_text") or (f"title: {b_head} | text: {b_plain}" if b_head else b_plain)
                     b_chunk = {
                         "id": b.get("chunk_id"),
                         "chunk_id": b.get("chunk_id"),
-                        "text": b.get("plain_text", ""),
+                        "text": b_plain,
+                        "plain_text": b_plain,
+                        "enriched_text": b_enriched,
                         "similarity": round(float(b.get("bm25_score", 1.0)), 4),
                         "boosted_score": round(float(b.get("bm25_score", 1.0)), 4),
                         "metadata": b_meta,
                     }
+                    if b_meta.get("page_image_path"):
+                        b_chunk["page_image_path"] = b_meta["page_image_path"]
+                    if b_meta.get("has_visual_elements"):
+                        b_chunk["has_visual_elements"] = bool(b_meta["has_visual_elements"])
                     bkey = b_chunk.get("chunk_id")
                     if bkey not in seen_bm25_keys:
                         seen_bm25_keys.add(bkey)
@@ -250,35 +320,17 @@ class RetrievalNodesMixin:
                     if hasattr(self.rag_engine, "graph_engine") and self.rag_engine.graph_engine and hasattr(self.rag_engine.graph_engine, "graph"):
                         g = self.rag_engine.graph_engine.graph
                         if g.number_of_nodes() > 0:
-                            query_lower = (state.get("standalone_query") or state.get("query", "")).lower()
-                            seed_candidates = []
-                            # 1. Match from query text and tokens against graph node labels and IDs
-                            for nid, ndata in g.nodes(data=True):
-                                lbl = str(ndata.get("label", nid)).lower()
-                                nid_str = str(nid).lower()
-                                if (len(lbl) >= 3 and lbl in query_lower) or (len(nid_str) >= 3 and nid_str in query_lower):
-                                    seed_candidates.append(nid)
-                                else:
-                                    for tok in tokens:
-                                        if len(tok) >= 3 and (tok in lbl or tok in nid_str):
-                                            seed_candidates.append(nid)
-                                            break
-                                if len(seed_candidates) >= 20:
-                                    break
+                            q_for_seeds = state.get("standalone_query") or state.get("query", "")
+                            seed_candidates = _rank_networkx_seeds(
+                                g,
+                                query_text=q_for_seeds,
+                                tokens=tokens,
+                                top_chunks=dense_chunks[:6] + bm25_chunks[:6],
+                                limit=20,
+                            )
 
-                            # 2. Match from top retrieved chunks
-                            if len(seed_candidates) < 10:
-                                for ch in (dense_chunks[:4] + bm25_chunks[:4]):
-                                    ch_text = str(ch.get("text", "")).lower()
-                                    for nid, ndata in g.nodes(data=True):
-                                        lbl = str(ndata.get("label", nid)).lower()
-                                        if len(lbl) >= 4 and lbl in ch_text and nid not in seed_candidates:
-                                            seed_candidates.append(nid)
-                                            if len(seed_candidates) >= 15:
-                                                break
-
-                            effective_hops = 2 if mode == "expert" else 1
-                            effective_max_nodes = 40 if mode == "expert" else 20
+                            effective_hops = min(3, max(2, int(state.get("hops") or 3))) if mode == "expert" else 1
+                            effective_max_nodes = 45 if mode == "expert" else 20
                             extracted = self.rag_engine.graph_engine.extract_subgraph(
                                 seed_node_ids=seed_candidates,
                                 hops=effective_hops,
@@ -415,6 +467,7 @@ class RetrievalNodesMixin:
         rerank_top_n = max(state.get("top_k", 10), 12)
         is_fast_mode = (state.get("mode") or "fast").lower() == "fast"
         rerank_pool = fused_candidates[:28] if (is_fast_mode and len(fused_candidates) > 28) else fused_candidates[:36]
+        ensure_visual_page_images(rerank_pool, query=rerank_query)
         reranked = self.rag_engine.agent_router.reranker.rerank(
             query=rerank_query,
             candidates=rerank_pool,
@@ -438,6 +491,7 @@ class RetrievalNodesMixin:
             vector_engine=getattr(self.rag_engine, "vector_engine", None),
             max_tails_per_doc=2,
         )
+        ensure_visual_page_images(hydrated_chunks, query=rerank_query)
 
         if telemetry:
             telemetry.complete_stage("RERANKING", f"Reranked top {len(hydrated_chunks)} macro-hydrated chunks using cross-encoder")

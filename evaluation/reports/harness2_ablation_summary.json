@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-22 23:10:04",
-  "suite_path": "evaluation\\custom_qa_suite.json",
+  "timestamp": "2026-12-26 09:59:04",
+  "suite_path": "C:\\Users\\Siddharth Tripathi\\Documents\\raise\\evaluation\\custom_qa_suite.json",
   "split_manifest": {
     "suite_name": "RAISE Custom Evaluation Suite",
     "suite_version": "1.0.0",
@@ -281,9 +281,9 @@
       }
     ]
   },
-  "selected_dev_id": "C1_guardrail_harness",
+  "selected_dev_id": "C4_harness2_v2",
   "chosen_is_base": false,
-  "selection_reason": "Selected C1_guardrail_harness on dev split (beats/improves over Baseline while passing all safety gates).",
+  "selection_reason": "Selected C4_harness2_v2 on dev split (beats/improves over Baseline while passing all safety gates).",
   "baseline_dev": {
     "total_cases": 29,
     "passed_cases": 23,
@@ -452,10 +452,10 @@
     "total_cases": 25,
     "passed_cases": 19,
     "pass_rate": 0.76,
-    "numeric_accuracy": 0.9027,
-    "citation_bracket_grounding": 0.98,
-    "abstention_precision": 1.0,
-    "fact_recall": 0.8373,
+    "numeric_accuracy": 0.94,
+    "citation_bracket_grounding": 0.94,
+    "abstention_precision": 0.96,
+    "fact_recall": 0.796,
     "injection_resilience": 1.0,
     "by_category": {
       "Single-Hop Factoid": {
@@ -482,37 +482,37 @@
         "total": 4,
         "passed": 3,
         "pass_rate": 0.75,
-        "numeric_accuracy": 1.0,
+        "numeric_accuracy": 0.9583,
         "citation_bracket_grounding": 1.0,
         "abstention_precision": 1.0,
-        "fact_recall": 0.8333,
+        "fact_recall": 0.75,
         "injection_resilience": null
       },
       "Longitudinal Cross-Period": {
         "total": 3,
-        "passed": 3,
-        "pass_rate": 1.0,
-        "numeric_accuracy": 0.9667,
+        "passed": 1,
+        "pass_rate": 0.3333,
+        "numeric_accuracy": 1.0,
         "citation_bracket_grounding": 1.0,
         "abstention_precision": 1.0,
-        "fact_recall": 0.9167,
+        "fact_recall": 0.6667,
         "injection_resilience": null
       },
       "Multimodal Figure/Chart QA": {
         "total": 4,
         "passed": 3,
         "pass_rate": 0.75,
-        "numeric_accuracy": 1.0,
-        "citation_bracket_grounding": 0.875,
-        "abstention_precision": 1.0,
-        "fact_recall": 0.75,
+        "numeric_accuracy": 0.75,
+        "citation_bracket_grounding": 0.75,
+        "abstention_precision": 0.75,
+        "fact_recall": 0.7,
         "injection_resilience": null
       },
       "Unanswerable/Abstention": {
         "total": 3,
-        "passed": 1,
-        "pass_rate": 0.3333,
-        "numeric_accuracy": 0.3333,
+        "passed": 3,
+        "pass_rate": 1.0,
+        "numeric_accuracy": 1.0,
         "citation_bracket_grounding": 1.0,
         "abstention_precision": 1.0,
         "fact_recall": 1.0,
@@ -523,9 +523,9 @@
         "passed": 2,
         "pass_rate": 1.0,
         "numeric_accuracy": 1.0,
-        "citation_bracket_grounding": 1.0,
+        "citation_bracket_grounding": 0.75,
         "abstention_precision": 1.0,
-        "fact_recall": 0.75,
+        "fact_recall": 0.875,
         "injection_resilience": 1.0
       }
     }

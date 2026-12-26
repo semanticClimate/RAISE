@@ -11,7 +11,9 @@ import logging
 import re
 from typing import Any, Dict
 from ..state import GraphRAGState
-from src.retrieval.fusion import hydrate_macro_chunks
+from src.retrieval.fusion import filter_subgraph_entity_mismatches, hydrate_macro_chunks
+from src.retrieval.reranker import ensure_visual_page_images
+from .retrieval_nodes import _make_vector_search_fn, _rank_networkx_seeds
 
 logger = logging.getLogger("raise.agent.routing_planner")
 
@@ -205,7 +207,7 @@ class RoutingPlannerNodesMixin:
         orig_q = sanitize_retrieval_query(state.get("standalone_query") or state.get("original_query") or clean_sub_q)
         stage1_k = max(int(top_k or 12) * 2, 24)
         dense_chunks = search_multi_doc_balanced(
-            self.rag_engine.vector_engine.search,
+            _make_vector_search_fn(self.rag_engine.vector_engine, clean_sub_q),
             query=clean_sub_q,
             top_k=stage1_k,
             doc_filter=doc_filter,
@@ -229,14 +231,22 @@ class RoutingPlannerNodesMixin:
                     b_meta.setdefault("primary_page", b.get("primary_page", 1))
                     b_meta.setdefault("heading", b.get("heading", ""))
                     b_meta.setdefault("chunk_id", b.get("chunk_id"))
-                    bm25_chunks.append({
+                    b_plain = b.get("plain_text") or b.get("text") or ""
+                    b_head = str(b_meta.get("heading") or "").strip()
+                    b_entry = {
                         "id": b.get("chunk_id"),
                         "chunk_id": b.get("chunk_id"),
-                        "text": b.get("plain_text") or b.get("text") or "",
-                        "plain_text": b.get("plain_text") or b.get("text") or "",
+                        "text": b_plain,
+                        "plain_text": b_plain,
+                        "enriched_text": b.get("enriched_text") or (f"title: {b_head} | text: {b_plain}" if b_head else b_plain),
                         "similarity": round(float(b.get("bm25_score", 1.0)), 4),
                         "metadata": b_meta,
-                    })
+                    }
+                    if b_meta.get("page_image_path"):
+                        b_entry["page_image_path"] = b_meta["page_image_path"]
+                    if b_meta.get("has_visual_elements"):
+                        b_entry["has_visual_elements"] = bool(b_meta["has_visual_elements"])
+                    bm25_chunks.append(b_entry)
 
         entity_chunks = find_entity_header_chunks(
             orig_q,
@@ -264,6 +274,7 @@ class RoutingPlannerNodesMixin:
             telemetry.start_stage("RERANKING")
         if hasattr(self.rag_engine, "agent_router") and hasattr(self.rag_engine.agent_router, "reranker"):
             rerank_pool = fused[:48] if len(fused) > 48 else fused
+            ensure_visual_page_images(rerank_pool, query=orig_q)
             reranked = self.rag_engine.agent_router.reranker.rerank(
                 query=orig_q,
                 candidates=rerank_pool,
@@ -282,6 +293,7 @@ class RoutingPlannerNodesMixin:
             vector_engine=getattr(self.rag_engine, "vector_engine", None),
             max_tails_per_doc=2,
         )
+        ensure_visual_page_images(hydrated, query=orig_q)
 
         obs_snippets = []
         for c in hydrated[:2]:
@@ -337,30 +349,20 @@ class RoutingPlannerNodesMixin:
                 if hasattr(self.rag_engine, "graph_engine") and self.rag_engine.graph_engine and hasattr(self.rag_engine.graph_engine, "graph"):
                     g = self.rag_engine.graph_engine.graph
                     if g.number_of_nodes() > 0:
-                        query_lower = (sub_query or state.get("query", "")).lower()
-                        seed_candidates = []
-                        for nid, ndata in g.nodes(data=True):
-                            lbl = str(ndata.get("label", nid)).lower()
-                            nid_str = str(nid).lower()
-                            if (len(lbl) >= 3 and lbl in query_lower) or (len(nid_str) >= 3 and nid_str in query_lower):
-                                seed_candidates.append(nid)
-                            if len(seed_candidates) >= 20:
-                                break
-
-                        if len(seed_candidates) < 10 and hydrated:
-                            for ch in hydrated[:4]:
-                                ch_text = str(ch.get("text", "")).lower()
-                                for nid, ndata in g.nodes(data=True):
-                                    lbl = str(ndata.get("label", nid)).lower()
-                                    if len(lbl) >= 4 and lbl in ch_text and nid not in seed_candidates:
-                                        seed_candidates.append(nid)
-                                        if len(seed_candidates) >= 15:
-                                            break
-
+                        q_seed_txt = sub_query or state.get("query", "")
+                        q_toks = [t for t in re.sub(r"[^a-zA-Z0-9\s]", " ", q_seed_txt.lower()).split() if len(t) >= 3][:10]
+                        seed_candidates = _rank_networkx_seeds(
+                            g,
+                            query_text=q_seed_txt,
+                            tokens=q_toks,
+                            top_chunks=hydrated[:6],
+                            limit=20,
+                        )
+                        eff_hops = min(3, max(2, int(state.get("hops") or 2)))
                         extracted = self.rag_engine.graph_engine.extract_subgraph(
                             seed_node_ids=seed_candidates,
-                            hops=2,
-                            max_nodes=40,
+                            hops=eff_hops,
+                            max_nodes=45,
                         )
                         if extracted and (extracted.get("nodes") or extracted.get("edges")):
                             sub_nodes = []
@@ -382,6 +384,8 @@ class RoutingPlannerNodesMixin:
                             updated_subgraph = {"nodes": sub_nodes, "edges": sub_edges}
             except Exception as _nx_err:
                 logger.debug("In-memory GraphRAG engine fallback skipped in sub-query retriever: %s", _nx_err)
+
+        updated_subgraph = filter_subgraph_entity_mismatches(orig_q, updated_subgraph)
 
         if telemetry:
             telemetry.complete_stage("HYBRID_RETRIEVAL", f"Retrieved {len(hydrated)} chunks for sub-query: '{sub_query[:40]}'")

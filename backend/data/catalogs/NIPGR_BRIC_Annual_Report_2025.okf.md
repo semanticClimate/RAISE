@@ -5,14 +5,14 @@ status: stable
 trust_tier: machine-confirmed
 generated:
   by: process:raise-adaptive-ingestion
-  at: '2026-11-25T14:30:46Z'
+  at: '2026-12-23T18:02:20Z'
 document_id: NIPGR_BRIC_Annual_Report_2025
 filename: NIPGR_BRIC_Annual_Report_2025.pdf
-institution_name: Biotechnology Research and Innovation Council
+institution_name: Biotechnology Research and Innovation Council (BRIC)
 short_name: BRIC
 aliases:
 - BRIC
-- Biotechnology Research and Innovation Council
+- Biotechnology Research and Innovation Council (BRIC)
 reporting_period: '2025'
 fiscal_years:
 - '2025'
@@ -36,7 +36,9 @@ key_entities:
 - Angel Blue Holdings Private Limited
 - Annual Meeting of the American Association
 - Annual meeting of the Indian Association
+- Applied Sciences for Women.
 - Appointed as Advisory Committee
+- Arora
 - Aurigene Oncology Limited
 - Aurigene Pharmaceutical Services Ltd
 - B. SKILL BUILDING IN EMERGING BIOTECHNOLOGY
@@ -57,10 +59,8 @@ key_entities:
 - BRIC-INSTEM (Institute of Stem Cell Biology and
 - BRIC-INSTITUTE OF LIFE SCIENCES (BRIC-ILS)
 - BRIC-Institute of Life Sciences
-- BRIC-NABI
 - BRIC-NABI organized a One-Week Advanced Entrepreneurship and
-- BRIC-NCCS
-- BRIC-NIAB
+- BRIC-National Brain Research Centre
 key_acronyms:
   BRIC: "Research \nand \nInnovation \nCouncil"
   DBT: "Department \nof \nBiotechnology"
@@ -83,14 +83,14 @@ key_acronyms:
 sources:
 - id: src:nipgr_bric_annual_report_2025
   resource: file:///backend/data/documents/NIPGR_BRIC_Annual_Report_2025.pdf
-  title: Biotechnology Research and Innovation Council Report (2025)
+  title: Biotechnology Research and Innovation Council (BRIC) Report (2025)
   pages: 218
 ---
 
-# Biotechnology Research and Innovation Council (2025)
+# Biotechnology Research and Innovation Council (BRIC) (2025)
 
 ## 1. Institutional Identity & Context
-The **Biotechnology Research and Innovation Council** (BRIC) is an autonomous scientific institution reported under document `NIPGR_BRIC_Annual_Report_2025.pdf`.
+The **Biotechnology Research and Innovation Council (BRIC)** (BRIC) is an autonomous scientific institution reported under document `NIPGR_BRIC_Annual_Report_2025.pdf`.
 This Open Knowledge Format (OKF) profile provides agent-ready metadata for zero-hardcoding dynamic routing, temporal disambiguation, and verified citation provenance.
 
 ## 2. Research Domains & Academic Scope
@@ -109,7 +109,9 @@ This Open Knowledge Format (OKF) profile provides agent-ready metadata for zero-
 - `Angel Blue Holdings Private Limited`
 - `Annual Meeting of the American Association`
 - `Annual meeting of the Indian Association`
+- `Applied Sciences for Women.`
 - `Appointed as Advisory Committee`
+- `Arora`
 - `Aurigene Oncology Limited`
 - `Aurigene Pharmaceutical Services Ltd`
 - `B. SKILL BUILDING IN EMERGING BIOTECHNOLOGY`
@@ -117,8 +119,6 @@ This Open Knowledge Format (OKF) profile provides agent-ready metadata for zero-
 - `BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL`
 - `BOOK CHAPTERS(PUBLISHED):`
 - `BRIC PATENTS`
-- `BRIC including Virtual Units of Excellence (vUoEs),`
-- `BRIC- BRIC-NATIONAL AGRI-FOOD AND BIOMANUFACTURING`
 
 ## 4. Key Acronyms & Expanded Nomenclature
 - **BRIC:** Research 
@@ -147,19 +147,19 @@ Biotechnology
 - `RAJESH SUDHIR GOKHALE` (Page 5)
 - `Key Achievements and Innovation Frontiers (Part 1)` (Page 6)
 - `Key Achievements and Innovation Frontiers (Part 2)` (Page 6)
-- `iBRIC HIGHLIGHTS` (Page 7)
-- `PEOPLE AT BRIC` (Page 8)
-- `RESEARCH HIGHLIGHTS` (Page 9)
+- `DBT Organization` (Page 7)
+- `INTRODUCTION` (Page 10)
+- `1.0 Research Priorities Genomics, Diagnostics, and Health (Part 1)` (Page 12)
 
 ## 6. Financial & Tabular Schedules
 - `BIOTECHNOLOGY RESEARCH AND INNOVATION COUNCIL` (Page 1)
 - `Table of Contents` (Page 4)
 - `RAJESH SUDHIR GOKHALE` (Page 5)
 - `Key Achievements and Innovation Frontiers (Part 2)` (Page 6)
-- `iBRIC HIGHLIGHTS` (Page 7)
-- `PEOPLE AT BRIC` (Page 8)
-- `RESEARCH HIGHLIGHTS` (Page 9)
+- `DBT Organization` (Page 7)
 - `INTRODUCTION` (Page 10)
+- `1.0 Research Priorities Genomics, Diagnostics, and Health (Part 2)` (Page 12)
+- `12 | BRIC ANNUAL REPORT 2025 & SAATVIK, (Part 2)` (Page 13)
 
 ## 7. Operational & Quantitative Indicators
 - **Metric: $300:** $300

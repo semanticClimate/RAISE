@@ -112,13 +112,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_1",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_42",
     "label": "MetricFact",
     "name": "Unspecified Metric: $300",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_1",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_42",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "$300",
       "normalized_value": 300.0,
@@ -143,13 +143,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_3",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_44",
     "label": "MetricFact",
     "name": "Unspecified Metric: $1",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_3",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_44",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "$1",
       "normalized_value": 1.0,
@@ -174,13 +174,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_5",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_46",
     "label": "MetricFact",
     "name": "Unspecified Metric: $10 billion",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_5",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_46",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "$10 billion",
       "normalized_value": 10000000000.0,
@@ -213,13 +213,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_7",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_48",
     "label": "MetricFact",
     "name": "Unspecified Metric: $165.7",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_7",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_48",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "$165.7",
       "normalized_value": 165.7,
@@ -252,13 +252,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_9",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_50",
     "label": "MetricFact",
     "name": "Unspecified Metric: 17.9%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_9",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_50",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "17.9%",
       "normalized_value": 17.9,
@@ -283,13 +283,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_11",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_52",
     "label": "MetricFact",
     "name": "Unspecified Metric: 4.25%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_11",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p5_52",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "4.25%",
       "normalized_value": 4.25,
@@ -330,13 +330,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_7",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_48",
     "label": "MetricFact",
     "name": "Patents Filed: 2020",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_7",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_48",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "2020",
       "normalized_value": 2020.0,
@@ -369,13 +369,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_9",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_50",
     "label": "MetricFact",
     "name": "Patents Filed: 21",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_9",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_50",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "21",
       "normalized_value": 21.0,
@@ -408,13 +408,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_11",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_52",
     "label": "MetricFact",
     "name": "Patents Filed: 2021",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_11",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_52",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "2021",
       "normalized_value": 2021.0,
@@ -447,13 +447,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_13",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_54",
     "label": "MetricFact",
     "name": "Patents Filed: 22",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_13",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_54",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "22",
       "normalized_value": 22.0,
@@ -486,13 +486,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_15",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_56",
     "label": "MetricFact",
     "name": "Patents Filed: 2022",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_15",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_56",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "2022",
       "normalized_value": 2022.0,
@@ -525,13 +525,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_17",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_58",
     "label": "MetricFact",
     "name": "Patents Filed: 23",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_17",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_58",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "23",
       "normalized_value": 23.0,
@@ -564,13 +564,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_19",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_60",
     "label": "MetricFact",
     "name": "Patents Filed: 2023",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_19",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_60",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "2023",
       "normalized_value": 2023.0,
@@ -603,13 +603,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_21",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_62",
     "label": "MetricFact",
     "name": "Patents Filed: 24",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_21",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_62",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "24",
       "normalized_value": 24.0,
@@ -642,13 +642,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_23",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_64",
     "label": "MetricFact",
     "name": "Patents Filed: 2024",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_23",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_64",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "2024",
       "normalized_value": 2024.0,
@@ -681,13 +681,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_25",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_66",
     "label": "MetricFact",
     "name": "Patents Filed: 25",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_25",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p9_66",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "25",
       "normalized_value": 25.0,
@@ -762,19 +762,19 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 13,
-      "section_heading": "12 | BRIC ANNUAL REPORT 2025 & ADVIKA (Part 1)",
+      "section_heading": "12 | BRIC ANNUAL REPORT 2025 & SAATVIK, (Part 1)",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p013_rec_0015",
       "source_text": "host-pathogen \ninteractions, \nand \nmolecular \ndisease foundations.\n\ngenomics. A defining achievement showcases \nNIPGR\u2019s real-world impact is the development \nof two drought-tolerant chickpea varieties"
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p13_17",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p13_58",
     "label": "MetricFact",
     "name": "Unspecified Metric: 30%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p13_17",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p13_58",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "30%",
       "normalized_value": 30.0,
@@ -999,13 +999,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p20_18",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p20_59",
     "label": "MetricFact",
     "name": "Unspecified Metric: Rs.500",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p20_18",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p20_59",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "Rs.500",
       "normalized_value": 500.0,
@@ -1030,13 +1030,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p21_19",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p21_60",
     "label": "MetricFact",
     "name": "Unspecified Metric: 2.3 K",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p21_19",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p21_60",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "2.3 K",
       "normalized_value": 2300.0,
@@ -1141,13 +1141,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p28_20",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p28_61",
     "label": "MetricFact",
     "name": "Unspecified Metric: 90%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p28_20",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p28_61",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "90%",
       "normalized_value": 90.0,
@@ -1188,13 +1188,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p33_21",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p33_62",
     "label": "MetricFact",
     "name": "Unspecified Metric: 50%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p33_21",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p33_62",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "50%",
       "normalized_value": 50.0,
@@ -1267,13 +1267,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p37_22",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p37_63",
     "label": "MetricFact",
     "name": "Unspecified Metric: 3cr",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p37_22",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p37_63",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "3cr",
       "normalized_value": 30000000.0,
@@ -1346,13 +1346,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p42_23",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p42_64",
     "label": "MetricFact",
     "name": "Unspecified Metric: 14 million",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p42_23",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p42_64",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "14 million",
       "normalized_value": 14000000.0,
@@ -1385,13 +1385,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p43_24",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p43_65",
     "label": "MetricFact",
     "name": "Unspecified Metric: 3K",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p43_24",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p43_65",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "3K",
       "normalized_value": 3000.0,
@@ -1480,13 +1480,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p48_25",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p48_66",
     "label": "MetricFact",
     "name": "Unspecified Metric: 1.2 million",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p48_25",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p48_66",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "1.2 million",
       "normalized_value": 1200000.0,
@@ -1559,13 +1559,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p50_26",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p50_67",
     "label": "MetricFact",
     "name": "Unspecified Metric: 70%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p50_26",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p50_67",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "70%",
       "normalized_value": 70.0,
@@ -1606,13 +1606,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p52_27",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p52_68",
     "label": "MetricFact",
     "name": "Unspecified Metric: 95%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p52_27",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p52_68",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "95%",
       "normalized_value": 95.0,
@@ -1653,13 +1653,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p56_28",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p56_69",
     "label": "MetricFact",
     "name": "Unspecified Metric: 3 cr",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p56_28",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p56_69",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "3 cr",
       "normalized_value": 30000000.0,
@@ -1684,13 +1684,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p56_30",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p56_71",
     "label": "MetricFact",
     "name": "Unspecified Metric: 300k",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p56_30",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p56_71",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "300k",
       "normalized_value": 300000.0,
@@ -1731,13 +1731,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p59_30",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p59_71",
     "label": "MetricFact",
     "name": "Unspecified Metric: 67k",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p59_30",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p59_71",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "67k",
       "normalized_value": 67000.0,
@@ -1858,13 +1858,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p63_31",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p63_72",
     "label": "MetricFact",
     "name": "Unspecified Metric: 8%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p63_31",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p63_72",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "8%",
       "normalized_value": 8.0,
@@ -1889,13 +1889,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p63_33",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p63_74",
     "label": "MetricFact",
     "name": "Unspecified Metric: 0.5%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p63_33",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p63_74",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "0.5%",
       "normalized_value": 0.5,
@@ -1920,13 +1920,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p63_35",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p63_76",
     "label": "MetricFact",
     "name": "Unspecified Metric: 0.5%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p63_35",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p63_76",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "0.5%",
       "normalized_value": 0.5,
@@ -1967,13 +1967,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p65_34",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p65_75",
     "label": "MetricFact",
     "name": "Patents Filed: 202531019685",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p65_34",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p65_75",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202531019685",
       "normalized_value": 202531019685.0,
@@ -2062,13 +2062,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_35",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_76",
     "label": "MetricFact",
     "name": "Patents Filed: 202531031984",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_35",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_76",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202531031984",
       "normalized_value": 202531031984.0,
@@ -2093,13 +2093,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_37",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_78",
     "label": "MetricFact",
     "name": "Unspecified Metric: 94%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_37",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_78",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "94%",
       "normalized_value": 94.0,
@@ -2124,13 +2124,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_39",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_80",
     "label": "MetricFact",
     "name": "Unspecified Metric: 47%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_39",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_80",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "47%",
       "normalized_value": 47.0,
@@ -2155,13 +2155,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_41",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_82",
     "label": "MetricFact",
     "name": "Unspecified Metric: 59%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_41",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_82",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "59%",
       "normalized_value": 59.0,
@@ -2186,13 +2186,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_43",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_84",
     "label": "MetricFact",
     "name": "Unspecified Metric: 72%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_43",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p66_84",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "72%",
       "normalized_value": 72.0,
@@ -2233,13 +2233,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p67_40",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p67_81",
     "label": "MetricFact",
     "name": "Unspecified Metric: 95%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p67_40",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p67_81",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "95%",
       "normalized_value": 95.0,
@@ -2264,13 +2264,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p67_42",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p67_83",
     "label": "MetricFact",
     "name": "Patents Filed: 202531031962",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p67_42",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p67_83",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202531031962",
       "normalized_value": 202531031962.0,
@@ -2295,13 +2295,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p68_42",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p68_83",
     "label": "MetricFact",
     "name": "Patents Filed: 202531047374",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p68_42",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p68_83",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202531047374",
       "normalized_value": 202531047374.0,
@@ -2326,13 +2326,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p69_43",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p69_84",
     "label": "MetricFact",
     "name": "Patents Filed: 202531048304",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p69_43",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p69_84",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202531048304",
       "normalized_value": 202531048304.0,
@@ -2357,13 +2357,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p70_44",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p70_85",
     "label": "MetricFact",
     "name": "Patents Filed: 202531053475",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p70_44",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p70_85",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202531053475",
       "normalized_value": 202531053475.0,
@@ -2388,13 +2388,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p70_46",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p70_87",
     "label": "MetricFact",
     "name": "Unspecified Metric: 12 k",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p70_46",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p70_87",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "12 k",
       "normalized_value": 12000.0,
@@ -2419,13 +2419,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p71_46",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p71_87",
     "label": "MetricFact",
     "name": "Patents Filed: 202531053455",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p71_46",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p71_87",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202531053455",
       "normalized_value": 202531053455.0,
@@ -2450,13 +2450,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p71_48",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p71_89",
     "label": "MetricFact",
     "name": "Patents Filed: 202531072431",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p71_48",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p71_89",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202531072431",
       "normalized_value": 202531072431.0,
@@ -2491,19 +2491,19 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 76,
-      "section_heading": "BRIC-NIAB",
+      "section_heading": "BRIC- National Institute of Animal Biotechnology",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p076_rec_0097",
       "source_text": "\u2022 \nA Novel Chimeric Protein Kinase C as an Immunomodulator: Patent granted in Brazil.\n\nBRIC-NIAB\n\nBRIC- National Institute of Animal Biotechnology \nMajor Technologies developed\n\nregulates ovarian rese"
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p77_48",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p77_89",
     "label": "MetricFact",
     "name": "Turnover: 1",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p77_48",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p77_89",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "turnover",
       "raw_value": "1",
       "normalized_value": 1.0,
@@ -2592,13 +2592,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_49",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_90",
     "label": "MetricFact",
     "name": "Unspecified Metric: 3%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_49",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_90",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "3%",
       "normalized_value": 3.0,
@@ -2623,13 +2623,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_51",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_92",
     "label": "MetricFact",
     "name": "Unspecified Metric: 5%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_51",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_92",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "5%",
       "normalized_value": 5.0,
@@ -2654,13 +2654,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_53",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_94",
     "label": "MetricFact",
     "name": "Unspecified Metric: 10%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_53",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_94",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "10%",
       "normalized_value": 10.0,
@@ -2685,13 +2685,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_55",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_96",
     "label": "MetricFact",
     "name": "Unspecified Metric: 90%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_55",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p79_96",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "90%",
       "normalized_value": 90.0,
@@ -2748,13 +2748,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p81_53",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p81_94",
     "label": "MetricFact",
     "name": "Unspecified Metric: 5%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p81_53",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p81_94",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "5%",
       "normalized_value": 5.0,
@@ -2779,13 +2779,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p81_55",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p81_96",
     "label": "MetricFact",
     "name": "Unspecified Metric: 80%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p81_55",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p81_96",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "80%",
       "normalized_value": 80.0,
@@ -2826,13 +2826,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p82_55",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p82_96",
     "label": "MetricFact",
     "name": "Unspecified Metric: 95%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p82_55",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p82_96",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "95%",
       "normalized_value": 95.0,
@@ -2889,13 +2889,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p83_56",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p83_97",
     "label": "MetricFact",
     "name": "Unspecified Metric: 99.28%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p83_56",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p83_97",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "99.28%",
       "normalized_value": 99.28,
@@ -2920,13 +2920,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p83_58",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p83_99",
     "label": "MetricFact",
     "name": "Unspecified Metric: \u20b93",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p83_58",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p83_99",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "\u20b93",
       "normalized_value": 3.0,
@@ -2983,13 +2983,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p86_58",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p86_99",
     "label": "MetricFact",
     "name": "Unspecified Metric: 90K",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p86_58",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p86_99",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "90K",
       "normalized_value": 90000.0,
@@ -3078,13 +3078,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p94_59",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p94_100",
     "label": "MetricFact",
     "name": "Unspecified Metric: 1.3 K",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p94_59",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p94_100",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "1.3 K",
       "normalized_value": 1300.0,
@@ -3125,13 +3125,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p100_60",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p100_101",
     "label": "MetricFact",
     "name": "Unspecified Metric: 5.1 K",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p100_60",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p100_101",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "5.1 K",
       "normalized_value": 5100.0,
@@ -3172,13 +3172,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p101_61",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p101_102",
     "label": "MetricFact",
     "name": "Unspecified Metric: 30%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p101_61",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p101_102",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "30%",
       "normalized_value": 30.0,
@@ -3299,13 +3299,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p108_62",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p108_103",
     "label": "MetricFact",
     "name": "Unspecified Metric: 3.5 lakh",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p108_62",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p108_103",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "3.5 lakh",
       "normalized_value": 350000.0,
@@ -3340,7 +3340,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 109,
-      "section_heading": "BRIC\u2013NABI",
+      "section_heading": "Conducted",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p109_rec_0139",
       "source_text": "BRIC\u2013NABI\n\n\u2022 \nConducted \nthe \nFaculty \nDevelopment \nProgramme \u2013 \u201cELEVATE & INNOVATE: Advanced \nResearch & Biomanufacturing Skill Accelerate \nProgram for Faculty\u201d (10\u201320 June 2025), jointly \nwith PSCST"
     }
@@ -3356,7 +3356,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 110,
-      "section_heading": "BRIC\u2013NBRC",
+      "section_heading": "TIFR, and others.",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p110_rec_0140",
       "source_text": "BRIC\u2013NBRC\n\nTIFR, and others.\n\n\u2022 \nHosted the EMBO Satellite Meeting on RNAbased Mechanisms of Neural Development and \nPhysiology (21 February 2025).\n\n\u2022 \nOrganised the Certificate Course on Laboratory \n"
     }
@@ -3372,7 +3372,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 110,
-      "section_heading": "BRIC\u2013NBRC",
+      "section_heading": "TIFR, and others.",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p110_rec_0140",
       "source_text": "BRIC\u2013NBRC\n\nTIFR, and others.\n\n\u2022 \nHosted the EMBO Satellite Meeting on RNAbased Mechanisms of Neural Development and \nPhysiology (21 February 2025).\n\n\u2022 \nOrganised the Certificate Course on Laboratory \n"
     }
@@ -3388,7 +3388,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 110,
-      "section_heading": "BRIC\u2013NBRC",
+      "section_heading": "TIFR, and others.",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p110_rec_0140",
       "source_text": "BRIC\u2013NBRC\n\nTIFR, and others.\n\n\u2022 \nHosted the EMBO Satellite Meeting on RNAbased Mechanisms of Neural Development and \nPhysiology (21 February 2025).\n\n\u2022 \nOrganised the Certificate Course on Laboratory \n"
     }
@@ -3404,7 +3404,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 111,
-      "section_heading": "BRIC\u2013NIBMG",
+      "section_heading": "Key scientific events hosted during the year included:",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p111_rec_0141",
       "source_text": "BRIC\u2013NIBMG\n\nKey scientific events hosted during the year included:\n\nChronic Disease Biology (6 August 25).\n\n\u2022 \nODOG 200-Day Celebration (16 September 25) \nwith participation from multiple BRIC institu"
     }
@@ -3436,7 +3436,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 113,
-      "section_heading": "BRIC-NABI",
+      "section_heading": "Mr. Manish Verma, Co-founder & CEO, Angel Blue",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p113_rec_0143",
       "source_text": "BRIC-NABI\n\n\u2022 \nMr. Manish Verma, Co-founder & CEO, Angel Blue \nHoldings, on Think, Create, Launch: An Introduction \nto Entrepreneurship (17 March 2025).\n\nBRIC-NABI \nconducted \na \nOne-Week \nAdvanced \nEn"
     }
@@ -3452,7 +3452,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 113,
-      "section_heading": "BRIC-NABI",
+      "section_heading": "Mr. Manish Verma, Co-founder & CEO, Angel Blue",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p113_rec_0143",
       "source_text": "BRIC-NABI\n\n\u2022 \nMr. Manish Verma, Co-founder & CEO, Angel Blue \nHoldings, on Think, Create, Launch: An Introduction \nto Entrepreneurship (17 March 2025).\n\nBRIC-NABI \nconducted \na \nOne-Week \nAdvanced \nEn"
     }
@@ -3500,7 +3500,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 115,
-      "section_heading": "BRIC-NCCS",
+      "section_heading": "The institute also held an Open Day for National",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p115_rec_0145",
       "source_text": "BRIC-NCCS\n\nThe institute also held an Open Day for National \nScience Day (28 February 2025) and organized \nan Education Day session on Current Trends in \nProteomics and Metabolomics during the 16th \nA"
     }
@@ -3580,7 +3580,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 117,
-      "section_heading": "BRIC-NABI",
+      "section_heading": "The institute co-organised the launch of SHE",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p117_rec_0147",
       "source_text": "BRIC-NABI\n\nThe institute co-organised the launch of SHE \nCohort 3.0 with PSCST and convened the UKRI\u2013DBT \nSustainable Agriculture Workshop, giving students \nexposure to international scientific collab"
     }
@@ -3596,7 +3596,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 117,
-      "section_heading": "BRIC-NABI",
+      "section_heading": "The institute co-organised the launch of SHE",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p117_rec_0147",
       "source_text": "BRIC-NABI\n\nThe institute co-organised the launch of SHE \nCohort 3.0 with PSCST and convened the UKRI\u2013DBT \nSustainable Agriculture Workshop, giving students \nexposure to international scientific collab"
     }
@@ -3612,7 +3612,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 117,
-      "section_heading": "BRIC-NABI",
+      "section_heading": "The institute co-organised the launch of SHE",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p117_rec_0147",
       "source_text": "BRIC-NABI\n\nThe institute co-organised the launch of SHE \nCohort 3.0 with PSCST and convened the UKRI\u2013DBT \nSustainable Agriculture Workshop, giving students \nexposure to international scientific collab"
     }
@@ -3628,7 +3628,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 117,
-      "section_heading": "BRIC-NABI",
+      "section_heading": "The institute co-organised the launch of SHE",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p117_rec_0147",
       "source_text": "BRIC-NABI\n\nThe institute co-organised the launch of SHE \nCohort 3.0 with PSCST and convened the UKRI\u2013DBT \nSustainable Agriculture Workshop, giving students \nexposure to international scientific collab"
     }
@@ -3644,7 +3644,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 117,
-      "section_heading": "BRIC-NABI",
+      "section_heading": "The institute co-organised the launch of SHE",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p117_rec_0147",
       "source_text": "BRIC-NABI\n\nThe institute co-organised the launch of SHE \nCohort 3.0 with PSCST and convened the UKRI\u2013DBT \nSustainable Agriculture Workshop, giving students \nexposure to international scientific collab"
     }
@@ -3660,7 +3660,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 117,
-      "section_heading": "BRIC-NABI",
+      "section_heading": "The institute co-organised the launch of SHE",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p117_rec_0147",
       "source_text": "BRIC-NABI\n\nThe institute co-organised the launch of SHE \nCohort 3.0 with PSCST and convened the UKRI\u2013DBT \nSustainable Agriculture Workshop, giving students \nexposure to international scientific collab"
     }
@@ -3676,7 +3676,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 118,
-      "section_heading": "BRIC-NIAB & BRIC-NIBMG",
+      "section_heading": "together livestock farmers, postgraduate students,",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p118_rec_0148",
       "source_text": "together livestock farmers, postgraduate students, \nand experts for experience sharing. Public health \nsessions on cardiac health, cancer awareness, CPR,\n\nand Basic Life Support empowered community \nm"
     }
@@ -3692,7 +3692,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 118,
-      "section_heading": "BRIC-NIAB & BRIC-NIBMG",
+      "section_heading": "together livestock farmers, postgraduate students,",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p118_rec_0148",
       "source_text": "together livestock farmers, postgraduate students, \nand experts for experience sharing. Public health \nsessions on cardiac health, cancer awareness, CPR,\n\nand Basic Life Support empowered community \nm"
     }
@@ -3708,7 +3708,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 118,
-      "section_heading": "BRIC-NIAB & BRIC-NIBMG",
+      "section_heading": "together livestock farmers, postgraduate students,",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p118_rec_0148",
       "source_text": "together livestock farmers, postgraduate students, \nand experts for experience sharing. Public health \nsessions on cardiac health, cancer awareness, CPR,\n\nand Basic Life Support empowered community \nm"
     }
@@ -3724,7 +3724,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 119,
-      "section_heading": "BRIC-THSTI",
+      "section_heading": "Applied Sciences for Women.",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p119_rec_0149",
       "source_text": "BRIC-THSTI\n\nApplied Sciences for Women.\n\nBRIC-THSTI continued to strengthen scientific \nawareness and student engagement through \nDBT\u2019s flagship outreach initiative, SCIENCE SETU, \nhosting multiple vi"
     }
@@ -3772,19 +3772,19 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 124,
-      "section_heading": "BRIC-THSTI & RECOGNITIONS",
+      "section_heading": "Mission, & RECOGNITIONS",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p124_rec_0154",
       "source_text": "iBRIC AWARDS AND \nRECOGNITIONS\n\n09\n\nBRIC-CENTER FOR DNA FINGERPRINTING AND DIAGNOSTICS (BRIC-CDFD)\n\n\u2022 \nDr. Ashwin Dalal: Award for Outstanding \nContribution to Precision Medicine Research \nin India at"
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p124_63",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p124_104",
     "label": "MetricFact",
     "name": "Unspecified Metric: 2%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p124_63",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p124_104",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "2%",
       "normalized_value": 2.0,
@@ -3881,13 +3881,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p127_64",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p127_105",
     "label": "MetricFact",
     "name": "Unspecified Metric: 2%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p127_64",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p127_105",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "2%",
       "normalized_value": 2.0,
@@ -3944,13 +3944,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p129_65",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p129_106",
     "label": "MetricFact",
     "name": "Unspecified Metric: 2%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p129_65",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p129_106",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "2%",
       "normalized_value": 2.0,
@@ -3975,13 +3975,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p129_67",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p129_108",
     "label": "MetricFact",
     "name": "Unspecified Metric: 2%",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p129_67",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p129_108",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "2%",
       "normalized_value": 2.0,
@@ -4022,13 +4022,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p136_67",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p136_108",
     "label": "MetricFact",
     "name": "Unspecified Metric: rs.2025.107626",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p136_67",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p136_108",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "rs.2025.107626",
       "normalized_value": 2025.107626,
@@ -4109,13 +4109,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p153_68",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p153_109",
     "label": "MetricFact",
     "name": "Unspecified Metric: 01627K",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p153_68",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p153_109",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "01627K",
       "normalized_value": 1627000.0,
@@ -4188,13 +4188,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p158_69",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p158_110",
     "label": "MetricFact",
     "name": "Unspecified Metric: INR1",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p158_69",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p158_110",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "INR1",
       "normalized_value": 1.0,
@@ -4251,13 +4251,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p161_70",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p161_111",
     "label": "MetricFact",
     "name": "Unspecified Metric: rs.3",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p161_70",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p161_111",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "rs.3",
       "normalized_value": 3.0,
@@ -4362,13 +4362,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p169_71",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p169_112",
     "label": "MetricFact",
     "name": "Turnover: 1",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p169_71",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p169_112",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "turnover",
       "raw_value": "1",
       "normalized_value": 1.0,
@@ -4467,7 +4467,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 174,
-      "section_heading": "REVIEWS",
+      "section_heading": "Arora",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p174_rec_0254",
       "source_text": "REVIEWS\n\n1. \nArora \nP, \nBhagat \nS, \nKrishnendu \nMR, \nSingh S. Emerging trends of biomedical \nnanotechnology \nin \nnutrition, \nhealth \nmonitoring and disease diagnosis. 3 Biotech. \n2025;15:1\u201339. https:/"
     }
@@ -4483,7 +4483,7 @@
     "provenance": {
       "pdf_filename": "NIPGR_BRIC_Annual_Report_2025.pdf",
       "page_number": 174,
-      "section_heading": "REVIEWS",
+      "section_heading": "Arora",
       "chunk_id": "NIPGR_BRIC_Annual_Report_2025_p174_rec_0254",
       "source_text": "REVIEWS\n\n1. \nArora \nP, \nBhagat \nS, \nKrishnendu \nMR, \nSingh S. Emerging trends of biomedical \nnanotechnology \nin \nnutrition, \nhealth \nmonitoring and disease diagnosis. 3 Biotech. \n2025;15:1\u201339. https:/"
     }
@@ -4601,13 +4601,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p177_72",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p177_113",
     "label": "MetricFact",
     "name": "Unspecified Metric: rs2919643",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p177_72",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p177_113",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "rs2919643",
       "normalized_value": 2919643.0,
@@ -4632,13 +4632,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p177_74",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p177_115",
     "label": "MetricFact",
     "name": "Unspecified Metric: rs2057178",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p177_74",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p177_115",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "rs2057178",
       "normalized_value": 2057178.0,
@@ -4663,13 +4663,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p177_76",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p177_117",
     "label": "MetricFact",
     "name": "Unspecified Metric: rs1009170",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p177_76",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p177_117",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "rs1009170",
       "normalized_value": 1009170.0,
@@ -4758,13 +4758,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p197_75",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p197_116",
     "label": "MetricFact",
     "name": "Unspecified Metric: 55 k",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p197_75",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p197_116",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "unspecified_metric",
       "raw_value": "55 k",
       "normalized_value": 55000.0,
@@ -4885,13 +4885,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p212_76",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p212_117",
     "label": "MetricFact",
     "name": "Patents Granted: 201911044840",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p212_76",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p212_117",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_granted",
       "raw_value": "201911044840",
       "normalized_value": 201911044840.0,
@@ -4916,13 +4916,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p212_78",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p212_119",
     "label": "MetricFact",
     "name": "Patents Filed: 202411096243",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p212_78",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p212_119",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202411096243",
       "normalized_value": 202411096243.0,
@@ -4947,13 +4947,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p212_80",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p212_121",
     "label": "MetricFact",
     "name": "Patents Filed: 202511034417",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p212_80",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p212_121",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202511034417",
       "normalized_value": 202511034417.0,
@@ -4978,13 +4978,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p213_79",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p213_120",
     "label": "MetricFact",
     "name": "Patents Filed: 202411093821",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p213_79",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p213_120",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202411093821",
       "normalized_value": 202411093821.0,
@@ -5009,13 +5009,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p214_80",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p214_121",
     "label": "MetricFact",
     "name": "Patents Filed: 202431105277",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p214_80",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p214_121",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202431105277",
       "normalized_value": 202431105277.0,
@@ -5040,13 +5040,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p214_82",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p214_123",
     "label": "MetricFact",
     "name": "Patents Filed: 202511034117",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p214_82",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p214_123",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "202511034117",
       "normalized_value": 202511034117.0,
@@ -5087,13 +5087,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_82",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_123",
     "label": "MetricFact",
     "name": "Patents Filed: 18",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_82",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_123",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "18",
       "normalized_value": 18.0,
@@ -5118,13 +5118,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_84",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_125",
     "label": "MetricFact",
     "name": "Patents Filed: 878",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_84",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_125",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "878",
       "normalized_value": 878.0,
@@ -5149,13 +5149,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_86",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_127",
     "label": "MetricFact",
     "name": "Patents Filed: 18",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_86",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_127",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "18",
       "normalized_value": 18.0,
@@ -5180,13 +5180,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_88",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_129",
     "label": "MetricFact",
     "name": "Patents Filed: 878",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_88",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_129",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "878",
       "normalized_value": 878.0,
@@ -5211,13 +5211,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_90",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_131",
     "label": "MetricFact",
     "name": "Patents Filed: 19",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_90",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_131",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "19",
       "normalized_value": 19.0,
@@ -5242,13 +5242,13 @@
     }
   },
   {
-    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_92",
+    "entity_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_133",
     "label": "MetricFact",
     "name": "Patents Filed: 125",
     "properties": {
-      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_92",
+      "fact_id": "fact_NIPGR_BRIC_Annual_Report_2025_p215_133",
       "document_id": "NIPGR_BRIC_Annual_Report_2025",
-      "university": "Biotechnology Research and Innovation Council",
+      "university": "Biotechnology Research and Innovation Council (BRIC)",
       "metric_name": "patents_filed",
       "raw_value": "125",
       "normalized_value": 125.0,

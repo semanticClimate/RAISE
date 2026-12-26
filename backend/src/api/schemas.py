@@ -100,6 +100,8 @@ class ChatResponse(BaseModel):
 
     status: str = "SUCCESS"
     query: Optional[str] = None
+    corrected_query: Optional[str] = None
+    command: Optional[str] = None
     answer: str = ""
     reply: Optional[str] = None
     grounded_answer: Optional[str] = None
