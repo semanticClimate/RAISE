@@ -56,7 +56,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.core.config import models
+from src.core.config import PROCESSED_DIR, models
 from src.core.runmark import config_fingerprint, inputs_fingerprint, is_complete, mark_complete
 from src.core.stage_ledger import StageLedger
 from .academic_extractor import AcademicDomainExtractor, AcademicEntity, AcademicRelation
@@ -177,7 +177,15 @@ class AcademicPipelineIngestor:
                     pix = page.get_pixmap(dpi=180, alpha=False)
                     pix.save(str(img_path))
                     rendered += 1
-                page_img_map[pno] = str(img_path)
+                default_processed = Path(PROCESSED_DIR).resolve()
+                if self.output_dir == default_processed:
+                    try:
+                        rel_img = img_path.relative_to(default_processed).as_posix()
+                    except ValueError:
+                        rel_img = str(img_path)
+                else:
+                    rel_img = str(img_path)
+                page_img_map[pno] = rel_img
         except Exception as exc:
             logger.warning("Visual page image rendering notice for %s: %s", pdf_path.name, exc)
         finally:

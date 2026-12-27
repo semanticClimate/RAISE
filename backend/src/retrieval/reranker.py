@@ -524,8 +524,8 @@ class CrossEncoderReranker:
         if _TABLE_QUERY_RE.search(query or ""):
             return "table_cues_with_page_images"
 
-        # Only escalate on passive visual/table metadata when top-ranked candidates are
-        # genuinely chart/sparse-image pages (<150 chars) or visual/tabular top-3 hits.
+        # Only escalate on passive visual metadata when top-ranked candidates are
+        # genuinely chart/sparse-image pages (<150 chars) or explicit figure/chart pages.
         top_visual = [c for c in candidates[:3] if _resolve_existing_image_path(c) is not None]
         for c in top_visual:
             txt = (
@@ -535,8 +535,6 @@ class CrossEncoderReranker:
             )
             if self._has_visual_elements_flag(c) and (len(txt.strip()) < 150 or bool(_VISUAL_QUERY_RE.search(txt[:400]))):
                 return "visual_elements_with_page_images"
-            if is_table_candidate(c) and bool(re.search(r"\b\d+\b|\b(count|total|how many|figure|amount|percentage)\b", query or "", re.IGNORECASE)):
-                return "table_cues_with_page_images"
         return None
 
     def should_use_multimodal_reranker(
@@ -617,6 +615,8 @@ class CrossEncoderReranker:
         if len(sorted_scores) == 1:
             return sorted_scores[0] < cls.LOW_CONFIDENCE_TOP1_THRESHOLD
         top1 = sorted_scores[0]
+        if top1 >= 0.65:
+            return False
         top2 = sorted_scores[1]
         k_idx = min(len(sorted_scores), max(2, top_n)) - 1
         topk_tail = sorted_scores[k_idx]
@@ -676,6 +676,24 @@ class CrossEncoderReranker:
                             if len(txt_scores) == len(txt_indices):
                                 for idx_pos, orig_i in enumerate(txt_indices):
                                     merged[orig_i] = txt_scores[idx_pos]
+
+                        # For image candidates that also carry rich OCR/table text (>= 80 chars),
+                        # fuse image and text scores with max() so crisp text tables are never lost.
+                        rich_img_indices = [
+                            i for i in img_indices
+                            if len(str(all_pairs[i][1] or "").strip()) >= 80
+                        ]
+                        if rich_img_indices:
+                            try:
+                                rich_txt_pairs = [[all_pairs[i][0], all_pairs[i][1]] for i in rich_img_indices]
+                                rich_txt_scores = _normalize_score_output(
+                                    active_model.compute_score(rich_txt_pairs, query_type="text", doc_type="text")
+                                )
+                                if len(rich_txt_scores) == len(rich_img_indices):
+                                    for idx_pos, orig_i in enumerate(rich_img_indices):
+                                        merged[orig_i] = max(merged[orig_i], rich_txt_scores[idx_pos])
+                            except Exception:
+                                pass
                         all_scores = merged
                     else:
                         pairs_list = [[p[0], p[1]] for p in all_pairs]
