@@ -138,3 +138,19 @@
 ### Permanent Fixes & Verification
 - Allowed `candidate_models` fallback on HTTP `500/502/503/504` in `gemini.py:103`, aligned `max_retries_per_stage = 1 + max_retries` in `workflow.py:306`, and added `resolve_local_doc_map()` + `reverse_doc_map` in `evaluation/kaggle_nipgr_benchmark.py`.
 - Verified via `tests/test_no_hardcoded_models.py tests/test_kaggle_nipgr_benchmark.py tests/test_stage_ledger_and_scrub_env.py tests/test_provider_router_resilience.py` (`18 passed in 26.30s`) and `custom_qa_live_report.json` (`43/54`, citation grounding `0.982`).
+
+---
+
+## 12. PyMuPDF Orphan Continuation Loss (`Q11`), Offline `"subject"` Hijack on Ubuntu CI `7e`, Math-Operand False Positives (`Q37`/`Q52`), and SSE Parity (`606369c`)
+
+### Symptoms & Root Causes
+1. **Orphan Cross-Page Prose Swallowed by Pattern A (`backend/src/parsers/pymupdf_engine.py`)**: `len(pi_matches) >= 2` collapsed orphan cross-page continuation paragraphs (e.g., `NIPGR-22-23.pdf` p.19 `RG-II` / `boron-mediated dimerisation` / `mur1`) into `title_blocks` and truncated them to `[:65]`, causing `Q11` false abstention (`cit=0.0, abst=0.0`).
+2. **Offline Course Fast-Path Hijacking Nature Index (`backend/src/features/agent/router_executor.py`)**: In Ubuntu CI `7e` (`NO_LLM_AVAILABLE`), `"subject"` inside `"subject areas"` triggered the offline course/degree fast-path on `test_nipgr_nature_index_rankings_table`, returning PhD pages (`p021`, `p016`) instead of Page 9.
+3. **Contact-Query & Math-Operand False Positives (`search_mixin.py`, `router_analyzer.py`)**: Standalone `"number"`/`"cell"`/`"call"` in `is_contact_query` boosted contact chunks by `+0.20` on `Q10` (`"number of QTLs"`), while `_extract_math_operands()` generated bogus `[DETERMINISTIC VERIFIED CALCULATION]` blocks (`GROWTH_RATE = +0.00%` on `Q37`; `SUM 14+1+3=18` on `Q52` rupees).
+4. **SSE `query_images` & Telemetry Parity (`chat_streaming.py`, `schemas.py`)**: Non-streaming `ChatResponse` emitted `stage_ledger`, `reranker_mode_used`, `visual_evidence_pages`, and forwarded `query_images`, whereas `create_chat_raw_stream` / `create_chat_sse_stream` omitted `query_images` and telemetry fields, and `corrected_query` was not yet exposed at the API layer.
+
+### Permanent Fixes & Verification
+- Emitted orphan leading continuations as `(Contd.)` sections (`last_meaningful_heading`), guarded `_format_ocr_markdown_tables` against chart y-axis tick grids, and enabled `_extract_visual_page_images()` (`dpi=180`) + `ensure_visual_page_images()` when `rerank_policy != "text"` (`pipeline.py`, `reranker.py`).
+- Excluded `"subject area(s)"`, `"nature index"`, and `"rankings"` from the offline course fast-path (`router_executor.py`), tightened `_extract_math_operands()` with currency/unit/distinct-value checks, and added `metric_grounding.py` (`check_metric_specificity_and_units`, `sanitize_abstention_answer`).
+- Exposed `corrected_query`, `command`, `stage_ledger`, `quality_gate_report`, `multimodal_active`, `reranker_*`, `visual_evidence_pages`, and `query_images` forwarding across `schemas.py`, `service.py`, `chat.py`, and `chat_streaming.py`.
+- **Verified**: `re-testing` (`606369c`) GitHub Actions Run `52078161886` (**✓ `success` in `56m19s`**) and `origin/backend` (`c657fb2`) Run `52078178097` (**✓ `success` in `32m53s`**).

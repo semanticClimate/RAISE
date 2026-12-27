@@ -58,15 +58,23 @@ Or run preflight directly in Python:
 python -c "import sys; sys.path.insert(0, 'backend'); from src.core.preflight import run_preflight; print(run_preflight().to_dict())"
 ```
 
-### 3. Start Backend & Launcher Modes
-- **Combined Launcher**: `.\START_RAISE.bat` (supports `--no-browser` for headless terminal-first studio, `--cdp` for Chrome DevTools Protocol, and `--check` for preflight validation).
+### 3. Start Backend & Launcher Modes (`START_RAISE.bat` & `connector/helper.ps1`)
+`START_RAISE.bat` forwards all CLI flags safely via `connector/helper.ps1` (supporting `$env:VIRTUAL_ENV`, `$env:CONDA_PREFIX`, `miniforge3`, `mambaforge`, `Python313`, and `$env:RAISE_DATA_DIR`, and deferring `Free-Port` cleanup until right before launching `service_runner.py` so diagnostic flags never kill active servers):
+
+- **Interactive Browser + Live Stream (default)**: `.\START_RAISE.bat` (supports `--browser`, `--fast`, `--docker`, `--cloud`, `--cdp`; last-flag-wins precedence on `--no-browser --browser`).
+- **Interactive 5-Tab TUI Workbench**: `.\START_RAISE.bat --tui` (or `--tui --no-browser`).
+- **Headless / Terminal-First** (defers Vite until `/browser` or `:open-browser`): `.\START_RAISE.bat --no-browser` (aliases: `-nb`, `--nobrowser`).
+- **Forensic Dev Studio**: `.\START_RAISE.bat --dev` (forwards arguments to `dev_main.py`).
+- **Session LLM Override**: `.\START_RAISE.bat /model <provider> [model]` (or `/model` inside REPL/TUI).
+- **Non-Destructive Diagnostics & One-Shot Query** (skip interactive prompts and `.env` / `docker compose` mutations): `--help` (`-h`, `/?`), `--check` (`--dry-run`), `--doctor`, `--status` (`-s`), `--verify`, `--prompt "<query>"` (`-p`).
+- **Default Fast Substrate**: Sets `RAISE_SUBSTRATE_MODE=fast`, `RAISE_STORAGE_MODE=fast`, `USE_FAKEREDIS=true`, and `ENABLE_REDIS=false` in `fast` mode (`true` in `docker`/`cloud`), and reports all 5 neural models (`EMBEDDING`, `RERANKER`, `MULTIMODAL_RERANKER`, `GLINER`, `NLI`) as `[CACHED]` or `[ON-DEMAND]`.
 - **Direct FastAPI Server** (from `backend/`):
 
 ```powershell
 python -m uvicorn server:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Operational probes:
+Operational probes (verified `200 OK` in isolated sandbox E2E smoke along with `GET /api/system/config`, `GET /api/documents/manifest`, and `POST /api/chat` grounded/`/audit`/`/compare`):
 - `GET /api/health` — Subsystem connectivity, network LAN metadata, and hardware telemetry
 - `GET /api/ready` — Neural inference warmup readiness (`200` ready / `503` warming up)
 - `GET /api/preflight` — Configuration, writable volume, and dependency check (`200` / `503`)
@@ -79,7 +87,7 @@ From `backend/`:
 # Zero-hardcoding, ingestion isolation, and core contract checks
 python -m pytest tests/test_no_hardcoded_models.py tests/test_ingestion_edge_cases_and_isolation.py tests/test_api_sse_lifecycle_and_concurrency.py -v
 
-# Non-heavy local suite (verified 212 passed at commit a088740)
+# Non-heavy local suite (212 passed at a088740; full 45/45 CI suite 7a..7e verified 254 passed at 606369c)
 $env:ENABLE_REDIS="false"; python -m pytest tests/ --ignore=tests/test_nipgr_22_23_benchmarks.py --ignore=tests/test_nipgr_annual_report_benchmarks.py --ignore=tests/test_multimodal_encoder_and_reranker.py -q -ra
 ```
 

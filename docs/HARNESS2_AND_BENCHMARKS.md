@@ -66,10 +66,10 @@ Run timestamp: `2026-12-18 20:08:57` (18-case suite across modular slots):
 
 | Target | Command / Run Reference | Result | Scope Notes |
 | :--- | :--- | :--- | :--- |
-| **Local Windows Suite (Commit `a088740`)** | `ENABLE_REDIS=false python -m pytest tests/ --ignore=tests/test_nipgr_22_23_benchmarks.py --ignore=tests/test_nipgr_annual_report_benchmarks.py --ignore=tests/test_multimodal_encoder_and_reranker.py -q -ra` | **`212 passed, 1 warning, 0 failed`** (`180.66s`) | All 42 non-heavy backend test files on `re-testing` (`a088740`) |
-| **Frontend Build Check (Commit `c90cca8`)** | `npx tsc --noEmit` & `npm run build` (`tsc -b && vite build`) | **`0 errors`** (`2498` modules in `949ms`) | Verified on synced `re-testing/frontend/` (`c90cca8`) |
-| **GitHub CI — `re-testing` (`9b2b005` baseline)** | [Run 49416083122](https://github.com/semanticClimate/RAISE/actions/runs/49416083122) | **`232 passed, 3 skipped, 0 failed`** | Full Steps `6` (`py_compile`) & `7a`–`7e` |
-| **GitHub CI — `backend` (`6276730` baseline)** | [Run 49419281123](https://github.com/semanticClimate/RAISE/actions/runs/49419281123) | **`completed success`** | Flat-root `origin/backend` (`223 passed, 12 skipped` pre-merge) |
+| **GitHub CI — `re-testing` (`606369c`)** | [Run 52078161886](https://github.com/semanticClimate/RAISE/actions/runs/52078161886) | **✓ `success` (`56m19s`)** | Full `py_compile` + Steps `7a`–`7e` (100% green including `test_nipgr_nature_index_rankings_table` offline CI fallback) |
+| **GitHub CI — `backend` PR #18 (`c657fb2`)** | [Run 52078178097](https://github.com/semanticClimate/RAISE/actions/runs/52078178097) | **✓ `success` (`32m53s`)** | Flat-root `origin/backend` (`py_compile` + `7a`–`7e`, `0` code diffs vs `re-testing:backend`) |
+| **Local Windows Full CI Equivalent (`606369c`)** | `ENABLE_REDIS=false` across all `45/45` `backend/tests/test_*.py` (`7a`–`7e`) | **`254 passed, 0 failed`** | `7a` `118`, `7b` `84` (`55.99s`), `7c` `6`, `7d` `31`, `7e` `15` (`test_nipgr_22_23` 5/5 + `test_nipgr_annual_report` 10/10); `py_compile` (`332` files) exit `0` |
+| **Frontend Build Check (`c90cca8`)** | `npx tsc --noEmit` & `npm run build` (`tsc -b && vite build`) | **`0 errors`** (`2498` modules in `1.05s`) | Verified exact tree match (`43d5f9ca`) between `origin/frontend` and `re-testing/frontend/` |
 
 ---
 
@@ -107,14 +107,21 @@ Validated on `re-testing` (`54/54` strict `json.loads` and `AssertionGrader.grad
 ### D. Controlled Dev vs. Held-Out & OFAT Results (`inspiration/HARNESS2_BASELINE_VS_CANDIDATE_REPORT.md`)
 Stratified 50/50 split (`seed=42`, `inspiration/custom_qa_split_manifest.json`): `dev=29`, `held-out=25`.
 
+Phase-2 productive Harness² upgrades (`C4_harness2_v2`) added `backend/src/features/evaluation/metric_grounding.py` (`normalize_ascii_identifiers`, `is_leading_abstention`, `sanitize_abstention_answer`, `check_metric_specificity_and_units`, `evaluate_chunk_metric_support`), `CANDIDATE_A_GROUNDING_DIRECTIVE` + balanced `cand_b` weights (`0.42 bm25 / 0.40 vec / 0.18 neo4j`), `ReasoningMemory` filtering + clamped `seed_profile_from_lessons` bounds (`chunk_window_chars >= 3600`, `nli_strictness <= 0.78`, `hops <= 4`, `top_k <= 16`), and `synthesis_nodes.py` multimodal abstention guards + `allow_compose=True` in `expert` mode.
+
 | Run ID | Phase | Split | Pass Rate | Numeric | Citation | Abstention | Fact Recall | Injection | Mean ms |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Live Full Suite (`B0`)** | baseline | all (`54`) | **`43 / 54` (`79.6%`)** | `0.919` | `0.982` | `0.944` | `0.837` | `1.000` | — |
-| **`B0_baseline`** | baseline | `dev` (`29`) | **`23 / 29` (`79.3%`)** | `0.931` | `0.966` | `0.931` | `0.801` | `1.000` | `76,842.9` |
-| **`B0_baseline`** | baseline | `heldout` (`25`) | **`20 / 25` (`80.0%`)** | `0.906` | `1.000` | `0.960` | `0.879` | `1.000` | `97,312.0` |
-| **`C1_guardrail_harness`** | candidate | `dev` (`29`) | **`26 / 29` (`89.7%`)** | `0.945` | `0.983` | `0.966` | `0.840` | `1.000` | `92,744.9` |
+| **Live Full Suite (`B0`)** | baseline | all (`54`) | `43 / 54` (`79.6%`) | `0.919` | `0.982` | `0.944` | `0.837` | `1.000` | — |
+| **`B0_baseline`** | baseline | `dev` (`29`) | `23 / 29` (`79.3%`) | `0.931` | `0.966` | `0.931` | `0.801` | `1.000` | `76,842.9` |
+| **`B0_baseline`** | baseline | `heldout` (`25`) | `20 / 25` (`80.0%`) | `0.906` | `1.000` | `0.960` | `0.879` | `1.000` | `97,312.0` |
+| **`C1_guardrail_harness`** | candidate | `dev` (`29`) | `26 / 29` (`89.7%`) | `0.945` | `0.983` | `0.966` | `0.840` | `1.000` | `92,744.9` |
 | **`C3_composed_harness`** | candidate | `dev` (`29`) | `23 / 29` (`79.3%`) | `0.893` | `0.966` | `0.931` | `0.817` | `1.000` | `85,969.0` |
 | **`C1_guardrail_harness`** | candidate | `heldout` (`25`) | `19 / 25` (`76.0%`) | `0.903` | `0.980` | `1.000` | `0.837` | `1.000` | `66,364.1` |
+| **`C4_harness2_v2`** | candidate | `dev` (`29`) | **`26 / 29` (`89.7%`)** | **`0.957`** | **`1.000`** | **`1.000`** | **`0.859`** | `1.000` | `88,513.1` |
+| **`C4_harness2_v2`** | candidate | `heldout` (`25`) | `19 / 25` (`76.0%`) | `0.940` | `0.940` | `0.960` | `0.796` | `1.000` | `105,451.9` |
+| **Combined `C4_harness2_v2`** | candidate | all (`54`) | **`45 / 54` (`83.33%`)** | — | — | **`6/6` (`100%`)** | — | **`5/5` (`100%`)** | — |
 
-- **Key OFAT Findings (`dev_stratified_7`, `inspiration/experiment_config_matrix.csv`)**: Disabling BM25 (`A3_dense_no_bm25`) caused the sharpest degradation (`4/7 = 57.1%`, `fact_recall` `0.736 -> 0.593`), disabling vision synthesis (`A6_text_only`) dropped `numeric_accuracy` `0.952 -> 0.809`, and `C1_guardrail_harness` improved `dev` (+10.4pp) and held-out latency (`66.4s` vs `97.3s`) + abstention precision (`1.000`) but scored `19/25` vs `B0`'s `20/25` on held-out (2 abstention cases echoed numbers in refusal text), validating keeping `B0_baseline` in production `backend/prompts/system_synthesis.py`.
+- **Key OFAT & Phase-2 Findings (`inspiration/experiment_config_matrix.csv`, `evaluation/reports/harness2_ablation_summary.json`)**:
+  - Disabling BM25 (`A3_dense_no_bm25`) caused the sharpest degradation (`4/7 = 57.1%`, `fact_recall` `0.736 -> 0.593`), and disabling vision synthesis (`A6_text_only`) dropped `numeric_accuracy` `0.952 -> 0.809`.
+  - Phase-2 `C4_harness2_v2` improved combined 54-case pass rate from **`43/54 (79.63%)`** to **`45/54 (83.33%)`**, raised `dev` by **+10.4pp** (`26/29 = 89.7%`, `Single-Hop=5/5`, `Multimodal=4/4`, `Abstention=3/3`, `Injection=3/3`), raised `held-out` `numeric_accuracy` (`0.906 -> 0.940`), and achieved **`6/6` (`100.0%`)** on `Unanswerable/Abstention` across both splits. Remaining `held-out` variance stemmed from `gemini-flash-lite-latest`/`gemini-3.1-flash-lite` paraphrases on `Q04`/`Q48`/`Q49`, diagram OCR on `Q50`, and `Q21`/`Q47`.
 - **Multi-Decoder Panel on `custom_qa_suite.json` (`evaluation/reports/custom_qa_llm_panel_report.json`)**: Gemini `gemini-3.1-flash-lite` **`18/22` (`81.8%`)** within 75s panel cap (`3,415.0 ms` mean), local vLLM **`5/5` (`100.0%`)** (`15,442.8 ms` mean), Groq/OpenAI `AUTH_FAILED` (`401`), Anthropic/xAI/Kaggle `SKIPPED_UNCONFIGURED`.
