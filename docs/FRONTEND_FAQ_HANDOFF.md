@@ -75,13 +75,21 @@
 
 ---
 
-## Part 2 — Frontend Integration Status (`IMPLEMENTED in origin/frontend c90cca8`)
+## Part 2 — Compatibility & Gap Status Matrix (`origin/frontend c90cca8` vs `re-testing 606369c`)
 
-All Part 1, Part 2, and Part 3 features below are implemented on `origin/frontend` (`c90cca8`) and synced into `re-testing/frontend/`:
-- **FAQ Feature (`frontend/src/features/faq/`)**: `FaqModal.tsx`, `FaqPage.tsx`, `FaqPanel.tsx`, `FaqManifestDrawer.tsx`, `FaqFeedbackCard.tsx`, and `faqContent.ts` (13 structured Q&As across `pipeline`, `trust`, `scale`).
-- **Telemetry & Preflight (`frontend/src/features/control-center/steps/`)**: `PreflightChecksCard.tsx` (`GET /api/preflight`), `StageWaterfallCard.tsx` (`stage_ledger` per-node timing waterfall), updated `OverviewStep.tsx`, `NeuralStep.tsx`, and `TelemetryStep.tsx`.
-- **Chat Verification & Command UI (`frontend/src/features/raise/components/`)**: `RerankerTelemetryBar.tsx` (`reranker_mode_used`, `vl_escalation_reason`, `visual_evidence_pages`, contrastive probe scores), `AuditVerifiedClaimsCard.tsx` (`/audit` verified claims + `traceability_score`), `CompareScopeHeader.tsx` (`/compare` `Constituent Institute` vs `Apex Council` + `CONTEXT_ADJUSTED`), `QualityGateAbstentionBanner.tsx`, and `mermaidParser.ts` (`CodeBlock.tsx`).
-- **Image Paste (`frontend/src/features/raise/utils/imageAttachmentUtils.ts` + `QueryBox.tsx`)**: Up to `MAX_QUERY_IMAGES = 4` clipboard/dropped images, automatic client-side compression above `4 MB` to fit the `8 MB` backend cap.
+Backend SSE & API parity (`corrected_query`, `command`, `stage_ledger`, `quality_gate_report`, `multimodal_active`, `reranker_*`, `visual_evidence_pages`, and `query_images` forwarding) is **100% implemented** on `re-testing` (`606369c`) and `origin/backend` (`c657fb2`). Phase-1 frontend features (`c90cca8`) are live and verified (`npx tsc --noEmit` & `npm run build` exit `0`), while **5 Kabot UI updates remain pending on `origin/frontend`**:
+
+| Requirement / Feature | Frontend Status (`c90cca8`) | Backend Status (`606369c`) | Evidence / Details |
+| :--- | :--- | :--- | :--- |
+| `GET /api/preflight` & `PreflightChecksCard` | **Implemented** | **Implemented** | `ENDPOINTS.PREFLIGHT`, `PreflightReportSchema`, `PreflightChecksCard.tsx`, `OverviewStep.tsx`, `FaqFeedbackCard.tsx` |
+| `stage_ledger`, `reranker_*`, `vl_escalation_reason`, `visual_evidence_pages`, `quality_gate_decision`, `synthesis_metadata` | **Implemented** | **Implemented (REST + SSE)** | `StageWaterfallCard.tsx`, `RerankerTelemetryBar.tsx`, `QualityGateAbstentionBanner.tsx`, `SettingsGatewayTab.tsx`; `chat.py` + `chat_streaming.py` `final_meta` |
+| `/audit` (`verified_claims`, `traceability_score`) & `/compare` (`CONTEXT_ADJUSTED`) | **Implemented** | **Implemented** | `AuditVerifiedClaimsCard.tsx`, `CompareScopeHeader.tsx`, `ComparabilityBadge.tsx` |
+| Pasted / uploaded `query_images` (`MAX_QUERY_IMAGES=4`) | **Implemented** | **Implemented (REST + SSE)** | `imageAttachmentUtils.ts` (`>4 MB` resize to `<=8 MB`), `QueryBox.tsx`, `UserTurnItem.tsx`; forwarded in `chat.py` and `chat_streaming.py` |
+| `corrected_query` exposure & UI normalization notice | **Missing** | **Implemented** (`606369c`) | Exposed on `ChatResponse`, `service.py`, `chat.py`, `chat_streaming.py` `final_meta`; pending `schemas/chat.ts` & UI chip |
+| Kabot FAQ #4 (out-of-corpus vs task-boundary + upfront `[n]` facts) | **Needs Update** | **Implemented** (`system_synthesis.py` rule 5) | `faqContent.ts` item #4 still describes only generic `unable_to_verify`/`empty_workspace` |
+| Kabot FAQ #8 (`correct_spelling_and_typos`, text+image vs planned STT/TTS, dyslexia roadmap) | **Needs Update** | **Implemented** (`intake.py`) | `faqContent.ts` item #8 lacks `correct_spelling_and_typos`, voice roadmap, and dyslexia roadmap |
+| Voice buttons labeled `Coming Soon` | **Needs Update** | N/A | `VoiceInputButton.tsx`, `AssistantActionToolbar.tsx`, `VoiceTab.tsx` still invoke browser Web Speech API without `Coming Soon` label |
+| Client-side dyslexia / readability toggle | **Missing** | N/A | No `dyslex*` / `readability` controls yet in `ThemeTab.tsx`, `SettingsModal.tsx`, `globals.css`, or stores |
 
 ### Contract Reference (Live Backend Endpoints & Payloads)
 
@@ -177,9 +185,27 @@ All Part 1, Part 2, and Part 3 features below are implemented on `origin/fronten
 - **Feedback (`ENDPOINTS.FEEDBACK`)**: Reuse `chatFeedbackApi.ts` inside FAQ #10 (`POST /api/feedback` with `session_id`, `rating`, `reason`, `query`, `message_id`; aggregate stats via `GET /api/feedback/stats`).
 - **Settings (`features/settings/` & `useDynamicModels.ts`)**: Ensure the reranker policy selector (`auto | text | multimodal`) matches `GET /api/system/config` and `POST /api/system/config`.
 
-### 6. Next Pending Frontend Sync Items (Kabot Webinar Updates — Not Yet in `origin/frontend` `c90cca8`)
-- **Normalized Query Indicator (`corrected_query`)**: When `corrected_query` (`QueryIntakeResult.corrected_query`) is returned in chat/SSE metadata and differs from the raw submitted query, render a subtle `"Showing results for: <corrected_query>"` banner/pill above the assistant response (with a toggle/tooltip to view the original query).
-- **Client-Side Dyslexia & Readability Toggle (`features/settings/` & Answer Stream)**: Add a persisted `localStorage` toggle applying a dyslexia-friendly `font-family` stack, relaxed `line-height` (`1.75`–`1.9`) & word/letter spacing, and low-glare high-contrast surface styling to assistant responses and FAQ drawers. Keep voice/audio UI controls clearly labeled **Planned / Coming Soon** while backend input remains text + image only.
+### 6. Copy-Ready Frontend Team Update Brief (5 Pending Kabot + Contract Updates)
+
+```markdown
+### RAISE Frontend Sync & Kabot Update Brief
+
+Great news: `origin/frontend` (`c90cca8`) is synced with `re-testing/frontend`, and both `npx tsc --noEmit` and `npm run build` pass cleanly. Your Phase-1 work for `GET /api/preflight`, `PreflightChecksCard`, `stage_ledger` waterfall, `RerankerTelemetryBar`, `QualityGateAbstentionBanner`, `/audit`, `/compare` (`CONTEXT_ADJUSTED`), and `query_images` (`MAX_QUERY_IMAGES=4`) is already live and verified! Backend (`606369c`) now also exposes `corrected_query` and full SSE parity (`query_images`, `stage_ledger`, reranker telemetry) on `chat_streaming.py`.
+
+Here are the **5 remaining Kabot + contract updates** needed on `origin/frontend`:
+
+1. **Display `corrected_query` When Query Spelling Is Normalized**
+   - Add `corrected_query: z.string().nullish()` to `SubgraphQueryResponseSchema` & `AgentQueryResponseSchema` (`src/schemas/chat.ts`), pass it through `chatResponseSynthesizer.ts` / `sessionStorageUtils.ts`, and show a subtle *"Normalized query: ..."* chip in `UserTurnItem.tsx` or `AssistantTurnItem.tsx` when `corrected_query` differs from the user's input.
+2. **Update FAQ #4 (`src/features/faq/faqContent.ts`)**
+   - Distinguish **out-of-corpus abstention** (`unable_to_verify` / `empty_workspace` when documents lack evidence) from **task-boundary / formatting constraints**, and note that on **broad or educational queries**, RAISE presents all verified excerpt facts upfront with `[n]` citations and scopes only missing parts instead of opening with a refusal.
+3. **Update FAQ #8 (`src/features/faq/faqContent.ts`)**
+   - Add `QueryIntakeEngine.correct_spelling_and_typos` (typo, phonetic, and dyslexic transposition normalization while preserving acronyms, filenames, IDs, and numbers).
+   - State honestly that input is currently **Text + Image only** (up to 4 images), with **STT/TTS voice** planned (`Coming Soon`) and a **dyslexia/readability accessibility mode** on the roadmap.
+4. **Label Voice / STT / TTS Controls as `Coming Soon`**
+   - Update `VoiceInputButton.tsx`, `AssistantActionToolbar.tsx` Read Aloud button, and `Settings → VoiceTab.tsx` so voice/STT/TTS controls are clearly labeled **Coming Soon** (disabled/badged) rather than relying on inconsistent browser Web Speech API fallbacks.
+5. **Add Client-Side Dyslexia / Readability Toggle**
+   - Add a persisted client-side readability/dyslexia toggle (e.g., in `Settings → ThemeTab.tsx` + `globals.css` / `uiStore`) that increases letter/word spacing, line height, and applies a dyslexia-friendly font stack across chat turns and citations.
+```
 
 ---
 
