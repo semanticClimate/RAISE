@@ -805,3 +805,48 @@ def test_math_operands_currency_unit_guard_and_total_proposal_sum():
          patch("src.features.agent.router_executor.generate_follow_up_inquiries", return_value=[]):
         out = agent.execute_plan(plan, active_docs=["BRIC.pdf"])
     assert "68" in out.grounded_answer or any("68" in c for c in out.verified_claims) or "41 + 27 = 68" in out.grounded_answer
+
+
+def test_offline_nature_index_subject_areas_not_hijacked_by_course_fastpath():
+    """Offline fallback must NOT hijack 'subject areas' Nature Index queries into PhD/course extraction."""
+    from src.features.agent.router_analyzer import QueryAnalyzerMixin
+    from src.features.agent.router_executor import PlanExecutorMixin
+    from src.features.agent.router_models import AgentExecutionPlan
+
+    class DummyAgent(PlanExecutorMixin, QueryAnalyzerMixin):
+        def __init__(self):
+            self.verifier = MagicMock()
+            contract = MagicMock(grounding_score=1.0, claims=[])
+            contract.to_dict.return_value = {"grounding_score": 1.0, "claims": []}
+            self.verifier.create_answer_contract.return_value = contract
+
+    agent = DummyAgent()
+    chunks = [
+        {
+            "id": "p009",
+            "chunk_id": "p009",
+            "text": "Nature index IBRIC+ India. | Category | Global | India |\n| --- | --- | --- |\n| Overall | 665 | 21 |\n| Biological sciences | 227 | 1 |",
+            "plain_text": "Nature index IBRIC+ India. | Category | Global | India |\n| --- | --- | --- |\n| Overall | 665 | 21 |\n| Biological sciences | 227 | 1 |",
+            "cross_encoder_score": 0.99,
+            "metadata": {"chunk_id": "p009", "pdf_filename": "BRIC.pdf", "primary_page": 9},
+        },
+        {
+            "id": "p015",
+            "chunk_id": "p015",
+            "text": "The Ph.D. program promotes interdisciplinary research across BRIC institutes.",
+            "plain_text": "The Ph.D. program promotes interdisciplinary research across BRIC institutes.",
+            "cross_encoder_score": 0.85,
+            "metadata": {"chunk_id": "p015", "pdf_filename": "BRIC.pdf", "primary_page": 15},
+        },
+    ]
+    plan = AgentExecutionPlan(
+        query="What are the Nature Index rankings for overall research output and individual scientific subject areas?",
+        query_type="SIMPLE_FACT",
+        selected_tools=[],
+        retrieved_evidence={"chunks": chunks, "mode": "fast"},
+    )
+    with patch("src.infrastructure.providers.router.get_provider_router", side_effect=RuntimeError("NO_LLM_AVAILABLE")), \
+         patch("src.features.agent.router_executor.generate_follow_up_inquiries", return_value=[]):
+        out = agent.execute_plan(plan, active_docs=["BRIC.pdf"])
+    assert "Academic Program / Degree" not in out.grounded_answer
+    assert any(c.get("primary_page") == 9 for c in out.citations)

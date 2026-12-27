@@ -764,7 +764,22 @@ class PlanExecutorMixin:
                             break
 
                 # Check for Course / Subject / Degree / Program / Paper / Department queries
-                elif any(kw in q_lower for kw in ["course", "subject", "degree", "program", "department", "stream", "paper", "branch", "field", "study"]):
+                # Guard against false triggers on research phrases like "subject areas", "research paper", "case study", "networked programme"
+                elif (
+                    any(
+                        kw in q_lower
+                        for kw in (
+                            "course", "gate paper", "qualifying degree", "degree program", "degree programme",
+                            "academic program", "academic programme", "syllabus", "curriculum",
+                            "which subject", "what subject", "what degree", "which degree",
+                            "which department", "what department", "applicant", "candidate",
+                        )
+                    )
+                    and not any(
+                        non_form in q_lower
+                        for non_form in ("subject area", "subject areas", "nature index", "rankings", "ranking", "research output")
+                    )
+                ):
                     course_findings = []
                     seen_course_items = set()
                     for c in ordered_chunks:
