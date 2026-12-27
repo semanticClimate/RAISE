@@ -1,6 +1,14 @@
 # Frontend Handoff: FAQ Section Spec & Backend API Sync Guide
 
 > **Status — IMPLEMENTED (`origin/frontend` `c90cca8`, synced into `re-testing/frontend/`):** Originally prepared on the backend & LLM engineering side by [sid0sid-ops (Siddharth_Tripathi)](https://github.com/sid0sid-ops). All FAQ, telemetry waterfall, preflight, `/audit`, `/compare`, and pasted-image multimodal features below are now live on `origin/frontend` (`c90cca8`).
+>
+> **Status — Phase-2 Frontend Follow-Up (`origin/frontend` `90a6549` + latest dep upgrades)**:
+> 1. **`corrected_query` normalization chip**: Added across `SubgraphQueryResponseSchema`, `AgentQueryResponseSchema` (`src/schemas/chat.ts`), `streamLineParser.ts`, `chatResponseSynthesizer.ts`, `sessionStorageUtils.ts`, and `AssistantTurnItem.tsx`.
+> 2. **FAQ #4 copy** (`src/features/faq/faqContent.ts`): Distinguishes out-of-corpus abstention (`unable_to_verify` / `empty_workspace`) from task-boundary limits; broad/educational queries provide verified excerpts upfront.
+> 3. **FAQ #8 copy** (`src/features/faq/faqContent.ts`): Documents `QueryIntakeEngine.correct_spelling_and_typos`, Text + pasted/uploaded images only, STT/TTS Coming Soon, and dyslexia/readability roadmap.
+> 4. **Voice / STT / TTS controls**: Badged and disabled as `Coming Soon` in `VoiceInputButton.tsx`, `AssistantActionToolbar.tsx`, and `VoiceTab.tsx`.
+> 5. **Client-side Dyslexia / Readability toggle**: Added in Settings (`ThemeTab.tsx`), `src/utils/readabilityPreference.ts`, `localStorage` key `raise_readability_mode`, and `data-readability="dyslexia"` styling in `src/styles/globals.css`.
+> - **Backend Contract Note (`origin/backend` `c657fb2`)**: `src/features/query/service.py` forwards `corrected_query`, `quality_gate_report`, and `reranker_model`, but does not yet forward `command`, `stage_ledger`, `reranker_mode_used`, `reranker_model_used`, `vl_escalation_reason`, or `visual_evidence_pages` (REST/SSE `src/api/routers/chat.py` and `src/api/routers/chat_streaming.py` DO emit all of them).
 
 ---
 
