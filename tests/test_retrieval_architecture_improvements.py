@@ -216,3 +216,34 @@ def test_search_contact_guard_and_reranker_top_rrf_multi_slot_preservation():
     assert "rrf_1" in out_ids
     assert "rrf_2" in out_ids
     assert "ce_1" in out_ids
+
+
+def test_reranker_vl_max_fuses_rich_text_and_skips_high_confidence_escalation(tmp_path):
+    """
+    1. _is_low_confidence_ambiguity must return False when top1 >= 0.65 (no spurious CPU VL escalation).
+    2. VL compute_score must fuse image + text via max() for image candidates with >= 80 chars of text.
+    """
+    assert CrossEncoderReranker._is_low_confidence_ambiguity([0.976, 0.961, 0.84], top_n=3) is False
+    assert CrossEncoderReranker._is_low_confidence_ambiguity([0.42, 0.40, 0.39], top_n=3) is True
+
+    img_file = tmp_path / "p9.png"
+    img_file.write_bytes(b"fake_png")
+
+    class HybridFakeVL:
+        def compute_score(self, pairs, query_type="text", doc_type="text"):
+            if doc_type == "image":
+                return [0.30 for _ in pairs]
+            return [0.95 for _ in pairs]
+
+    from src.core.config import models
+    reranker = CrossEncoderReranker(model_name=models.MULTIMODAL_RERANKER_MODEL_NAME)
+    reranker.model = HybridFakeVL()
+    reranker._loaded = True
+    rich_text = "Nature index IBRIC+ India rankings table: Overall Global 665, India 21, Biological sciences Global 227, India 1."
+    out = reranker.rerank(
+        "What does Figure 1 show?",
+        [{"chunk_id": "p9", "text": rich_text, "page_image_path": str(img_file), "has_visual_elements": True}],
+        top_n=1,
+        policy="multimodal",
+    )
+    assert out[0]["raw_cross_encoder_score"] == 0.95
