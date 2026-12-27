@@ -226,8 +226,13 @@ export function synthesizeSubgraphResponse(
     return null;
   };
 
+  const rawCorrectedQuery = pickString('corrected_query');
+  const correctedQuery =
+    rawCorrectedQuery && rawCorrectedQuery.trim().length > 0 ? rawCorrectedQuery.trim() : null;
+
   const synthesizedResp: SubgraphQueryResponse = {
     query: req.query,
+    corrected_query: correctedQuery,
     grounded_answer: cleanAnswer,
     answer: cleanAnswer,
     reply: cleanAnswer,

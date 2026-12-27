@@ -220,6 +220,18 @@ export const AssistantTurnItemBase: React.FC<AssistantTurnItemProps> = ({
     (msg as any)?.query ||
     '';
 
+  const rawCorrectedQuery =
+    typeof resolvedResponse?.corrected_query === 'string'
+      ? resolvedResponse.corrected_query.trim()
+      : '';
+  const submittedQuery = typeof resolvedUserQuery === 'string' ? resolvedUserQuery.trim() : '';
+  const correctedQuery =
+    rawCorrectedQuery &&
+    submittedQuery &&
+    rawCorrectedQuery.toLowerCase() !== submittedQuery.toLowerCase()
+      ? rawCorrectedQuery
+      : null;
+
   return (
     <div
       key={`assistant-turn-${turnIndex}`}
@@ -254,6 +266,17 @@ export const AssistantTurnItemBase: React.FC<AssistantTurnItemProps> = ({
 
       {Boolean(resolvedContent) ? (
         <div className="ai-response-card w-full max-w-[min(100%,clamp(42rem,90vw,56rem))] mx-auto bg-white dark:bg-[#131622] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl rounded-tl-sm p-4 sm:p-5 shadow-sm dark:shadow-xl transition-all">
+          {correctedQuery && (
+            <div
+              role="note"
+              aria-label={`Showing results for ${correctedQuery}`}
+              data-testid="corrected-query-chip"
+              className="mb-2.5 inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.04] px-2.5 py-1 text-xs text-slate-600 dark:text-slate-300"
+            >
+              <span className="text-slate-500 dark:text-slate-400">Showing results for:</span>
+              <span className="font-medium text-slate-800 dark:text-slate-100">{correctedQuery}</span>
+            </div>
+          )}
           <QualityGateAbstentionBanner
             decision={resolvedResponse?.quality_gate_decision}
             report={resolvedResponse?.quality_gate_report}
