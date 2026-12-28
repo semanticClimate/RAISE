@@ -658,6 +658,110 @@ html.dark .animated-ask-placeholder,
 }
 
 /* ══════════════════════════════════════════════════════════════════════
+   ACCESSIBILITY: DYSLEXIA / READABILITY MODE
+   Persisted client-side via localStorage['raise_readability_mode'] = 'dyslexia'
+   Applied as <html data-readability="dyslexia">
+   ══════════════════════════════════════════════════════════════════════ */
+html[data-readability="dyslexia"] {
+  --readability-font:
+    "OpenDyslexic", "Atkinson Hyperlegible", "Lexend", Verdana, "Trebuchet MS", "Segoe UI",
+    system-ui, -apple-system, sans-serif;
+  --readability-line-height: 1.82;
+  --readability-letter-spacing: 0.03em;
+  --readability-word-spacing: 0.14em;
+}
+
+html[data-readability="dyslexia"] body {
+  font-family: var(--readability-font);
+  background-color: #f6f3ea;
+  color: #1e2430;
+}
+
+html[data-readability="dyslexia"] .bg-dot-pattern {
+  background-color: #f6f3ea;
+}
+
+html.dark[data-readability="dyslexia"] body,
+[data-theme="dark"][data-readability="dyslexia"] body {
+  background-color: #14171f;
+  color: #e6e8ed;
+}
+
+html.dark[data-readability="dyslexia"] .bg-dot-pattern,
+[data-theme="dark"][data-readability="dyslexia"] .bg-dot-pattern {
+  background-color: #14171f;
+}
+
+html[data-readability="dyslexia"] .ai-response-card,
+html[data-readability="dyslexia"] .user-query-bubble,
+html[data-readability="dyslexia"] .faq-dialog,
+html[data-readability="dyslexia"] .faq-details {
+  font-family: var(--readability-font);
+  line-height: var(--readability-line-height);
+  letter-spacing: var(--readability-letter-spacing);
+  word-spacing: var(--readability-word-spacing);
+}
+
+html[data-readability="dyslexia"] .ai-response-card p,
+html[data-readability="dyslexia"] .ai-response-card li,
+html[data-readability="dyslexia"] .user-query-bubble p,
+html[data-readability="dyslexia"] .faq-details p,
+html[data-readability="dyslexia"] .faq-details li {
+  line-height: var(--readability-line-height);
+  letter-spacing: var(--readability-letter-spacing);
+  word-spacing: var(--readability-word-spacing);
+}
+
+/* Preserve Devanagari shirorekha connectedness inside readability mode */
+html[data-readability="dyslexia"] [lang="hi"],
+html[data-readability="dyslexia"] :lang(hi) {
+  letter-spacing: normal;
+}
+
+/* Preserve monospace legibility for inline code and preformatted blocks */
+html[data-readability="dyslexia"] code,
+html[data-readability="dyslexia"] pre,
+html[data-readability="dyslexia"] kbd,
+html[data-readability="dyslexia"] samp {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+
+/* Low-glare reading surfaces (light mode) */
+html[data-readability="dyslexia"] .ai-response-card,
+html[data-readability="dyslexia"] .faq-dialog {
+  background-color: #fbf9f3;
+  color: #1e2430;
+  border-color: rgba(148, 138, 118, 0.35);
+}
+
+html[data-readability="dyslexia"] .user-query-bubble {
+  background-color: #ece9de;
+  color: #1e2430;
+  border-color: rgba(120, 115, 102, 0.32);
+}
+
+/* Low-glare reading surfaces (dark mode) */
+html.dark[data-readability="dyslexia"] .ai-response-card,
+[data-theme="dark"][data-readability="dyslexia"] .ai-response-card,
+html.dark[data-readability="dyslexia"] .faq-dialog,
+[data-theme="dark"][data-readability="dyslexia"] .faq-dialog {
+  background-color: #1b1f2a;
+  color: #e6e8ed;
+  border-color: rgba(203, 213, 225, 0.14);
+}
+
+html.dark[data-readability="dyslexia"] .user-query-bubble,
+[data-theme="dark"][data-readability="dyslexia"] .user-query-bubble {
+  background-color: #232838;
+  color: #e6e8ed;
+  border-color: rgba(165, 180, 252, 0.22);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
    ACCESSIBILITY: PREFERS-REDUCED-MOTION (modern-web-guidance)
    Dampens or disables infinite looping animations and spatial motion
    while preserving natural color and opacity transitions.

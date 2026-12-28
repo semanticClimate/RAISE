@@ -148,6 +148,7 @@ export function createStreamLineParser(
               p.visual_evidence_pages !== undefined ||
               p.multimodal_active !== undefined ||
               p.command !== undefined ||
+              p.corrected_query !== undefined ||
               p.status === 'completed' ||
               p.status === 'SUCCESS' ||
               p.quality_gate_decision !== undefined)

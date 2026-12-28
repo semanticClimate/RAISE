@@ -96,10 +96,12 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: 4,
     category: 'trust',
     question: 'What happens if I ask a question outside RAISE’s scope?',
-    summary: 'RAISE explicitly abstains instead of guessing.',
+    summary:
+      'RAISE distinguishes out-of-corpus abstention from task-boundary or formatting limits instead of guessing.',
     paragraphs: [
-      'When active documents contain zero matching evidence—or when claims fail faithfulness thresholds after bounded retries—the RuntimeFaithfulnessQualityGate transitions to unable_to_verify or empty_workspace (unverified_responder / empty_workspace_responder).',
-      'Instead of fabricating citations, RAISE returns a clear notice asking you to upload relevant documents or refine your query.',
+      'Out-of-corpus abstention applies when active documents contain zero matching evidence or when claims fail faithfulness thresholds after bounded retries: the RuntimeFaithfulnessQualityGate transitions to unable_to_verify or empty_workspace (unverified_responder / empty_workspace_responder) and returns a clear notice asking you to upload relevant documents or refine your query.',
+      'Task-boundary and formatting limits are different: if a request asks for capabilities outside the workbench (such as open-web browsing, unindexed external actions, or unsupported output formats), RAISE explains the boundary directly while still answering whatever is supported by your workspace.',
+      'On broad or educational queries, RAISE leads with verified excerpt facts from your indexed documents upfront and explicitly scopes only the missing or unsupported aspects, rather than opening with a blanket refusal.',
     ],
   },
   {
@@ -152,7 +154,11 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     question: 'What technology powers RAISE?',
     summary:
       'RAISE combines a specialized local + configurable hybrid stack with defaults centralized in ModelConfig.',
-    paragraphs: [],
+    paragraphs: [
+      'Before retrieval runs, QueryIntakeEngine.correct_spelling_and_typos applies phonetic and dyslexic typo normalization to improve matching while preserving uppercase acronyms, alphanumeric IDs, filenames, numbers, and years verbatim.',
+      'Current input is Text + pasted/uploaded images only. Speech-to-text (STT) dictation and text-to-speech (TTS) read-aloud controls are planned (Coming Soon) and are currently disabled in the UI until native server-backed speech ships.',
+      'As part of our dyslexia and readability accessibility roadmap, Settings → Theme includes a client-side Dyslexia / Readability Mode toggle with a high-legibility font stack, expanded line, word, and letter spacing, and low-glare reading contrast persisted locally across reloads.',
+    ],
     bullets: [
       {
         label: 'Orchestration',

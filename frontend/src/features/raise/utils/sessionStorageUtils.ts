@@ -42,6 +42,8 @@ export function pruneSessionForStorage(session: ChatSession): ChatSession {
 
       if (cleanMsg.response) {
         cleanMsg.response = {
+          query: cleanMsg.response.query,
+          corrected_query: cleanMsg.response.corrected_query,
           grounded_answer: cleanMsg.response.grounded_answer,
           answer: cleanMsg.response.answer,
           command: cleanMsg.response.command,

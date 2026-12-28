@@ -1,4 +1,6 @@
 import type React from 'react';
+import { useState } from 'react';
+import { getReadabilityMode, setReadabilityMode } from '../../../utils/readabilityPreference';
 
 export interface ThemeTabProps {
   theme: 'light' | 'dark' | 'system';
@@ -7,6 +9,14 @@ export interface ThemeTabProps {
 }
 
 export const ThemeTab: React.FC<ThemeTabProps> = ({ theme, setTheme, onOpenTuner }) => {
+  const [dyslexiaMode, setDyslexiaMode] = useState<boolean>(() => getReadabilityMode());
+
+  const handleToggleDyslexiaMode = () => {
+    const next = !dyslexiaMode;
+    setDyslexiaMode(next);
+    setReadabilityMode(next);
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in duration-200" data-testid="settings-theme-tab">
       <div>
@@ -182,6 +192,73 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({ theme, setTheme, onOpenTuner
           <p className="text-[11px] text-slate-500 dark:text-[#a8a8a8] mt-1">
             Matches system device settings
           </p>
+        </button>
+      </div>
+
+      {/* Readability & Accessibility */}
+      <div className="pt-4 border-t border-slate-200/80 dark:border-white/10 space-y-3">
+        <div>
+          <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+            Readability &amp; Accessibility
+          </h4>
+          <p className="text-xs text-slate-500 dark:text-[#a8a8a8] mt-0.5">
+            Adjust typography and surface contrast for more comfortable long-form reading. Saved
+            locally on this device.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={dyslexiaMode}
+          aria-labelledby="readability-mode-label"
+          aria-describedby="readability-mode-desc"
+          data-testid="readability-mode-toggle"
+          onClick={handleToggleDyslexiaMode}
+          className={`w-full p-3.5 rounded-xl border flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${
+            dyslexiaMode
+              ? 'border-indigo-500 dark:border-[#a8c7fa] bg-indigo-50/50 dark:bg-indigo-500/10 ring-1 ring-indigo-500/20'
+              : 'border-slate-200/90 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08]'
+          }`}
+        >
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span
+                id="readability-mode-label"
+                className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white"
+              >
+                Dyslexia / Readability Mode
+              </span>
+              <span
+                className={`px-1.5 py-0.5 text-[10px] font-medium rounded-full ${
+                  dyslexiaMode
+                    ? 'bg-indigo-600 text-white dark:bg-[#a8c7fa] dark:text-slate-900'
+                    : 'bg-slate-200/80 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+                }`}
+              >
+                {dyslexiaMode ? 'On' : 'Off'}
+              </span>
+            </div>
+            <p
+              id="readability-mode-desc"
+              className="text-[11px] text-slate-500 dark:text-[#a8a8a8] mt-0.5"
+            >
+              Dyslexia-friendly font stack, increased line, letter, and word spacing, and low-glare
+              reading contrast across chat turns and FAQ panels.
+            </p>
+          </div>
+          <span
+            aria-hidden="true"
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+              dyslexiaMode ? 'bg-indigo-600 dark:bg-[#a8c7fa]' : 'bg-slate-300 dark:bg-slate-600'
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 rounded-full bg-white dark:bg-slate-950 shadow-xs transition-transform ${
+                dyslexiaMode ? 'translate-x-6' : 'translate-x-1'
+              }`}
+            />
+          </span>
         </button>
       </div>
 

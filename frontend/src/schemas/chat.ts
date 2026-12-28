@@ -338,6 +338,7 @@ export const SubgraphQueryResponseSchema = z
     suggestions: z.array(z.string()).nullish(),
 
     // LangGraph Query Intake & Reformulation Pipeline State Fields
+    corrected_query: z.string().nullish(),
     standalone_query: z.string().nullish(),
     decomposed_queries: z.array(z.string()).catch([]),
     intent_route: z.string().nullish(),
@@ -356,6 +357,7 @@ export type SubgraphQueryResponse = z.infer<typeof SubgraphQueryResponseSchema>;
 export const AgentQueryResponseSchema = z
   .object({
     query: z.string().nullish(),
+    corrected_query: z.string().nullish(),
     query_type: z.string().nullish(),
     selected_tools: z.array(z.string()).catch([]),
     grounded_answer: z.string().default(''),
