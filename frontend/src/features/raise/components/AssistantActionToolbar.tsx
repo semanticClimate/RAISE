@@ -32,12 +32,10 @@ export const AssistantActionToolbar: React.FC<AssistantActionToolbarProps> = ({
   msg,
   resolvedContent,
   userQuery,
-  isSpeaking,
   isRegenerating,
   isLoading,
   copiedKey,
   handleCopyText,
-  handleToggleSpeak,
   handleRegenerateResponse,
   handleForkConversation,
   handleFeedback,
@@ -88,30 +86,33 @@ export const AssistantActionToolbar: React.FC<AssistantActionToolbarProps> = ({
         </button>
       </ActionTooltip>
 
-      {/* TTS Read Aloud */}
-      <ActionTooltip label={isSpeaking ? 'Stop speaking' : 'Read aloud'}>
+      {/* TTS Read Aloud (Coming Soon) */}
+      <ActionTooltip label="Read aloud (Coming Soon)">
         <button
           type="button"
-          onClick={() => handleToggleSpeak(resolvedContent, `msg-${turnIndex}`)}
-          title={isSpeaking ? 'Stop speaking' : 'Read aloud'}
-          aria-label={isSpeaking ? 'Stop speaking' : 'Read aloud'}
-          className={`p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/5 active:scale-95 transition-all cursor-pointer flex items-center justify-center ${
-            isSpeaking ? 'text-indigo-600 dark:text-indigo-400 animate-pulse' : ''
-          }`}
+          disabled
+          title="Read aloud (TTS) — Coming Soon"
+          aria-label="Read aloud (Coming Soon)"
+          aria-disabled="true"
+          className="inline-flex items-center gap-1 px-1.5 py-1 rounded-lg text-slate-400 dark:text-slate-500 opacity-60 cursor-not-allowed select-none"
         >
-          {isSpeaking ? (
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <line x1="23" y1="9" x2="17" y2="15" />
-              <line x1="17" y1="9" x2="23" y2="15" />
-            </svg>
-          ) : (
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-            </svg>
-          )}
+          <svg
+            aria-hidden="true"
+            className="w-3.5 h-3.5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <span className="text-[9px] font-semibold uppercase tracking-wide px-1 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200 dark:bg-white/5 dark:text-slate-400 dark:border-white/10 leading-none">
+            Soon
+          </span>
         </button>
       </ActionTooltip>
 

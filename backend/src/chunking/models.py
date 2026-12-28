@@ -245,6 +245,7 @@ class AdaptiveChunk:
     chunking_strategy: str = "gga_hybrid"
     embedding_model: Optional[str] = None
     embedding_id: Optional[str] = None
+    embedding: Optional[List[float]] = None
     is_table: bool = False
     is_figure: bool = False
     tables_count: int = 0

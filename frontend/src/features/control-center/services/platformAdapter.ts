@@ -3,6 +3,8 @@
  * Bridges between native Tauri 2.0 Rust IPC and standard Web FastAPI endpoints.
  */
 import { getApiBaseUrl } from '../../../app/config';
+import { systemService } from '../../../services/SystemService';
+import type { PreflightReport } from '../../../types';
 
 export interface HardwareTelemetry {
   platform: string;
@@ -139,6 +141,9 @@ export interface SystemConfigPayload {
   embedder_id?: string;
   reranker_model?: string;
   reranker_id?: string;
+  reranker_policy?: string;
+  multimodal_reranker_model?: string;
+  multimodal_vision_enabled?: boolean;
   nli_verifier_model?: string;
   verifier_id?: string;
   [key: string]: unknown;
@@ -831,5 +836,10 @@ export const platformAdapter = {
     } catch (err: any) {
       return { success: false, message: err?.message || 'Network error updating routing' };
     }
+  },
+
+  async getPreflightReport(): Promise<{ report: PreflightReport | null; status: number }> {
+    const res = await systemService.getPreflightReport();
+    return { report: res.data ?? null, status: res.status };
   },
 };

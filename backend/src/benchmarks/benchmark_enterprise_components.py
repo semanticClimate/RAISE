@@ -347,7 +347,7 @@ def benchmark_instructor() -> BenchmarkResult:
 
     test_claims = [
         FactClaim(
-            statement="IIT Madras secured 147 sponsored research grants totaling Rs. 420 Crores.",
+            statement="Institution A secured 147 sponsored research grants totaling Rs. 420 Crores.",
             quote_from_document="147 sponsored research grants totaling Rs. 420 Crores were secured.",
             source_chunk_id="chk_001",
             page_number=14,
@@ -365,7 +365,7 @@ def benchmark_instructor() -> BenchmarkResult:
     for _ in range(iterations):
         t0 = time.perf_counter()
         resp = GroundedResponse(
-            answer="IIT Madras secured 147 research grants and incubated 42 startups [1][2].",
+            answer="Institution A secured 147 research grants and incubated 42 startups [1][2].",
             verified_claims=test_claims,
         )
         ser = resp.model_dump_json()
@@ -570,7 +570,7 @@ def benchmark_table_engine() -> BenchmarkResult:
     engine.register_table(
         table_id="dept_metrics",
         document_id="Report.pdf",
-        university="IITM",
+        university="Institution_A",
         title="Dept Metrics",
         page=5,
         headers=headers,

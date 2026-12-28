@@ -6,6 +6,7 @@ export * from '../schemas/common';
 export * from '../schemas/graph';
 export * from '../schemas/sources';
 export * from '../schemas/system';
+export * from './telemetry';
 export type { RoutingUpdateRequest, RoutingStatusResponse, ProviderRoutingInfo } from '../schemas/system';
 
 export type AppMode = 'mock' | 'connected' | 'degraded' | 'offline';
@@ -26,6 +27,8 @@ export interface ResponseVersion {
 export interface QuestionVersion {
   id: string;
   question: string;
+  query_images?: string[];
+  query_image_count?: number;
   responseVersions: ResponseVersion[];
   currentResponseVersionIndex: number;
   timestamp?: string;
@@ -52,6 +55,8 @@ export interface ChatMessage {
   id?: string;
   pipeline_info?: PipelineInfo;
   mode?: 'fast' | 'expert' | 'conversational';
+  query_images?: string[];
+  query_image_count?: number;
 }
 
 export interface ChatSession {

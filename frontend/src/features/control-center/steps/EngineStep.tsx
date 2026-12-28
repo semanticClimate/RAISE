@@ -10,7 +10,7 @@ import { LocalModelSection } from './LocalModelSection';
 import { LLMRoutingOrchestrator } from '../../../components/settings/LLMRoutingOrchestrator';
 
 export const EngineStep: React.FC = () => {
-  const { config, updateConfig, syncEnvCredentials, syncBackendConfig } = useControlCenterStore();
+  const { config, updateConfig, syncEnvCredentials } = useControlCenterStore();
 
   const {
     models: liveDiscoveredLLMs,
@@ -53,9 +53,6 @@ export const EngineStep: React.FC = () => {
             };
           });
           setDynamicModels(formatted);
-          if (!config.selectedLocalModel && formatted.length > 0) {
-            updateConfig({ selectedLocalModel: formatted[0].model });
-          }
         } else {
           return platformAdapter.getDynamicLLMs().then((models) => {
             const formatted: DynamicLLMModel[] = models.map((m) => ({
@@ -71,9 +68,6 @@ export const EngineStep: React.FC = () => {
               source: m.provider,
             }));
             setDynamicModels(formatted);
-            if (!config.selectedLocalModel && formatted.length > 0) {
-              updateConfig({ selectedLocalModel: formatted[0].model });
-            }
           });
         }
       })
@@ -86,7 +80,6 @@ export const EngineStep: React.FC = () => {
   };
 
   useEffect(() => {
-    syncBackendConfig();
     syncEnvCredentials();
     fetchModels();
   }, []);

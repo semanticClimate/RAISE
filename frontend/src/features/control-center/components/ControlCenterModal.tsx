@@ -1,4 +1,5 @@
 import {
+  Activity,
   Cpu,
   Database,
   Laptop,
@@ -11,7 +12,7 @@ import {
 } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useScrollLock } from '../../../hooks';
+import { useEscapeKey, useScrollLock } from '../../../hooks';
 import { useModeStore } from '../../../stores/modeStore';
 import { detectHostOS, platformAdapter } from '../services/platformAdapter';
 import { DatabaseStep } from '../steps/DatabaseStep';
@@ -19,6 +20,7 @@ import { EngineStep } from '../steps/EngineStep';
 import { NeuralStep } from '../steps/NeuralStep';
 import { OverviewStep } from '../steps/OverviewStep';
 import { PlatformStep } from '../steps/PlatformStep';
+import { TelemetryStep } from '../steps/TelemetryStep';
 import { useControlCenterStore } from '../store/useControlCenterStore';
 import { useControlCenterSave } from '../hooks/useControlCenterSave';
 
@@ -30,7 +32,6 @@ export const ControlCenterModal: React.FC = () => {
     setActiveTab,
     setHardware,
     config,
-    updateConfig,
     completeFirstRun,
     isDirty,
     resetToBaseline,
@@ -48,33 +49,29 @@ export const ControlCenterModal: React.FC = () => {
   // Load live hardware telemetry and accurately synchronize host OS on mount/open
   useEffect(() => {
     if (isOpen) {
-      setActiveTab('platform');
       useModeStore.getState().runCapabilityProbe();
       const hostOS = detectHostOS();
-      if (hostOS === 'macos' && config.targetPlatform !== 'macos') {
-        updateConfig({ targetPlatform: 'macos' });
-      }
 
       useControlCenterStore.getState().syncBackendConfig();
       useControlCenterStore.getState().syncEnvCredentials();
       platformAdapter.getHardware().then((hw) => {
-        const detected = detectHostOS();
+        const detected = hw.platform ? (hw.platform as any) : hostOS;
+        const displayOs = hw.os_name || (detected === 'macos' ? 'macOS (Apple Silicon)' : detected === 'windows' ? 'Windows' : 'Linux');
         setHardware({
           platform: detected,
-          osName: detected === 'macos' ? 'macOS (Apple Silicon)' : hw.os_name || detected,
+          osName: displayOs,
           totalRamGb: hw.total_ram_gb || 16.0,
           cpuCores: hw.cpu_cores || 8,
           freeRamGb: hw.free_ram_gb,
-          gpuName: hw.gpu?.details || (hw as any).gpu_name || 'Apple MPS',
-          hasMetalOrCuda: true,
+          gpuName: hw.gpu?.details || (hw as any).gpu_name || (detected === 'macos' ? 'Apple MPS' : detected === 'windows' ? 'DirectML / NVIDIA' : 'ROCm / NVIDIA / CPU'),
+          hasMetalOrCuda: Boolean(hw.has_metal_or_cuda ?? (detected === 'macos' || detected === 'windows')),
         });
-        updateConfig({ targetPlatform: detected });
       });
     }
   }, [isOpen]);
 
   useScrollLock(isOpen);
-  if (!isOpen) return null;
+  useEscapeKey(() => setOpen(false), isOpen);
 
   // Track completion state of each step
   const hasConfiguredKey =
@@ -86,6 +83,11 @@ export const ControlCenterModal: React.FC = () => {
     );
 
   const tabs = [
+    {
+      id: 'overview' as const,
+      label: 'Overview',
+      icon: LayoutDashboard,
+    },
     {
       id: 'platform' as const,
       label: 'Device',
@@ -107,35 +109,31 @@ export const ControlCenterModal: React.FC = () => {
       icon: Database,
     },
     {
-      id: 'overview' as const,
-      label: 'Overview',
-      icon: LayoutDashboard,
+      id: 'telemetry' as const,
+      label: 'Telemetry',
+      icon: Activity,
     },
   ];
 
   const currentTabIdx = tabs.findIndex((t) => t.id === activeTab);
+  const isLastTab = currentTabIdx === tabs.length - 1;
 
   const isCurrentStepReady = useMemo(() => {
     switch (activeTab) {
       case 'platform':
         return Boolean(config.targetPlatform);
       case 'models':
-        return true;
       case 'neural':
-        return Boolean(config.embeddingModel && config.rerankerModel);
       case 'databases':
       case 'overview':
       default:
         return true;
     }
-  }, [activeTab, config.targetPlatform, config.embeddingModel, config.rerankerModel]);
+  }, [activeTab, config.targetPlatform]);
 
   const stepBlockReason = useMemo(() => {
-    if (activeTab === 'neural' && (!config.embeddingModel || !config.rerankerModel)) {
-      return 'Select embedding & reranker models';
-    }
     return null;
-  }, [activeTab, config.embeddingModel, config.rerankerModel]);
+  }, []);
 
   const handleNext = () => {
     if (!isCurrentStepReady) {
@@ -146,16 +144,8 @@ export const ControlCenterModal: React.FC = () => {
       return;
     }
 
-    if (activeTab === 'platform') {
-      setActiveTab('models');
-    } else if (activeTab === 'models') {
-      setActiveTab('neural');
-    } else if (activeTab === 'neural') {
-      setActiveTab('databases');
-    } else if (activeTab === 'databases') {
-      setActiveTab('overview');
-    } else {
-      handleFinalStart();
+    if (currentTabIdx < tabs.length - 1) {
+      setActiveTab(tabs[currentTabIdx + 1].id);
     }
   };
 
@@ -203,11 +193,13 @@ export const ControlCenterModal: React.FC = () => {
     };
   }, [activeTab]);
 
+  if (!isOpen) return null;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/80 backdrop-blur-sm p-3 sm:p-5 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/40 backdrop-blur-md p-3 sm:p-5 animate-in fade-in duration-250 ease-[cubic-bezier(0,0,0.2,1)]">
       <div
         style={modalHeight ? { height: `${modalHeight}px` } : undefined}
-        className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-[#0A0A0A] border border-[#292929] shadow-2xl overflow-hidden text-[#FFFFFF] font-sans shrink-0 transition-[height] duration-300 ease-out"
+        className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-[#0A0A0A] border border-[#292929] shadow-2xl overflow-hidden text-[#FFFFFF] font-sans shrink-0 transition-[height] duration-250 ease-[cubic-bezier(0.2,0,0,1)]"
       >
         {/* Top Header - Strict Monochrome */}
         <div className="h-14 px-5 sm:px-6 border-b border-[#292929] bg-[#0A0A0A] shrink-0 flex items-center justify-between">
@@ -223,32 +215,34 @@ export const ControlCenterModal: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {isDirty ? (
+            {isDirty && (
               <button
                 type="button"
                 onClick={resetToBaseline}
-                className="w-8 h-8 rounded-lg text-[#A3A3A3] hover:text-[#FFFFFF] hover:bg-[#171717] transition-colors cursor-pointer flex items-center justify-center border border-[#292929] group"
-                aria-label="Reset Changes"
-                title="Reset all changes to server baseline"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-amber-400 bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20 transition-all cursor-pointer shadow-xs animate-in fade-in duration-150"
+                title="Discard uncommitted edits and revert to server settings"
+                aria-label="Discard Changes"
               >
-                <RotateCcw className="w-4 h-4 transition-transform group-hover:-rotate-45 text-[#FFFFFF]" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  try {
-                    localStorage.setItem('raise_onboarding_completed', 'true');
-                  } catch {}
-                  setOpen(false);
-                }}
-                className="w-8 h-8 rounded-lg text-[#A3A3A3] hover:text-[#FFFFFF] hover:bg-[#171717] transition-colors cursor-pointer flex items-center justify-center border border-transparent hover:border-[#292929]"
-                aria-label="Close Control Center"
-                title="Close Control Center"
-              >
-                <X className="w-4 h-4" />
+                <RotateCcw className="w-3 h-3 text-amber-400" />
+                <span>Discard Edits</span>
               </button>
             )}
+
+            {/* Close button is ALWAYS available */}
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  localStorage.setItem('raise_onboarding_completed', 'true');
+                } catch {}
+                setOpen(false);
+              }}
+              className="w-8 h-8 rounded-lg text-[#A3A3A3] hover:text-[#FFFFFF] hover:bg-[#171717] transition-colors cursor-pointer flex items-center justify-center border border-white/10"
+              aria-label="Close Control Center"
+              title="Close Control Center"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
         </div>
 
@@ -286,6 +280,7 @@ export const ControlCenterModal: React.FC = () => {
             {activeTab === 'neural' && <NeuralStep />}
             {activeTab === 'databases' && <DatabaseStep />}
             {activeTab === 'platform' && <PlatformStep />}
+            {activeTab === 'telemetry' && <TelemetryStep />}
           </div>
         </div>
 
@@ -317,19 +312,8 @@ export const ControlCenterModal: React.FC = () => {
               </span>
             )}
 
-            {/* Navigation Buttons: Next &rarr; on prior steps, Start ONLY on overview */}
-            {activeTab !== 'overview' ? (
-              <button
-                type="button"
-                disabled={!isCurrentStepReady}
-                onClick={handleNext}
-                className={`px-4 py-2 rounded-lg text-xs font-medium border border-[#292929] bg-[#111111] hover:bg-[#171717] text-[#FFFFFF] transition-all cursor-pointer ${
-                  isCurrentStepReady ? '' : 'opacity-40 cursor-not-allowed'
-                }`}
-              >
-                <span>Next &rarr;</span>
-              </button>
-            ) : (
+            {/* Start Button: Rendered prominently on Overview */}
+            {activeTab === 'overview' && (
               <button
                 type="button"
                 disabled={isSaving || isWarmingUp || !hasConfiguredKey || !isConnected}
@@ -365,6 +349,20 @@ export const ControlCenterModal: React.FC = () => {
                     ? 'Start'
                     : 'Backend Offline'}
                 </span>
+              </button>
+            )}
+
+            {/* Next Button: Rendered on intermediate steps, NEVER on Telemetry (last tab) */}
+            {activeTab !== 'overview' && !isLastTab && (
+              <button
+                type="button"
+                disabled={!isCurrentStepReady}
+                onClick={handleNext}
+                className={`px-4 py-2 rounded-lg text-xs font-medium border border-[#292929] bg-[#111111] hover:bg-[#171717] text-[#FFFFFF] transition-all cursor-pointer ${
+                  isCurrentStepReady ? '' : 'opacity-40 cursor-not-allowed'
+                }`}
+              >
+                <span>Next &rarr;</span>
               </button>
             )}
           </div>

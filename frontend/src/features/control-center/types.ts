@@ -79,9 +79,18 @@ export interface ControlCenterConfig {
   tunnelUrl?: string;
   storageMode?: 'fast' | 'docker' | 'cloud';
 
+  // LLM Routing & Fallback Priority
+  fallbackOrder?: string[];
+  disabledProviders?: string[];
+  primaryProvider?: string;
+  routingPolicy?: string;
+
   // Neural Pipeline Substrates
   embeddingModel?: string;
   rerankerModel?: string;
+  rerankerPolicy?: 'auto' | 'text' | 'multimodal';
+  multimodalRerankerModel?: string;
+  multimodalVisionEnabled?: boolean;
   nliVerifierModel?: string;
   neuralDevice?: 'auto' | 'mps' | 'cuda' | 'cpu';
   huggingfaceToken?: string;

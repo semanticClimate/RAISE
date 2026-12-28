@@ -14,10 +14,21 @@ __pycache__/
 .runtime/
 backend/.runtime/
 .chromadb*
+**/.chromadb*
 backend/.chromadb*
+backend/data/.chromadb*
 .pytest_cache/
 backend/.pytest_cache/
 backend/data/**/*.tmp
+backend/data/processed/markers/
+backend/data/processed/page_images/
+*.pdf
+backend/data/documents/*
+data/documents/*
+!backend/data/documents/.gitkeep
+!data/documents/.gitkeep
+!backend/data/documents/*NIPGR*.pdf
+!backend/data/documents/*nipgr*.pdf
 logs/
 backend/logs/
 models/
@@ -59,6 +70,13 @@ backend/scan_hardcoded_models.py
 # Test runtime temporary artifacts
 *test_sample*
 **/test_sample*
+
+# Local reference/inspiration clones (never committed)
+inspiration/
+**/inspiration/
+evaluation/.eval_corpus_cache/
+evaluation/.eval_runtime/
+evaluation/reports/bundles/
 
 
 

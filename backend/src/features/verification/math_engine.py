@@ -40,7 +40,7 @@ class DeterministicMathEngine:
 
     MATH_INTENT_PATTERNS = {
         "GROWTH_RATE": r"\b(growth rate|percentage increase|percentage change|grew by|increased by|yoy growth|cagr)\b",
-        "SUM": r"\b(calculate\s+(?:the\s+)?(?:total|sum)|compute\s+(?:the\s+)?(?:total|sum)|sum\s+of\b|total\s+(?:combined|sum|revenue|amount|expenditure)|combined\s+(?:sum|total|revenue)|total\b|sum\b|add\s+(?:up|together))\b",
+        "SUM": r"\b(calculate\s+(?:the\s+)?(?:total|sum)|compute\s+(?:the\s+)?(?:total|sum)|sum\s+(?:of|up)\b|total\s+(?:combined|sum|revenue|budget|expenditure)\b|combined\s+(?:sum|total|revenue|budget|expenditure)|add\s+(?:up|together))\b",
         "AVERAGE": r"\b(calculate\s+(?:the\s+)?average|compute\s+(?:the\s+)?average|average\s+per\s+faculty|mean\s+per\s+department)\b",
         "DIFFERENCE": r"\b(calculate\s+(?:the\s+)?difference|compute\s+(?:the\s+)?difference|net\s+change\s+between|delta\s+between)\b",
         "RATIO": r"\b(calculate\s+(?:the\s+)?ratio|compute\s+(?:the\s+)?ratio|student\s+faculty\s+ratio|ratio\s+of|ratio\b|per\s+(?:crore|lakh|unit|startup|share|individual|student|faculty)|how\s+many\s+times\s+(?:larger|more|greater))\b",

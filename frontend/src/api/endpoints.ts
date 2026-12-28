@@ -69,6 +69,7 @@ export const ENDPOINTS = {
   SUBGRAPH: (nodeId: string) => `/api/subgraph/${encodeURIComponent(nodeId)}`,
 
   // System & Telemetry
+  PREFLIGHT: '/api/preflight',
   NEO4J_STATUS: '/api/neo4j/status',
   HARDWARE_TELEMETRY: '/api/hardware-telemetry',
 
