@@ -31,9 +31,10 @@ RAISE is a **zero-hallucination, citation-grounded institutional GraphRAG intell
    - **Launcher & Sandbox Hardening (`START_RAISE.bat`, `connector/helper.ps1`)**: Removed hardcoded username, deferred `Free-Port` until actual service launch, fixed quoted `--prompt` & `--dev` arg forwarding, added `--help`/`/model` support, verified all 5 neural models in local cache, and verified sandbox E2E HTTP/chat (`200 OK`).
 5. **Multimodal Vision-Language Reranking & Synthesis**:
    - Automatic escalation (`RAISE_RERANKER_POLICY=auto`) from fast text cross-encoding (`BAAI/bge-reranker-v2-m3`) to Vision-Language reranking (`jinaai/jina-reranker-m0`) when queries attach `query_images`, contain figure/chart/table cues with rendered `page_image_path` PNGs, or show low-confidence text score ambiguity.
-6. **Latest `origin/frontend` Feature Sync (`c90cca8`)**:
-   - Synced cleanly into `re-testing/frontend/` (227 tracked files, React `19.3.1`, TypeScript `7.1.2`, Vite `8.4.4`, `tsc --noEmit` & `npm run build` exit `0`).
-   - Added Settings FAQ modal & page (`src/features/faq/`), `PreflightChecksCard` (`GET /api/preflight`), `StageWaterfallCard` (`stage_ledger`), `AuditVerifiedClaimsCard` (`/audit`), `CompareScopeHeader` (`/compare` scope tiers & `CONTEXT_ADJUSTED`), `QualityGateAbstentionBanner`, `RerankerTelemetryBar`, Mermaid diagram parser (`mermaidParser.ts`), keyboard shortcuts, and clipboard/drag-drop image paste (`imageAttachmentUtils.ts`, up to 4 images, client resize >4 MB for 8 MB backend cap).
+6. **Latest `origin/frontend` Feature Sync (`c90cca8` + `bf9df53` / `90a6549`)**:
+   - Synced cleanly into `re-testing/frontend/` (228 tracked files, React `19.3.1`, TypeScript `7.1.2`, Vite `8.4.6`, `npm ci` 0 vulns, `npm run typecheck` & `npm run build` `2,607` modules in `635ms` exit `0`).
+   - Phase-1 (`c90cca8`): Settings FAQ modal & page (`src/features/faq/`), `PreflightChecksCard`, `StageWaterfallCard`, `AuditVerifiedClaimsCard`, `CompareScopeHeader`, `QualityGateAbstentionBanner`, `RerankerTelemetryBar`, `mermaidParser.ts`, and `imageAttachmentUtils.ts` (`MAX_QUERY_IMAGES = 4`).
+   - Phase-2 (`90a6549` + PR #22 -> `bf9df53`): `corrected_query` normalization chip (`AssistantTurnItem.tsx`, `schemas/chat.ts`), updated FAQ #4 & #8 copy (`faqContent.ts`), Voice / STT / TTS `Coming Soon` badging (`VoiceInputButton.tsx`, `AssistantActionToolbar.tsx`, `VoiceTab.tsx`), and persisted client-side Dyslexia / Readability toggle (`ThemeTab.tsx`, `readabilityPreference.ts`, `globals.css`), paired with full `QueryService` telemetry parity (`df3dc2e` / PR #21 `d644fa3`).
 
 ---
 
@@ -67,7 +68,7 @@ origin/backend  (root FastAPI/RAG) ─[directory map]──► re-testing/backen
    - Strictly target the canonical NIPGR corpus (`NIPGR-22-23.pdf`, `NIPGR_BRIC_Annual_Report_2025.pdf`) — zero non-NIPGR PDFs or legacy benchmark JSONs.
    - Pass `python -m py_compile`, `pytest tests/test_no_hardcoded_models.py`, GitHub Actions CI (`7a`–`7e`), live `/compare` + `/audit` + GraphRAG Q&A, RAGAS & 18/18 NIPGR benchmarks, and frontend build (`npx tsc --noEmit`, `npm run build`).
 4. **Stage 4 — Promotion to `origin/main` (Production Release)**:
-   - Only after 100% Stage 3 pass on `re-testing` (and resolution of pending frontend Kabot updates on `origin/frontend`), promote a strictly filtered production tree (`.env.example`, `.gitattributes`, `.github/`, `.gitignore`, `LICENSE`, `README.md`, `START_RAISE.bat`, `backend/`, `connector/`, `frontend/` — excluding `AGENTS.md`, `GEMINI.md`, `evaluation/`, `inspiration/`, `.agents/mcp_config.json`, `backend/evaluation/`, and scratch logs) to `origin/main`. Currently `333` clean production paths are ready (`re-testing` `606369c` CI `52078161886` & `origin/backend` `c657fb2` CI `52078178097` both `success`), held solely pending frontend Kabot items.
+   - Only after 100% Stage 3 pass on `re-testing` (and verified `origin/frontend` + `origin/backend` parity), open a strictly filtered PR to `origin/main` (`.env.example`, `.gitattributes`, `.github/`, `.gitignore`, `LICENSE`, `README.md`, `START_RAISE.bat`, `backend/`, `connector/`, `frontend/` — excluding `AGENTS.md`, `GEMINI.md`, `evaluation/`, `inspiration/`, `.agents/`, `backend/evaluation/`, and scratch logs). Filtered **PR #23** ([`semanticClimate/RAISE#23`](https://github.com/semanticClimate/RAISE/pull/23), `release/main-promotion` `81eb4c2`, `338` changed files, `BAD=0`) is open for review with CI [Run 52331023114](https://github.com/semanticClimate/RAISE/actions/runs/52331023114) **✓ `success` (`38m48s`)**.
 
 ---
 
@@ -131,4 +132,4 @@ Required GitHub Repository Secrets (`Settings → Secrets and variables → Acti
 - `GROQ_API_KEY`
 - `HF_TOKEN` (unlocks gated `google/embeddinggemma-2` downloads on CI)
 
-Without those secrets, CI tests run deterministically in offline fallback mode (`re-testing` `606369c` CI [Run 52078161886](https://github.com/semanticClimate/RAISE/actions/runs/52078161886) `success` in `56m19s` across `py_compile` + `7a`–`7e`; `origin/backend` `c657fb2` CI [Run 52078178097](https://github.com/semanticClimate/RAISE/actions/runs/52078178097) `success` in `32m53s`; local full `45/45` CI files `7a` `118` + `7b` `84` + `7c` `6` + `7d` `31` + `7e` `15` passed).
+Without those secrets, CI tests run deterministically in offline fallback mode (`re-testing` `e754401` CI [Run 52330887703](https://github.com/semanticClimate/RAISE/actions/runs/52330887703) `success` in `43m53s`; `origin/backend` `d644fa3` CI [Run 52258258617](https://github.com/semanticClimate/RAISE/actions/runs/52258258617) `success` in `31m31s`; filtered `origin/main` PR #23 CI [Run 52331023114](https://github.com/semanticClimate/RAISE/actions/runs/52331023114) `success` in `38m48s`; local full `45/45` CI files `254 passed, 0 failed`).
