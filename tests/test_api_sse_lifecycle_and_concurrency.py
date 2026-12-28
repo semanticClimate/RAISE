@@ -187,10 +187,88 @@ def test_chat_sse_and_non_streaming_payload_parity_and_query_images(tmp_path) ->
     mock_pg.get_session_drawer.return_value = ["report.pdf"]
     chat_svc = ChatService(rag_engine=mock_rag, postgres_manager=mock_pg, redis_cache=None, session_memory_manager=None)
 
-    # Also verify QueryService._format_frontend_payload forwards corrected_query
+    # Also verify QueryService._format_frontend_payload, execute_query, execute_subgraph_workflow, and stream_query_events parity
     q_svc = QueryService(rag_engine=mock_rag)
-    q_payload = q_svc.execute_query("Whta is the grnt alocation?", thread_id="t1", active_docs=["report.pdf"])
+    sample_imgs_svc = ["data:image/png;base64,iVBORw0KGgo="]
+    q_payload = q_svc.execute_query(
+        "Whta is the grnt alocation?",
+        thread_id="t1",
+        active_docs=["report.pdf"],
+        query_images=sample_imgs_svc,
+    )
     assert q_payload["corrected_query"] == "What is the grant allocation?"
+    assert q_payload["command"] is None
+    assert q_payload["stage_ledger"]["run_id"] == "r1"
+    assert q_payload["quality_gate_report"]["faithfulness"] == 0.98
+    assert q_payload["multimodal_active"] is True
+    assert q_payload["reranker_mode_used"] == "multimodal"
+    assert q_payload["reranker_model_used"] == models.MULTIMODAL_RERANKER_MODEL_NAME
+    assert q_payload["reranker_model"] == models.MULTIMODAL_RERANKER_MODEL_NAME
+    assert q_payload["vl_escalation_reason"] == "query_images_attached"
+    assert len(q_payload["visual_evidence_pages"]) == 1
+    assert q_payload["visual_evidence_pages"][0]["page"] == 4
+    assert q_payload["synthesis_metadata"]["reranker_mode_used"] == "multimodal"
+
+    # Verify execute_subgraph_workflow forwards command & telemetry parity
+    mock_rag.query_subgraph_graphrag.side_effect = lambda **kw: {
+        **_fake_query(**kw),
+        "command": "/audit",
+    }
+    subg_payload = q_svc.execute_subgraph_workflow(
+        "/audit Grant allocation",
+        session_id="t_subg",
+        active_docs=["report.pdf"],
+        query_images=sample_imgs_svc,
+    )
+    assert subg_payload["command"] == "/audit"
+    assert subg_payload["stage_ledger"]["run_id"] == "r1"
+    assert subg_payload["reranker_mode_used"] == "multimodal"
+    assert subg_payload["reranker_model_used"] == models.MULTIMODAL_RERANKER_MODEL_NAME
+    assert subg_payload["vl_escalation_reason"] == "query_images_attached"
+    assert len(subg_payload["visual_evidence_pages"]) == 1
+
+    # Verify QueryService.stream_query_events final payload parity
+    async def _collect_q_stream():
+        chunks = []
+        async for ev in q_svc.stream_query_events(
+            "/audit Grant allocation",
+            thread_id="t_stream",
+            active_docs=["report.pdf"],
+            query_images=sample_imgs_svc,
+        ):
+            chunks.append(ev)
+        return "".join(chunks)
+
+    raw_q_sse = asyncio.run(_collect_q_stream())
+    final_block = [blk for blk in raw_q_sse.split("\n\n") if blk.startswith("event: final")][-1]
+    final_data_line = [ln for ln in final_block.splitlines() if ln.startswith("data: ")][0]
+    stream_final = json.loads(final_data_line[6:])
+    for key in (
+        "corrected_query",
+        "command",
+        "stage_ledger",
+        "quality_gate_report",
+        "multimodal_active",
+        "reranker_mode_used",
+        "reranker_model_used",
+        "vl_escalation_reason",
+        "visual_evidence_pages",
+    ):
+        assert key in stream_final, f"Missing {key} in QueryService stream final payload"
+    assert stream_final["command"] == "/audit"
+    assert stream_final["reranker_mode_used"] == "multimodal"
+    assert len(stream_final["visual_evidence_pages"]) == 1
+
+    # Verify empty-workspace path in execute_subgraph_workflow also exposes consistent telemetry keys
+    empty_payload = q_svc.execute_subgraph_workflow("test", session_id="t_empty", active_docs=[])
+    assert empty_payload["quality_gate_decision"] == "empty_workspace"
+    assert empty_payload["command"] is None
+    assert empty_payload["stage_ledger"] is None
+    assert empty_payload["reranker_mode_used"] == "text"
+    assert empty_payload["visual_evidence_pages"] == []
+
+    # Restore side_effect for HTTP tests below
+    mock_rag.query_subgraph_graphrag.side_effect = _fake_query
 
     backend_app_mod.app.dependency_overrides[get_rag_engine] = lambda: mock_rag
     backend_app_mod.app.dependency_overrides[get_postgres_manager] = lambda: mock_pg
