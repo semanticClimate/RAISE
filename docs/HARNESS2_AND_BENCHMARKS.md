@@ -66,10 +66,11 @@ Run timestamp: `2026-12-18 20:08:57` (18-case suite across modular slots):
 
 | Target | Command / Run Reference | Result | Scope Notes |
 | :--- | :--- | :--- | :--- |
-| **GitHub CI — `re-testing` (`606369c`)** | [Run 52078161886](https://github.com/semanticClimate/RAISE/actions/runs/52078161886) | **✓ `success` (`56m19s`)** | Full `py_compile` + Steps `7a`–`7e` (100% green including `test_nipgr_nature_index_rankings_table` offline CI fallback) |
-| **GitHub CI — `backend` PR #18 (`c657fb2`)** | [Run 52078178097](https://github.com/semanticClimate/RAISE/actions/runs/52078178097) | **✓ `success` (`32m53s`)** | Flat-root `origin/backend` (`py_compile` + `7a`–`7e`, `0` code diffs vs `re-testing:backend`) |
-| **Local Windows Full CI Equivalent (`606369c`)** | `ENABLE_REDIS=false` across all `45/45` `backend/tests/test_*.py` (`7a`–`7e`) | **`254 passed, 0 failed`** | `7a` `118`, `7b` `84` (`55.99s`), `7c` `6`, `7d` `31`, `7e` `15` (`test_nipgr_22_23` 5/5 + `test_nipgr_annual_report` 10/10); `py_compile` (`332` files) exit `0` |
-| **Frontend Build Check (`c90cca8`)** | `npx tsc --noEmit` & `npm run build` (`tsc -b && vite build`) | **`0 errors`** (`2498` modules in `1.05s`) | Verified exact tree match (`43d5f9ca`) between `origin/frontend` and `re-testing/frontend/` |
+| **GitHub CI — `re-testing` (`e754401`)** | [Run 52330887703](https://github.com/semanticClimate/RAISE/actions/runs/52330887703) | **✓ `success` (`43m53s`)** | Full `py_compile` + Steps `7a`–`7e` with synced `origin/frontend` (`bf9df53`) + `QueryService` telemetry (`df3dc2e`) |
+| **GitHub CI — `backend` PR #21 (`d644fa3`)** | [Run 52258258617](https://github.com/semanticClimate/RAISE/actions/runs/52258258617) | **✓ `success` (`31m31s`)** | Flat-root `origin/backend` (`py_compile` + `7a`–`7e`, `0` code diffs vs `re-testing:backend`) |
+| **GitHub CI — Filtered `origin/main` PR #23 (`81eb4c2`)** | [Run 52331023114](https://github.com/semanticClimate/RAISE/actions/runs/52331023114) | **✓ `success` (`38m48s`)** | [PR #23](https://github.com/semanticClimate/RAISE/pull/23) (`338` filtered paths, `BAD=0`, open for review) |
+| **Local Windows Full CI + Live E2E (`e754401`)** | `ENABLE_REDIS=false` across `45/45` CI files + `:18080` FastAPI + `frontend/dist/` | **`254 passed, 0 failed`** | `7a` `118`, `7b` `84`, `7c` `6`, `7d` `31`, `7e` `15`; SPA/FAQ (`/`, `/faq`), `/api/preflight`, `/api/chat` (`stage_ledger`, `corrected_query`, `query_images`), `/compare`, `/audit`, `/api/query` all passed |
+| **Frontend Build Check (`bf9df53`)** | `npm ci`, `npm run typecheck`, `npm run build` | **`0 errors`** (`2607` modules in `635ms`) | Verified exact tree match (`6bf6b874`) between `origin/frontend` and `re-testing/frontend/` |
 
 ---
 
