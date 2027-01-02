@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEscapeKey } from '../../../hooks';
 import { useModeStore } from '../../../stores/modeStore';
 import { useDocumentViewerStore } from '../../../stores/useDocumentViewerStore';
 import { detectEnvCredentials } from '../../control-center/services/envDetector';
 import { useControlCenterStore } from '../../control-center/store/useControlCenterStore';
 import { settingsJunction, useSettingsJunction } from '../../settings/junction';
+import { copyMarkdownToClipboard } from '../../../utils/exportFormats';
 import type { ChatSession, SourceDocument } from '../types';
 import { getInitialSessionId } from '../utils/sessionStorageUtils';
 import { useChatEditing } from './useChatEditing';
@@ -93,6 +95,7 @@ export function useRaiseController() {
   }, []);
   const [isPipelineDrawerOpen, setIsPipelineDrawerOpen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+  const [isFaqOpen, setIsFaqOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [activeSessionMenuId, setActiveSessionMenuId] = useState<string | null>(null);
   const [renamingSessionId, setRenamingSessionId] = useState<string | null>(null);
@@ -219,12 +222,69 @@ export function useRaiseController() {
     };
   }, []);
 
-  const handleCopyText = useCallback((text: string, key: string) => {
+  const copyResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyResetTimerRef.current) clearTimeout(copyResetTimerRef.current);
+    };
+  }, []);
+
+  useEscapeKey(() => setIsPipelineDrawerOpen(false), isPipelineDrawerOpen);
+
+  const setSourcesDrawerOpen = sessionSources.setIsSourcesDrawerOpen;
+  useEffect(() => {
+    const handleGlobalShortcuts = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+      const lower = e.key.toLowerCase();
+
+      // Cmd/Ctrl + K -> Focus main research query input
+      if (lower === 'k' && !e.shiftKey) {
+        if (
+          isSettingsOpen ||
+          isControlCenterOpen ||
+          isSearchModalOpen ||
+          isFaqOpen ||
+          Boolean(activePdfCitation)
+        ) {
+          return;
+        }
+        e.preventDefault();
+        setIsPipelineDrawerOpen(false);
+        setSourcesDrawerOpen(false);
+        textareaRef.current?.focus();
+        return;
+      }
+
+      // Cmd/Ctrl + / -> Toggle Settings modal
+      if ((e.key === '/' || e.code === 'Slash') && !e.shiftKey) {
+        if (isControlCenterOpen || isFaqOpen || Boolean(activePdfCitation)) {
+          return;
+        }
+        e.preventDefault();
+        setIsPipelineDrawerOpen(false);
+        settingsJunction.toggle();
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalShortcuts);
+    return () => window.removeEventListener('keydown', handleGlobalShortcuts);
+  }, [
+    isSettingsOpen,
+    isControlCenterOpen,
+    isSearchModalOpen,
+    isFaqOpen,
+    activePdfCitation,
+    setSourcesDrawerOpen,
+  ]);
+
+  const handleCopyText = useCallback(async (text: string, key: string) => {
     if (!text) return;
-    navigator.clipboard.writeText(text).then(() => {
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 1800);
-    });
+    const copied = await copyMarkdownToClipboard(text);
+    if (!copied) return;
+    setCopiedKey(key);
+    if (copyResetTimerRef.current) clearTimeout(copyResetTimerRef.current);
+    copyResetTimerRef.current = setTimeout(() => setCopiedKey(null), 1800);
   }, []);
 
   const handleTogglePinSession = useCallback((sessionId: string) => {
@@ -280,6 +340,7 @@ export function useRaiseController() {
   const handleSaveRename = useCallback(
     (sessionId: string) => {
       chatSessions.handleSaveRename(sessionId, newSessionTitle);
+      setRenamingSessionId(null);
     },
     [chatSessions, newSessionTitle]
   );
@@ -305,6 +366,8 @@ export function useRaiseController() {
     setIsPipelineDrawerOpen,
     isSearchModalOpen,
     setIsSearchModalOpen,
+    isFaqOpen,
+    setIsFaqOpen,
     isUserMenuOpen,
     setIsUserMenuOpen,
     activeSessionMenuId,

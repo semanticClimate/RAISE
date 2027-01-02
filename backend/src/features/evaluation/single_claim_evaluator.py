@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from .metric_grounding import check_metric_specificity_and_units
 from .models import ClaimVerificationResult
 from .numerical_verifier import NumericalClaimVerifier
 from src.features.evaluation.nli_verifier import nli_verifier
@@ -90,17 +91,27 @@ def verify_single_claim(
 
     # Tier 1: Deterministic checks (Numbers & Dates)
     num_valid, matched_nums, unmatched_nums = NumericalClaimVerifier.verify_numbers(c_text, evidence_text, query=query)
-    if not num_valid and not is_negative_assertion:
+    unit_check = check_metric_specificity_and_units(
+        query=query,
+        answer=c_text,
+        chunks=[{"text": evidence_text}] if evidence_text else [],
+    )
+    has_zero_artifact = bool(re.search(r"[+-]?0+(?:\.0+)?%", c_text)) and not unit_check["is_grounded"]
+    if (not num_valid and (not is_negative_assertion or has_zero_artifact)) or (not unit_check["is_grounded"]):
         critical_unmatched = [un for un in unmatched_nums if NumericalClaimVerifier.is_critical_metric_number(un, c_text)]
-        if critical_unmatched:
-            reason = f"Numerical mismatch: Critical metric values {critical_unmatched} not found in evidence."
+        if critical_unmatched or not unit_check["is_grounded"]:
+            reason = (
+                unit_check["reason"]
+                if not unit_check["is_grounded"]
+                else f"Numerical mismatch: Critical metric values {critical_unmatched} not found in evidence."
+            )
             notes.append(reason)
             res = ClaimVerificationResult(
                 claim_id=cid,
                 text=c_text,
                 is_supported=False,
                 status="NUMERICAL_MISMATCH",
-                extracted_numbers=critical_unmatched,
+                extracted_numbers=critical_unmatched or unmatched_nums,
                 matched_numbers=matched_nums,
                 citations_found=cit_refs,
                 notes=notes,

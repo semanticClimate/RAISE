@@ -57,6 +57,7 @@ from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from src.core.config import settings
 from src.infrastructure.database.postgres import PostgresManager
@@ -246,6 +247,8 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     errors = exc.errors()
     msg = errors[0].get("msg", "Validation error") if errors else "Invalid request payload"
     field = ".".join([str(loc) for loc in errors[0].get("loc", [])]) if errors else "body"
+    req_id = getattr(request.state, "request_id", None) or request.headers.get("x-request-id") or ""
+    headers = {"X-Request-Id": req_id} if req_id else {}
     return JSONResponse(
         status_code=getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422),
         content={
@@ -254,12 +257,15 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
                 "code": "VALIDATION_ERROR",
                 "message": f"{field}: {msg}",
                 "details": errors,
-            }
-        }
+            },
+            "detail": f"{field}: {msg}",
+        },
+        headers=headers,
     )
 
 
 @app.exception_handler(HTTPException)
+@app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
     code_map = {
         400: "BAD_REQUEST",
@@ -276,9 +282,15 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     if isinstance(exc.detail, dict):
         code = exc.detail.get("code", code_map.get(exc.status_code, f"HTTP_{exc.status_code}"))
         detail_msg = exc.detail.get("message", str(exc.detail))
+        details_val: Any = exc.detail.get("details", exc.detail)
     else:
         code = code_map.get(exc.status_code, f"HTTP_{exc.status_code}")
         detail_msg = exc.detail if isinstance(exc.detail, str) else str(exc.detail)
+        details_val = exc.detail
+    req_id = getattr(request.state, "request_id", None) or request.headers.get("x-request-id") or ""
+    headers = dict(getattr(exc, "headers", None) or {})
+    if req_id and "X-Request-Id" not in headers:
+        headers["X-Request-Id"] = req_id
     return JSONResponse(
         status_code=exc.status_code,
         content={
@@ -286,9 +298,30 @@ async def http_exception_handler(request: Request, exc: HTTPException):
             "error": {
                 "code": code,
                 "message": detail_msg,
-            }
+                "details": details_val,
+            },
+            "detail": detail_msg,
         },
-        headers=getattr(exc, "headers", None) or {}
+        headers=headers,
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    req_id = getattr(request.state, "request_id", None) or request.headers.get("x-request-id") or ""
+    headers = {"X-Request-Id": req_id} if req_id else {}
+    return JSONResponse(
+        status_code=500,
+        content={
+            "success": False,
+            "error": {
+                "code": "INTERNAL_SERVER_ERROR",
+                "message": "An unexpected internal server error occurred.",
+                "details": str(exc),
+            },
+            "detail": str(exc),
+        },
+        headers=headers,
     )
 
 

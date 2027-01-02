@@ -64,10 +64,18 @@ class QueryAnalyzerMixin:
         return []
 
     @staticmethod
-    def _extract_relevant_chunk_text(text: str, query: str = "", max_chars: int = 4000) -> str:
+    def _extract_relevant_chunk_text(text: str, query: str = "", max_chars: int = 16000) -> str:
         """Preserves chunk text up to max_chars, centering around query keyword density if longer."""
         if len(text) <= max_chars:
             return text
+        # If the text is a structured table, roster, or schedule, preserve from the beginning up to max_chars
+        # rather than slicing from the middle which severs column headers and leading serial numbers.
+        is_table_content = bool(
+            "|" in text or "sl. no." in text.lower() or "\n1.\n" in text or re.search(r"^\s*1\.\s+", text, re.MULTILINE)
+        )
+        if is_table_content:
+            return text[:max_chars]
+
         if query:
             stop_words = {"what", "which", "where", "when", "that", "this", "from", "with", "have", "does", "about", "into"}
             query_words = [w for w in re.findall(r"\b[a-zA-Z0-9_\-]{4,}\b", query) if w.lower() not in stop_words]
@@ -87,6 +95,68 @@ class QueryAnalyzerMixin:
                 return text[start_idx : start_idx + max_chars]
         return text[:max_chars]
 
+    @staticmethod
+    def _linearize_markdown_table_cells(text: str) -> str:
+        """
+        Annotates Markdown pipe-table data cells (columns 1..N) with their exact
+        column header labels (e.g. `| Overall | Global: 665 | India: 21 |`) so
+        synthesis LLMs cannot transpose adjacent numeric columns across rows.
+        """
+        if not text or "|" not in text:
+            return text
+
+        sep_re = re.compile(r"^\|\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$")
+        lines = text.split("\n")
+        out: List[str] = []
+        active_headers: Optional[List[str]] = None
+        i = 0
+
+        while i < len(lines):
+            line = lines[i]
+            stripped = line.strip()
+
+            if (
+                i + 1 < len(lines)
+                and stripped.startswith("|")
+                and sep_re.match(lines[i + 1].strip())
+            ):
+                headers = [c.strip() for c in stripped.strip("|").split("|")]
+                active_headers = headers
+                out.append(line)
+                out.append(lines[i + 1])
+                i += 2
+                continue
+
+            if active_headers and stripped.startswith("|"):
+                cells = [c.strip() for c in stripped.strip("|").split("|")]
+                if len(cells) == len(active_headers):
+                    labeled = [cells[0]]
+                    for h, val in zip(active_headers[1:], cells[1:]):
+                        h_clean = h.strip()
+                        v_clean = val.strip()
+                        if (
+                            h_clean
+                            and not re.match(r"^-{2,}$", h_clean)
+                            and v_clean
+                            and v_clean not in ("-", "~", "—", "N/A", "Nil")
+                            and not v_clean.lower().startswith(f"{h_clean.lower()}:")
+                        ):
+                            labeled.append(f"{h_clean}: {v_clean}")
+                        else:
+                            labeled.append(v_clean)
+                    out.append("| " + " | ".join(labeled) + " |")
+                    i += 1
+                    continue
+                active_headers = None
+
+            if active_headers and not stripped.startswith("|"):
+                active_headers = None
+
+            out.append(line)
+            i += 1
+
+        return "\n".join(out)
+
     def analyze_query(
         self,
         query: str,
@@ -100,11 +170,13 @@ class QueryAnalyzerMixin:
         # 1. Dynamically identify Target Document Filter from Active Workspace or explicit argument
         target_doc = doc_filter if (doc_filter and doc_filter != "ALL") else None
         if not target_doc:
+            matched_docs: List[str] = []
             for fname in active_doc_list:
                 stem = Path(fname).stem.lower().replace("_", " ").replace("-", " ")
                 if fname.lower() in q_lower or (len(stem) > 4 and stem in q_lower):
-                    target_doc = fname
-                    break
+                    matched_docs.append(fname)
+            if len(matched_docs) == 1:
+                target_doc = matched_docs[0]
 
         # 2. Identify University Keywords or Names
         unis: List[str] = []
@@ -228,72 +300,118 @@ class QueryAnalyzerMixin:
     ) -> Tuple[List[float], Optional[str]]:
         """
         Extract numerical operands and units from retrieved chunks and tabular rows
-        matching the query's semantic keywords.
+        matching the query's semantic keywords, enforcing unit/metric compatibility
+        and rejecting unrelated single-clause counts.
         """
         unit = None
         q_lower = query.lower()
-        if "crore" in q_lower or any("crore" in (c.get("text") or "").lower() for c in chunks):
+        if "crore" in q_lower:
             unit = "Rs. Crore"
-        elif "lakh" in q_lower or any("lakh" in (c.get("text") or "").lower() for c in chunks):
+        elif "lakh" in q_lower:
             unit = "Rs. Lakh"
         elif "%" in q_lower or "percent" in q_lower:
             unit = "%"
-        elif "inr" in q_lower:
+        elif re.search(r"\b(?:inr|rupees?|rs\.?)\b|₹", q_lower):
             unit = "INR"
+        elif any("crore" in (c.get("text") or "").lower() for c in chunks):
+            unit = "Rs. Crore"
+        elif any("lakh" in (c.get("text") or "").lower() for c in chunks):
+            unit = "Rs. Lakh"
+
+        requires_currency = bool(
+            re.search(r"\b(?:rupees?|inr|rs\.?|crores?|lakhs?|expenditure|budget|cost|revenue|grant|funding)\b|₹|\$", q_lower)
+        )
+        requires_percent = bool(
+            re.search(r"%|percent|percentage|growth\s+rate", q_lower)
+        )
+        currency_ctx_re = re.compile(
+            r"\b(?:rupees?|inr|rs\.?|crores?|lakhs?|expenditure|budget|cost|revenue|grant|funding|allocation|receipt|payment)\b|₹|\$",
+            re.IGNORECASE,
+        )
 
         stop_words = {
             "what", "was", "the", "growth", "rate", "of", "in", "between", "and", "fy", "year",
             "total", "sum", "average", "to", "for", "is", "by", "how", "much", "many", "combined",
-            "all", "across", "annual", "report", "show", "calculate", "find", "net", "change"
+            "all", "across", "annual", "report", "reports", "show", "calculate", "find", "net",
+            "change", "exact", "percentage", "increase", "decrease", "under", "conditions",
+            "consolidated", "produced", "did", "does", "were", "are", "from", "with", "that",
+            "this", "which", "using", "institutes", "institute", "rupees", "inr", "crore", "lakh",
         }
         kw_tokens = [w for w in re.findall(r"\b[a-zA-Z]{3,}\b", q_lower) if w not in stop_words]
+        min_kw_hits = 2 if len(kw_tokens) >= 2 else 1
 
         candidates: List[float] = []
+        meta_pfx = (
+            "[table summary", "document:", "pages:", "page span:",
+            "summary:", "range:", "first item:", "last item:", "heading:",
+        )
 
-        # 1. Search markdown table rows containing matching keywords
+        def _extract_row_or_sentence_numbers(snippet: str) -> List[float]:
+            cleaned_s = re.sub(r"\b\d{1,4}\s*[-–—]\s*\d{1,4}\b", " ", snippet)
+            nums: List[float] = []
+            for m in re.finditer(r"(?:Rs\.?|INR|\$)?\s*(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\b", cleaned_s):
+                val_str = m.group(1).replace(",", "")
+                try:
+                    fval = float(val_str)
+                    if 1900 <= fval <= 2099 and "." not in val_str:
+                        continue
+                    nums.append(fval)
+                except ValueError:
+                    continue
+            return nums
+
+        def _validate_candidates(vals: List[float]) -> bool:
+            if len(vals) < 2:
+                return False
+            if intent.upper() in ("GROWTH_RATE", "DIFFERENCE", "RATIO") and len(set(vals)) < 2:
+                return False
+            return True
+
+        # 1. Search real markdown pipe-table rows containing matching keywords
         for c in chunks:
             text = c.get("text") or ""
-            lines = text.split("\n")
-            for line in lines:
-                if "|" in line:
-                    l_lower = line.lower()
-                    if kw_tokens and any(k in l_lower for k in kw_tokens):
-                        cells = [col.strip() for col in line.split("|") if col.strip()]
-                        eval_cells = cells
-                        if len(cells) >= 3 and cells[0].isdigit() and 1 <= int(cells[0]) <= 30:
-                            eval_cells = cells[1:]
-                        for cell in eval_cells:
-                            for m in re.finditer(r"\b(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\b", cell):
-                                val_str = m.group(1).replace(",", "")
-                                try:
-                                    fval = float(val_str)
-                                    if 1990 <= fval <= 2040 and "." not in val_str:
-                                        continue
-                                    candidates.append(fval)
-                                except ValueError:
-                                    continue
-                        if len(candidates) >= 2:
-                            return candidates, unit
+            for line in text.split("\n"):
+                l_strip = line.strip()
+                l_lower = l_strip.lower()
+                if (
+                    not l_strip.startswith("|")
+                    or l_lower.startswith(meta_pfx)
+                    or re.match(r"^\|\s*:?-{2,}:?", l_strip)
+                ):
+                    continue
+                row_hits = sum(1 for k in kw_tokens if k in l_lower) if kw_tokens else 0
+                if row_hits >= 1:
+                    if requires_currency and not currency_ctx_re.search(f"{text[:300]}\n{l_strip}"):
+                        continue
+                    cells = [col.strip() for col in l_strip.split("|") if col.strip()]
+                    eval_cells = cells
+                    if len(cells) >= 3 and cells[0].isdigit() and 1 <= int(cells[0]) <= 30:
+                        eval_cells = cells[1:]
+                    for cell in eval_cells:
+                        candidates.extend(_extract_row_or_sentence_numbers(cell))
+            if _validate_candidates(candidates):
+                return candidates, unit
 
-        # 2. Search sentences matching keywords
-        if len(candidates) < 2:
-            candidates.clear()
-            for c in chunks:
-                text = c.get("text") or ""
-                sentences = re.split(r"(?<=[.!?])\s+", text)
-                for s in sentences:
+        # 2. Search prose sentences matching keywords with strict unit & semantic compatibility
+        candidates.clear()
+        for c in chunks:
+            text = c.get("text") or ""
+            for line in text.split("\n"):
+                l_strip = line.strip()
+                l_lower = l_strip.lower()
+                if not l_strip or l_lower.startswith(meta_pfx) or "|" in l_strip:
+                    continue
+                for s in re.split(r"(?<=[.!?])\s+", l_strip):
                     s_lower = s.lower()
-                    if kw_tokens and any(k in s_lower for k in kw_tokens):
-                        for m in re.finditer(r"(?:Rs\.?|INR|\$)?\s*(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\b", s):
-                            val_str = m.group(1).replace(",", "")
-                            try:
-                                fval = float(val_str)
-                                if 1990 <= fval <= 2040 and "." not in val_str:
-                                    continue
-                                candidates.append(fval)
-                            except ValueError:
-                                continue
-                        if len(candidates) >= 2:
-                            return candidates, unit
+                    sent_hits = sum(1 for k in kw_tokens if k in s_lower) if kw_tokens else 0
+                    if sent_hits < min_kw_hits:
+                        continue
+                    if requires_currency and not currency_ctx_re.search(s):
+                        continue
+                    if requires_percent and not ("%" in s_lower or "percent" in s_lower or "increase" in s_lower or "growth" in s_lower):
+                        continue
+                    s_nums = _extract_row_or_sentence_numbers(s)
+                    if _validate_candidates(s_nums):
+                        return s_nums, unit
 
-        return candidates, unit
+        return [], unit

@@ -112,6 +112,14 @@ def purge_document(pipeline: "StandaloneRAGPipeline", doc_identifier: str, postg
                 except Exception:
                     pass
 
+    page_img_dir = settings.page_images_dir / target_doc_id
+    if page_img_dir.exists():
+        try:
+            shutil.rmtree(page_img_dir, ignore_errors=True)
+            removed_files.append(f"page_images/{target_doc_id}")
+        except Exception:
+            pass
+
     # 6b. Delete physical PDF / source document from documents folder if requested
     for cand_name in [target_filename, f"{target_filename}.pdf", f"{target_doc_id}.pdf"]:
         cand_path = settings.documents_dir / cand_name
@@ -132,6 +140,25 @@ def purge_document(pipeline: "StandaloneRAGPipeline", doc_identifier: str, postg
                         removed_files.append(p.name)
                 except Exception:
                     pass
+
+    # 6c. Delete extracted library markdown artifact(s)
+    stem_clean = Path(target_filename).stem
+    lib_candidates = {
+        f"{target_doc_id}_extracted.md",
+        f"{stem_clean}_extracted.md",
+        f"{stem_clean.replace(' ', '_').replace('-', '_')}_extracted.md",
+    }
+    for lib_dir in {settings.data_dir / "library", settings.processed_dir.parent / "library"}:
+        if lib_dir.exists():
+            for cand_name in lib_candidates:
+                lib_file = lib_dir / cand_name
+                if lib_file.is_file():
+                    try:
+                        lib_file.unlink()
+                        if lib_file.name not in removed_files:
+                            removed_files.append(lib_file.name)
+                    except Exception:
+                        pass
 
     # 7. Update Manifest
     if manifest_file.exists():
@@ -209,8 +236,13 @@ def purge_all_documents(
     # 3. Reset In-Memory Graph
     pipeline.graph_engine.clear()
 
-    # 4. Clear Reasoning Memory
+    # 4. Clear Reasoning Memory & Hydration Caches
     pipeline.reasoning_memory.clear()
+    try:
+        from src.retrieval.macro_hydration import invalidate_hydration_caches
+        invalidate_hydration_caches()
+    except Exception:
+        pass
 
     # 5. Clear PostgreSQL Documents
     try:
@@ -257,15 +289,27 @@ def purge_all_documents(
         except Exception:
             pass
 
+    if settings.page_images_dir.exists():
+        for d in settings.page_images_dir.glob("*"):
+            try:
+                if d.is_dir():
+                    shutil.rmtree(d, ignore_errors=True)
+                else:
+                    d.unlink()
+                removed_count += 1
+            except Exception:
+                pass
+
     # Clean library cache folder
-    lib_dir = settings.data_dir / "library"
-    if lib_dir.exists():
-        for f in lib_dir.glob("*"):
-            if f.is_file():
-                try:
-                    f.unlink()
-                except Exception:
-                    pass
+    for lib_dir in {settings.data_dir / "library", settings.processed_dir.parent / "library"}:
+        if lib_dir.exists():
+            for f in lib_dir.glob("*"):
+                if f.is_file():
+                    try:
+                        f.unlink()
+                        removed_count += 1
+                    except Exception:
+                        pass
 
     # 7. Reset manifest
     manifest_file = settings.processed_dir / "ingested_manifest.json"
