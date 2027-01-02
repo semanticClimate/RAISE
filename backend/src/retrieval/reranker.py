@@ -292,6 +292,23 @@ def is_table_candidate(candidate: Dict[str, Any] | Any) -> bool:
     )
 
 
+def _remap_vl_state_dict(raw_sd: Dict[str, Any], target_state_keys: Sequence[str] | Any) -> Dict[str, Any]:
+    """Remap Qwen2-VL checkpoint keys for transformers 5.x nested model.language_model layout."""
+    if not any(k.startswith("model.language_model.") for k in target_state_keys):
+        return raw_sd
+    remapped_sd: Dict[str, Any] = {}
+    for k, v in raw_sd.items():
+        if k == "lm_head.weight":
+            continue
+        if k.startswith(("model.layers.", "model.embed_tokens.", "model.norm.")):
+            remapped_sd["model.language_model." + k[len("model."):]] = v
+        elif k.startswith("visual."):
+            remapped_sd["model." + k] = v
+        else:
+            remapped_sd[k] = v
+    return remapped_sd
+
+
 class CrossEncoderReranker:
     """
     Cross-Encoder Contextual Reranking supporting BAAI/bge-reranker-large
@@ -355,30 +372,27 @@ class CrossEncoderReranker:
             if _is_multimodal_vl_reranker(target_model):
                 from transformers import AutoConfig, AutoModel
                 sf_path = Path(target_model) / "model.safetensors"
+                if not sf_path.is_file() and not Path(target_model).is_dir():
+                    try:
+                        from huggingface_hub import hf_hub_download
+                        sf_path = Path(hf_hub_download(repo_id=target_model, filename="model.safetensors", token=token))
+                    except Exception as hub_dl_err:
+                        logger.debug("HF Hub safetensors lookup skipped for %s (%s)", target_model, hub_dl_err)
                 if sf_path.is_file():
                     try:
                         from safetensors.torch import load_file
                         cfg = AutoConfig.from_pretrained(target_model, trust_remote_code=True, token=token)
-                        raw_sd = load_file(str(sf_path))
-                        remapped_sd: Dict[str, Any] = {}
-                        for k, v in raw_sd.items():
-                            if k == "lm_head.weight":
-                                continue
-                            if k.startswith(("model.layers.", "model.embed_tokens.", "model.norm.")):
-                                remapped_sd["model.language_model." + k[len("model."):]] = v
-                            elif k.startswith("visual."):
-                                remapped_sd["model." + k] = v
-                            else:
-                                remapped_sd[k] = v
+                        raw_sd = load_file(str(sf_path), device="cpu")
                         try:
                             loaded_model = AutoModel.from_config(cfg, trust_remote_code=True, dtype=target_dtype)
                         except TypeError:
                             loaded_model = AutoModel.from_config(cfg, trust_remote_code=True, torch_dtype=target_dtype)
-                        # Only apply remapped keys if this transformers version nests model.language_model
-                        if any(k.startswith("model.language_model.") for k in loaded_model.state_dict()):
-                            loaded_model.load_state_dict(remapped_sd, strict=False)
-                        else:
-                            loaded_model.load_state_dict(raw_sd, strict=False)
+                        remapped_sd = _remap_vl_state_dict(raw_sd, loaded_model.state_dict())
+                        load_res = loaded_model.load_state_dict(remapped_sd, strict=False)
+                        missing_keys = [k for k in getattr(load_res, "missing_keys", []) if k != "lm_head.weight"]
+                        if missing_keys:
+                            logger.warning("VL reranker (%s) missing %d keys after remap (first 3: %s)", target_model, len(missing_keys), missing_keys[:3])
+                        del raw_sd, remapped_sd
                         loaded_model.name_or_path = target_model
                         loaded_model = loaded_model.to(dev)
                     except Exception as remap_err:

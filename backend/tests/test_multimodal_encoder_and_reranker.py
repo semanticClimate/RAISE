@@ -731,3 +731,35 @@ def test_visual_query_plurals_and_on_demand_page_image_resolution(tmp_path, monk
         },
     ]
     assert reranker.should_use_multimodal_reranker("Explain how CaWIP2 connects QTL mapping to chickpea", prose_cands, policy="auto") is False
+
+
+def test_vl_state_dict_remap_for_transformers_v5_and_legacy():
+    """Verify Qwen2-VL checkpoint key remapping handles nested transformers 5.x and legacy layouts."""
+    from src.retrieval.reranker import _remap_vl_state_dict
+
+    raw_sd = {
+        "lm_head.weight": "drop_me",
+        "model.embed_tokens.weight": "tok",
+        "model.layers.0.mlp.down_proj.weight": "layer0",
+        "model.norm.weight": "norm",
+        "visual.patch_embed.proj.weight": "vis",
+        "score.weight": "score",
+    }
+
+    nested_keys = [
+        "model.language_model.embed_tokens.weight",
+        "model.language_model.layers.0.mlp.down_proj.weight",
+        "model.language_model.norm.weight",
+        "model.visual.patch_embed.proj.weight",
+        "score.weight",
+    ]
+    remapped = _remap_vl_state_dict(raw_sd, nested_keys)
+    assert "lm_head.weight" not in remapped
+    assert remapped["model.language_model.embed_tokens.weight"] == "tok"
+    assert remapped["model.language_model.layers.0.mlp.down_proj.weight"] == "layer0"
+    assert remapped["model.language_model.norm.weight"] == "norm"
+    assert remapped["model.visual.patch_embed.proj.weight"] == "vis"
+    assert remapped["score.weight"] == "score"
+
+    legacy_keys = ["model.layers.0.mlp.down_proj.weight", "visual.patch_embed.proj.weight"]
+    assert _remap_vl_state_dict(raw_sd, legacy_keys) is raw_sd

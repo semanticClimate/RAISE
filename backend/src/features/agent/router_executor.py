@@ -330,7 +330,32 @@ class PlanExecutorMixin:
                 pdf_name = meta.get("pdf_filename") or "Uploaded Report"
                 doc_groups.setdefault(pdf_name, []).append(c)
 
-            cit_lookup = {c["chunk_id"]: c["citation_index"] for c in citations}
+            cit_lookup: Dict[str, int] = {}
+            page_cit_lookup: Dict[Tuple[str, int], int] = {}
+            for _cit in citations:
+                _cidx = _cit["citation_index"]
+                if _cit.get("chunk_id"):
+                    cit_lookup[str(_cit["chunk_id"])] = _cidx
+                for _merged_cid in (_cit.get("chunk_ids") or []):
+                    if _merged_cid:
+                        cit_lookup[str(_merged_cid)] = _cidx
+                _pdf_key = Path(str(_cit.get("pdf_filename") or _cit.get("filename") or "")).name.lower()
+                _pg_val = _cit.get("primary_page") or _cit.get("page")
+                if _pdf_key and _pg_val is not None and str(_pg_val).isdigit():
+                    page_cit_lookup[(_pdf_key, int(_pg_val))] = _cidx
+
+            def _resolve_cit_num(_chunk: Dict[str, Any]) -> Optional[int]:
+                _meta = _chunk.get("metadata") if isinstance(_chunk.get("metadata"), dict) else {}
+                for _key in (_meta.get("chunk_id"), _chunk.get("chunk_id"), _chunk.get("id")):
+                    if _key and str(_key) in cit_lookup:
+                        return cit_lookup[str(_key)]
+                _pdf_k = Path(str(_meta.get("pdf_filename") or _chunk.get("pdf_filename") or _meta.get("filename") or "")).name.lower()
+                _pg_v = _meta.get("primary_page") or _chunk.get("primary_page") or _meta.get("page")
+                if _pdf_k and _pg_v is not None and str(_pg_v).isdigit():
+                    _mapped = page_cit_lookup.get((_pdf_k, int(_pg_v)))
+                    if _mapped is not None:
+                        return _mapped
+                return None
 
             # Attempt LLM Grounded Generation via Unified Provider Router
             llm_response = None
@@ -694,8 +719,7 @@ class PlanExecutorMixin:
                             m_enroll = re.search(r"(?:Enrollment\s+ID|Roll\s+No|Registration\s+No)\s*[:\-]\s*([A-Za-z0-9]+)", raw_text, re.IGNORECASE)
                         if m_enroll:
                             enroll_val = m_enroll.group(1).strip()
-                            cid = str(c.get("metadata", {}).get("chunk_id") or c.get("id") or "")
-                            cit_num = cit_lookup.get(cid, 1)
+                            cit_num = _resolve_cit_num(c) or 1
                             pdf_name = c.get("metadata", {}).get("pdf_filename") or "Document.pdf"
                             form_direct_answer = f"The Enrollment ID of the applicant is **{enroll_val}** [{cit_num}]."
                             claims.append(f"{pdf_name}: The Enrollment ID of the applicant is {enroll_val}.")
@@ -710,8 +734,7 @@ class PlanExecutorMixin:
                             m_dob = re.search(r"(?:D\.?O\.?B|Date\s+of\s+Birth)\s*[:\-]\s*([0-9/.\-]+)", raw_text, re.IGNORECASE)
                         if m_dob:
                             dob_val = m_dob.group(1).strip()
-                            cid = str(c.get("metadata", {}).get("chunk_id") or c.get("id") or "")
-                            cit_num = cit_lookup.get(cid, 1)
+                            cit_num = _resolve_cit_num(c) or 1
                             pdf_name = c.get("metadata", {}).get("pdf_filename") or "Document.pdf"
                             form_direct_answer = f"The date of birth (D.O.B) of the applicant is **{dob_val}** [{cit_num}]."
                             claims.append(f"{pdf_name}: The date of birth of the applicant is {dob_val}.")
@@ -726,8 +749,7 @@ class PlanExecutorMixin:
                             m_fee = re.search(r"Amount\s*[:\-]?\s*(\d+(?:\.\d+)?)", raw_text, re.IGNORECASE)
                         if m_fee:
                             fee_val = m_fee.group(1).strip()
-                            cid = str(c.get("metadata", {}).get("chunk_id") or c.get("id") or "")
-                            cit_num = cit_lookup.get(cid, 1)
+                            cit_num = _resolve_cit_num(c) or 1
                             pdf_name = c.get("metadata", {}).get("pdf_filename") or "Document.pdf"
                             form_direct_answer = f"The application fee payment amount is **{fee_val} INR** [{cit_num}]."
                             claims.append(f"{pdf_name}: The application fee payment amount is {fee_val} INR.")
@@ -745,8 +767,7 @@ class PlanExecutorMixin:
 
                         if m_name:
                             name_val = m_name.group(1).strip()
-                            cid = str(c.get("metadata", {}).get("chunk_id") or c.get("id") or "")
-                            cit_num = cit_lookup.get(cid, 1)
+                            cit_num = _resolve_cit_num(c) or 1
                             pdf_name = c.get("metadata", {}).get("pdf_filename") or "Document.pdf"
 
                             m_enroll = re.search(r"\((?:Enrollment\s+ID|Roll\s+No|Registration\s+No)\)\s*\n*([A-Za-z0-9]+)", raw_text, re.IGNORECASE)
@@ -784,8 +805,7 @@ class PlanExecutorMixin:
                     seen_course_items = set()
                     for c in ordered_chunks:
                         raw_text = c.get("text") or c.get("plain_text") or ""
-                        cid = str(c.get("metadata", {}).get("chunk_id") or c.get("id") or "")
-                        cit_num = cit_lookup.get(cid, 1)
+                        cit_num = _resolve_cit_num(c) or 1
                         pdf_name = c.get("metadata", {}).get("pdf_filename") or "Document.pdf"
 
                         # 1. Course Code & Title: MSBB 110: Biophysical Chemistry of Biomacromolecules
@@ -859,8 +879,11 @@ class PlanExecutorMixin:
 
                     for idx, c in enumerate(ordered_chunks):
                         meta = c.get("metadata", {})
-                        cid = str(meta.get("chunk_id") or c.get("id") or "")
-                        cit_num = cit_lookup.get(cid, idx + 1)
+                        cit_num = _resolve_cit_num(c)
+                        if cit_num is None:
+                            if citations:
+                                continue
+                            cit_num = idx + 1
                         pno = meta.get("primary_page", 1)
                         doc_p = meta.get("printed_page")
                         page_str = f"PDF Page {pno}, Doc Page {doc_p}" if (doc_p and str(doc_p).strip() != "" and str(doc_p) != str(pno)) else f"Page {pno}"
