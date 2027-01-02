@@ -6,7 +6,6 @@ import {
 } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useState } from 'react';
-import type { PreflightReport } from '../../../types';
 import { useModeStore } from '../../../stores/modeStore';
 import { platformAdapter, type ConnectionTestResult } from '../services/platformAdapter';
 import { useControlCenterStore } from '../store/useControlCenterStore';
@@ -17,6 +16,7 @@ export const OverviewStep: React.FC = () => {
     hardware,
     setActiveTab,
     preflightFootprint,
+    syncBackendConfig,
   } = useControlCenterStore();
 
   const { appMode, latencyMs, runCapabilityProbe } = useModeStore();
@@ -24,10 +24,6 @@ export const OverviewStep: React.FC = () => {
 
   const [backendConfig, setBackendConfig] = useState<Record<string, any> | null>(null);
   const [testResults, setTestResults] = useState<ConnectionTestResult | null>(null);
-  const [preflightState, setPreflightState] = useState<{
-    report: PreflightReport | null;
-    status: number;
-  } | null>(null);
   const [isTesting, setIsTesting] = useState(false);
 
   // Synchronize telemetry and probe substrates on mount
@@ -36,7 +32,8 @@ export const OverviewStep: React.FC = () => {
     const probe = async () => {
       try {
         await runCapabilityProbe();
-        const [cfg, results, preflight] = await Promise.all([
+        await syncBackendConfig();
+        const [cfg, results] = await Promise.all([
           platformAdapter.getConfig(),
           platformAdapter.testConnections({
             neo4j_mode: config.knowledgeGraph?.mode || config.neo4jMode,
@@ -48,12 +45,10 @@ export const OverviewStep: React.FC = () => {
             redis_mode: config.cacheAndSignals?.mode || config.redisMode,
             redis_uri: config.cacheAndSignals?.uri,
           }),
-          platformAdapter.getPreflightReport(),
         ]);
         if (mounted) {
           if (cfg) setBackendConfig(cfg);
           setTestResults(results);
-          setPreflightState(preflight);
         }
       } catch {
         // Fallback to local embedded states
@@ -69,7 +64,7 @@ export const OverviewStep: React.FC = () => {
     setIsTesting(true);
     try {
       await runCapabilityProbe();
-      const [cfg, results, preflight] = await Promise.all([
+      const [cfg, results] = await Promise.all([
         platformAdapter.getConfig(),
         platformAdapter.testConnections({
           neo4j_mode: config.knowledgeGraph?.mode || config.neo4jMode,
@@ -81,11 +76,9 @@ export const OverviewStep: React.FC = () => {
           redis_mode: config.cacheAndSignals?.mode || config.redisMode,
           redis_uri: config.cacheAndSignals?.uri,
         }),
-        platformAdapter.getPreflightReport(),
       ]);
       if (cfg) setBackendConfig(cfg);
       setTestResults(results);
-      setPreflightState(preflight);
     } catch {
       // offline
     } finally {
@@ -108,13 +101,13 @@ export const OverviewStep: React.FC = () => {
     primaryProviderObj?.display_name ||
     (backendConfig?.llm_backend ? String(backendConfig.llm_backend).toUpperCase() : '') ||
     validKeys[0]?.providerName ||
-    'Not Configured';
+    'Google Gemini';
 
   const activeModelName =
     backendConfig?.llm_model_name ||
     primaryProviderObj?.model ||
     config.selectedLocalModel ||
-    'Auto (Backend Default)';
+    'gemini-2.5-flash';
 
   const providerTier =
     primaryProviderObj?.tier ||
@@ -294,7 +287,7 @@ export const OverviewStep: React.FC = () => {
             <div className="min-w-0">
               <span className="text-xs font-medium text-[#A3A3A3] block">Neural Pipeline</span>
               <span className="text-sm sm:text-base font-semibold text-[#FFFFFF] mt-0.5 block truncate max-w-[220px]">
-                {config.embeddingModel || 'Backend Managed'}
+                {config.embeddingModel || 'google/embeddinggemma-2'}
               </span>
             </div>
             <button
@@ -350,55 +343,6 @@ export const OverviewStep: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* System Preflight Summary (GET /api/preflight) */}
-      {preflightState && (
-        <div
-          className="p-3 rounded-xl bg-[#111111] border border-[#292929] flex flex-wrap items-center justify-between gap-2.5"
-          data-testid="overview-preflight-card"
-        >
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-[#FFFFFF]">
-                System Preflight ({preflightState.status > 0 ? `HTTP ${preflightState.status}` : 'Offline'})
-              </span>
-              {preflightState.report ? (
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border ${
-                    preflightState.report.ok
-                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                      : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                  }`}
-                >
-                  {preflightState.report.ok
-                    ? `PASS · ${preflightState.report.warning_count} warnings`
-                    : `${preflightState.report.error_count} errors · ${preflightState.report.warning_count} warnings`}
-                </span>
-              ) : (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#171717] text-[#A3A3A3] border border-[#292929]">
-                  {preflightState.status === 404 ? 'Not exposed on active backend' : 'Unavailable'}
-                </span>
-              )}
-            </div>
-            {preflightState.report && !preflightState.report.ok && (
-              <p className="text-[11px] text-amber-300/90 truncate">
-                {preflightState.report.checks.find((c) => c.status === 'fail')?.remediation ||
-                  preflightState.report.errors[0] ||
-                  'One or more preflight checks failed. Inspect Telemetry for remediation.'}
-              </p>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('telemetry')}
-            className="text-xs font-medium text-[#FFFFFF] px-2.5 py-1 rounded-md bg-[#171717] border border-[#292929] hover:bg-[#292929] transition-colors flex items-center gap-1 cursor-pointer shrink-0"
-          >
-            <span>Diagnostics</span>
-            <ArrowRight className="w-3 h-3 text-[#FFFFFF]" />
-          </button>
-        </div>
-      )}
 
       {/* Full-Width Substrate List */}
       <div className="space-y-2">

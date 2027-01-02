@@ -11,9 +11,7 @@ import logging
 import re
 from typing import Any, Dict
 from ..state import GraphRAGState
-from src.retrieval.fusion import filter_subgraph_entity_mismatches, hydrate_macro_chunks
-from src.retrieval.reranker import ensure_visual_page_images
-from .retrieval_nodes import _make_vector_search_fn, _rank_networkx_seeds
+from src.retrieval.fusion import hydrate_macro_chunks
 
 logger = logging.getLogger("raise.agent.routing_planner")
 
@@ -194,22 +192,9 @@ class RoutingPlannerNodesMixin:
         doc_filter = state.get("document_filter")
         active_docs = state.get("active_docs")
 
-        from src.retrieval.fusion import (
-            balance_chunks_by_doc,
-            expand_serial_list_tails,
-            find_entity_header_chunks,
-            reciprocal_rank_fusion,
-            sanitize_retrieval_query,
-            search_multi_doc_balanced,
-        )
-
-        clean_sub_q = sanitize_retrieval_query(sub_query)
-        orig_q = sanitize_retrieval_query(state.get("standalone_query") or state.get("original_query") or clean_sub_q)
-        stage1_k = max(int(top_k or 12) * 2, 24)
-        dense_chunks = search_multi_doc_balanced(
-            _make_vector_search_fn(self.rag_engine.vector_engine, clean_sub_q),
-            query=clean_sub_q,
-            top_k=stage1_k,
+        dense_chunks = self.rag_engine.vector_engine.search(
+            query=sub_query,
+            top_k=top_k,
             doc_filter=doc_filter,
             active_docs=active_docs,
         )
@@ -218,82 +203,37 @@ class RoutingPlannerNodesMixin:
         if hasattr(self, "_get_bm25_index"):
             bm25_idx = self._get_bm25_index()
             if bm25_idx:
-                raw_bm25 = search_multi_doc_balanced(
-                    bm25_idx.search,
-                    query=clean_sub_q,
-                    top_k=stage1_k,
-                    active_docs=active_docs,
-                    doc_filter=doc_filter,
-                )
+                raw_bm25 = bm25_idx.search(sub_query, top_k=top_k, active_docs=active_docs, doc_filter=doc_filter)
                 for b in raw_bm25:
                     b_meta = dict(b.get("metadata") or {})
                     b_meta.setdefault("pdf_filename", b.get("pdf_filename"))
                     b_meta.setdefault("primary_page", b.get("primary_page", 1))
                     b_meta.setdefault("heading", b.get("heading", ""))
                     b_meta.setdefault("chunk_id", b.get("chunk_id"))
-                    b_plain = b.get("plain_text") or b.get("text") or ""
-                    b_head = str(b_meta.get("heading") or "").strip()
-                    b_entry = {
+                    bm25_chunks.append({
                         "id": b.get("chunk_id"),
                         "chunk_id": b.get("chunk_id"),
-                        "text": b_plain,
-                        "plain_text": b_plain,
-                        "enriched_text": b.get("enriched_text") or (f"title: {b_head} | text: {b_plain}" if b_head else b_plain),
+                        "text": b.get("plain_text") or b.get("text") or "",
+                        "plain_text": b.get("plain_text") or b.get("text") or "",
                         "similarity": round(float(b.get("bm25_score", 1.0)), 4),
                         "metadata": b_meta,
-                    }
-                    if b_meta.get("page_image_path"):
-                        b_entry["page_image_path"] = b_meta["page_image_path"]
-                    if b_meta.get("has_visual_elements"):
-                        b_entry["has_visual_elements"] = bool(b_meta["has_visual_elements"])
-                    bm25_chunks.append(b_entry)
+                    })
 
-        entity_chunks = find_entity_header_chunks(
-            orig_q,
-            vector_engine=getattr(self.rag_engine, "vector_engine", None),
-            active_docs=active_docs,
-            limit=8,
-        )
-        rrf_lists = [dense_chunks]
-        rrf_weights = [1.0]
-        if bm25_chunks:
-            rrf_lists.append(bm25_chunks)
-            rrf_weights.append(1.0)
-        if entity_chunks:
-            is_section_q = bool(re.search(r"\b(?:annexures?|publications?|chapters?|patents?|rosters?)\b", orig_q, re.IGNORECASE))
-            rrf_lists.append(entity_chunks)
-            rrf_weights.append(1.5 if is_section_q else 0.75)
-        fused = reciprocal_rank_fusion(rrf_lists, k=60, weights=rrf_weights, table_boost=True, query=orig_q) if len(rrf_lists) > 1 else dense_chunks
-        if len(fused) > 8:
-            substantive = [c for c in fused if len(str(c.get("plain_text") or c.get("text") or "").split()) >= 12]
-            if len(substantive) >= 4:
-                fused = substantive
+        from src.retrieval.fusion import reciprocal_rank_fusion
+        fused = reciprocal_rank_fusion([dense_chunks, bm25_chunks], k=60, table_boost=True, query=sub_query) if bm25_chunks else dense_chunks
 
         reranked = fused
-        if telemetry:
-            telemetry.start_stage("RERANKING")
         if hasattr(self.rag_engine, "agent_router") and hasattr(self.rag_engine.agent_router, "reranker"):
-            rerank_pool = fused[:48] if len(fused) > 48 else fused
-            ensure_visual_page_images(rerank_pool, query=orig_q)
+            orig_q = state.get("original_query") or state.get("standalone_query") or sub_query
             reranked = self.rag_engine.agent_router.reranker.rerank(
                 query=orig_q,
-                candidates=rerank_pool,
+                candidates=fused,
                 text_key="text",
-                top_n=max(top_k, 14 if (active_docs and len(active_docs) >= 2) else 12),
-                subqueries=[clean_sub_q],
+                top_n=top_k,
+                subqueries=[sub_query],
             )
-            reranked = balance_chunks_by_doc(reranked, fused, active_docs, top_n=len(reranked), min_per_doc=3)
-        if telemetry:
-            telemetry.complete_stage("RERANKING", f"Reranked top {len(reranked)} chunks for sub-query")
 
-        hydrated = hydrate_macro_chunks(reranked, query=orig_q)
-        hydrated = expand_serial_list_tails(
-            hydrated,
-            query=orig_q,
-            vector_engine=getattr(self.rag_engine, "vector_engine", None),
-            max_tails_per_doc=2,
-        )
-        ensure_visual_page_images(hydrated, query=orig_q)
+        hydrated = hydrate_macro_chunks(reranked)
 
         obs_snippets = []
         for c in hydrated[:2]:
@@ -342,50 +282,6 @@ class RoutingPlannerNodesMixin:
             except Exception as _ge:
                 logger.debug("Neo4j subgraph extraction in sub-query retriever: %s", _ge)
         updated_subgraph = {"nodes": list(nodes_map.values()), "edges": edges_list}
-
-        # In-memory GraphRAG engine fallback (NetworkX with 2,750+ academic triples)
-        if not updated_subgraph.get("nodes"):
-            try:
-                if hasattr(self.rag_engine, "graph_engine") and self.rag_engine.graph_engine and hasattr(self.rag_engine.graph_engine, "graph"):
-                    g = self.rag_engine.graph_engine.graph
-                    if g.number_of_nodes() > 0:
-                        q_seed_txt = sub_query or state.get("query", "")
-                        q_toks = [t for t in re.sub(r"[^a-zA-Z0-9\s]", " ", q_seed_txt.lower()).split() if len(t) >= 3][:10]
-                        seed_candidates = _rank_networkx_seeds(
-                            g,
-                            query_text=q_seed_txt,
-                            tokens=q_toks,
-                            top_chunks=hydrated[:6],
-                            limit=20,
-                        )
-                        eff_hops = min(3, max(2, int(state.get("hops") or 2)))
-                        extracted = self.rag_engine.graph_engine.extract_subgraph(
-                            seed_node_ids=seed_candidates,
-                            hops=eff_hops,
-                            max_nodes=45,
-                        )
-                        if extracted and (extracted.get("nodes") or extracted.get("edges")):
-                            sub_nodes = []
-                            for n in extracted.get("nodes", []):
-                                sub_nodes.append({
-                                    "id": str(n.get("id")),
-                                    "name": str(n.get("label") or n.get("id")),
-                                    "label": str(n.get("type", "Entity")),
-                                })
-                            sub_edges = []
-                            for e in extracted.get("edges", []):
-                                rel = e.get("type") or e.get("relation") or "RELATES_TO"
-                                sub_edges.append({
-                                    "source": str(e.get("source")),
-                                    "type": rel,
-                                    "relation": rel,
-                                    "target": str(e.get("target")),
-                                })
-                            updated_subgraph = {"nodes": sub_nodes, "edges": sub_edges}
-            except Exception as _nx_err:
-                logger.debug("In-memory GraphRAG engine fallback skipped in sub-query retriever: %s", _nx_err)
-
-        updated_subgraph = filter_subgraph_entity_mismatches(orig_q, updated_subgraph)
 
         if telemetry:
             telemetry.complete_stage("HYBRID_RETRIEVAL", f"Retrieved {len(hydrated)} chunks for sub-query: '{sub_query[:40]}'")

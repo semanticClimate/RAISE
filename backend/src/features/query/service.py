@@ -42,7 +42,6 @@ class QueryService:
         document_filter: Optional[str] = None,
         chat_history: Optional[List[Dict[str, Any]]] = None,
         mode: str = "expert",
-        query_images: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """
         Primary synchronous/headless query execution.
@@ -54,20 +53,15 @@ class QueryService:
         if not self.rag_engine:
             raise RuntimeError("RAG engine is not initialized in QueryService")
 
-        rag_kwargs: Dict[str, Any] = {
-            "query": query,
-            "hops": hops,
-            "top_k": top_k,
-            "document_filter": document_filter,
-            "active_docs": active_docs,
-            "thread_id": thread_id,
-            "chat_history": chat_history,
-            "mode": mode,
-        }
-        if query_images:
-            rag_kwargs["query_images"] = query_images
-
-        result = self.rag_engine.query_subgraph_graphrag(**rag_kwargs)
+        result = self.rag_engine.query_subgraph_graphrag(
+            query=query,
+            hops=hops,
+            top_k=top_k,
+            document_filter=document_filter,
+            active_docs=active_docs,
+            thread_id=thread_id,
+            chat_history=chat_history,
+        )
 
         if "grounded_answer" in result and result["grounded_answer"]:
             result["grounded_answer"] = sanitize_rag_text(result["grounded_answer"])
@@ -94,15 +88,10 @@ class QueryService:
 
         result["thread_id"] = thread_id
         result["session_id"] = thread_id
-        return self._format_frontend_payload(result, query, thread_id, mode=mode, query_images=query_images)
+        return self._format_frontend_payload(result, query, thread_id, mode=mode)
 
     def _format_frontend_payload(
-        self,
-        raw_result: Dict[str, Any],
-        query: str,
-        thread_id: str,
-        mode: str = "expert",
-        query_images: Optional[List[str]] = None,
+        self, raw_result: Dict[str, Any], query: str, thread_id: str, mode: str = "expert"
     ) -> Dict[str, Any]:
         grounded_ans = raw_result.get("grounded_answer") or raw_result.get("answer", "")
         citations = raw_result.get("citations", [])
@@ -125,26 +114,12 @@ class QueryService:
 
         effective_mode = raw_result.get("mode_used") or raw_result.get("mode") or mode or "expert"
         from src.infrastructure.provenance import build_pipeline_info
-        from src.features.chat.service import resolve_reranker_telemetry
-
         pipeline_info = build_pipeline_info(mode=effective_mode)
-        reranker_telemetry = resolve_reranker_telemetry(
-            raw_result,
-            rag_engine=self.rag_engine,
-            query_images=query_images,
-        )
-        if reranker_telemetry.get("reranker_model_used"):
-            pipeline_info["reranker_model"] = reranker_telemetry["reranker_model_used"]
-
-        synth_meta = dict(raw_result.get("synthesis_metadata") or {})
-        synth_meta.update(reranker_telemetry)
 
         return {
             "status": "SUCCESS",
             "query": query,
             "original_query": raw_result.get("original_query", query),
-            "corrected_query": raw_result.get("corrected_query"),
-            "command": raw_result.get("command"),
             "resolved_query": raw_result.get("resolved_query") or raw_result.get("standalone_query") or query,
             "answer": grounded_ans,
             "grounded_answer": grounded_ans,
@@ -155,7 +130,6 @@ class QueryService:
             "thread_id": thread_id,
             "session_id": thread_id,
             "pipeline_stages": raw_result.get("pipeline_stages", []),
-            "stage_ledger": raw_result.get("stage_ledger"),
             # Preserve authentic GraphRAG evidence structures
             "subgraph": raw_result.get("subgraph") or {"nodes": [], "edges": []},
             "verified_claims": raw_result.get("verified_claims") or [],
@@ -169,21 +143,13 @@ class QueryService:
             "decomposed_queries": raw_result.get("decomposed_queries") or [query],
             "standalone_query": raw_result.get("standalone_query") or query,
             "quality_gate_report": raw_result.get("quality_gate_report"),
-            "synthesis_metadata": synth_meta,
-            "multimodal_active": bool(
-                query_images or synth_meta.get("multimodal_active") or raw_result.get("multimodal_active")
-            ),
-            "reranker_mode_used": reranker_telemetry["reranker_mode_used"],
-            "reranker_model_used": reranker_telemetry["reranker_model_used"],
-            "vl_escalation_reason": reranker_telemetry["vl_escalation_reason"],
-            "visual_evidence_pages": reranker_telemetry["visual_evidence_pages"],
             "mode_used": effective_mode,
             "pipeline_info": pipeline_info,
             "storage_used": pipeline_info["storage_used"],
             "llm_provider": pipeline_info["llm_provider"],
             "llm_model": pipeline_info["llm_model"],
             "encoder_model": pipeline_info["encoder_model"],
-            "reranker_model": reranker_telemetry["reranker_model_used"] or pipeline_info["reranker_model"],
+            "reranker_model": pipeline_info["reranker_model"],
             "nli_verifier_model": pipeline_info["nli_verifier_model"],
             "persisted": bool(thread_id is not None),
             "saved": bool(thread_id is not None),
@@ -201,7 +167,6 @@ class QueryService:
         document_filter: Optional[str] = None,
         chat_history: Optional[List[Dict[str, Any]]] = None,
         mode: str = "expert",
-        query_images: Optional[List[str]] = None,
     ) -> AsyncGenerator[str, None]:
         """
         Server-Sent Events generator yielding stage updates, answer chunks, and final payload.
@@ -224,7 +189,6 @@ class QueryService:
                 document_filter=document_filter,
                 chat_history=chat_history,
                 mode=mode,
-                query_images=query_images,
             )
 
             # Emit all intermediate pipeline stages
@@ -256,7 +220,6 @@ class QueryService:
         doc_filter: Optional[str] = None,
         active_docs: Optional[List[str]] = None,
         mode: str = "expert",
-        query_images: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """
         Execute LangGraph StateGraph Workflow with Coreference Resolution & Quality Gate.
@@ -285,8 +248,6 @@ class QueryService:
             return {
                 "status": "SUCCESS",
                 "query": query,
-                "corrected_query": None,
-                "command": None,
                 "grounded_answer": "Please upload or attach an academic PDF to begin your research.",
                 "answer": "Please upload or attach an academic PDF to begin your research.",
                 "grounded": False,
@@ -296,18 +257,10 @@ class QueryService:
                 "thread_id": session_id or "default",
                 "session_id": session_id or "default",
                 "pipeline_stages": [],
-                "stage_ledger": None,
                 "subgraph": {"nodes": [], "edges": []},
                 "verified_claims": [],
                 "top_chunks": [],
                 "quality_gate_decision": "empty_workspace",
-                "quality_gate_report": None,
-                "synthesis_metadata": {},
-                "multimodal_active": False,
-                "reranker_mode_used": "text",
-                "reranker_model_used": pipeline_info["reranker_model"],
-                "vl_escalation_reason": None,
-                "visual_evidence_pages": [],
                 "mode_used": mode,
                 "pipeline_info": pipeline_info,
                 "storage_used": pipeline_info["storage_used"],
@@ -319,19 +272,14 @@ class QueryService:
             }
 
         # Run compiled LangGraph state machine
-        rag_kwargs: Dict[str, Any] = {
-            "query": resolved_query,
-            "hops": hops,
-            "top_k": top_k,
-            "document_filter": doc_filter,
-            "active_docs": active_filenames,
-            "thread_id": session_id,
-            "mode": mode,
-        }
-        if query_images:
-            rag_kwargs["query_images"] = query_images
-
-        result = self.rag_engine.query_subgraph_graphrag(**rag_kwargs)
+        result = self.rag_engine.query_subgraph_graphrag(
+            query=resolved_query,
+            hops=hops,
+            top_k=top_k,
+            document_filter=doc_filter,
+            active_docs=active_filenames,
+            thread_id=session_id,
+        )
 
         if "grounded_answer" in result and result["grounded_answer"]:
             result["grounded_answer"] = sanitize_rag_text(result["grounded_answer"])
@@ -364,9 +312,7 @@ class QueryService:
             result["session_id"] = session_id
             result["resolved_query"] = resolved_query
 
-        return self._format_frontend_payload(
-            result, query, session_id or "default", mode=mode, query_images=query_images
-        )
+        return self._format_frontend_payload(result, query, session_id or "default", mode=mode)
 
     def get_dynamic_suggestions(
         self,
@@ -481,7 +427,7 @@ class QueryService:
                 logger.info(f"[Document-Scoped Suggestions Neo4j Notice]: {e}")
 
         # Diverse, non-repetitive suggestions generation across multiple facets:
-        # 1. Distinct Relations (at most 1 per unique head entity 'a_name' to prevent repetitive template loops)
+        # 1. Distinct Relations (at most 1 per unique head entity 'a_name' to prevent "How does BRIC has centre..." loops)
         if extracted_relations:
             used_head_entities = set()
             template_styles = [
@@ -585,13 +531,10 @@ class QueryService:
                     f"- Questions must be natural, diverse, and under 90 characters.\n"
                     f"- Return valid JSON array of objects only: [{{\"query\": \"...\", \"category\": \"...\"}}]\n"
                 )
-                prov = getattr(llm_router, "active_provider", None)
-                is_reasoning = getattr(prov, "is_reasoning_model", False)
-                max_tokens = 768 if is_reasoning else 300
                 llm_resp = llm_router.complete(
                     prompt=prompt,
-                    task=InferenceTask.QUERY_REWRITE,
-                    max_tokens=max_tokens,
+                    task=InferenceTask.QUERY_DECOMPOSITION,
+                    max_tokens=300,
                     temperature=0.2,
                 )
                 if llm_resp and "[" in llm_resp and "]" in llm_resp:

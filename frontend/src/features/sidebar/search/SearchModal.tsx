@@ -1,7 +1,6 @@
-import { Search, X } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
-import { useEscapeKey, useScrollLock } from '../../../hooks';
+import { useScrollLock } from '../../../hooks';
 import type { ChatSession } from '../../../types';
 import { SearchSessionItem } from './SearchSessionItem';
 
@@ -42,12 +41,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   handleTogglePinSession,
   handleDeleteSession,
   onSelectSession,
+  onNewChat,
 }) => {
   const [searchFilter, setSearchFilter] = useState('');
   const [activeSearchIndex, setActiveSearchIndex] = useState(-1);
 
   useScrollLock(isOpen);
-  useEscapeKey(() => onClose(), isOpen && !renamingSessionId);
 
   if (!isOpen) return null;
 
@@ -55,20 +54,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     s.title.toLowerCase().includes(searchFilter.toLowerCase())
   );
 
-  const isSessionPinned = (s: ChatSession) =>
-    pinnedSessionIds.includes(s.id) ||
-    (s.thread_id ? pinnedSessionIds.includes(s.thread_id) : false) ||
-    (s.session_id ? pinnedSessionIds.includes(s.session_id) : false) ||
-    Boolean((s as any).isPinned) ||
-    Boolean((s as any).is_pinned) ||
-    Boolean((s as any).pinned);
-
-  const pinnedCount = sessions.filter(isSessionPinned).length;
-
   return (
     <div
       id="searchModalBackdrop"
-      className="fixed inset-0 z-[110] flex items-start justify-center pt-[clamp(3.5rem,8vh,5rem)] p-3 sm:p-5 bg-[#000000]/40 backdrop-blur-md animate-in fade-in duration-150"
+      className="fixed inset-0 z-[110] flex items-start justify-center pt-[clamp(3.5rem,8vh,5rem)] p-[clamp(0.5rem,2vw,1rem)] bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
@@ -80,11 +69,23 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           e.stopPropagation();
           if (setActiveSessionMenuId) setActiveSessionMenuId(null);
         }}
-        className="w-[min(94vw,42rem)] max-h-[85dvh] bg-[#0A0A0A] text-[#FFFFFF] border border-[#292929] rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150 select-none font-sans"
+        className="w-[min(94vw,42rem)] max-h-[85dvh] bg-white dark:bg-[#181b26] text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-white/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150 select-none"
       >
         {/* Search Input Header */}
-        <div className="h-14 px-4 sm:px-5 border-b border-[#292929] flex items-center gap-2.5 bg-[#0A0A0A] shrink-0">
-          <Search className="w-4 h-4 text-[#A3A3A3] shrink-0" />
+        <div className="p-[clamp(0.625rem,2vw,0.875rem)] border-b border-slate-200 dark:border-white/10 flex items-center gap-2.5 bg-slate-50/80 dark:bg-white/[0.02]">
+          <svg
+            className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
           <input
             type="text"
             autoFocus
@@ -130,7 +131,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               }
             }}
             placeholder="Search all chats..."
-            className="flex-1 bg-transparent border-0 text-sm text-[#FFFFFF] placeholder-[#A3A3A3] focus:outline-none focus:ring-0 p-0"
+            className="flex-1 bg-transparent border-0 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-0 p-0"
           />
           {searchFilter && (
             <button
@@ -139,11 +140,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 setSearchFilter('');
                 setActiveSearchIndex(-1);
               }}
-              className="p-1 text-[#A3A3A3] hover:text-[#FFFFFF] rounded-md cursor-pointer"
+              className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-md cursor-pointer"
               title="Clear search"
               aria-label="Clear search query"
             >
-              <X className="w-3.5 h-3.5 text-[#A3A3A3]" />
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
             </button>
           )}
           <button
@@ -153,10 +161,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               if (setActiveSessionMenuId) setActiveSessionMenuId(null);
               setActiveSearchIndex(-1);
             }}
-            className="p-1.5 text-[#A3A3A3] hover:text-[#FFFFFF] hover:bg-[#171717] rounded-lg transition-colors cursor-pointer ml-1"
+            className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/10 rounded-md transition-colors cursor-pointer ml-1"
             aria-label="Close popup"
           >
-            <X className="w-4 h-4 text-[#FFFFFF]" />
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
           </button>
         </div>
 
@@ -165,20 +180,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           id="search-chats-listbox"
           role="listbox"
           aria-label="Chat Sessions"
-          className="flex-1 overflow-y-auto p-2 pb-6 space-y-1 bg-[#0A0A0A]"
+          className="flex-1 overflow-y-auto p-2 pb-8 space-y-1"
           style={{ scrollbarWidth: 'thin' }}
         >
-          <div className="px-2.5 py-1.5 text-[10px] font-mono font-medium text-[#A3A3A3] uppercase tracking-wider flex items-center justify-between">
+          <div className="px-2.5 py-1.5 text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between">
             <span>All Chats</span>
-            <span>
-              {pinnedCount > 0 ? `${pinnedCount} pinned • ` : ''}
-              {sessions.length} total
-            </span>
+            <span>{sessions.length} total</span>
           </div>
           {filteredSessions.map((s, sIdx) => {
             const isSelected = s.id === currentSessionId;
             const isHighlighted = activeSearchIndex === sIdx;
-            const isPinned = isSessionPinned(s);
+            const isPinned = pinnedSessionIds.includes(s.id);
             const isMenuOpen = activeSessionMenuId === s.id;
             const isRenaming = renamingSessionId === s.id;
             const dataCount = isSelected
@@ -211,10 +223,35 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             );
           })}
           {filteredSessions.length === 0 && (
-            <div className="text-center py-8 text-xs text-[#A3A3A3]">
+            <div className="text-center py-8 text-xs text-slate-400 dark:text-slate-500">
               No chats found matching &ldquo;{searchFilter}&rdquo;
             </div>
           )}
+        </div>
+
+        {/* Footer with New Chat Action */}
+        <div className="p-2.5 border-t border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => {
+              if (onNewChat) onNewChat();
+              onClose();
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-white/10 transition-all cursor-pointer"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M12 4v16m8-8H4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+              />
+            </svg>
+            <span>Create New Chat</span>
+          </button>
+          <span className="text-[11px] text-slate-400 dark:text-slate-500">
+            Click any chat to open
+          </span>
         </div>
       </div>
     </div>

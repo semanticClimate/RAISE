@@ -1,4 +1,4 @@
-import { Check, Cloud, Cpu, Database, Eye, EyeOff, Layers, RefreshCw, X, Zap } from 'lucide-react';
+import { Check, Cloud, Cpu, Database, Eye, EyeOff, Layers, RefreshCw, RotateCcw, X, Zap } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { Tooltip } from '../components/Tooltip';
@@ -8,7 +8,7 @@ import { useControlCenterStore } from '../store/useControlCenterStore';
 import type { SubstrateMode } from '../types';
 
 export const DatabaseStep: React.FC = () => {
-  const { config, updateSubstrate, setAllSubstratesMode } = useControlCenterStore();
+  const { config, updateSubstrate, setAllSubstratesMode, syncBackendConfig } = useControlCenterStore();
   const envData = detectEnvCredentials();
 
   // Test live substrate connectivity state
@@ -79,6 +79,11 @@ export const DatabaseStep: React.FC = () => {
   useEffect(() => {
     let isMounted = true;
     const init = async () => {
+      try {
+        await syncBackendConfig();
+      } catch {
+        // Backend offline or unreachable
+      }
       if (isMounted) {
         await handleTestAllSubstrates();
       }
@@ -550,7 +555,7 @@ export const DatabaseStep: React.FC = () => {
                         </>
                       ) : isCloud ? (
                         <>
-                          <Cloud className="w-3.5 h-3.5 text-white stroke-[2]" />
+                          <RotateCcw className="w-3 h-3 text-white stroke-[2.5] transition-transform duration-300 group-hover:-rotate-45" />
                           <span className="sr-only">Click to configure and connect</span>
                         </>
                       ) : (

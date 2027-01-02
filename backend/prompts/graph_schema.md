@@ -7,7 +7,7 @@ GRAPH SCHEMA DEFINITION
 1. NODE LABELS & PROPERTIES:
 
    - Institution: 
-       • name: String (e.g., "Autonomous Research Institute", "National Research Council", "University Name")
+       • name: String (e.g., "IIT Madras", "BRIC", "Harvard University", "NUS", "IIT (ISM) Dhanbad")
        • type: String (e.g., "University", "Research Council", "Foundation")
        • location: String
 
@@ -81,7 +81,7 @@ GRAPH SCHEMA DEFINITION
        • filing_year: String
 
    - Technology: 
-       • name: String (e.g., "Genotyping Array", "Diagnostic Sensor", "Process Patent")
+       • name: String (e.g., "ADVIKA", "SAATVIK", "IndRA 90K Array", "TMAP")
 
    - IndustryPartner: 
        • name: String (e.g., "Cirkla Technologies", "Optum Technology", "Pfizer")

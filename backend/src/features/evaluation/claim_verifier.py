@@ -63,8 +63,8 @@ class ClaimLevelVerifier:
         Decomposes an answer string into clean, individual factual claims,
         filtering out structural markdown, titles, parenthetical fragments, and boilerplate.
         """
-        # Strip any residual <think> reasoning trace before decomposing answer into factual claims
-        protected = re.sub(r"<think>[\s\S]*?(?:</think>|$)", "", answer or "", flags=re.IGNORECASE).strip()
+        # Protect common abbreviations from erroneous sentence splitting
+        protected = answer
         abbrevs = ["Dr.", "Prof.", "Mr.", "Ms.", "Rs.", "e.g.", "i.e.", "vs.", "Fig.", "No.", "Inc.", "Ltd.", "Dept."]
         for i, abbr in enumerate(abbrevs):
             protected = protected.replace(abbr, f"__ABBR_{i}__")

@@ -9,7 +9,7 @@ export const HardwareTelemetrySchema = z.preprocess(
         ram_total_gb: val.ram_total_gb ?? val.total_ram_gb ?? 0,
         ram_available_gb: val.ram_available_gb ?? val.free_ram_gb ?? 0,
         ram_percent: val.ram_percent ?? val.cpu_usage_pct ?? 0,
-        embedding_model: val.embedding_model || '',
+        embedding_model: val.embedding_model || 'BAAI/bge-large-en-v1.5',
         neo4j_endpoint: val.neo4j_endpoint || 'bolt://localhost:7687',
       };
     }
@@ -20,7 +20,7 @@ export const HardwareTelemetrySchema = z.preprocess(
     ram_total_gb: z.number().default(0),
     ram_available_gb: z.number().default(0),
     ram_percent: z.number().default(0),
-    embedding_model: z.string().default(''),
+    embedding_model: z.string().default('BAAI/bge-large-en-v1.5'),
     neo4j_endpoint: z.string().default('bolt://localhost:7687'),
   })
 );
@@ -104,32 +104,3 @@ export interface RoutingUpdateRequest {
   primary_provider?: string;
   routing_policy?: string;
 }
-
-export const RerankerPolicySchema = z.enum(['auto', 'text', 'multimodal']);
-
-export type RerankerPolicy = z.infer<typeof RerankerPolicySchema>;
-
-export const PreflightCheckItemSchema = z
-  .object({
-    name: z.string(),
-    status: z.enum(['pass', 'warn', 'fail']).or(z.string()),
-    detail: z.string().default(''),
-    remediation: z.string().optional().default(''),
-  })
-  .passthrough();
-
-export type PreflightCheckItem = z.infer<typeof PreflightCheckItemSchema>;
-
-export const PreflightReportSchema = z
-  .object({
-    ok: z.boolean(),
-    error_count: z.number().int().default(0),
-    warning_count: z.number().int().default(0),
-    errors: z.array(z.string()).default([]),
-    warnings: z.array(z.string()).default([]),
-    checks: z.array(PreflightCheckItemSchema).default([]),
-    scrubbed_env_keys: z.array(z.string()).optional().default([]),
-  })
-  .passthrough();
-
-export type PreflightReport = z.infer<typeof PreflightReportSchema>;

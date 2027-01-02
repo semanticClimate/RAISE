@@ -176,13 +176,16 @@ export function useBackendConnection(
   }, [apiBaseUrl, testConnection]);
 
   /**
-   * Scan sole local gateway port (8000) for a running RAISE FastAPI instance
+   * Scan common local ports (8000, 8001, 8080) for a running RAISE FastAPI instance
    */
   const scanLocalPorts = useCallback(async (): Promise<string | null> => {
     setIsScanning(true);
     const candidatePorts = [
       'http://127.0.0.1:8000',
       'http://localhost:8000',
+      'http://127.0.0.1:8001',
+      'http://localhost:8001',
+      'http://localhost:8080',
     ];
 
     let found: string | null = null;
@@ -345,22 +348,8 @@ export function useBackendConnection(
           try {
             if (event.data === 'ping') {
               socket.send('pong');
-              return;
             }
-            const parsed = JSON.parse(event.data) as Record<string, any>;
-            if (parsed && typeof parsed === 'object') {
-              if (parsed.type === 'pipeline_stage') {
-                // Dispatch CustomEvent for any listening UI component (e.g. ChatPanel stage tracker, Waterfall)
-                window.dispatchEvent(new CustomEvent('raise:pipeline_stage', { detail: parsed.data || parsed }));
-              } else if (parsed.type === 'connection_ready') {
-                window.dispatchEvent(new CustomEvent('raise:connection_ready', { detail: parsed }));
-              } else if (parsed.type === 'backend_log') {
-                window.dispatchEvent(new CustomEvent('raise:backend_log', { detail: parsed.data }));
-              }
-            }
-          } catch {
-            // ignore non-json frames
-          }
+          } catch {}
         };
 
         socket.onclose = () => {

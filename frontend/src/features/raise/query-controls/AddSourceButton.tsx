@@ -61,7 +61,7 @@ export const AddSourceButton: React.FC<AddSourceButtonProps> = ({
         ref={fileInputRef}
         type="file"
         multiple
-        accept=".pdf,.txt,.docx,.md,.csv,.xlsx,.json,.png,.jpg,.jpeg,.webp,.gif,.bmp,image/png,image/jpeg,image/webp,image/gif,image/bmp"
+        accept=".pdf,.txt,.docx,.md,.csv,.xlsx,.json"
         onChange={onFileUpload}
         onClick={(e) => {
           (e.target as HTMLInputElement).value = '';
@@ -184,7 +184,7 @@ export const AddSourceButton: React.FC<AddSourceButtonProps> = ({
                       Browse from PC
                     </div>
                     <div className="text-[11px] sm:text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                      Upload PDF/DOCX or image automatically
+                      Upload fresh PDF/DOCX to parse
                     </div>
                   </div>
                 </button>

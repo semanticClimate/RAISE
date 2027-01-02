@@ -34,7 +34,7 @@ export function detectProviderFromKey(key: string): ProviderDetectionResult {
     return {
       provider: 'groq',
       displayName: 'Groq',
-      defaultModel: '',
+      defaultModel: 'llama-3.3-70b-versatile',
     };
   }
 
@@ -43,7 +43,7 @@ export function detectProviderFromKey(key: string): ProviderDetectionResult {
     return {
       provider: 'gemini',
       displayName: 'Gemini',
-      defaultModel: '',
+      defaultModel: 'gemini-2.0-flash',
     };
   }
 
@@ -52,7 +52,7 @@ export function detectProviderFromKey(key: string): ProviderDetectionResult {
     return {
       provider: 'nvidia',
       displayName: 'NVIDIA',
-      defaultModel: '',
+      defaultModel: 'meta/llama-3.2-11b-vision-instruct',
     };
   }
 
@@ -61,7 +61,7 @@ export function detectProviderFromKey(key: string): ProviderDetectionResult {
     return {
       provider: 'anthropic',
       displayName: 'Anthropic',
-      defaultModel: '',
+      defaultModel: 'claude-3-5-sonnet',
     };
   }
 
@@ -70,7 +70,7 @@ export function detectProviderFromKey(key: string): ProviderDetectionResult {
     return {
       provider: 'cohere',
       displayName: 'Cohere',
-      defaultModel: '',
+      defaultModel: 'command-r-plus-08-2024',
     };
   }
 
@@ -79,7 +79,7 @@ export function detectProviderFromKey(key: string): ProviderDetectionResult {
     return {
       provider: 'openrouter',
       displayName: 'OpenRouter',
-      defaultModel: '',
+      defaultModel: 'anthropic/claude-3-haiku',
     };
   }
 
@@ -87,7 +87,7 @@ export function detectProviderFromKey(key: string): ProviderDetectionResult {
     return {
       provider: 'openai',
       displayName: 'OpenAI',
-      defaultModel: '',
+      defaultModel: 'gpt-4o-mini',
     };
   }
 
@@ -96,7 +96,7 @@ export function detectProviderFromKey(key: string): ProviderDetectionResult {
     return {
       provider: 'mistral',
       displayName: 'Mistral',
-      defaultModel: '',
+      defaultModel: 'open-mistral-nemo',
     };
   }
 
@@ -105,13 +105,13 @@ export function detectProviderFromKey(key: string): ProviderDetectionResult {
     return {
       provider: 'huggingface',
       displayName: 'Hugging Face',
-      defaultModel: '',
+      defaultModel: 'sentence-transformers/all-MiniLM-L6-v2',
     };
   }
 
   return {
     provider: 'custom',
     displayName: 'Custom API',
-    defaultModel: '',
+    defaultModel: 'default',
   };
 }

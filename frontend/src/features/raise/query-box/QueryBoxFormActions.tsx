@@ -28,7 +28,6 @@ export interface QueryBoxFormActionsProps {
   onToggleVoice: () => void;
   onStopVoiceListening: () => void;
   onSubmit: () => void;
-  attachedImagesCount?: number;
 }
 
 export const QueryBoxFormActions: React.FC<QueryBoxFormActionsProps> = ({
@@ -56,7 +55,6 @@ export const QueryBoxFormActions: React.FC<QueryBoxFormActionsProps> = ({
   onToggleVoice,
   onStopVoiceListening,
   onSubmit,
-  attachedImagesCount = 0,
 }) => {
   return (
     <div
@@ -112,7 +110,7 @@ export const QueryBoxFormActions: React.FC<QueryBoxFormActionsProps> = ({
         />
 
         {/* Submit / Stop Button */}
-        {(query.trim().length > 0 || attachedImagesCount > 0 || isLoading) && (
+        {(query.trim().length > 0 || isLoading) && (
           <button
             type="submit"
             title={isLoading ? 'Stop generating' : 'Send question'}

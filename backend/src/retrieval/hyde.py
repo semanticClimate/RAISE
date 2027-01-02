@@ -16,7 +16,6 @@ dense topical vocabulary aligned with academic annual reports and financial stat
 from __future__ import annotations
 
 import logging
-import re
 import time
 from typing import Any, Dict, Optional
 
@@ -84,10 +83,6 @@ class HyDEGenerator:
         start_time = time.perf_counter()
         prompt = HYDE_PROMPT_TEMPLATE.format(query=clean_query)
 
-        prov = getattr(router, "active_provider", None)
-        is_reasoning = getattr(prov, "is_reasoning_model", False)
-        eff_max_tokens = 512 if is_reasoning else self.max_tokens
-
         try:
             response_text = ""
 
@@ -103,7 +98,7 @@ class HyDEGenerator:
                     cand_res = router.complete(
                         prompt=prompt,
                         task=task_target,
-                        max_tokens=eff_max_tokens,
+                        max_tokens=self.max_tokens,
                         temperature=self.temperature,
                     )
                     if isinstance(cand_res, str) and cand_res.strip():
@@ -150,7 +145,7 @@ class HyDEGenerator:
                                 try:
                                     candidate = provider.generate(
                                         prompt=prompt,
-                                        max_tokens=eff_max_tokens,
+                                        max_tokens=self.max_tokens,
                                         temperature=self.temperature,
                                     )
                                     if isinstance(candidate, (str, dict)):
@@ -174,7 +169,7 @@ class HyDEGenerator:
                 try:
                     res = router.complete(
                         prompt=prompt,
-                        max_tokens=eff_max_tokens,
+                        max_tokens=self.max_tokens,
                         temperature=self.temperature,
                     )
                     if isinstance(res, str) and res.strip():
@@ -186,9 +181,6 @@ class HyDEGenerator:
             elapsed_ms = (time.perf_counter() - start_time) * 1000.0
 
             if response_text:
-                cand_clean = re.sub(r'<think>[\s\S]*?(?:</think>|$)', '', response_text, flags=re.IGNORECASE).strip()
-                if cand_clean:
-                    response_text = cand_clean
                 logger.info(
                     "HyDE passage synthesized successfully in %.1fms (%d chars)",
                     elapsed_ms,

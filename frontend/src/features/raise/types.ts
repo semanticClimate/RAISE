@@ -28,8 +28,6 @@ export interface ResponseVersion {
 export interface QuestionVersion {
   id: string;
   question: string;
-  query_images?: string[];
-  query_image_count?: number;
   responseVersions: ResponseVersion[];
   currentResponseVersionIndex: number;
   timestamp?: string;
@@ -53,8 +51,6 @@ export interface ChatMessage {
   feedback?: 'thumbs_up' | 'thumbs_down' | null;
   mode?: 'fast' | 'expert' | 'conversational';
   id?: string;
-  query_images?: string[];
-  query_image_count?: number;
 }
 
 export interface ChatSession {

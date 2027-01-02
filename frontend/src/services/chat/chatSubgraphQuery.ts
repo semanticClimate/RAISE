@@ -20,8 +20,6 @@ export async function executeSubgraphQuery(
   onAbort?: () => void
 ): Promise<ApiResponse<SubgraphQueryResponse>> {
   const effectiveMode = req.mode || (req.hops && req.hops > 1 ? 'expert' : 'fast');
-  const effectiveRequestId =
-    req.request_id || `req-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
   const startTime = Date.now();
   let accumulatedStreamText = '';
 
@@ -40,9 +38,6 @@ export async function executeSubgraphQuery(
       ENDPOINTS.CHAT,
       {
         method: 'POST',
-        headers: {
-          'X-Request-Id': effectiveRequestId,
-        },
         body: JSON.stringify({
           message: req.query,
           query: req.query,
@@ -51,7 +46,7 @@ export async function executeSubgraphQuery(
           chat_history: req.chat_history,
           session_id: req.thread_id,
           thread_id: req.thread_id,
-          request_id: effectiveRequestId,
+          request_id: req.request_id,
           active_docs:
             req.active_docs && req.active_docs.length > 0 ? req.active_docs : undefined,
           format: 'sse',
@@ -60,8 +55,6 @@ export async function executeSubgraphQuery(
           top_k: req.top_k ?? (effectiveMode === 'expert' ? 8 : effectiveMode === 'conversational' ? 0 : 4),
           parser: req.parser || (effectiveMode === 'expert' ? 'docling' : 'fast'),
           full_potential: effectiveMode === 'expert',
-          query_images:
-            req.query_images && req.query_images.length > 0 ? req.query_images : undefined,
         }),
         signal,
         timeoutMs: 90000,
@@ -171,7 +164,7 @@ export async function executeSubgraphQuery(
     chat_history: req.chat_history,
     session_id: req.thread_id,
     thread_id: req.thread_id,
-    request_id: effectiveRequestId,
+    request_id: req.request_id,
     active_docs:
       req.active_docs && req.active_docs.length > 0 ? req.active_docs : undefined,
     document_filter: req.document_filter,
@@ -179,7 +172,6 @@ export async function executeSubgraphQuery(
     top_k: req.top_k ?? (effectiveMode === 'expert' ? 8 : effectiveMode === 'conversational' ? 0 : 4),
     parser: req.parser || (effectiveMode === 'expert' ? 'docling' : 'fast'),
     full_potential: effectiveMode === 'expert',
-    query_images: req.query_images && req.query_images.length > 0 ? req.query_images : undefined,
   };
 
   const chatRes = await apiClient.request<Record<string, unknown>>(
@@ -187,9 +179,6 @@ export async function executeSubgraphQuery(
     undefined,
     {
       method: 'POST',
-      headers: {
-        'X-Request-Id': effectiveRequestId,
-      },
       body: JSON.stringify(chatPayload),
       signal,
       timeoutMs: 45000,

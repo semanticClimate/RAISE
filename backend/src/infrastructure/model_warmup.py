@@ -129,8 +129,6 @@ def warmup_all_neural_models(
                                 [("warmup query", "warmup passage")],
                                 show_progress_bar=False,
                             )
-                        elif hasattr(reranker.model, "compute_score"):
-                            _ = reranker.model.compute_score([("warmup query", "warmup passage")])
                     except Exception:
                         pass
                     dur = round((time.perf_counter() - t0) * 1000, 1)

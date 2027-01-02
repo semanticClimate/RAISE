@@ -12,10 +12,10 @@ if TYPE_CHECKING:
 
 # Lean, Simplified 6-Category Schema for Low-Latency, Zero-Hallucination Cypher Generation
 SIMPLIFIED_NODE_LABELS = [
-    "Startup",           # Deep-tech commercial ventures and spin-outs
-    "EcosystemEnabler",  # Incubation cells, tech parks, accelerators
+    "Startup",           # Deep-tech commercial ventures (e.g., XYMA Analytics, Mindgrove, NeoMotion)
+    "EcosystemEnabler",  # Incubation cells, tech parks, accelerators (e.g., IITMIC, IITM Research Park)
     "CoE",               # Centres of Excellence, specialised research labs & departments
-    "Institution",       # Core universities, research councils, and academic institutions
+    "Institution",       # Core universities and institutions (e.g., IIT Madras, BRIC, Panjab University)
     "Person",            # Key researchers, PIs, founders, and directors
     "Metric",            # Financial grants, patent counts, investments, revenue metrics
 ]

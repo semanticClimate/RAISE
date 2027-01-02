@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .academic_models import AcademicEntity, AcademicRelation
 from .academic_personnel_facts import extract_personnel_and_metrics
-from src.core.config import models, resolve_local_model_path
+from src.core.config import models
 
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
@@ -72,7 +72,7 @@ class AcademicDomainExtractor:
         if cls._gliner_model is None and HAS_GLINER:
             try:
                 import torch
-                cls._gliner_model = GLiNER.from_pretrained(resolve_local_model_path(cls.GLINER_MODEL_NAME))
+                cls._gliner_model = GLiNER.from_pretrained(cls.GLINER_MODEL_NAME)
                 if torch.cuda.is_available():
                     cls._gliner_model = cls._gliner_model.to("cuda")
             except Exception:

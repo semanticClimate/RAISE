@@ -48,7 +48,6 @@ async def query_pipeline(
         document_filter=request_data.document_filter,
         chat_history=request_data.chat_history,
         mode=mode,
-        query_images=request_data.query_images,
     )
     return JSONResponse(content=result)
 
@@ -78,7 +77,6 @@ async def query_pipeline_stream(
             document_filter=request_data.document_filter,
             chat_history=request_data.chat_history,
             mode=mode,
-            query_images=request_data.query_images,
         ),
         media_type="text/event-stream",
         headers={
@@ -127,7 +125,6 @@ async def graphrag_subgraph_query(
             doc_filter=doc_filter,
             active_docs=active_docs,
             mode=mode,
-            query_images=body.get("query_images"),
         )
         subg = result.get("subgraph") or {}
         n_cnt = len(subg.get("nodes", [])) if isinstance(subg, dict) else 0

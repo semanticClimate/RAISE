@@ -14,14 +14,7 @@ export interface UseChatEditingOptions {
   setRegeneratingIndex: (idx: number | null) => void;
   setActiveExecutingQuery: (q: string) => void;
   updateSessionInMemory: (msgs: ChatMessage[], threadId: string) => void;
-  executeQuery: (
-    q: string,
-    options?: {
-      regenerateAtAssistantIndex?: number;
-      baseConversation?: ChatMessage[];
-      queryImages?: string[];
-    }
-  ) => Promise<void>;
+  executeQuery: (q: string, options?: { regenerateAtAssistantIndex?: number; baseConversation?: ChatMessage[] }) => Promise<void>;
   setIsAutoScrollLocked: (locked: boolean) => void;
   setShowScrollToBottom: (show: boolean) => void;
 }
@@ -211,7 +204,6 @@ export function useChatEditing({
 
       await executeQuery(trimmed, {
         baseConversation,
-        queryImages: conversation[userIndex]?.query_images,
       });
     },
     [
@@ -244,7 +236,6 @@ export function useChatEditing({
       try {
         await executeQuery(activeQuestion, {
           regenerateAtAssistantIndex: assistantIndex,
-          queryImages: activeQVer?.query_images ?? userMsg.query_images,
         });
       } finally {
         setRegeneratingIndex(null);

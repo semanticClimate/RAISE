@@ -34,12 +34,6 @@ from src.parsers.text_quality import (
 )
 from src.parsers.pymupdf_engine import PyMuPDFParserEngine
 from src.parsers.docling_engine import DoclingParserEngine, HAS_DOCLING
-from src.parsers.stitcher import (
-    stitch_and_chunk_sections,
-    chunk_parsed_sections,
-    chunk_sections,
-    build_stitched_chunks,
-)
 
 try:
     import pymupdf
@@ -122,8 +116,6 @@ class SmartDocumentParser:
                     pdf_path.name,
                 )
                 use_docling = False
-        elif eng_lower in ("pymupdf", "fitz"):
-            use_docling = False
         elif full_potential:
             use_docling = HAS_DOCLING
         elif eng_lower == "fast":
@@ -146,7 +138,7 @@ class SmartDocumentParser:
             pdf_path=pdf_path,
             max_pages=max_pages,
             extract_tables=effective_extract_tables,
-            do_ocr=True,
+            do_ocr=False,
         )
 
     # Expose helper static methods for backward compatibility
@@ -178,8 +170,4 @@ __all__ = [
     "TextQualityGate",
     "normalize_text",
     "coalesce_markdown_sections",
-    "stitch_and_chunk_sections",
-    "chunk_parsed_sections",
-    "chunk_sections",
-    "build_stitched_chunks",
 ]

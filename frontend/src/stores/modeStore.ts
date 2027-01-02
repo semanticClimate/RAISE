@@ -7,7 +7,6 @@ import {
   getStoredLastConnectedAt,
   getStoredTunnelUrl,
   getStoredUsername,
-  resolveDefaultBaseUrl,
   setApiBaseUrl,
   setApiMode,
   setStoredApiKey,
@@ -77,33 +76,6 @@ const resolveInitialTunnel = (): string => {
 
 const initialTunnel = resolveInitialTunnel();
 
-let offlineRetryTimer: ReturnType<typeof setTimeout> | null = null;
-let offlineRetryAttempt = 0;
-const OFFLINE_RETRY_DELAYS_MS = [800, 1200, 2000, 3000];
-
-const scheduleOfflineRetry = () => {
-  if (typeof window === 'undefined') return;
-  if (offlineRetryTimer) clearTimeout(offlineRetryTimer);
-  const delayMs =
-    OFFLINE_RETRY_DELAYS_MS[Math.min(offlineRetryAttempt, OFFLINE_RETRY_DELAYS_MS.length - 1)];
-  offlineRetryAttempt += 1;
-  offlineRetryTimer = setTimeout(() => {
-    offlineRetryTimer = null;
-    const state = useModeStore.getState();
-    if (state.appMode === 'offline' && !state.isProbing && state.configMode !== 'mock') {
-      state.runCapabilityProbe();
-    }
-  }, delayMs);
-};
-
-const clearOfflineRetry = () => {
-  offlineRetryAttempt = 0;
-  if (offlineRetryTimer) {
-    clearTimeout(offlineRetryTimer);
-    offlineRetryTimer = null;
-  }
-};
-
 export const useModeStore = create<ModeState>((set, get) => ({
   appMode: getApiMode() === 'mock' ? 'mock' : 'offline',
   configMode: getApiMode(),
@@ -159,10 +131,9 @@ export const useModeStore = create<ModeState>((set, get) => ({
 
   clearTunnelUrl: () => {
     setStoredTunnelUrl('');
-    const defaultUrl = resolveDefaultBaseUrl();
-    setApiBaseUrl(defaultUrl, false);
+    setApiBaseUrl('http://127.0.0.1:8000', false);
     set({
-      apiBaseUrl: defaultUrl,
+      apiBaseUrl: 'http://127.0.0.1:8000',
       isTunnelConfigured: true,
       appMode: 'offline',
       capabilities: null,
@@ -171,15 +142,9 @@ export const useModeStore = create<ModeState>((set, get) => ({
       consecutiveFailures: 0,
       isDegraded: false,
     });
-    scheduleOfflineRetry();
   },
 
   setAppMode: (appMode: AppMode) => {
-    if (appMode === 'connected' || appMode === 'degraded') {
-      clearOfflineRetry();
-    } else if (appMode === 'offline') {
-      scheduleOfflineRetry();
-    }
     set({ appMode });
   },
 
@@ -222,7 +187,6 @@ export const useModeStore = create<ModeState>((set, get) => ({
 
     if (isSuccess) {
       computedMode = 'connected';
-      clearOfflineRetry();
       setStoredLastConnectedAt();
     } else if (consecutiveFailures < 3 && (get().appMode === 'connected' || get().appMode === 'degraded')) {
       // Keep workstation operational during transient Docling/RAG compute congestion
@@ -231,7 +195,6 @@ export const useModeStore = create<ModeState>((set, get) => ({
     } else {
       computedMode = 'offline';
       isDegraded = false;
-      scheduleOfflineRetry();
     }
 
     set({
@@ -290,29 +253,13 @@ export const useModeStore = create<ModeState>((set, get) => ({
     set({ isProbing: true, probeError: null });
 
     try {
-      let earlyConnected = false;
-      const caps = await systemService.probeCapabilities((earlyCaps) => {
-        earlyConnected = true;
-        clearOfflineRetry();
-        setStoredLastConnectedAt();
-        set({
-          capabilities: earlyCaps,
-          appMode: 'connected',
-          latencyMs: earlyCaps.latencyMs,
-          isProbing: false,
-          lastConnectedAt: Date.now(),
-        });
-        get().checkReadiness();
-      });
+      const caps = await systemService.probeCapabilities();
 
       let computedMode: AppMode = 'offline';
       if (caps.apiReachable) {
         computedMode = 'connected';
-        clearOfflineRetry();
         setStoredLastConnectedAt();
-        if (!earlyConnected) {
-          get().checkReadiness();
-        }
+        get().checkReadiness();
       } else {
         // Fast fallback probe to local gateway if a remote/tunnel URL failed
         const currentTarget = get().apiBaseUrl || config.apiBaseUrl;
@@ -325,19 +272,8 @@ export const useModeStore = create<ModeState>((set, get) => ({
             const fallbackRes = await systemService.testConnection('http://127.0.0.1:8000');
             if (fallbackRes.success) {
               get().clearTunnelUrl();
-              const localCaps = await systemService.probeCapabilities((earlyLocalCaps) => {
-                clearOfflineRetry();
-                set({
-                  capabilities: earlyLocalCaps,
-                  appMode: 'connected',
-                  latencyMs: earlyLocalCaps.latencyMs,
-                  isProbing: false,
-                  lastConnectedAt: Date.now(),
-                });
-                get().checkReadiness();
-              });
+              const localCaps = await systemService.probeCapabilities();
               if (localCaps.apiReachable) {
-                clearOfflineRetry();
                 set({
                   capabilities: localCaps,
                   appMode: 'connected',
@@ -345,13 +281,13 @@ export const useModeStore = create<ModeState>((set, get) => ({
                   isProbing: false,
                   lastConnectedAt: Date.now(),
                 });
+                get().checkReadiness();
                 return;
               }
             }
           } catch {}
         }
         computedMode = 'offline';
-        scheduleOfflineRetry();
       }
 
       set({
@@ -375,7 +311,6 @@ export const useModeStore = create<ModeState>((set, get) => ({
             get().clearTunnelUrl();
             const localCaps = await systemService.probeCapabilities();
             if (localCaps.apiReachable) {
-              clearOfflineRetry();
               set({
                 capabilities: localCaps,
                 appMode: 'connected',
@@ -396,7 +331,6 @@ export const useModeStore = create<ModeState>((set, get) => ({
         isProbing: false,
         probeError: err instanceof Error ? err.message : String(err ?? 'Capability probe failed'),
       });
-      scheduleOfflineRetry();
     }
   },
 

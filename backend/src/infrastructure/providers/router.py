@@ -206,7 +206,6 @@ class ProviderRouter:
         )
         self.last_used_provider: str = ""
         self.last_used_model: str = ""
-        self.last_usage: Dict[str, int] = {}
 
         # Thread-safe round-robin model rotation across all configured models
         self.round_robin_enabled = os.getenv("LLM_ROUND_ROBIN", "false").lower() in ("true", "1", "yes") or env_backend in ("round_robin", "all")
@@ -477,14 +476,10 @@ class ProviderRouter:
         return available
 
     def get_last_completion_info(self) -> Dict[str, Any]:
-        """Return the actual provider name, model identifier, and token usage from the most recent completion."""
-        usage = self.last_usage if isinstance(self.last_usage, dict) else {}
+        """Return the actual provider name and model identifier used for the most recent completion."""
         return {
             "provider": self.last_used_provider or "unknown",
             "model": self.last_used_model or "default",
-            "prompt_tokens": int(usage.get("prompt_tokens", 0) or 0),
-            "completion_tokens": int(usage.get("completion_tokens", 0) or 0),
-            "total_tokens": int(usage.get("total_tokens", 0) or 0),
         }
 
     def set_task_provider(self, task: Union[InferenceTask, str], provider_name: str) -> None:
@@ -813,8 +808,6 @@ class ProviderRouter:
             # Track successful provider & model metadata
             self.last_used_provider = primary_provider.name
             self.last_used_model = getattr(primary_provider, "model_name", "default")
-            usage = getattr(primary_provider, "get_last_usage", lambda: {})()
-            self.last_usage = dict(usage) if isinstance(usage, dict) else {}
 
             # Record token usage per LLM
             get_token_tracker().record_inference(
@@ -822,8 +815,6 @@ class ProviderRouter:
                 prompt_text=f"{system_prompt or ''}\n{prompt}",
                 completion_text=result,
                 model=getattr(primary_provider, "model_name", None),
-                exact_prompt_tokens=self.last_usage.get("prompt_tokens") or None,
-                exact_completion_tokens=self.last_usage.get("completion_tokens") or None,
             )
             return result
         except Exception as primary_err:
@@ -892,16 +883,12 @@ class ProviderRouter:
                     # Track successful fallback provider & model metadata
                     self.last_used_provider = candidate_prov.name
                     self.last_used_model = getattr(candidate_prov, "model_name", "default")
-                    usage = getattr(candidate_prov, "get_last_usage", lambda: {})()
-                    self.last_usage = dict(usage) if isinstance(usage, dict) else {}
 
                     get_token_tracker().record_inference(
                         provider=candidate_prov.name,
                         prompt_text=f"{system_prompt or ''}\n{prompt}",
                         completion_text=res,
                         model=getattr(candidate_prov, "model_name", None),
-                        exact_prompt_tokens=self.last_usage.get("prompt_tokens") or None,
-                        exact_completion_tokens=self.last_usage.get("completion_tokens") or None,
                     )
                     return res
                 except Exception as fb_err:
@@ -945,15 +932,11 @@ class ProviderRouter:
                             if res and not any(res.startswith(pfx) for pfx in ("Error executing inference", "Cloud LLM error", "Ollama error", "Inference execution error")):
                                 self.last_used_provider = local_cand
                                 self.last_used_model = getattr(cand_prov, "model_name", "default")
-                                usage = getattr(cand_prov, "get_last_usage", lambda: {})()
-                                self.last_usage = dict(usage) if isinstance(usage, dict) else {}
                                 get_token_tracker().record_inference(
                                     provider=local_cand,
                                     prompt_text=f"{system_prompt or ''}\n{prompt}",
                                     completion_text=res,
                                     model=getattr(cand_prov, "model_name", None),
-                                    exact_prompt_tokens=self.last_usage.get("prompt_tokens") or None,
-                                    exact_completion_tokens=self.last_usage.get("completion_tokens") or None,
                                 )
                                 return res
                     except Exception as probe_err:

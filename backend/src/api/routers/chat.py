@@ -58,10 +58,8 @@ from src.api.schemas import (
     AbortRequest,
     BatchChatRequest,
     ChatMessageRequest,
-    ChatResponse,
     FeedbackRequest,
 )
-from src.features.chat.service import resolve_reranker_telemetry
 
 # Modular imports
 from src.core.dispatchers import (
@@ -148,12 +146,7 @@ async def chat_endpoint(
         stream_requested=bool(req.stream),
     )
     session_id = req.session_id or req.thread_id or "default"
-    hdr_req_id = (
-        request.headers.get("x-request-id")
-        or request.headers.get("X-Request-Id")
-        or getattr(request.state, "request_id", None)
-    )
-    request_id = (hdr_req_id.strip()[:64] if hdr_req_id and hdr_req_id.strip() else None) or req.request_id or f"req-{int(time.time() * 1000)}"
+    request_id = req.request_id or f"req-{int(time.time() * 1000)}"
     library = req.library
 
     # 0. Purge any stale cancellation tokens for this session / request so new query executes cleanly
@@ -170,15 +163,7 @@ async def chat_endpoint(
     if not is_allowed:
         return JSONResponse(
             status_code=429,
-            content={
-                "success": False,
-                "error": {
-                    "code": "RATE_LIMIT_EXCEEDED",
-                    "message": "API rate limit exceeded. Please retry momentarily.",
-                    "details": "Too Many Requests",
-                },
-                "detail": "API rate limit exceeded. Please retry momentarily.",
-            },
+            content={"error": "Too Many Requests", "detail": "API rate limit exceeded. Please retry momentarily."},
             headers=rate_headers,
         )
 
@@ -317,10 +302,6 @@ async def chat_endpoint(
                 "latency_sec": 0.005,
                 "durationSec": 0.005,
                 "mode_used": mode,
-                "reranker_mode_used": "text",
-                "reranker_model_used": models.RERANKER_MODEL_NAME,
-                "vl_escalation_reason": None,
-                "visual_evidence_pages": [],
                 "thread_id": session_id,
                 "session_id": session_id,
             },
@@ -354,8 +335,6 @@ async def chat_endpoint(
         payload = {
             "status": "SUCCESS",
             "query": message,
-            "corrected_query": cached.get("corrected_query"),
-            "command": cached.get("command"),
             "answer": cached_ans,
             "thread_id": session_id,
             "session_id": session_id,
@@ -369,10 +348,6 @@ async def chat_endpoint(
             "subgraph": cached.get("subgraph", {"nodes": [], "edges": []}),
             "top_chunks": cached.get("top_chunks", []),
             "quality_gate_decision": _normalize_quality_gate_decision(cached.get("quality_gate_decision", "accept")),
-            "quality_gate_report": cached.get("quality_gate_report"),
-            "stage_ledger": cached.get("stage_ledger"),
-            "synthesis_metadata": cached.get("synthesis_metadata"),
-            "multimodal_active": bool(cached.get("multimodal_active")),
             "selected_tools": cached.get("selected_tools", ["redis_cache"]),
             "decomposed_queries": cached.get("decomposed_queries", []),
             "traceability_score": cached.get("traceability_score", 0.98),
@@ -380,10 +355,6 @@ async def chat_endpoint(
             "latency_sec": 0.005,
             "durationSec": 0.005,
             "mode_used": mode,
-            "reranker_mode_used": cached.get("reranker_mode_used", "text"),
-            "reranker_model_used": cached.get("reranker_model_used", models.RERANKER_MODEL_NAME),
-            "vl_escalation_reason": cached.get("vl_escalation_reason"),
-            "visual_evidence_pages": cached.get("visual_evidence_pages", []),
         }
         if session_id and postgres_manager:
             postgres_manager.save_message(session_id, "user", message, mode=mode, active_docs=req.active_docs)
@@ -410,7 +381,6 @@ async def chat_endpoint(
                 hops=effective_hops,
                 top_k=effective_top_k,
                 chat_history=req.chat_history,
-                query_images=req.query_images,
             )
         except HTTPException:
             record_query_metric(0.0, success=False)
@@ -426,10 +396,8 @@ async def chat_endpoint(
         sources = []
         for c in result.get("citations", []):
             fn = c.get("pdf_filename") or (c.get("metadata", {}).get("pdf_filename") if isinstance(c, dict) else None)
-            p_page = c.get("primary_page") or c.get("physical_page") or c.get("page")
-            entry = f"{fn}#page={p_page}" if (fn and p_page and int(p_page) > 0) else fn
-            if entry and entry not in sources:
-                sources.append(entry)
+            if fn and fn not in sources:
+                sources.append(fn)
         if not sources and result.get("source_documents"):
             sources = result.get("source_documents")
 
@@ -453,23 +421,11 @@ async def chat_endpoint(
             pipeline_info["llm_provider"] = actual_llm_prov
         if actual_llm_model:
             pipeline_info["llm_model"] = actual_llm_model
-        reranker_telemetry = resolve_reranker_telemetry(
-            result,
-            rag_engine=rag_engine,
-            query_images=req.query_images,
-        )
-        if reranker_telemetry.get("reranker_model_used"):
-            pipeline_info["reranker_model"] = reranker_telemetry["reranker_model_used"]
         storage_desc = pipeline_info["storage_used"]
 
-        synth_meta = dict(result.get("synthesis_metadata") or {})
-        synth_meta.update(reranker_telemetry)
-
-        raw_payload = {
+        response_payload = {
             "status": "SUCCESS",
             "query": message,
-            "corrected_query": result.get("corrected_query"),
-            "command": result.get("command"),
             "answer": answer,
             "thread_id": session_id,
             "session_id": session_id,
@@ -483,14 +439,6 @@ async def chat_endpoint(
             "subgraph": result.get("subgraph", {"nodes": [], "edges": []}) or {"nodes": [], "edges": []},
             "top_chunks": result.get("top_chunks", []) or [],
             "quality_gate_decision": _normalize_quality_gate_decision(result.get("quality_gate_decision", "accept")),
-            "quality_gate_report": result.get("quality_gate_report"),
-            "stage_ledger": result.get("stage_ledger"),
-            "synthesis_metadata": synth_meta,
-            "multimodal_active": bool(req.query_images or synth_meta.get("multimodal_active")),
-            "reranker_mode_used": reranker_telemetry["reranker_mode_used"],
-            "reranker_model_used": reranker_telemetry["reranker_model_used"],
-            "vl_escalation_reason": reranker_telemetry["vl_escalation_reason"],
-            "visual_evidence_pages": reranker_telemetry["visual_evidence_pages"],
             "selected_tools": result.get("selected_tools", []) or [],
             "decomposed_queries": result.get("decomposed_queries", []) or [],
             "traceability_score": result.get("traceability_score", 0.95),
@@ -503,14 +451,13 @@ async def chat_endpoint(
             "llm_provider": actual_llm_prov,
             "llm_model": actual_llm_model,
             "encoder_model": pipeline_info["encoder_model"],
-            "reranker_model": reranker_telemetry["reranker_model_used"] or pipeline_info["reranker_model"],
+            "reranker_model": pipeline_info["reranker_model"],
             "nli_verifier_model": pipeline_info["nli_verifier_model"],
             "persisted": bool(session_id is not None),
             "saved": bool(session_id is not None),
             "persistence_status": "saved" if session_id else "ephemeral",
             "persistence_error": None,
         }
-        response_payload = ChatResponse(**raw_payload).model_dump()
 
         top_chunks_count = len(response_payload.get("top_chunks", []))
         subg = response_payload.get("subgraph") or {}

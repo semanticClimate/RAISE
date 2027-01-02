@@ -14,7 +14,6 @@ Implements the 4-node preprocessing sequence:
 from __future__ import annotations
 
 import logging
-import re
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
@@ -84,47 +83,38 @@ class QueryIntakeEngine:
         """
         Normalizes and repairs user typos, misspelled keywords, or phonetic errors
         using fast LLM completion before intent classification and search retrieval.
-        Preserves named entities, organizational abbreviations, and years.
+        Preserves named entities, organizational abbreviations (e.g., BRIC, DBT, NABI), and years.
         """
         clean_q = query.strip()
         if not clean_q or len(clean_q) < 4:
             return clean_q
 
         lower_q = clean_q.lower()
-        if re.match(r"^(?:hi|hello|hey|good morning|good evening|howdy)(?:[\s,!?.]|$)", lower_q):
+        if any(lower_q.startswith(g) for g in ["hi", "hello", "hey", "good morning", "good evening", "howdy"]):
             return clean_q
 
         try:
             from src.infrastructure.providers.router import get_provider_router, InferenceTask
             llm_router = get_provider_router()
             system_prompt = (
-                "You are an academic search query spell-checker and normalizer for research organizations and institutional reports.\n"
-                "Task: Normalize obvious typos, phonetic misspellings (e.g., 'fisics' -> 'physics', 'finanshal' -> 'financial', "
-                "'direkter' -> 'director'), and dyslexic letter transpositions, omissions, or doublings "
-                "(e.g., 'budegt' -> 'budget', 'resaerch' -> 'research', 'expenidture' -> 'expenditure') in the query.\n"
-                "Strict Preservation Rules:\n"
-                "1. Preserve ALL uppercase acronyms, domain codes, and identifiers verbatim without expanding, lowercasing, or altering them "
-                "(e.g., 'R&D', 'RTI', 'OKF', 'MoU', 'Ph.D.', 'FY', 'INR', 'USD', 'REF/2024/01').\n"
-                "2. Preserve ALL filenames (e.g., 'Annual_Report_2024_25.pdf'), alphanumeric IDs, numbers, numeric ranges "
-                "(e.g., '10-15', '2022-23', '2023-2024'), years (e.g., '2024', '2025'), and currency/measurement units verbatim.\n"
-                "3. Preserve proper nouns and institutional names except for obvious unintended character typos; never invent or substitute entities.\n"
-                "4. If the query already has correct spelling or is ambiguous, return it verbatim as is.\n"
-                "5. Do NOT answer the question, do NOT explain, and do NOT add punctuation or conversational text.\n"
-                "6. Return strictly the single corrected query string."
+                "You are an academic search query spell-checker and normalizer for research organizations and institutional annual reports.\n"
+                "Task: Correct any obvious typos, spelling mistakes, or letter omissions in the query.\n"
+                "Rules:\n"
+                "1. Keep all abbreviations and proper nouns intact (e.g., BRIC, DBT, NABI, THSTI, CIAB, NBRC, RCB, NII, IIT, IITMRP, MoES, DST, CSIR).\n"
+                "2. Preserve all numbers, years (e.g., 2023-24, 2024, 2025), and financial units.\n"
+                "3. If the query already has correct spelling, return it exactly as is.\n"
+                "4. Do NOT answer the question, do NOT explain, and do NOT add punctuation or conversational text.\n"
+                "5. Return strictly the single corrected query string."
             )
-            prov = getattr(llm_router, "active_provider", None)
-            is_reasoning = getattr(prov, "is_reasoning_model", False)
-            max_tokens = 512 if is_reasoning else 80
             corrected = llm_router.complete(
                 prompt=f"User Query: {clean_q}",
                 task=InferenceTask.QUERY_REWRITE,
                 system_prompt=system_prompt,
-                max_tokens=max_tokens,
+                max_tokens=60,
                 temperature=0.0,
             )
             if corrected:
-                cand = re.sub(r'<think>[\s\S]*?(?:</think>|$)', '', corrected, flags=re.IGNORECASE).strip()
-                cleaned = cand.strip('"\'')
+                cleaned = corrected.strip().strip('"\'')
                 if (
                     not any(cleaned.startswith(err) for err in ("Inference execution error", "Error executing", "Cloud LLM", "Ollama error"))
                     and "\n" not in cleaned

@@ -11,16 +11,12 @@ export interface AppConfig {
 }
 
 const envBaseUrl =
-  (typeof import.meta !== 'undefined' ? (import.meta.env?.VITE_API_URL as string | undefined) : undefined) ||
-  (typeof import.meta !== 'undefined' ? (import.meta.env?.VITE_API_BASE_URL as string | undefined) : undefined);
-const envMode =
-  typeof import.meta !== 'undefined'
-    ? (import.meta.env?.VITE_API_MODE as ConfigMode | undefined)
-    : undefined;
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  (import.meta.env.VITE_API_BASE_URL as string | undefined);
+const envMode = import.meta.env.VITE_API_MODE as ConfigMode | undefined;
 
 export const EXPECTED_BACKEND_VERSION =
-  (typeof import.meta !== 'undefined' ? (import.meta.env?.VITE_BACKEND_VERSION as string | undefined) : undefined) ||
-  '1.0.0';
+  (import.meta.env.VITE_BACKEND_VERSION as string | undefined) || '1.0.0';
 
 /**
  * Resolves the default backend API base URL:
@@ -37,8 +33,7 @@ export const resolveDefaultBaseUrl = (): string => {
   if (typeof window !== 'undefined' && window.location && window.location.origin) {
     const port = window.location.port;
     if (port === '5173' || port === '3000') {
-      const hostname = window.location.hostname || '127.0.0.1';
-      return `http://${hostname}:8000`;
+      return 'http://127.0.0.1:8000';
     }
     const origin = window.location.origin;
     if (origin && origin !== 'null' && !origin.startsWith('file:')) {
@@ -52,7 +47,7 @@ export const config: AppConfig = {
   apiBaseUrl: resolveDefaultBaseUrl(),
   apiMode: envMode === 'mock' || envMode === 'remote' || envMode === 'auto' ? envMode : 'remote',
   defaultTimeoutMs: 30000,
-  uploadTimeoutMs: 300000, // Allow up to 300s when backend falls back to synchronous IBM Docling parsing
+  uploadTimeoutMs: 120000, // Large PDFs require 120s for synchronous IBM Docling parsing
   maxGraphHops: 3,
   defaultTopK: 4,
 };

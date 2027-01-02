@@ -10,7 +10,7 @@ import logging
 from typing import Any, AsyncGenerator, Optional
 
 from src.infrastructure.credentials.manager import get_credential_manager
-from src.infrastructure.providers.base import LLMProvider, ProviderHealth, extract_token_usage
+from src.infrastructure.providers.base import LLMProvider, ProviderHealth
 from src.infrastructure.providers.http_client import safe_http_request, ProviderHTTPError
 from src.core.config import models
 
@@ -25,7 +25,6 @@ class GeminiProvider(LLMProvider):
 
     name = "gemini"
     cost_mode = "CLOUD / USER ACCOUNT"
-    _dead_models: set[str] = set()
 
     def __init__(
         self,
@@ -57,23 +56,22 @@ class GeminiProvider(LLMProvider):
         # Try native GenerativeLanguage API first with prioritized models
         raw_candidates = [
             self.model_name,
-            *models.GEMINI_FALLBACK_CANDIDATES,
             models.GEMINI_MODEL_NAME,
+            *models.GEMINI_FALLBACK_CANDIDATES,
         ]
-        # Deduplicate while preserving order, skipping models known to 404 on this endpoint
-        ordered_unique = [m for m in dict.fromkeys(raw_candidates) if m]
-        candidate_models = [m for m in ordered_unique if m not in self._dead_models] or ordered_unique
+        # Deduplicate while preserving order
+        candidate_models = []
+        for m in raw_candidates:
+            if m and m not in candidate_models:
+                candidate_models.append(m)
 
         full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
-        # Ensure short control/rewrite calls have >= 512 output tokens so thinking-capable models never truncate mid-thought
-        eff_max_tokens = max(int(max_tokens or 512), 512) if (max_tokens and int(max_tokens) < 512) else max_tokens
         payload = {
             "contents": [{"parts": [{"text": full_prompt}]}],
-            "generationConfig": {"temperature": temperature, "maxOutputTokens": eff_max_tokens}
+            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens}
         }
 
         last_error = None
-        last_error_priority = -1  # 404=1, timeout/other=2, 429/503=3 (never mask 429/503 with trailing 404)
         for cand_m in candidate_models:
             try:
                 native_url = f"https://generativelanguage.googleapis.com/v1beta/models/{cand_m}:generateContent"
@@ -81,43 +79,33 @@ class GeminiProvider(LLMProvider):
                     native_url,
                     payload=payload,
                     headers={"x-goog-api-key": key},
-                    timeout=kwargs.get("timeout", 45.0),
+                    timeout=kwargs.get("timeout", 8.0),
                     max_retries=1,
                 )
-                cand = resp.get("candidates", [{}])[0]
-                if cand.get("finishReason") == "MAX_TOKENS":
-                    logger.warning(f"Gemini model {cand_m} stopped at MAX_TOKENS (limit={max_tokens}); response may be truncated.")
-                parts = cand.get("content", {}).get("parts", [])
+                parts = resp.get("candidates", [{}])[0].get("content", {}).get("parts", [])
                 text_parts = [p.get("text", "") for p in parts if "text" in p]
                 if text_parts:
-                    if self.model_name in self._dead_models:
-                        self.model_name = cand_m
-                    self._last_usage = extract_token_usage(resp)
+                    self.model_name = cand_m
                     return "".join(text_parts).strip()
             except ProviderHTTPError as pe:
-                status = getattr(pe, "status_code", None)
-                if status in (401, 403):
+                last_error = pe
+                if pe.status_code in (401, 403):
                     # Hard auth failure: don't loop on invalid credentials
                     raise pe
-                is_timeout = "timed out" in str(pe).lower()
-                if pe.classification == "ENDPOINT_UNREACHABLE" and not is_timeout and status not in (500, 502, 503, 504):
+                if pe.classification == "ENDPOINT_UNREACHABLE" or "timed out" in str(pe).lower():
+                    # Network unreachable or connection timed out: fail fast so router falls back to local vLLM instantly
                     raise pe
-                if status == 404:
-                    self._dead_models.add(cand_m)
-                prio = 3 if status in (429, 503) else (1 if status == 404 else 2)
-                if prio >= last_error_priority:
-                    last_error = pe
-                    last_error_priority = prio
-                logger.debug(f"Gemini model {cand_m} failed (HTTP {status}): {pe}. Trying next candidate.")
+                # For 404 (deprecated), 503 (high demand), 429 (rate limited on that model): try next model
+                logger.debug(f"Gemini model {cand_m} failed (HTTP {pe.status_code}): {pe}. Falling back to next candidate.")
                 continue
             except Exception as native_err:
-                if last_error_priority <= 2:
-                    last_error = native_err
-                    last_error_priority = 2
-                logger.debug(f"Gemini model {cand_m} error: {native_err}. Trying next candidate.")
+                last_error = native_err
+                if "timed out" in str(native_err).lower() or isinstance(native_err, TimeoutError):
+                    raise native_err
+                logger.debug(f"Gemini model {cand_m} error: {native_err}. Falling back to next candidate.")
                 continue
 
-        # If candidate models exhausted with error, propagate highest-priority failure to ProviderRouter
+        # If candidate models exhausted with error (429 rate limit, 404 deprecated, or timeout), fail fast so router can switch to local vLLM immediately
         if last_error:
             raise last_error
 
@@ -138,10 +126,9 @@ class GeminiProvider(LLMProvider):
             f"{self.base_url}/chat/completions",
             payload=payload,
             headers=headers,
-            timeout=kwargs.get("timeout", 35.0),
+            timeout=kwargs.get("timeout", 15.0),
             max_retries=1,
         )
-        self._last_usage = extract_token_usage(resp)
         return resp["choices"][0]["message"]["content"]
 
     async def complete_stream(
@@ -175,11 +162,13 @@ class GeminiProvider(LLMProvider):
         # Try native generateContent endpoint first across prioritized models
         raw_candidates = [
             self.model_name,
-            *models.GEMINI_FALLBACK_CANDIDATES,
             models.GEMINI_MODEL_NAME,
+            *models.GEMINI_FALLBACK_CANDIDATES,
         ]
-        ordered_unique = [m for m in dict.fromkeys(raw_candidates) if m]
-        candidate_models = [m for m in ordered_unique if m not in self._dead_models] or ordered_unique
+        candidate_models = []
+        for m in raw_candidates:
+            if m and m not in candidate_models:
+                candidate_models.append(m)
 
         for cand_m in candidate_models:
             try:

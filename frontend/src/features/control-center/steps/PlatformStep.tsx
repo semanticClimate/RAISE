@@ -19,14 +19,13 @@ export const PlatformStep: React.FC = () => {
   const [isSelectorOpen, setIsSelectorOpen] = useState(false);
 
   const clientOSLabel =
-    hardware?.osName ||
-    (hardware?.platform === 'macos'
+    hardware?.platform === 'macos'
       ? 'macOS (Apple Silicon)'
       : hardware?.platform === 'windows'
         ? 'Windows'
         : hardware?.platform === 'linux'
           ? 'Linux'
-          : 'Detected Host OS');
+          : 'macOS (Apple Silicon)';
 
   const platforms: {
     id: TargetPlatform;

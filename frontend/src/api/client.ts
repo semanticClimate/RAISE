@@ -129,24 +129,13 @@ class ApiClient {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-    // Merge external signal if provided (cleaned up in finally to prevent listener retention)
-    const onExternalAbort = () => controller.abort();
+    // Merge external signal if provided
     if (options.signal) {
-      if (options.signal.aborted) {
-        controller.abort();
-      } else {
-        options.signal.addEventListener('abort', onExternalAbort, { once: true });
-      }
+      options.signal.addEventListener('abort', () => controller.abort(), { once: true });
     }
 
-    const incomingReqId =
-      (options.headers as Record<string, string>)?.[`X-Request-Id`] ||
-      (options.headers as Record<string, string>)?.[`X-Request-ID`] ||
-      `req-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-
     const headers: Record<string, string> = {
-      'X-Request-Id': incomingReqId,
-      'X-Request-ID': incomingReqId,
+      'X-Request-ID': `req-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
       ...(options.headers as Record<string, string>),
     };
 
@@ -272,11 +261,6 @@ class ApiClient {
         error: `Network Fetch Exception: ${normErr.message} (Target: ${url})`,
       });
       return { data: null, error: normErr, isMock: false, status: 0 };
-    } finally {
-      clearTimeout(timer);
-      if (options.signal) {
-        options.signal.removeEventListener('abort', onExternalAbort);
-      }
     }
   }
 

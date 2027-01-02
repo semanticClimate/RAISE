@@ -66,12 +66,6 @@ export async function executeStreamRequest(
     headers.set('Content-Type', 'application/json');
   }
 
-  // Correlation header for backend telemetry bus waterfall tracking
-  if (!headers.has('X-Request-Id') && !headers.has('X-Request-ID')) {
-    const generatedId = `req-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-    headers.set('X-Request-Id', generatedId);
-  }
-
   const apiKey = getStoredApiKey();
   if (apiKey && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${apiKey}`);
@@ -88,11 +82,7 @@ export async function executeStreamRequest(
 
   const forwardAbort = () => controller.abort();
   if (options.signal) {
-    if (options.signal.aborted) {
-      controller.abort();
-    } else {
-      options.signal.addEventListener('abort', forwardAbort, { once: true });
-    }
+    options.signal.addEventListener('abort', forwardAbort, { once: true });
   }
 
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
@@ -339,11 +329,8 @@ export async function executeStreamRequest(
     }
     clearTimeout(timer);
     if (watchdogTimer) clearTimeout(watchdogTimer);
-    if (options.signal) {
-      options.signal.removeEventListener('abort', forwardAbort);
-      if (onAbort) {
-        options.signal.removeEventListener('abort', onAbort);
-      }
+    if (options.signal && onAbort) {
+      options.signal.removeEventListener('abort', onAbort);
     }
   }
 }

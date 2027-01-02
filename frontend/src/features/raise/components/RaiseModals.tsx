@@ -20,9 +20,6 @@ const MainSettingsModal = lazy(() =>
 const MainSearchModal = lazy(() =>
   import('../../sidebar/search/SearchModal').then((m) => ({ default: m.SearchModal }))
 );
-const FaqModal = lazy(() =>
-  import('../../faq').then((m) => ({ default: m.FaqModal }))
-);
 
 export interface RaiseModalsProps {
   isSettingsOpen: boolean;
@@ -39,9 +36,6 @@ export interface RaiseModalsProps {
   isVoiceSamplePlaying: boolean;
   onPlaySample: () => void;
   isControlCenterOpen: boolean;
-  isFaqOpen: boolean;
-  onOpenFaq: () => void;
-  onCloseFaq: () => void;
   isSearchModalOpen: boolean;
   onCloseSearchModal: () => void;
   sortedSessions: ChatSession[];
@@ -65,8 +59,6 @@ export interface RaiseModalsProps {
   onOpenPdfViewer: (file: string, pageNumber?: number) => void;
   activePdfCitation: any;
   onClosePdfViewer: () => void;
-  onToggleSelectDoc?: (id: string) => void;
-  onDeselectAllDocs?: () => void;
 }
 
 export const RaiseModals: React.FC<RaiseModalsProps> = ({
@@ -75,8 +67,6 @@ export const RaiseModals: React.FC<RaiseModalsProps> = ({
   setTheme,
   onSelectLibraryDocument,
   onDeleteSourceDoc,
-  onToggleSelectDoc,
-  onDeselectAllDocs,
   sessions,
   onSessionsChange,
   onDeleteAllChats,
@@ -86,9 +76,6 @@ export const RaiseModals: React.FC<RaiseModalsProps> = ({
   isVoiceSamplePlaying,
   onPlaySample,
   isControlCenterOpen,
-  isFaqOpen,
-  onOpenFaq,
-  onCloseFaq,
   isSearchModalOpen,
   onCloseSearchModal,
   sortedSessions,
@@ -130,7 +117,6 @@ export const RaiseModals: React.FC<RaiseModalsProps> = ({
             availableVoices={availableVoices}
             isPlayingSample={isVoiceSamplePlaying}
             onPlaySample={onPlaySample}
-            onOpenFaq={onOpenFaq}
           />
         </Suspense>
       )}
@@ -138,19 +124,6 @@ export const RaiseModals: React.FC<RaiseModalsProps> = ({
       {isControlCenterOpen && isLocalEnvironment() && (
         <Suspense fallback={null}>
           <ControlCenterModal />
-        </Suspense>
-      )}
-
-      {isFaqOpen && (
-        <Suspense fallback={null}>
-          <FaqModal
-            isOpen={isFaqOpen}
-            onClose={onCloseFaq}
-            onViewPdf={(filename, pageNumber) => {
-              onCloseFaq();
-              onOpenPdfViewer(filename, pageNumber);
-            }}
-          />
         </Suspense>
       )}
 
@@ -184,18 +157,6 @@ export const RaiseModals: React.FC<RaiseModalsProps> = ({
             isOpen={isLibraryPickerOpen}
             onClose={onCloseLibraryPicker}
             onSelectDocument={onSelectLibraryDocument}
-            onToggleDocument={(item) => {
-              const matched = sourceDocs.find(
-                (d) => d.name.toLowerCase() === item.name.toLowerCase() || d.id === item.id
-              );
-              if (matched) {
-                if (onToggleSelectDoc) {
-                  onToggleSelectDoc(matched.id);
-                } else {
-                  onDeleteSourceDoc(matched.id, matched.name);
-                }
-              }
-            }}
             attachedDocNames={sourceDocs.filter((d) => d.selected).map((d) => d.name)}
             onOpenUploadFromPC={onBrowseFileClick}
             onViewPdf={onOpenPdfViewer}
@@ -203,23 +164,6 @@ export const RaiseModals: React.FC<RaiseModalsProps> = ({
               items.forEach((item) => {
                 onSelectLibraryDocument(item);
               });
-            }}
-            onDetachAll={() => {
-              if (onDeselectAllDocs) {
-                onDeselectAllDocs();
-              } else {
-                sourceDocs.forEach((d) => {
-                  onDeleteSourceDoc(d.id, d.name);
-                });
-              }
-            }}
-            onDocumentDeleted={(filename) => {
-              const matched = sourceDocs.find(
-                (d) => d.name.toLowerCase() === filename.toLowerCase() || d.id === filename
-              );
-              if (matched) {
-                onDeleteSourceDoc(matched.id, matched.name);
-              }
             }}
           />
         </Suspense>

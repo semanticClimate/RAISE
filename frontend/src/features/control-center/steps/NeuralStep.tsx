@@ -69,6 +69,17 @@ export const NeuralStep: React.FC = () => {
       ]);
       if (cfg) {
         setBackendConfig(cfg);
+        updateConfig({
+          embeddingModel: (cfg.embedding_model as string) || config.embeddingModel,
+          rerankerModel: (cfg.reranker_model as string) || config.rerankerModel,
+          nliVerifierModel:
+            (cfg.nli_verifier_model as string) ||
+            (cfg.nli_model as string) ||
+            config.nliVerifierModel,
+          neuralDevice: (cfg.neural_device as any) || config.neuralDevice,
+          huggingfaceConfigured: Boolean(cfg.huggingface_configured),
+          huggingfaceMasked: String(cfg.huggingface_masked || ''),
+        });
       }
       if (assetsRes && Array.isArray(assetsRes.assets)) {
         setPreflightAssets(assetsRes.assets);
@@ -79,7 +90,7 @@ export const NeuralStep: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [config.embeddingModel, config.rerankerModel, config.nliVerifierModel, config.neuralDevice, updateConfig]);
 
   useEffect(() => {
     refreshBackendData();
@@ -788,56 +799,6 @@ export const NeuralStep: React.FC = () => {
           </div>
         </div>
 
-        {/* 2B. RERANKER ESCALATION POLICY (auto | text | multimodal) */}
-        <div
-          className="p-3 rounded-xl bg-[#111111] border border-[#292929] space-y-2"
-          data-testid="neural-reranker-policy-card"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="text-xs font-bold text-white">
-                Reranker Escalation Policy (RAISE_RERANKER_POLICY)
-              </div>
-              <p className="text-[11px] text-[#A3A3A3]">
-                Controls automatic Vision-Language escalation when visual cues or pasted images are present.
-              </p>
-            </div>
-            {(backendConfig?.multimodal_reranker_model || config.multimodalRerankerModel) && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/5 text-slate-300 border border-white/10">
-                VL: {String(backendConfig?.multimodal_reranker_model || config.multimodalRerankerModel)}
-              </span>
-            )}
-          </div>
-
-          <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Reranker Policy">
-            {(
-              [
-                { id: 'auto', label: 'Auto (Vision Escalation)' },
-                { id: 'text', label: 'Text Only' },
-                { id: 'multimodal', label: 'Multimodal VL' },
-              ] as const
-            ).map((opt) => {
-              const activePolicy = config.rerankerPolicy || 'auto';
-              const isSelected = activePolicy === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => updateConfig({ rerankerPolicy: opt.id })}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'bg-white text-black font-semibold border-white'
-                      : 'bg-[#171717] text-[#D4D4D4] border-[#292929] hover:border-white/30'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         {/* 3. ADVANCED / CUSTOM MODELS (PROGRESSIVE DISCLOSURE) */}
         {customModelSupport && (
           <div className="pt-0.5">
@@ -888,7 +849,13 @@ export const NeuralStep: React.FC = () => {
                           handleApplyCustomModel();
                         }
                       }}
-                      placeholder="e.g. organization/model-name"
+                      placeholder={`e.g. ${
+                        customModelCategory === 'embedding'
+                          ? 'BAAI/bge-m3 or sentence-transformers/all-MiniLM-L6-v2'
+                          : customModelCategory === 'reranker'
+                            ? 'BAAI/bge-reranker-v2-m3'
+                            : 'MoritzLaurer/DeBERTa-v3-base-mnli'
+                      }`}
                       className="w-full px-3 py-1.5 pr-8 rounded-lg bg-black/60 border border-white/15 text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-white transition-colors"
                     />
                     {/* Paste from clipboard button with exact requested SVG */}
@@ -1000,6 +967,10 @@ export const NeuralStep: React.FC = () => {
                     m.status?.toLowerCase().includes('installed') ||
                     m.status?.includes('Built-in')
                   );
+                  const isRerankerMatch =
+                    activeCategoryModal === 'reranker' &&
+                    m.id.includes('v2-m3') &&
+                    configuredEmbedding.includes('embeddinggemma-2');
 
                   return (
                     <button
@@ -1034,6 +1005,12 @@ export const NeuralStep: React.FC = () => {
                         {m.specifications && (
                           <div className="text-[10px] font-mono text-zinc-300">
                             {m.specifications}
+                          </div>
+                        )}
+
+                        {isRerankerMatch && (
+                          <div className="text-[9.5px] font-mono text-zinc-300 leading-tight">
+                            Context (8,192 tokens) matches google/embeddinggemma-2 for zero-truncation cross-attention
                           </div>
                         )}
                       </div>

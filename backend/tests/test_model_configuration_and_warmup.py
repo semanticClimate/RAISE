@@ -111,22 +111,7 @@ def test_nli_verifier_dynamic_label_mapping():
 
 def test_warmup_all_neural_models_execution():
     """Verify that warmup_all_neural_models executes and records component latencies."""
-    if os.getenv("GITHUB_ACTIONS", "").lower() == "true":
-        mock_rag = MagicMock()
-        mock_ve = MagicMock()
-        mock_m = MagicMock()
-        mock_m.encode.return_value = [[0.1]]
-        mock_ve._get_embedding_model.return_value = mock_m
-        mock_ve.model_key = models.EMBEDDING_MODEL_NAME
-        mock_rag.vector_engine = mock_ve
-        mock_rr = MagicMock()
-        mock_rr.model = MagicMock()
-        mock_rr.model.rerank.return_value = []
-        mock_rr.model_name = models.RERANKER_MODEL_NAME
-        mock_rag.reranker = mock_rr
-        latencies = warmup_all_neural_models(force=True, rag_engine=mock_rag)
-    else:
-        latencies = warmup_all_neural_models()
+    latencies = warmup_all_neural_models()
     assert isinstance(latencies, dict)
     # At least embedding or reranker should be pre-warmed
     assert any(k in latencies for k in ["embedding", "reranker", "nli"])
@@ -142,11 +127,8 @@ def test_readiness_probe_and_endpoint():
     assert isinstance(ready, bool)
 
     client = TestClient(app)
-    try:
-        resp = client.get("/api/ready")
-        assert resp.status_code in [200, 503]
-        data = resp.json()
-        assert "ready" in data
-        assert "status" in data
-    finally:
-        client.close()
+    resp = client.get("/api/ready")
+    assert resp.status_code in [200, 503]
+    data = resp.json()
+    assert "ready" in data
+    assert "status" in data
