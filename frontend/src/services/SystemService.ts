@@ -1,17 +1,20 @@
 import { type ApiResponse, apiClient } from '../api/client';
 import { ENDPOINTS } from '../api/endpoints';
-import { getApiBaseUrl } from '../app/config';
+import { getApiBaseUrl, getStoredApiKey } from '../app/config';
 import {
+  type AuthHandshakeResponse,
+  AuthHandshakeResponseSchema,
   type BackendCapabilities,
   type HardwareTelemetry,
   HardwareTelemetrySchema,
   type Neo4jStatus,
   Neo4jStatusSchema,
-  type AuthHandshakeResponse,
-  AuthHandshakeResponseSchema,
+  type PreflightReport,
+  PreflightReportSchema,
   type RoutingStatusResponse,
   type RoutingUpdateRequest,
 } from '../types';
+import { normalizeError } from '../utils/errorMapper';
 
 export class SystemService {
   private static openApiCheckCache: { reachable: boolean; timestamp: number } | null = null;
@@ -149,12 +152,16 @@ export class SystemService {
   /**
    * Centralized capability and health detection probe.
    * Deduplicates concurrent in-flight calls and caches openapi.json inspection.
+   * Invokes `onReachable` immediately after /api/health returns 200 so document queries
+   * do not stall behind secondary capability probes.
    */
-  public async probeCapabilities(): Promise<BackendCapabilities> {
+  public async probeCapabilities(
+    onReachable?: (partialCapabilities: BackendCapabilities) => void
+  ): Promise<BackendCapabilities> {
     if (SystemService.activeProbePromise) {
       return SystemService.activeProbePromise;
     }
-    SystemService.activeProbePromise = this._executeProbeCapabilities().finally(() => {
+    SystemService.activeProbePromise = this._executeProbeCapabilities(onReachable).finally(() => {
       // Clear coalescing gate after 1.5s
       setTimeout(() => {
         SystemService.activeProbePromise = null;
@@ -191,7 +198,9 @@ export class SystemService {
     }
   }
 
-  private async _executeProbeCapabilities(): Promise<BackendCapabilities> {
+  private async _executeProbeCapabilities(
+    onReachable?: (partialCapabilities: BackendCapabilities) => void
+  ): Promise<BackendCapabilities> {
     const startTime = performance.now();
     const timestamp = new Date().toISOString();
 
@@ -253,6 +262,9 @@ export class SystemService {
         if (typeof resData?.version === 'string' || typeof resData?.api_version === 'string') {
           capabilities.backendVersion = String(resData.version || resData.api_version);
         }
+
+        // Notify caller immediately before secondary capability probes so document listing starts right away
+        onReachable?.({ ...capabilities });
 
         // 2. High-speed concurrent inspection of remaining subsystems
         // Notice: performHandshake() is intentionally omitted here to prevent token churn
@@ -559,6 +571,95 @@ export class SystemService {
         timeoutMs: 4000,
       }
     );
+  }
+
+  /**
+   * Get startup/runtime preflight checks via GET /api/preflight.
+   * Parses JSON payload on both HTTP 200 (ready) and HTTP 503 (degraded checks).
+   */
+  public async getPreflightReport(signal?: AbortSignal): Promise<ApiResponse<PreflightReport>> {
+    const base = getApiBaseUrl();
+    const url = `${base}${ENDPOINTS.PREFLIGHT}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const onExternalAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) controller.abort();
+      else signal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+
+    const headers: Record<string, string> = {};
+    const apiKey = getStoredApiKey();
+    if (apiKey) {
+      headers.Authorization = `Bearer ${apiKey}`;
+      headers['X-API-Key'] = apiKey;
+    }
+
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
+        headers,
+        signal: controller.signal,
+      });
+
+      if (response.status === 200 || response.status === 503) {
+        const raw: unknown = await response.json();
+        const parsed = PreflightReportSchema.safeParse(raw);
+        if (parsed.success) {
+          return { data: parsed.data, error: null, isMock: false, status: response.status };
+        }
+      }
+
+      let errBody: unknown = response.statusText;
+      try {
+        errBody = await response.json();
+      } catch {}
+      return {
+        data: null,
+        error: normalizeError(errBody, ENDPOINTS.PREFLIGHT, response.status),
+        isMock: false,
+        status: response.status,
+      };
+    } catch (err) {
+      return {
+        data: null,
+        error: normalizeError(err, ENDPOINTS.PREFLIGHT, 0),
+        isMock: false,
+        status: 0,
+      };
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onExternalAbort);
+    }
+  }
+
+  /**
+   * Fetch live system configuration (`GET /api/system/config`)
+   */
+  public async getSystemConfig(
+    signal?: AbortSignal
+  ): Promise<ApiResponse<Record<string, unknown>>> {
+    return apiClient.request<Record<string, unknown>>(ENDPOINTS.SYSTEM_CONFIG, undefined, {
+      method: 'GET',
+      signal,
+      timeoutMs: 8000,
+    });
+  }
+
+  /**
+   * Persist system configuration (`POST /api/system/config`)
+   */
+  public async updateSystemConfig(
+    payload: Record<string, unknown>,
+    signal?: AbortSignal
+  ): Promise<ApiResponse<Record<string, unknown>>> {
+    return apiClient.request<Record<string, unknown>>(ENDPOINTS.SYSTEM_CONFIG, undefined, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal,
+      timeoutMs: 10000,
+    });
   }
 }
 

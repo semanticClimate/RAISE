@@ -1,7 +1,10 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
+import { systemConfigQueryOptions } from '../api/queryOptions';
+import { useControlCenterStore } from '../features/control-center/store/useControlCenterStore';
 import { systemService } from '../services/SystemService';
 import { useModeStore } from '../stores/modeStore';
+import type { RerankerPolicy } from '../types';
 
 export interface DynamicModelItem {
   provider: string;
@@ -21,6 +24,11 @@ export interface UseDynamicModelsResult {
   activeModel: string | null;
   activeProvider: string | null;
   hasActiveModel: boolean;
+  rerankerPolicy: RerankerPolicy;
+  rerankerModel: string | null;
+  multimodalRerankerModel: string | null;
+  isUpdatingRerankerPolicy: boolean;
+  updateRerankerPolicy: (policy: RerankerPolicy) => Promise<void>;
   isLoading: boolean;
   isError: boolean;
   refetch: () => Promise<void>;
@@ -90,6 +98,48 @@ export function useDynamicModels(): UseDynamicModelsResult {
     staleTime: 30_000,
   });
 
+  const configQuery = useQuery({
+    ...systemConfigQueryOptions(),
+    enabled: isConnected,
+  });
+
+  const policyMutation = useMutation({
+    mutationFn: async (policy: RerankerPolicy) => {
+      const resp = await systemService.updateSystemConfig({ reranker_policy: policy });
+      if (resp.error || resp.status >= 400) {
+        throw new Error(resp.error?.message || `Failed to update reranker policy (${resp.status})`);
+      }
+      return policy;
+    },
+    onSuccess: async (policy) => {
+      const cc = useControlCenterStore.getState();
+      cc.updateConfig({ rerankerPolicy: policy });
+      cc.saveBaseline();
+      await queryClient.invalidateQueries({ queryKey: ['system', 'config'] });
+    },
+  });
+
+  const sysCfg = configQuery.data;
+  const rerankerPolicy: RerankerPolicy =
+    sysCfg?.reranker_policy === 'text' ||
+    sysCfg?.reranker_policy === 'multimodal' ||
+    sysCfg?.reranker_policy === 'auto'
+      ? sysCfg.reranker_policy
+      : 'auto';
+  const rerankerModel =
+    typeof sysCfg?.reranker_model === 'string' ? sysCfg.reranker_model : null;
+  const multimodalRerankerModel =
+    typeof sysCfg?.multimodal_reranker_model === 'string'
+      ? sysCfg.multimodal_reranker_model
+      : null;
+
+  const updateRerankerPolicy = useCallback(
+    async (policy: RerankerPolicy) => {
+      await policyMutation.mutateAsync(policy);
+    },
+    [policyMutation]
+  );
+
   const models = useMemo(() => systemModelsQuery.data ?? [], [systemModelsQuery.data]);
   const discoveredProviders = useMemo(() => discoveredQuery.data ?? {}, [discoveredQuery.data]);
 
@@ -110,6 +160,7 @@ export function useDynamicModels(): UseDynamicModelsResult {
       queryClient.invalidateQueries({ queryKey: ['system', 'models'] }),
       queryClient.invalidateQueries({ queryKey: ['system', 'dynamic-llms'] }),
       queryClient.invalidateQueries({ queryKey: ['system', 'models-discovered'] }),
+      queryClient.invalidateQueries({ queryKey: ['system', 'config'] }),
     ]);
   }, [queryClient]);
 
@@ -119,6 +170,11 @@ export function useDynamicModels(): UseDynamicModelsResult {
     activeModel,
     activeProvider,
     hasActiveModel,
+    rerankerPolicy,
+    rerankerModel,
+    multimodalRerankerModel,
+    isUpdatingRerankerPolicy: policyMutation.isPending,
+    updateRerankerPolicy,
     isLoading: systemModelsQuery.isLoading,
     isError: systemModelsQuery.isError,
     refetch,

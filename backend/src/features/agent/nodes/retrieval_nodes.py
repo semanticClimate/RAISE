@@ -18,9 +18,73 @@ from src.retrieval.fusion import (
     reciprocal_rank_fusion,
     filter_subgraph_entity_mismatches,
     hydrate_macro_chunks,
+    sanitize_retrieval_query,
+    search_multi_doc_balanced,
+    balance_chunks_by_doc,
 )
+from src.retrieval.reranker import ensure_visual_page_images
 
 logger = logging.getLogger("raise.features.agent.retrieval_nodes")
+
+
+def _select_embedding_task_type(query: str) -> str:
+    """Choose 'qa' for natural-language questions and 'search' for keyword queries."""
+    q_s = str(query or "").strip()
+    q_l = q_s.lower()
+    if "?" in q_s or re.match(
+        r"^(?:what|how|why|who|whom|whose|which|when|where|explain|describe|connect|compare|calculate|report|read|inspect|list|using|across|from|in)\b",
+        q_l,
+    ):
+        return "qa"
+    return "search"
+
+
+def _make_vector_search_fn(vector_engine: Any, query: str):
+    """Wrap vector_engine.search with task_type='qa' when supported, falling back cleanly for mocks."""
+    task_t = _select_embedding_task_type(query)
+
+    def _search_fn(**kwargs: Any):
+        try:
+            return vector_engine.search(**kwargs, task_type=task_t)
+        except TypeError:
+            return vector_engine.search(**kwargs)
+
+    return _search_fn
+
+
+def _rank_networkx_seeds(
+    graph: Any,
+    query_text: str,
+    tokens: list[str],
+    top_chunks: list[Dict[str, Any]],
+    limit: int = 20,
+) -> list[Any]:
+    """Score and select highest-relevance NetworkX seed nodes rather than stopping at arbitrary insertion order."""
+    query_lower = (query_text or "").lower()
+    scored: list[tuple[float, Any]] = []
+    chunk_texts = [str(ch.get("text") or ch.get("plain_text") or "").lower() for ch in top_chunks[:6]]
+    chunk_ids = {str(ch.get("id") or ch.get("chunk_id") or "").split("_prop_")[0] for ch in top_chunks[:8]}
+
+    for nid, ndata in graph.nodes(data=True):
+        lbl = str(ndata.get("label", nid)).lower().strip()
+        nid_str = str(nid).lower()
+        score = 0.0
+        if len(lbl) >= 3 and lbl in query_lower:
+            score += 10.0 + min(5.0, len(lbl) * 0.1)
+        elif len(nid_str) >= 3 and nid_str in query_lower:
+            score += 6.0
+        tok_hits = sum(1 for tok in tokens if len(tok) >= 3 and (tok in lbl or tok in nid_str))
+        if tok_hits > 0:
+            score += tok_hits * 3.0
+        if str(nid) in chunk_ids:
+            score += 5.0
+        elif len(lbl) >= 4 and any(lbl in ct for ct in chunk_texts):
+            score += 2.5
+        if score > 0.0:
+            scored.append((score, nid))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [nid for _, nid in scored[:limit]]
 
 
 class RetrievalNodesMixin:
@@ -103,9 +167,10 @@ class RetrievalNodesMixin:
 
         dense_chunks = []
         seen_chunk_keys = set()
-        retrieval_k = max(state.get("top_k", 16), 16)
+        retrieval_k = max(state.get("top_k", 16), 24)
         for q_sub in queries_to_search:
-            chunks = self.rag_engine.vector_engine.search(
+            chunks = search_multi_doc_balanced(
+                _make_vector_search_fn(self.rag_engine.vector_engine, q_sub),
                 query=q_sub,
                 top_k=retrieval_k,
                 doc_filter=state.get("document_filter"),
@@ -127,7 +192,13 @@ class RetrievalNodesMixin:
         bm25_idx = self._get_bm25_index()
         if bm25_idx:
             for q_sub in queries_to_search:
-                raw_bm25 = bm25_idx.search(q_sub, top_k=retrieval_k, active_docs=state.get("active_docs"), doc_filter=state.get("document_filter"))
+                raw_bm25 = search_multi_doc_balanced(
+                    bm25_idx.search,
+                    query=q_sub,
+                    top_k=retrieval_k,
+                    active_docs=state.get("active_docs"),
+                    doc_filter=state.get("document_filter"),
+                )
                 for b in raw_bm25:
                     doc_f = state.get("document_filter")
                     b_pdf = b.get("pdf_filename") or (b.get("metadata") or {}).get("pdf_filename", "")
@@ -147,14 +218,23 @@ class RetrievalNodesMixin:
                         b_meta["chunk_id"] = b.get("chunk_id")
                     if "doc_id" not in b_meta:
                         b_meta["doc_id"] = b.get("document_id")
+                    b_plain = b.get("plain_text") or b.get("text") or ""
+                    b_head = str(b_meta.get("heading") or "").strip()
+                    b_enriched = b.get("enriched_text") or (f"title: {b_head} | text: {b_plain}" if b_head else b_plain)
                     b_chunk = {
                         "id": b.get("chunk_id"),
                         "chunk_id": b.get("chunk_id"),
-                        "text": b.get("plain_text", ""),
+                        "text": b_plain,
+                        "plain_text": b_plain,
+                        "enriched_text": b_enriched,
                         "similarity": round(float(b.get("bm25_score", 1.0)), 4),
                         "boosted_score": round(float(b.get("bm25_score", 1.0)), 4),
                         "metadata": b_meta,
                     }
+                    if b_meta.get("page_image_path"):
+                        b_chunk["page_image_path"] = b_meta["page_image_path"]
+                    if b_meta.get("has_visual_elements"):
+                        b_chunk["has_visual_elements"] = bool(b_meta["has_visual_elements"])
                     bkey = b_chunk.get("chunk_id")
                     if bkey not in seen_bm25_keys:
                         seen_bm25_keys.add(bkey)
@@ -228,16 +308,63 @@ class RetrievalNodesMixin:
                     if nid not in nodes_map:
                         nodes_map[nid] = {"id": nid, "name": r.get("name"), "label": r.get("type", "Entity")}
                     if r.get("rel_type") and r.get("target_name"):
-                        edges_list.append({"source": r.get("name"), "type": r.get("rel_type"), "target": r.get("target_name")})
+                        edges_list.append({"source": r.get("name"), "type": r.get("rel_type"), "relation": r.get("rel_type"), "target": r.get("target_name")})
                     if r.get("rel2_type") and r.get("k_target_name") and r.get("target_name"):
-                        edges_list.append({"source": r.get("target_name"), "type": r.get("rel2_type"), "target": r.get("k_target_name")})
+                        edges_list.append({"source": r.get("target_name"), "type": r.get("rel2_type"), "relation": r.get("rel2_type"), "target": r.get("k_target_name")})
                 subgraph = {"nodes": list(nodes_map.values()), "edges": edges_list}
-            else:
-                # Kùzu embedded graph traversal fallback when Neo4j is offline
+
+            # In-memory GraphRAG engine fallback (NetworkX with 2,750+ academic triples)
+            mode = (state.get("mode") or "fast").lower()
+            if not subgraph.get("nodes"):
+                try:
+                    if hasattr(self.rag_engine, "graph_engine") and self.rag_engine.graph_engine and hasattr(self.rag_engine.graph_engine, "graph"):
+                        g = self.rag_engine.graph_engine.graph
+                        if g.number_of_nodes() > 0:
+                            q_for_seeds = state.get("standalone_query") or state.get("query", "")
+                            seed_candidates = _rank_networkx_seeds(
+                                g,
+                                query_text=q_for_seeds,
+                                tokens=tokens,
+                                top_chunks=dense_chunks[:6] + bm25_chunks[:6],
+                                limit=20,
+                            )
+
+                            effective_hops = min(3, max(2, int(state.get("hops") or 3))) if mode == "expert" else 1
+                            effective_max_nodes = 45 if mode == "expert" else 20
+                            extracted = self.rag_engine.graph_engine.extract_subgraph(
+                                seed_node_ids=seed_candidates,
+                                hops=effective_hops,
+                                max_nodes=effective_max_nodes,
+                            )
+                            if extracted and (extracted.get("nodes") or extracted.get("edges")):
+                                sub_nodes = []
+                                for n in extracted.get("nodes", []):
+                                    sub_nodes.append({
+                                        "id": str(n.get("id")),
+                                        "name": str(n.get("label") or n.get("id")),
+                                        "label": str(n.get("type", "Entity")),
+                                    })
+                                sub_edges = []
+                                for e in extracted.get("edges", []):
+                                    rel = e.get("type") or e.get("relation") or "RELATES_TO"
+                                    sub_edges.append({
+                                        "source": str(e.get("source")),
+                                        "type": rel,
+                                        "relation": rel,
+                                        "target": str(e.get("target")),
+                                    })
+                                subgraph = {"nodes": sub_nodes, "edges": sub_edges}
+                except Exception as _nx_err:
+                    logger.debug("In-memory GraphRAG engine fallback skipped: %s", _nx_err)
+
+            # Secondary fallback to Kùzu embedded graph engine if still empty
+            if not subgraph.get("nodes"):
                 try:
                     from src.graph.kuzu_graph import get_kuzu_engine
                     kuzu_eng = get_kuzu_engine()
                     if kuzu_eng and kuzu_eng._initialized:
+                        k_nodes_map = {}
+                        k_edges_list = []
                         for tok in tokens:
                             k_edges = kuzu_eng.find_neighborhood(tok, max_hops=2)
                             for ke in k_edges:
@@ -246,13 +373,15 @@ class RetrievalNodesMixin:
                                     tgt = ke.get("target")
                                     rel = ke.get("relation", "RELATES_TO")
                                     if src and tgt:
-                                        nodes_map[src] = {"id": src, "name": src, "label": "Entity"}
-                                        nodes_map[tgt] = {"id": tgt, "name": tgt, "label": "Entity"}
-                                        edges_list.append({"source": src, "type": rel, "target": tgt})
-                        subgraph = {"nodes": list(nodes_map.values()), "edges": edges_list}
+                                        k_nodes_map[src] = {"id": src, "name": src, "label": "Entity"}
+                                        k_nodes_map[tgt] = {"id": tgt, "name": tgt, "label": "Entity"}
+                                        k_edges_list.append({"source": src, "type": rel, "relation": rel, "target": tgt})
+                        if k_nodes_map:
+                            subgraph = {"nodes": list(k_nodes_map.values()), "edges": k_edges_list}
                 except Exception as _k_err:
                     logger.debug("Kuzu embedded graph fallback skipped: %s", _k_err)
-        except Exception:
+        except Exception as _sub_err:
+            logger.debug("Subgraph extraction error: %s", _sub_err)
             subgraph = {"nodes": [], "edges": []}
 
         # Enforce strict institutional boundary filtering on graph evidence
@@ -266,7 +395,7 @@ class RetrievalNodesMixin:
         graph_chunks = []
         for g_idx, edge in enumerate(subgraph.get("edges", [])):
             src = edge.get("source")
-            rel = edge.get("type")
+            rel = edge.get("type") or edge.get("relation") or "RELATES_TO"
             tgt = edge.get("target")
             if src and rel and tgt:
                 g_text = f"Institutional Knowledge Graph Fact: {src} --[{rel}]--> {tgt}."
@@ -293,7 +422,8 @@ class RetrievalNodesMixin:
             "table", "schedule", "balance sheet", "revenue", "income", "expenditure",
             "budget", "enrollment", "admitted", "subcategories", "penalty",
             "figures reported", "row", "financial accounts", "statement of", "breakdown",
-            "nature index", "ranking", "rankings", "position", "positions", "rank", "profile"
+            "nature index", "ranking", "rankings", "position", "positions", "rank", "profile",
+            "overall", "category", "categories", "government", "score", "scores"
         ]
         has_table_intent = any(kw in q_text for kw in table_intent_keywords)
         has_exact_identifier = bool(re.search(r"\b[A-Za-z0-9\-_]{3,}\b", q_text) and any(c.isupper() or c.isdigit() for c in state.get("query", "")))
@@ -305,21 +435,39 @@ class RetrievalNodesMixin:
             candidate_channels.append(graph_chunks)
             channel_weights.append(1.05)
 
+        from src.retrieval.fusion import expand_serial_list_tails, find_entity_header_chunks
+
+        rerank_query = sanitize_retrieval_query(state.get("standalone_query") or state.get("query", ""))
+        entity_chunks = find_entity_header_chunks(
+            rerank_query,
+            vector_engine=getattr(self.rag_engine, "vector_engine", None),
+            active_docs=state.get("active_docs"),
+            limit=8,
+        )
+        if entity_chunks:
+            candidate_channels.append(entity_chunks)
+            channel_weights.append(1.15)
         fused_candidates = reciprocal_rank_fusion(
             ranked_lists=candidate_channels,
             k=60,
             weights=channel_weights,
             table_boost=has_table_intent,
+            intent=state.get("query_intent"),
+            query=rerank_query,
         )
+        if len(fused_candidates) > 8:
+            substantive = [c for c in fused_candidates if len(str(c.get("plain_text") or c.get("text") or "").split()) >= 12]
+            if len(substantive) >= 4:
+                fused_candidates = substantive
 
         if telemetry:
             telemetry.complete_stage("FUSION", f"Reciprocal rank fusion merged {len(fused_candidates)} candidate chunks (including {len(graph_chunks)} graph facts)")
             telemetry.start_stage("RERANKING")
 
-        rerank_query = state.get("standalone_query") or state.get("query", "")
-        rerank_top_n = max(state.get("top_k", 10), 10)
+        rerank_top_n = max(state.get("top_k", 10), 12)
         is_fast_mode = (state.get("mode") or "fast").lower() == "fast"
-        rerank_pool = fused_candidates[:24] if (is_fast_mode and len(fused_candidates) > 24) else fused_candidates
+        rerank_pool = fused_candidates[:28] if (is_fast_mode and len(fused_candidates) > 28) else fused_candidates[:36]
+        ensure_visual_page_images(rerank_pool, query=rerank_query)
         reranked = self.rag_engine.agent_router.reranker.rerank(
             query=rerank_query,
             candidates=rerank_pool,
@@ -327,9 +475,23 @@ class RetrievalNodesMixin:
             top_n=rerank_top_n,
             subqueries=decomp,
         )
+        reranked = balance_chunks_by_doc(
+            reranked,
+            fused_candidates,
+            state.get("active_docs"),
+            top_n=rerank_top_n,
+            min_per_doc=3,
+        )
 
         # GraphRAG Macro-Chunk Hydration: Expand small fragmented chunks into rich parent sections
-        hydrated_chunks = hydrate_macro_chunks(reranked)
+        hydrated_chunks = hydrate_macro_chunks(reranked, query=rerank_query)
+        hydrated_chunks = expand_serial_list_tails(
+            hydrated_chunks,
+            query=rerank_query,
+            vector_engine=getattr(self.rag_engine, "vector_engine", None),
+            max_tails_per_doc=2,
+        )
+        ensure_visual_page_images(hydrated_chunks, query=rerank_query)
 
         if telemetry:
             telemetry.complete_stage("RERANKING", f"Reranked top {len(hydrated_chunks)} macro-hydrated chunks using cross-encoder")
@@ -387,15 +549,19 @@ class RetrievalNodesMixin:
                 f"Verification Issue / Missing Details: {rejection_reason or 'Lack of specific grounded facts or numerical completeness.'}\n"
                 f"Targeted Search Query:"
             )
+            prov = getattr(llm_router, "active_provider", None)
+            is_reasoning = getattr(prov, "is_reasoning_model", False)
+            max_tokens = 512 if is_reasoning else 80
             llm_rewrite = llm_router.complete(
                 prompt=prompt,
                 task=InferenceTask.QUERY_REWRITE,
                 system_prompt=system_prompt,
-                max_tokens=64,
+                max_tokens=max_tokens,
                 temperature=0.2,
             )
             if llm_rewrite:
-                cand = llm_rewrite.strip().strip('"\'')
+                cand = re.sub(r'<think>[\s\S]*?(?:</think>|$)', '', llm_rewrite, flags=re.IGNORECASE).strip()
+                cand = cand.strip('"\'')
                 if (
                     not any(cand.startswith(pfx) for pfx in ("Inference execution error", "Error executing", "Cloud LLM", "Ollama error"))
                     and "\n" not in cand
@@ -461,7 +627,7 @@ class RetrievalNodesMixin:
             top_n=state.get("top_k", 8),
             subqueries=[search_query],
         )
-        hydrated_reranked = hydrate_macro_chunks(reranked)
+        hydrated_reranked = hydrate_macro_chunks(reranked, query=base_query)
         return {
             "relevant_chunks": hydrated_reranked,
             "top_chunks": hydrated_reranked,

@@ -23,6 +23,14 @@ from src.cli.document_manager import (
     remove_document_from_library as _fallback_remove,
 )
 from src.cli.persona_classifier import extract_conversational_persona
+from src.cli.console_ui import (
+    handle_keys_command,
+    handle_model_command,
+    handle_reranker_command,
+    render_composer_footer,
+    render_session_card,
+    render_slash_help,
+)
 from src.cli.renderer import C
 from src.cli.status_dashboard import print_help_menu, print_system_status
 from prompts.system_synthesis import clean_repetitive_citations
@@ -67,19 +75,21 @@ def run_interactive_studio(
 ) -> None:
     """Executes the standard interactive user console turn loop."""
     active_docs = pipeline.vector_engine.get_active_workspace_documents()
+    print()
+    print(render_session_card(focused_doc=focused_document, browser_mode="TERMINAL", docs_count=len(active_docs)))
+    print()
 
     if not active_docs:
-        print(f"\n{C.WARN}⚠️   [NO DOCUMENTS ATTACHED]{C.RESET}")
+        print(f"{C.WARN}⚠️   [NO DOCUMENTS ATTACHED]{C.RESET}")
         print("  Your database currently contains 0 reports.")
         print(f"  Type '{C.ACCENT}upload{C.RESET}' to paste a PDF path and ingest your first report.\n")
     elif focused_document:
-        print(f"\n🎯 [{C.MUTED}Active Scope{C.RESET}]: '{C.ACCENT}{focused_document}{C.RESET}' {C.MUTED}(Attached to drawer){C.RESET}")
-        print(f"   {C.MUTED}Type '{C.ACCENT}attach all{C.MUTED}' to search all documents, or '{C.ACCENT}library{C.MUTED}' ('{C.ACCENT}docs{C.MUTED}') to view library.{C.RESET}\n")
+        print(f"🎯 [{C.MUTED}Active Scope{C.RESET}]: '{C.ACCENT}{focused_document}{C.RESET}' {C.MUTED}(Attached to drawer){C.RESET}")
+        print(f"   {C.MUTED}Type '{C.ACCENT}attach all{C.MUTED}' to search all documents, or '{C.ACCENT}/docs{C.MUTED}' to view library.{C.RESET}\n")
 
     while True:
         try:
-            scope_badge = f"{focused_document}" if focused_document else "ALL DOCUMENTS"
-            prompt_label = f"🔍 [{C.ACCENT}{scope_badge}{C.RESET}] Enter Question: "
+            prompt_label = render_composer_footer(focused_doc=focused_document, browser_mode="TERMINAL")
             if cli_query is not None:
                 query = cli_query.strip()
                 print(f"{prompt_label}{query}")
@@ -95,13 +105,39 @@ def run_interactive_studio(
                     break
                 continue
 
-            q_lower = query.lower()
+            raw_cmd = query[1:].strip() if query.startswith("/") else query
+            q_lower = raw_cmd.lower()
+
+            if q_lower == "model" or q_lower.startswith("model "):
+                arg = raw_cmd[5:].strip() if len(raw_cmd) > 5 else ""
+                print(f"\n{handle_model_command(arg)}\n")
+                if cli_query is not None:
+                    break
+                continue
+
+            if q_lower == "reranker" or q_lower.startswith("reranker "):
+                arg = raw_cmd[8:].strip() if len(raw_cmd) > 8 else ""
+                print(f"\n{handle_reranker_command(arg)}\n")
+                if cli_query is not None:
+                    break
+                continue
+
+            if q_lower in ("keys", "apikey", "api_key") or q_lower.startswith(("keys ", "apikey ", "api_key ")):
+                parts = raw_cmd.split(None, 1)
+                arg = parts[1].strip() if len(parts) > 1 else ""
+                print(f"\n{handle_keys_command(arg)}\n")
+                if cli_query is not None:
+                    break
+                continue
 
             if q_lower in ["exit", "quit", "q", ":q"]:
                 print(f"\n{C.CYAN}Exiting RAISE Studio. Goodbye!{C.RESET}")
                 break
 
             if q_lower in ["help", "?", "commands"]:
+                print()
+                print(render_slash_help())
+                print()
                 print_help_menu()
                 if cli_query is not None:
                     break

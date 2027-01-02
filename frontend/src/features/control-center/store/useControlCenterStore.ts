@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { detectProviderFromKey, type DetectedProvider } from '../services/keyDetector';
 import { detectEnvCredentials } from '../services/envDetector';
 import { detectHostOS, platformAdapter } from '../services/platformAdapter';
+import type { StageLedgerPayload } from '../../../types';
 import type {
   CloudApiKeyEntry,
   ControlCenterConfig,
@@ -13,7 +14,7 @@ import type {
 
 interface ControlCenterState {
   isOpen: boolean;
-  activeTab: 'overview' | 'models' | 'neural' | 'databases' | 'platform' | 'launch';
+  activeTab: 'overview' | 'models' | 'neural' | 'databases' | 'platform' | 'launch' | 'telemetry';
   hardware: SystemHardwareInfo | null;
   config: ControlCenterConfig;
   downloadProgress: number; // 0 - 100
@@ -24,12 +25,16 @@ interface ControlCenterState {
   preflightFootprint: string;
   isDirty: boolean;
   baselineConfig: ControlCenterConfig | null;
+  latestStageLedger: StageLedgerPayload | null;
+  recentStageLedgers: StageLedgerPayload[];
+  recordStageLedger: (ledger: StageLedgerPayload) => void;
 
-  setOpen: (open: boolean) => void;
+  setOpen: (open: boolean, tab?: 'overview' | 'models' | 'neural' | 'databases' | 'platform' | 'launch' | 'telemetry') => void;
+  openToTab: (tab: 'overview' | 'models' | 'neural' | 'databases' | 'platform' | 'launch' | 'telemetry') => void;
   resetToBaseline: () => void;
   saveBaseline: () => void;
   markDirty: () => void;
-  setActiveTab: (tab: 'overview' | 'models' | 'neural' | 'databases' | 'platform' | 'launch') => void;
+  setActiveTab: (tab: 'overview' | 'models' | 'neural' | 'databases' | 'platform' | 'launch' | 'telemetry') => void;
   updateConfig: (patch: Partial<ControlCenterConfig>) => void;
   setHardware: (info: SystemHardwareInfo) => void;
   setDownloadProgress: (percent: number, speed: string) => void;
@@ -42,7 +47,7 @@ interface ControlCenterState {
   completeFirstRun: () => void;
 
   // Granular actions for API keys and substrates
-  addApiKey: (initialKey?: string) => void;
+  addApiKey: (initialKey?: string, providerOverride?: string) => string;
   updateApiKey: (id: string, key: string) => void;
   removeApiKey: (id: string) => void;
   setKeyVerification: (id: string, verified: boolean, latencyMs?: number, error?: string) => void;
@@ -81,10 +86,28 @@ export const isConfigDirty = (
     return true;
   }
 
-  // 3. API Keys: Compare real user-configured keys
+  // 3. Fallback Priority & Inference Routing Chain
+  const curFallback = (current.fallbackOrder || []).join(',');
+  const baseFallback = (baseline.fallbackOrder || []).join(',');
+  if (curFallback !== baseFallback) {
+    return true;
+  }
+  const curDisabled = [...(current.disabledProviders || [])].sort().join(',');
+  const baseDisabled = [...(baseline.disabledProviders || [])].sort().join(',');
+  if (curDisabled !== baseDisabled) {
+    return true;
+  }
+  if (current.primaryProvider && baseline.primaryProvider && current.primaryProvider !== baseline.primaryProvider) {
+    return true;
+  }
+  if (current.routingPolicy && baseline.routingPolicy && current.routingPolicy !== baseline.routingPolicy) {
+    return true;
+  }
+
+  // 4. API Keys: Compare configured keys
   const getKeysSummary = (keys?: CloudApiKeyEntry[]) =>
     (keys || [])
-      .filter((k) => k?.key && k.key.trim().length > 0 && k.key !== '••••••••••••••••')
+      .filter((k) => k?.provider && k.provider !== 'unknown' && k?.key && k.key.trim().length > 0)
       .map((k) => `${k.provider}:${k.key.trim()}`)
       .sort()
       .join(';');
@@ -93,25 +116,31 @@ export const isConfigDirty = (
     return true;
   }
 
-  // 4. Hugging Face Access Token
+  // 5. Hugging Face Access Token
   const curHf = (current.huggingfaceToken || '').trim();
   const baseHf = (baseline.huggingfaceToken || '').trim();
-  if (curHf && curHf !== baseHf && curHf !== '••••••••••••••••') {
+  if (curHf !== baseHf) {
     return true;
   }
 
-  // 5. Configured Neural Models (Embedding, Reranker, Verifier)
+  // 6. Configured Neural Models (Embedding, Reranker, Verifier) & Device
   if (current.embeddingModel && baseline.embeddingModel && current.embeddingModel !== baseline.embeddingModel) {
     return true;
   }
   if (current.rerankerModel && baseline.rerankerModel && current.rerankerModel !== baseline.rerankerModel) {
     return true;
   }
+  if ((current.rerankerPolicy || 'auto') !== (baseline.rerankerPolicy || 'auto')) {
+    return true;
+  }
   if (current.nliVerifierModel && baseline.nliVerifierModel && current.nliVerifierModel !== baseline.nliVerifierModel) {
     return true;
   }
+  if (current.neuralDevice && baseline.neuralDevice && current.neuralDevice !== baseline.neuralDevice) {
+    return true;
+  }
 
-  // 6. Storage Profile & Substrates
+  // 7. Storage Profile & Substrates
   if (current.storageMode && baseline.storageMode && current.storageMode !== baseline.storageMode) {
     return true;
   }
@@ -129,6 +158,19 @@ export const isConfigDirty = (
   ) {
     return true;
   }
+  if ((current.knowledgeGraph?.password || '') !== (baseline.knowledgeGraph?.password || '')) {
+    return true;
+  }
+  const curKgUser = current.knowledgeGraph?.user || 'neo4j';
+  const baseKgUser = baseline.knowledgeGraph?.user || 'neo4j';
+  if (curKgUser !== baseKgUser) {
+    return true;
+  }
+  const curKgDb = current.knowledgeGraph?.database || 'neo4j';
+  const baseKgDb = baseline.knowledgeGraph?.database || 'neo4j';
+  if (curKgDb !== baseKgDb) {
+    return true;
+  }
   if (
     current.sessionMemory?.mode &&
     baseline.sessionMemory?.mode &&
@@ -141,6 +183,9 @@ export const isConfigDirty = (
     baseline.sessionMemory?.uri &&
     current.sessionMemory.uri !== baseline.sessionMemory.uri
   ) {
+    return true;
+  }
+  if ((current.sessionMemory?.password || '') !== (baseline.sessionMemory?.password || '')) {
     return true;
   }
   if (
@@ -157,15 +202,23 @@ export const isConfigDirty = (
   ) {
     return true;
   }
+  if ((current.cacheAndSignals?.password || '') !== (baseline.cacheAndSignals?.password || '')) {
+    return true;
+  }
+
+  // 8. Tunnel URL
+  if ((current.tunnelUrl || '').trim() !== (baseline.tunnelUrl || '').trim()) {
+    return true;
+  }
 
   return false;
 };
 
 export const useControlCenterStore = create<ControlCenterState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       isOpen: false,
-      activeTab: 'platform',
+      activeTab: 'overview',
       hardware: {
         platform: defaultPlatform,
         osName: defaultPlatform === 'macos' ? 'macOS (Apple Silicon)' : defaultPlatform === 'windows' ? 'Windows' : 'Linux',
@@ -181,14 +234,27 @@ export const useControlCenterStore = create<ControlCenterState>()(
       preflightFootprint: '~4.6 GB Total Footprint',
       isDirty: false,
       baselineConfig: null,
+      latestStageLedger: null,
+      recentStageLedgers: [],
+      recordStageLedger: (ledger) =>
+        set((s) => ({
+          latestStageLedger: ledger,
+          recentStageLedgers: [
+            ledger,
+            ...s.recentStageLedgers.filter((item) => item.run_id !== ledger.run_id),
+          ].slice(0, 6),
+        })),
       config: {
         firstRunCompleted: typeof process !== 'undefined' && process.env.NODE_ENV === 'test',
         targetPlatform: defaultPlatform,
         llmDeployment: 'cloud',
         storageMode: 'fast',
-        embeddingModel: 'google/embeddinggemma-2',
-        rerankerModel: 'BAAI/bge-reranker-v2-m3',
-        nliVerifierModel: 'dleemiller/finecat-nli-ultra-l',
+        embeddingModel: '',
+        rerankerModel: '',
+        rerankerPolicy: 'auto',
+        multimodalRerankerModel: '',
+        multimodalVisionEnabled: false,
+        nliVerifierModel: '',
         neuralDevice: 'auto',
         huggingfaceToken: '',
         huggingfaceConfigured: false,
@@ -202,7 +268,7 @@ export const useControlCenterStore = create<ControlCenterState>()(
             verified: null,
           },
         ],
-        selectedLocalModel: 'llama3.2:3b',
+        selectedLocalModel: '',
         tunnelUrl: '',
 
         knowledgeGraph: {
@@ -228,21 +294,31 @@ export const useControlCenterStore = create<ControlCenterState>()(
         redisMode: 'in_memory_fallback',
       },
 
-      setOpen: (open) =>
+      setOpen: (open, tab) =>
         set((s): Partial<ControlCenterState> => {
           if (open) {
+            const base = JSON.parse(JSON.stringify(s.config)) as ControlCenterConfig;
             return {
               isOpen: true,
-              activeTab: 'platform',
-              baselineConfig: (s.baselineConfig ?? JSON.parse(JSON.stringify(s.config))) as ControlCenterConfig,
+              activeTab: tab || s.activeTab || 'platform',
+              baselineConfig: base,
               isDirty: false,
             };
           }
           return {
             isOpen: false,
-            activeTab: 'platform',
             isDirty: false,
             baselineConfig: null,
+          };
+        }),
+      openToTab: (tab) =>
+        set((s): Partial<ControlCenterState> => {
+          const base = JSON.parse(JSON.stringify(s.config)) as ControlCenterConfig;
+          return {
+            isOpen: true,
+            activeTab: tab,
+            baselineConfig: base,
+            isDirty: false,
           };
         }),
       setActiveTab: (tab) => set({ activeTab: tab }),
@@ -303,14 +379,18 @@ export const useControlCenterStore = create<ControlCenterState>()(
           isOpen: false,
         })),
 
-      addApiKey: (initialKey = '') => {
+      addApiKey: (initialKey = '', providerOverride) => {
         const id = `key-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
         const detection = detectProviderFromKey(initialKey);
+        const provider = (providerOverride || detection.provider) as CloudApiKeyEntry['provider'];
+        const providerName = providerOverride
+          ? providerOverride.charAt(0).toUpperCase() + providerOverride.slice(1)
+          : detection.displayName;
         const newEntry: CloudApiKeyEntry = {
           id,
           key: initialKey,
-          provider: detection.provider,
-          providerName: detection.displayName,
+          provider,
+          providerName,
           verified: null,
         };
         set((s) => {
@@ -318,12 +398,15 @@ export const useControlCenterStore = create<ControlCenterState>()(
           const updatedConfig: ControlCenterConfig = {
             ...s.config,
             apiKeys: [...currentKeys, newEntry],
+            ...(provider === 'groq' && initialKey ? { groqApiKey: initialKey } : {}),
+            ...(provider === 'gemini' && initialKey ? { geminiApiKey: initialKey } : {}),
           };
           return {
             isDirty: isConfigDirty(updatedConfig, s.baselineConfig),
             config: updatedConfig,
           };
         });
+        return id;
       },
 
       updateApiKey: (id, key) => {
@@ -422,9 +505,16 @@ export const useControlCenterStore = create<ControlCenterState>()(
           if (type === 'cacheAndSignals' && patch.mode) {
             updatedConfig.redisMode = patch.mode;
           }
+          const isConfigChange = Boolean(
+            patch.mode ||
+            patch.uri !== undefined ||
+            patch.password !== undefined ||
+            patch.user !== undefined ||
+            patch.database !== undefined
+          );
           return {
             config: updatedConfig,
-            isDirty: isConfigDirty(updatedConfig, s.baselineConfig),
+            isDirty: isConfigChange ? isConfigDirty(updatedConfig, s.baselineConfig) : s.isDirty,
           };
         });
       },
@@ -505,14 +595,33 @@ export const useControlCenterStore = create<ControlCenterState>()(
               ...s.config,
               apiKeys: updatedApiKeys,
             },
+            baselineConfig: s.isDirty
+              ? s.baselineConfig
+              : s.baselineConfig
+              ? { ...s.baselineConfig, apiKeys: updatedApiKeys }
+              : null,
           };
         });
       },
 
       syncBackendConfig: async () => {
         try {
-          const cfg = await platformAdapter.getConfig();
+          // If user currently has uncommitted changes in Control Center, do NOT overwrite draft config or clear isDirty!
+          if (get().isDirty) {
+            return;
+          }
+
+          const [cfg, routingRes] = await Promise.all([
+            platformAdapter.getConfig(),
+            platformAdapter.getRouting().catch(() => null),
+          ]);
           if (!cfg) return;
+
+          const rawRouting = (routingRes?.data || routingRes) as any;
+          const rawOrder = (rawRouting?.fallback_order || rawRouting?.fallback_chain || []).map((x: string) => (x || '').toLowerCase().trim());
+          const disabled = (rawRouting?.disabled_providers || []).map((x: string) => (x || '').toLowerCase().trim());
+          const primary = ((rawRouting?.pinned_primary_provider || rawRouting?.primary_provider || rawOrder[0] || cfg.llm_backend || '') as string).toLowerCase().trim();
+          const routingPolicy = rawRouting?.routing_policy || (primary === 'vllm' || primary === 'ollama' ? 'LOCAL_FIRST' : 'CLOUD_FIRST');
 
           const llmMode = String(cfg.llm_mode || '');
           const llmBackend = String(cfg.llm_backend || '');
@@ -569,6 +678,10 @@ export const useControlCenterStore = create<ControlCenterState>()(
           const cacheMode = isFast ? 'in_memory_fallback' : ((cfg.redis_mode as SubstrateMode) || defaultSubstrateMode);
 
           set((s) => {
+            if (s.isDirty) {
+              return {};
+            }
+
             // Merge: preserve any user-entered manual keys that are not from backend
             const mergedKeys = [...backendApiKeys];
             for (const existingKey of s.config.apiKeys || []) {
@@ -591,21 +704,47 @@ export const useControlCenterStore = create<ControlCenterState>()(
               });
             }
 
+            const fallbackChain = rawOrder.length > 0 ? rawOrder : s.config.fallbackOrder || ['gemini', 'groq', 'universal', 'local'];
+
             const syncedConfig: ControlCenterConfig = {
               ...s.config,
               firstRunCompleted: Boolean(cfg.first_run_completed ?? s.config.firstRunCompleted),
               llmDeployment: isLocal ? 'local' : 'cloud',
               storageMode: rawStorageMode === 'docker' ? 'docker' : rawStorageMode === 'cloud' ? 'cloud' : 'fast',
               llmMode: (llmMode || s.config.llmMode) as any,
+              fallbackOrder: fallbackChain,
+              disabledProviders: disabled,
+              primaryProvider: primary,
+              routingPolicy: routingPolicy,
+              selectedLocalModel:
+                (cfg.ollama_model as string) ||
+                (cfg.selected_local_model as string) ||
+                (isLocal ? (cfg.llm_model_name as string) : '') ||
+                s.config.selectedLocalModel ||
+                '',
               embeddingModel:
-                (cfg.embedding_model as string) || s.config.embeddingModel || 'google/embeddinggemma-2',
+                (cfg.embedding_model as string) || s.config.embeddingModel || '',
               rerankerModel:
-                (cfg.reranker_model as string) || s.config.rerankerModel || 'BAAI/bge-reranker-v2-m3',
+                (cfg.reranker_model as string) || s.config.rerankerModel || '',
+              rerankerPolicy:
+                cfg.reranker_policy === 'text' ||
+                cfg.reranker_policy === 'multimodal' ||
+                cfg.reranker_policy === 'auto'
+                  ? cfg.reranker_policy
+                  : s.config.rerankerPolicy || 'auto',
+              multimodalRerankerModel:
+                typeof cfg.multimodal_reranker_model === 'string'
+                  ? cfg.multimodal_reranker_model
+                  : s.config.multimodalRerankerModel || '',
+              multimodalVisionEnabled:
+                typeof cfg.multimodal_vision_enabled === 'boolean'
+                  ? cfg.multimodal_vision_enabled
+                  : s.config.multimodalVisionEnabled || false,
               nliVerifierModel:
                 (cfg.nli_verifier_model as string) ||
                 (cfg.nli_model as string) ||
                 s.config.nliVerifierModel ||
-                'dleemiller/finecat-nli-ultra-l',
+                '',
               neuralDevice:
                 (cfg.neural_device as any) ||
                 (cfg.embedding_device as any) ||
@@ -756,28 +895,30 @@ export const useControlCenterStore = create<ControlCenterState>()(
         ) {
           mergedConfig.tunnelUrl = '';
         }
-        // Normalize platform away from 'web' or mobile, or old hardcoded 'windows' on Mac
+        // Normalize platform away from 'web' or mobile
         if (
           !mergedConfig.targetPlatform ||
           mergedConfig.targetPlatform === 'web' ||
           mergedConfig.targetPlatform === 'ios' ||
-          mergedConfig.targetPlatform === 'android' ||
-          (defaultPlatform === 'macos' && mergedConfig.targetPlatform === 'windows')
+          mergedConfig.targetPlatform === 'android'
         ) {
           mergedConfig.targetPlatform = defaultPlatform;
         }
-        if (!mergedConfig.embeddingModel || mergedConfig.embeddingModel === 'BAAI/bge-large-en-v1.5') {
-          mergedConfig.embeddingModel = 'google/embeddinggemma-2';
+        if (!mergedConfig.embeddingModel) {
+          mergedConfig.embeddingModel = '';
         }
-        if (!mergedConfig.rerankerModel || mergedConfig.rerankerModel === 'BAAI/bge-reranker-large' || mergedConfig.rerankerModel === 'jinaai/jina-reranker-v3.5') {
-          mergedConfig.rerankerModel = 'BAAI/bge-reranker-v2-m3';
+        if (!mergedConfig.rerankerModel) {
+          mergedConfig.rerankerModel = '';
         }
         if (
-          !mergedConfig.nliVerifierModel ||
-          mergedConfig.nliVerifierModel === 'FineCat-NLI-DeBERTa' ||
-          mergedConfig.nliVerifierModel === 'dleemiller/finecat-nli-l'
+          mergedConfig.rerankerPolicy !== 'auto' &&
+          mergedConfig.rerankerPolicy !== 'text' &&
+          mergedConfig.rerankerPolicy !== 'multimodal'
         ) {
-          mergedConfig.nliVerifierModel = 'dleemiller/finecat-nli-ultra-l';
+          mergedConfig.rerankerPolicy = 'auto';
+        }
+        if (!mergedConfig.nliVerifierModel) {
+          mergedConfig.nliVerifierModel = '';
         }
         if (!mergedConfig.neuralDevice) mergedConfig.neuralDevice = 'auto';
         if (!Array.isArray(mergedConfig.apiKeys) || mergedConfig.apiKeys.length === 0) {

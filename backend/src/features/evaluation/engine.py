@@ -42,6 +42,15 @@ from .heuristic_evaluator import (
 from .runtime_gate import (
     RuntimeFaithfulnessQualityGate,
 )
+from .metric_grounding import (
+    build_clean_abstention_sentence,
+    check_metric_specificity_and_units,
+    evaluate_chunk_metric_support,
+    is_abstention_text,
+    is_leading_abstention,
+    normalize_ascii_identifiers,
+    sanitize_abstention_answer,
+)
 
 __all__ = [
     "VerificationPath",
@@ -55,4 +64,11 @@ __all__ = [
     "ClaimLevelVerifier",
     "LocalHeuristicEvaluator",
     "RuntimeFaithfulnessQualityGate",
+    "build_clean_abstention_sentence",
+    "check_metric_specificity_and_units",
+    "evaluate_chunk_metric_support",
+    "is_abstention_text",
+    "is_leading_abstention",
+    "normalize_ascii_identifiers",
+    "sanitize_abstention_answer",
 ]

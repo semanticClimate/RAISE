@@ -40,6 +40,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 from .heuristic_evaluator import LocalHeuristicEvaluator
+from .metric_grounding import check_metric_specificity_and_units
 
 
 class RuntimeFaithfulnessQualityGate:
@@ -133,16 +134,29 @@ class RuntimeFaithfulnessQualityGate:
             retrieved_contexts=contexts,
         )
 
-        if report.is_acceptable and rigorous_check["decision"] == "ACCEPT":
+        metric_check = check_metric_specificity_and_units(
+            query=query,
+            answer=answer,
+            chunks=retrieved_chunks,
+            math_facts=math_facts,
+        )
+
+        if report.is_acceptable and rigorous_check["decision"] == "ACCEPT" and metric_check["is_grounded"]:
             return {
                 "decision": "accept",
                 "answer": answer,
                 "report": report.to_dict(),
                 "is_acceptable": True,
                 "retry_count": retry_count,
+                "should_abstain": False,
             }
 
-        rejection_reason = report.rejection_reason or rigorous_check.get("reason")
+        rejection_reason = (
+            metric_check["reason"]
+            if not metric_check["is_grounded"]
+            else (report.rejection_reason or rigorous_check.get("reason"))
+        )
+        should_abstain = bool(metric_check.get("should_abstain", False))
 
         # If rejected, evaluate retry limits
         effective_max = max_retries if max_retries is not None else self.max_retries
@@ -156,6 +170,7 @@ class RuntimeFaithfulnessQualityGate:
                 "retry_count": retry_count + 1,
                 "reformulated_query": reformulated_query,
                 "rejection_reason": rejection_reason,
+                "should_abstain": should_abstain,
             }
         else:
             # Controlled refusal after exhausting retries
@@ -165,5 +180,6 @@ class RuntimeFaithfulnessQualityGate:
                 "report": report.to_dict(),
                 "is_acceptable": False,
                 "retry_count": retry_count,
-                "rejection_reason": report.rejection_reason,
+                "rejection_reason": rejection_reason,
+                "should_abstain": should_abstain,
             }

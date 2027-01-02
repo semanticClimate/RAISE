@@ -85,7 +85,7 @@ def detect_communities(graph: nx.DiGraph, algorithm: str = "louvain") -> List[Di
 def compute_centrality_metrics(graph: nx.DiGraph, exclude_super_hubs: bool = True) -> Dict[str, Dict[str, float]]:
     """
     Compute node centrality metrics (PageRank, Degree, Betweenness) via NetworkX.
-    When exclude_super_hubs=True, prunes high-degree institutional super-hubs (e.g. IIT Madras, IITMIC)
+    When exclude_super_hubs=True, prunes high-degree institutional super-hubs (e.g. parent institutions or hubs)
     to prevent them from starving peripheral leaf entities.
     """
     if graph.number_of_nodes() == 0:

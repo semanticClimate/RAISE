@@ -13,6 +13,7 @@ export interface ConversationStreamProps {
   setEditingQuestionText: (text: string) => void;
   handleSaveEditedQuestion: (idx: number, text: string) => void;
   isLoading: boolean;
+  activeStreamingStage?: Record<string, unknown> | null;
   regeneratingIndex: number | null;
   speakingMessageId: string | null;
   apiBaseUrl: string;
@@ -38,6 +39,8 @@ export interface ConversationStreamProps {
   onSelectSession: (session: ChatSession) => void;
   onOpenPdfViewer?: (fileName: string, page: number, mode?: 'page' | 'full' | 'view') => void;
   onOpenSettings: () => void;
+  onOpenSourcesDrawer?: () => void;
+  onFocusQueryInput?: () => void;
 }
 
 export const ConversationStreamBase: React.FC<ConversationStreamProps> = ({
@@ -49,6 +52,7 @@ export const ConversationStreamBase: React.FC<ConversationStreamProps> = ({
   setEditingQuestionText,
   handleSaveEditedQuestion,
   isLoading,
+  activeStreamingStage,
   regeneratingIndex,
   speakingMessageId,
   apiBaseUrl,
@@ -74,6 +78,8 @@ export const ConversationStreamBase: React.FC<ConversationStreamProps> = ({
   onSelectSession,
   onOpenPdfViewer,
   onOpenSettings,
+  onOpenSourcesDrawer,
+  onFocusQueryInput,
 }) => {
   if (conversation.length === 0) {
     return (
@@ -130,6 +136,7 @@ export const ConversationStreamBase: React.FC<ConversationStreamProps> = ({
             prevUserMsg={prevUser}
             totalConversationTurns={conversation.length}
             isLoading={isLoading}
+            activeStreamingStage={activeStreamingStage}
             regeneratingIndex={regeneratingIndex}
             speakingMessageId={speakingMessageId}
             apiBaseUrl={apiBaseUrl}
@@ -152,6 +159,8 @@ export const ConversationStreamBase: React.FC<ConversationStreamProps> = ({
             onSelectSession={onSelectSession}
             onOpenPdfViewer={onOpenPdfViewer}
             onOpenSettings={onOpenSettings}
+            onOpenSourcesDrawer={onOpenSourcesDrawer}
+            onFocusQueryInput={onFocusQueryInput}
           />
         );
       })}

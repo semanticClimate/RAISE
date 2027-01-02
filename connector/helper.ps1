@@ -1,26 +1,108 @@
 ﻿
+$scriptArgs = @($args)
+if ($scriptArgs.Count -eq 0 -and $env:RAISE_RUN_ARGS) {
+    $parsedTokens = $null
+    $parseErr = $null
+    try {
+        $parsedTokens = [System.Management.Automation.PSParser]::Tokenize($env:RAISE_RUN_ARGS, [ref]$parseErr)
+        if ($parsedTokens -and (-not $parseErr -or $parseErr.Count -eq 0)) {
+            $scriptArgs = @($parsedTokens | ForEach-Object { $_.Content })
+        }
+    } catch {}
+    if ($scriptArgs.Count -eq 0) {
+        $scriptArgs = @($env:RAISE_RUN_ARGS -split '\s+' | Where-Object { $_ -ne "" })
+    }
+}
+
 $NoBrowser = $false
+$WithCdp = $false
+$DryRun = $false
+$IsHelp = $false
+$IsDiagOrPrompt = $false
+$CliModelProvider = $null
+$CliModelName = $null
+$FilteredForwardArgs = New-Object System.Collections.Generic.List[string]
 
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 [Console]::InputEncoding  = [System.Text.Encoding]::UTF8
 
-# Early arguments extraction
-$rawArgs = if ($env:RAISE_RUN_ARGS) { $env:RAISE_RUN_ARGS } else { [string]::Join(" ", $args) }
-if ($rawArgs -match "(?i)--no-browser|--nobrowser|-nobrowser|-no-browser") { $NoBrowser = $true }
+# Parse CLI flags cleanly with last-flag-wins precedence for --browser vs --no-browser
+for ($i = 0; $i -lt $scriptArgs.Count; $i++) {
+    $tok = [string]$scriptArgs[$i]
+    $tokLower = $tok.ToLowerInvariant()
+    switch ($tokLower) {
+        { $_ -in @("--help", "-h", "/?", "/help") } { $IsHelp = $true; continue }
+        { $_ -in @("--no-browser", "--nobrowser", "-nobrowser", "-no-browser", "-nb") } {
+            $NoBrowser = $true
+            $FilteredForwardArgs.Add($tok)
+            continue
+        }
+        { $_ -in @("--browser", "-b") } {
+            $NoBrowser = $false
+            $FilteredForwardArgs.Add($tok)
+            continue
+        }
+        "--cdp" {
+            $WithCdp = $true
+            $FilteredForwardArgs.Add($tok)
+            continue
+        }
+        { $_ -in @("--check", "--dry-run") } {
+            $DryRun = $true
+            $FilteredForwardArgs.Add($tok)
+            continue
+        }
+        { $_ -in @("--doctor", "--diag", "--status", "-s", "--verify", "--prompt", "-p") } {
+            $IsDiagOrPrompt = $true
+            $FilteredForwardArgs.Add($tok)
+            continue
+        }
+        { $_ -in @("/model", "--model") } {
+            if ($i + 1 -lt $scriptArgs.Count -and -not ([string]$scriptArgs[$i + 1]).StartsWith("-")) {
+                $CliModelProvider = ([string]$scriptArgs[++$i]).Trim().ToLowerInvariant()
+                if ($i + 1 -lt $scriptArgs.Count -and -not ([string]$scriptArgs[$i + 1]).StartsWith("-")) {
+                    $CliModelName = ([string]$scriptArgs[++$i]).Trim()
+                }
+            }
+            continue
+        }
+        default {
+            $FilteredForwardArgs.Add($tok)
+        }
+    }
+}
+
+$rawArgs = [string]::Join(" ", $scriptArgs)
+if ($CliModelProvider) {
+    $env:LLM_BACKEND = $CliModelProvider
+    $env:LLM_PROVIDER = $CliModelProvider
+    $env:RAISE_LLM_PROVIDER = $CliModelProvider
+    if ($CliModelName) {
+        $env:LLM_MODEL = $CliModelName
+        $env:LLM_MODEL_NAME = $CliModelName
+        $env:RAISE_LLM_MODEL = $CliModelName
+        switch ($CliModelProvider) {
+            "gemini" { $env:GEMINI_MODEL = $CliModelName; $env:GEMINI_MODEL_NAME = $CliModelName }
+            "groq"   { $env:GROQ_MODEL = $CliModelName; $env:GROQ_MODEL_NAME = $CliModelName }
+            "openai" { $env:OPENAI_MODEL = $CliModelName; $env:OPENAI_MODEL_NAME = $CliModelName }
+            "ollama" { $env:OLLAMA_MODEL = $CliModelName }
+            "vllm"   { $env:VLLM_MODEL_NAME = $CliModelName }
+        }
+    }
+}
 $env:PYTHONIOENCODING = "utf-8"
 $env:PYTHONUTF8 = "1"
 $env:PYTHONUNBUFFERED = "1"
+$env:PYTHONWARNINGS = "default"
+$env:TRANSFORMERS_VERBOSITY = "warning"
 $env:FORCE_COLOR = "1"
 $env:TERM = ""
-$env:HF_HUB_DISABLE_PROGRESS_BARS = "1"
-$env:TQDM_DISABLE = "1"
-$env:TRANSFORMERS_VERBOSITY = "error"
 $env:TOKENIZERS_PARALLELISM = "false"
 
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [enum]::Parse([Net.SecurityProtocolType], 'Tls13') } catch {}
-$ProgressPreference = 'SilentlyContinue'
+$ProgressPreference = 'Continue'
 
 # Enable Windows Virtual Terminal Processing for ANSI TrueColor & Box Geometry
 try {
@@ -106,6 +188,34 @@ function Write-Info {
     Write-Host "  $($C.Border)$Branch$($C.Reset) $($C.Dim)[$ts]$($C.Reset) $icon $textColor$sanitized$($C.Reset)"
 }
 
+function global:Write-BootDiag {
+    param(
+        [string]$Stage = "BOOT",
+        [string]$Message,
+        [string]$Level = "INFO",
+        [string]$Stderr = "",
+        [int]$DurationMs = 0,
+        [string]$Color = "Cyan",
+        [string]$Branch = "├─"
+    )
+    Write-Info $Message $Color $Branch
+    if ($global:bootDiagLog) {
+        try {
+            $ts = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+            $rec = [PSCustomObject]@{
+                ts = $ts
+                stage = $Stage
+                level = $Level.ToUpper()
+                message = $Message
+                stderr = $Stderr
+                duration_ms = $DurationMs
+            }
+            $json = $rec | ConvertTo-Json -Compress
+            [System.IO.File]::AppendAllText($global:bootDiagLog, "$json`n", [System.Text.Encoding]::UTF8)
+        } catch {}
+    }
+}
+
 function Write-CardHeader {
     param([string]$Step, [string]$Title, [string]$Tone = "Cyan")
     $toneCode = if ($Tone -eq "Red") { $C.Red } elseif ($Tone -eq "Yellow") { $C.Yellow } else { $C.Cyan }
@@ -113,7 +223,41 @@ function Write-CardHeader {
     Write-Host "  $($C.Border)┌─$($C.Reset) $toneCode$($C.Bold)$Step$($C.Reset) $($C.White)$($C.Bold)$Title$($C.Reset)"
 }
 
+function Show-RaiseHelp {
+    Write-Host "  $($C.Bold)$($C.White)USAGE:$($C.Reset)  START_RAISE.bat [OPTIONS]"
+    Write-Host ""
+    Write-Host "  $($C.Bold)$($C.Cyan)LAUNCH & UI MODES:$($C.Reset)"
+    Write-Host "    --browser, -b            Launch FastAPI (:8000) + Vite Web UI (:5173) and open browser (default)"
+    Write-Host "    --no-browser, -nb        Terminal-first headless mode (defers Vite until /browser or :open-browser)"
+    Write-Host "    --tui                    Launch 5-tab Textual Developer Workbench"
+    Write-Host "    --cdp                    Attach Chrome DevTools Protocol bridge (:9222)"
+    Write-Host "    --dev, --studio, --cli   Launch dev_main.py forensic research studio"
+    Write-Host ""
+    Write-Host "  $($C.Bold)$($C.Cyan)SUBSTRATE & MODEL OVERRIDES:$($C.Reset)"
+    Write-Host "    --fast                   Local in-memory substrate (FakeRedis + NetworkX + SQLite, ENABLE_REDIS=false)"
+    Write-Host "    --docker, --prod         Container stack (Neo4j :7687, Redis :6379, PostgreSQL :5432)"
+    Write-Host "    --cloud                  Managed cloud substrates (AuraDB, Cloud Redis, Cloud PG, S3/R2)"
+    Write-Host "    --select-mode, --profile Interactive substrate mode selector"
+    Write-Host "    --setup-keys, --keys     Configure LLM & Hugging Face API keys interactively"
+    Write-Host "    /model <prov> [model]    Override active LLM provider/model for this session"
+    Write-Host ""
+    Write-Host "  $($C.Bold)$($C.Cyan)DIAGNOSTICS & ONE-SHOT QUERIES:$($C.Reset)"
+    Write-Host "    --check, --dry-run       Non-destructive preflight check (does not kill ports or write .env)"
+    Write-Host "    --doctor, --diag         Probe running API, Vite, and database endpoints"
+    Write-Host "    --status, -s             Print live subsystem diagnostics dashboard"
+    Write-Host "    --verify                 Run backend preflight & readiness checks"
+    Write-Host "    --prompt `"<query>`", -p   Execute one-shot query against running backend"
+    Write-Host "    --session <id>           Resume or target a specific chat session ID"
+    Write-Host "    --help, -h, /?           Show this CLI help reference"
+    Write-Host ""
+}
+
 Write-Header
+
+if ($IsHelp) {
+    Show-RaiseHelp
+    exit 0
+}
 
 $scriptDir = if ($env:BAT_DIR -and (Test-Path -LiteralPath $env:BAT_DIR)) {
     $env:BAT_DIR
@@ -137,9 +281,16 @@ if (-not (Test-Path (Join-Path $frontendDir "package.json"))) { Write-Info "Fron
 $logsDir = Join-Path $backendDir "logs"
 if (-not (Test-Path $logsDir)) { New-Item -ItemType Directory -Path $logsDir -Force | Out-Null }
 $backendLog = Join-Path $logsDir "backend.log"; $frontendLog = Join-Path $logsDir "frontend.log"
+$global:bootDiagLog = Join-Path $logsDir "boot_diagnostics.jsonl"
+try {
+    if (Test-Path $global:bootDiagLog) {
+        Remove-Item -LiteralPath $global:bootDiagLog -Force -ErrorAction SilentlyContinue
+    }
+    New-Item -ItemType File -Path $global:bootDiagLog -Force | Out-Null
+} catch {}
 
 # Automatically create canonical data folder and its subdirectories when user clones repo
-$dataDir = Join-Path $backendDir "data"
+$dataDir = if ($env:RAISE_DATA_DIR -and $env:RAISE_DATA_DIR.Trim()) { $env:RAISE_DATA_DIR.Trim() } else { Join-Path $backendDir "data" }
 $subDirs = @("documents", "library", "catalogs", "processed", "processed\chunks", "processed\graph_triples")
 foreach ($sub in $subDirs) {
     $p = Join-Path $dataDir $sub
@@ -153,26 +304,34 @@ if (-not (Test-Path $manifestFile)) {
 Write-Info "Workspace topology & canonical data directories verified" "Cyan"
 
 # 1. Backend and Frontend directories verified
+$backendPort = if ($env:PORT -and $env:PORT -match '^\d+$') { [int]$env:PORT } else { 8000 }
+$frontendPort = 5173
 
-# 2. Release Ports 8000 & 5173
+# 2. Port Cleanup Helper (invoked right before server boot; skipped for --check/--doctor/--status/--prompt)
 function Free-Port {
     param([int]$Port)
+    $found = $false
     try {
         foreach ($c in (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)) {
             if ($c.OwningProcess -gt 0 -and $c.OwningProcess -ne $PID) {
                 Write-Info "Releasing port $Port (terminating process $($c.OwningProcess))..." "DarkYellow"
                 Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue
+                $found = $true
             }
         }
     } catch {}
+    if ($found) { return }
     try {
-        foreach ($m in (netstat.exe -ano | Select-String ":$Port\s+.*LISTENING\s+(\d+)")) {
+        $netLines = netstat.exe -ano | Select-String ":$Port\s+.*LISTENING\s+(\d+)"
+        foreach ($m in $netLines) {
             $p = [int]$m.Matches[0].Groups[1].Value
-            if ($p -gt 0 -and $p -ne $PID) { Stop-Process -Id $p -Force -ErrorAction SilentlyContinue }
+            if ($p -gt 0 -and $p -ne $PID) {
+                Write-Info "Releasing port $Port (terminating process $p)..." "DarkYellow"
+                Stop-Process -Id $p -Force -ErrorAction SilentlyContinue
+            }
         }
     } catch {}
 }
-Free-Port -Port 8000; Free-Port -Port 5173; Start-Sleep -Milliseconds 300
 
 # Helper: Reliable Archive Extractor (tar.exe fast-path with Expand-Archive fallback)
 function Extract-ArchiveReliable {
@@ -263,13 +422,19 @@ $pythonExe = $null
 $venvPython = Join-Path $backendDir ".venv\Scripts\python.exe"
 $rootVenvPython = Join-Path $repoRoot ".venv\Scripts\python.exe"
 
-# Helper: Test if a Python runtime already has core dependencies installed
+$global:coreDepsVerified = $false
+
+# Helper: Test if a Python runtime already has core dependencies installed (high-speed find_spec probe, zero PyTorch DLL overhead)
 function Test-PythonHasCoreDeps {
     param([string]$Path)
     if (-not (Test-ValidPython $Path)) { return $false }
     try {
-        $chk = & $Path -c "import sys, fastapi, uvicorn, pydantic, rich, prompt_toolkit, sentence_transformers, transformers, huggingface_hub, fakeredis, networkx; sys.stdout.write('OK')" 2>$null
-        return ($chk -match "OK")
+        $chk = & $Path -c "import importlib.util, sys; pkgs = ['fastapi', 'uvicorn', 'pydantic', 'rich', 'prompt_toolkit', 'textual', 'websockets', 'sentence_transformers', 'transformers', 'huggingface_hub', 'fakeredis', 'networkx', 'gliner']; sys.stdout.write('OK' if all(importlib.util.find_spec(p) is not None for p in pkgs) else 'MISSING')" 2>&1
+        if ($chk -match "OK") {
+            $global:coreDepsVerified = $true
+            return $true
+        }
+        return $false
     } catch { return $false }
 }
 
@@ -294,17 +459,24 @@ foreach ($u in $uvCandidates) {
 }
 
 # Build ordered list of candidate Python environments
-# Prioritize GPU-accelerated conda/system environments and pre-configured virtualenvs
-$pyCandidates = @(
+# Prioritize active virtualenv/conda, GPU-accelerated conda/system environments, and repo virtualenvs
+$pyCandidates = @()
+if ($env:VIRTUAL_ENV) { $pyCandidates += (Join-Path $env:VIRTUAL_ENV "Scripts\python.exe") }
+if ($env:CONDA_PREFIX) { $pyCandidates += (Join-Path $env:CONDA_PREFIX "python.exe") }
+$pyCandidates += @(
     (Join-Path $env:USERPROFILE "Miniconda3\python.exe"),
     (Join-Path $env:USERPROFILE "Anaconda3\python.exe"),
+    (Join-Path $env:USERPROFILE "miniforge3\python.exe"),
+    (Join-Path $env:USERPROFILE "mambaforge\python.exe"),
     "C:\Miniconda3\python.exe",
     "C:\Anaconda3\python.exe",
     $rootVenvPython,
     $venvPython,
+    (Join-Path $env:LOCALAPPDATA "Programs\Python\Python313\python.exe"),
     (Join-Path $env:LOCALAPPDATA "Programs\Python\Python311\python.exe"),
     (Join-Path $env:LOCALAPPDATA "Programs\Python\Python312\python.exe"),
     (Join-Path $env:LOCALAPPDATA "Programs\Python\Python310\python.exe"),
+    "C:\Program Files\Python313\python.exe",
     "C:\Program Files\Python311\python.exe",
     "C:\Program Files\Python312\python.exe",
     "C:\Program Files\Python310\python.exe",
@@ -402,13 +574,27 @@ if (-not (Test-PythonHasCoreDeps $pythonExe)) {
 # 3.5 GLiNER Zero-Shot NER Engine Verification & Fast-Path
 function Test-GlinerInstalled {
     param([string]$PyPath)
+    if ($global:coreDepsVerified) { return $true }
     try {
-        $chk = & $PyPath -c "import sys, gliner; sys.stdout.write('OK')" 2>$null
+        $chk = & $PyPath -c "import importlib.util, sys; sys.stdout.write('OK' if importlib.util.find_spec('gliner') else 'MISSING')" 2>$null
         return ($chk -match "OK")
     } catch { return $false }
 }
 
-$glinerModelName = "urchade/gliner_medium-v2.1"
+$glinerModelName = if ($pythonExe) {
+    & $pythonExe -c "import sys; sys.path.insert(0, 'backend'); from src.core.config import models; sys.stdout.write(models.GLINER_MODEL_NAME)" 2>$null
+} else { $null }
+if (-not $glinerModelName -and $env:RAISE_GLINER_MODEL) { $glinerModelName = $env:RAISE_GLINER_MODEL }
+if (-not $glinerModelName -and $env:GLINER_MODEL) { $glinerModelName = $env:GLINER_MODEL }
+if (-not $glinerModelName) {
+    $cfgFile = Join-Path $backendDir "src\core\config.py"
+    if (Test-Path $cfgFile) {
+        $cRaw = Get-Content $cfgFile -Raw -ErrorAction SilentlyContinue
+        if ($cRaw -match 'GLINER_MODEL_NAME:\s*str\s*=(?:[^\r\n]*?,)?\s*["'']([^"'']+)["'']') {
+            $glinerModelName = $Matches[1].Trim()
+        }
+    }
+}
 if (Test-GlinerInstalled $pythonExe) {
     Write-Info "GLiNER Zero-Shot NER engine verified ($glinerModelName)" "Green"
 } else {
@@ -428,8 +614,9 @@ if (Test-GlinerInstalled $pythonExe) {
 # 3.6 Neural Embeddings & Modern Transformers Architecture Verification
 function Test-EmbeddingTransformersInstalled {
     param([string]$PyPath)
+    if ($global:coreDepsVerified) { return $true }
     try {
-        $chk = & $PyPath -c "import sys, sentence_transformers, transformers; sys.stdout.write('OK')" 2>$null
+        $chk = & $PyPath -c "import importlib.util, sys; sys.stdout.write('OK' if importlib.util.find_spec('sentence_transformers') and importlib.util.find_spec('transformers') else 'MISSING')" 2>$null
         return ($chk -match "OK")
     } catch { return $false }
 }
@@ -576,13 +763,17 @@ function Mask-ApiKey {
 }
 
 function Test-HfTokenStatus {
-    param([string]$Token)
+    param([string]$Token, [bool]$ForceSetup = $false)
     if (-not $Token -or $Token.Trim() -eq "" -or $Token -match '(?i)testtoken|dummy|^your_') {
         return @{ Status = "Missing"; Message = "No Hugging Face token configured" }
     }
     $Token = $Token.Trim()
     if ($Token -notmatch '^hf_[a-zA-Z0-9]{15,}$') {
         return @{ Status = "Invalid"; Message = "Malformed token format (must start with 'hf_')" }
+    }
+    # Fast path: offline instant verification when setup is already completed
+    if (-not $ForceSetup -and ($hasMarker -or $env:SETUP_COMPLETED -eq "true")) {
+        return @{ Status = "Valid"; Account = ""; Message = "Active (cached)" }
     }
     try {
         $headers = @{
@@ -606,12 +797,17 @@ function Test-HfTokenStatus {
 function Test-LlmKeyStatus {
     param(
         [string]$Provider,
-        [string]$Key
+        [string]$Key,
+        [bool]$ForceSetup = $false
     )
     if (-not $Key -or $Key.Trim() -eq "" -or $Key -match '(?i)testdummy|dummy|^your_') {
         return @{ Status = "Missing"; Message = "No key configured" }
     }
     $Key = $Key.Trim()
+    # Fast path: offline instant verification when setup is already completed
+    if (-not $ForceSetup -and ($hasMarker -or $env:SETUP_COMPLETED -eq "true")) {
+        return @{ Status = "Valid"; Message = "Active key" }
+    }
     try {
         if ($Provider -eq "gemini" -or $Provider -eq "google") {
             $body = '{"contents":[{"parts":[{"text":"ping"}]}],"generationConfig":{"maxOutputTokens":1}}'
@@ -666,7 +862,7 @@ function Request-RaiseKeysInteractive {
     $envContent = Get-Content -Path $EnvPath -Raw -Encoding utf8
     $forceSetup = ($rawArgs -match "(?i)--setup-keys|--keys|-keys")
 
-    if ([System.Console]::IsInputRedirected) { return }
+    if ($DryRun -or $IsDiagOrPrompt -or $env:RAISE_NONINTERACTIVE -eq "1" -or [System.Console]::IsInputRedirected) { return }
 
     # ==========================================================================
     # Step 1: LLM Inference Key (Gemini / Groq / OpenAI / Anthropic)
@@ -719,7 +915,7 @@ function Request-RaiseKeysInteractive {
 
     $isLocalFirst = $policyLocalFirst -and $hasLocalEngineOnline
 
-    $llmStatus = if ($configuredLlmKey) { Test-LlmKeyStatus -Provider $configuredLlm -Key $configuredLlmKey } else { @{ Status = "Missing" } }
+    $llmStatus = if ($configuredLlmKey) { Test-LlmKeyStatus -Provider $configuredLlm -Key $configuredLlmKey -ForceSetup $forceSetup } else { @{ Status = "Missing" } }
 
     if ($isLocalFirst) {
         $localEngineName = if ($isVllmListening) { "vLLM Container (:8002)" } else { "Ollama Daemon (:11434)" }
@@ -846,10 +1042,10 @@ function Request-RaiseKeysInteractive {
     }
 
     $hfSkipped = ($envContent -match '(?m)^[ \t]*HF_TOKEN_SKIPPED[ \t]*=[ \t]*[''"]?true[''"]?')
-    $hfStatus = Test-HfTokenStatus -Token $hfToken
+    $hfStatus = Test-HfTokenStatus -Token $hfToken -ForceSetup $forceSetup
 
     if ($hfStatus.Status -eq "Valid") {
-        $accountStr = if ($hfStatus.Account) { "Account: $($hfStatus.Account)" } else { "Active" }
+        $accountStr = if ($hfStatus.Account) { "Account: $($hfStatus.Account)" } else { "Active (Cached)" }
         Write-Info "Hugging Face Access Token verified & active: $accountStr ($(Mask-ApiKey $hfToken))." "Green"
     } elseif ($hfStatus.Status -eq "UnverifiedOffline") {
         Write-Info "Hugging Face Access Token configured in environment ($(Mask-ApiKey $hfToken))." "Green"
@@ -964,12 +1160,21 @@ $hfHubPath = if ($env:HF_HUB_CACHE -and (Test-Path $env:HF_HUB_CACHE)) { $env:HF
 function Test-HfFolderReady {
     param([string]$RepoId)
     if (-not $RepoId) { return $false }
-    $localCand1 = Join-Path $backendDir ("models\" + $RepoId)
-    $localCand2 = Join-Path $repoRoot ("models\" + $RepoId)
-    foreach ($cand in @($localCand1, $localCand2)) {
-        if (Test-Path -LiteralPath $cand) {
-            $hasFiles = Get-ChildItem -Path $cand -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match "\.(safetensors|bin|json)$" } | Select-Object -First 1
-            if ($hasFiles) { return $true }
+    $normSlash = $RepoId.Replace("\", "/")
+    $baseName = $normSlash.Split("/")[-1]
+    $dashName = $normSlash.Replace("/", "--")
+    $underName = $normSlash.Replace("/", "_")
+    $baseRoots = @((Join-Path $backendDir "models"), (Join-Path $repoRoot "models"))
+    if ($env:MODELS_DIR -and (Test-Path -LiteralPath $env:MODELS_DIR)) {
+        $baseRoots = @($env:MODELS_DIR) + $baseRoots
+    }
+    foreach ($rootDir in $baseRoots) {
+        foreach ($sub in @($normSlash, $baseName, $dashName, $underName)) {
+            $cand = Join-Path $rootDir $sub
+            if (Test-Path -LiteralPath $cand) {
+                $hasFiles = Get-ChildItem -Path $cand -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match "\.(safetensors|bin|json)$" } | Select-Object -First 1
+                if ($hasFiles) { return $true }
+            }
         }
     }
     $folder = "models--" + ($RepoId -replace "/", "--")
@@ -987,8 +1192,9 @@ function Test-HfFolderReady {
 $configPath = Join-Path $backendDir "src\core\config.py"
 $embRepo = $null
 $rerankRepo = $null
+$mmRerankRepo = $null
 $nliRepo = $null
-$glinerRepo = "urchade/gliner_medium-v2.1"
+$glinerRepo = $null
 
 $activeEnv = if (Test-Path $backendEnv) { $backendEnv } elseif (Test-Path $rootEnv) { $rootEnv } else { $null }
 if ($activeEnv) {
@@ -996,49 +1202,70 @@ if ($activeEnv) {
     if ($envRaw -match '(?m)^[ \t]*(?:RAISE_RERANKER_MODEL|RERANKER_MODEL)[ \t]*=[ \t]*[''"]?([^''"\r\n#]+)') {
         $rerankRepo = $Matches[1].Trim()
     }
+    if ($envRaw -match '(?m)^[ \t]*(?:RAISE_MULTIMODAL_RERANKER_MODEL|MULTIMODAL_RERANKER_MODEL)[ \t]*=[ \t]*[''"]?([^''"\r\n#]+)') {
+        $mmRerankRepo = $Matches[1].Trim()
+    }
     if ($envRaw -match '(?m)^[ \t]*(?:RAISE_EMBEDDING_MODEL|EMBEDDING_MODEL)[ \t]*=[ \t]*[''"]?([^''"\r\n#]+)') {
         $embRepo = $Matches[1].Trim()
     }
     if ($envRaw -match '(?m)^[ \t]*(?:RAISE_NLI_MODEL|NLI_MODEL)[ \t]*=[ \t]*[''"]?([^''"\r\n#]+)') {
         $nliRepo = $Matches[1].Trim()
     }
+    if ($envRaw -match '(?m)^[ \t]*(?:RAISE_GLINER_MODEL|GLINER_MODEL)[ \t]*=[ \t]*[''"]?([^''"\r\n#]+)') {
+        $glinerRepo = $Matches[1].Trim()
+    }
+}
+
+if ($pythonExe -and (-not $embRepo -or -not $rerankRepo -or -not $mmRerankRepo -or -not $nliRepo -or -not $glinerRepo)) {
+    try {
+        $pyModelsJson = & $pythonExe -c "import sys; sys.path.insert(0, 'backend'); from src.core.config import models; import json; print(json.dumps({'emb': models.EMBEDDING_MODEL_NAME, 'rerank': models.RERANKER_MODEL_NAME, 'mm_rerank': models.MULTIMODAL_RERANKER_MODEL_NAME, 'nli': models.NLI_MODEL_NAME, 'gliner': models.GLINER_MODEL_NAME}))" 2>$null
+        if ($pyModelsJson) {
+            $parsedM = $pyModelsJson | ConvertFrom-Json
+            if (-not $embRepo -and $parsedM.emb) { $embRepo = $parsedM.emb }
+            if (-not $rerankRepo -and $parsedM.rerank) { $rerankRepo = $parsedM.rerank }
+            if (-not $mmRerankRepo -and $parsedM.mm_rerank) { $mmRerankRepo = $parsedM.mm_rerank }
+            if (-not $nliRepo -and $parsedM.nli) { $nliRepo = $parsedM.nli }
+            if (-not $glinerRepo -and $parsedM.gliner) { $glinerRepo = $parsedM.gliner }
+        }
+    } catch {}
 }
 
 if (Test-Path $configPath) {
     $cfgRaw = Get-Content -Path $configPath -Raw -ErrorAction SilentlyContinue
     if (-not $embRepo -and $cfgRaw -match 'EMBEDDING_MODEL_NAME:\s*str\s*=(?:[^\r\n]*?,)?\s*["'']([^"'']+)["'']') { $embRepo = $Matches[1].Trim() }
     if (-not $rerankRepo -and $cfgRaw -match 'RERANKER_MODEL_NAME:\s*str\s*=(?:[^\r\n]*?,)?\s*["'']([^"'']+)["'']') { $rerankRepo = $Matches[1].Trim() }
+    if (-not $mmRerankRepo -and $cfgRaw -match 'MULTIMODAL_RERANKER_MODEL_NAME:[\s\S]*?["'']([^"'']+/[^"'']+)["'']') { $mmRerankRepo = $Matches[1].Trim() }
     if (-not $nliRepo -and $cfgRaw -match 'NLI_MODEL_NAME:\s*str\s*=(?:[^\r\n]*?,)?\s*["'']([^"'']+)["'']') { $nliRepo = $Matches[1].Trim() }
-    if ($cfgRaw -match 'GLINER_MODEL_NAME:\s*str\s*=(?:[^\r\n]*?,)?\s*["'']([^"'']+)["'']') { $glinerRepo = $Matches[1].Trim() }
+    if (-not $glinerRepo -and $cfgRaw -match 'GLINER_MODEL_NAME:\s*str\s*=(?:[^\r\n]*?,)?\s*["'']([^"'']+)["'']') { $glinerRepo = $Matches[1].Trim() }
 }
-
-if (-not $embRepo) { $embRepo = "google/embeddinggemma-2" }
-if (-not $rerankRepo) { $rerankRepo = "BAAI/bge-reranker-v2-m3" }
-if (-not $nliRepo) { $nliRepo = "dleemiller/finecat-nli-ultra-l" }
 
 $embCached = Test-HfFolderReady $embRepo
 $rerankCached = Test-HfFolderReady $rerankRepo
+$mmRerankCached = Test-HfFolderReady $mmRerankRepo
 $nliCached = Test-HfFolderReady $nliRepo
 $glinerCached = Test-HfFolderReady $glinerRepo
+$mmBadge = if ($mmRerankCached) { "Vision Reranker [CACHED]" } else { "Vision Reranker [ON-DEMAND]" }
 
 if ($embCached -and $rerankCached -and $nliCached -and $glinerCached) {
-    Write-Info "Neural Pipeline Assets: Dense Embedding [CACHED] * Cross-Encoder [CACHED] * NLI [CACHED] * GLiNER [CACHED]" "Green"
+    Write-Info "Neural Pipeline Assets: Dense Embedding [CACHED] * Cross-Encoder [CACHED] * $mmBadge * NLI [CACHED] * GLiNER [CACHED]" "Green"
 } else {
     $statusParts = @()
     $statusParts += if ($embCached) { "Embedding [CACHED]" } else { "Embedding [PENDING DOWNLOAD]" }
     $statusParts += if ($rerankCached) { "Reranker [CACHED]" } else { "Reranker [PENDING DOWNLOAD]" }
+    $statusParts += $mmBadge
     $statusParts += if ($nliCached) { "NLI [CACHED]" } else { "NLI [PENDING DOWNLOAD]" }
     $statusParts += if ($glinerCached) { "GLiNER [CACHED]" } else { "GLiNER [PENDING DOWNLOAD]" }
     Write-Info "Neural Pipeline Assets: $($statusParts -join ' * ')" "Yellow"
 
-    # Auto-provision missing neural models via authenticated Hugging Face download
+    # Auto-provision missing neural models via authenticated Hugging Face download (skipped during --check/--dry-run/diagnostics)
     $missingRepos = @()
-    if (-not $embCached) { $missingRepos += $embRepo }
-    if (-not $rerankCached) { $missingRepos += $rerankRepo }
-    if (-not $nliCached) { $missingRepos += $nliRepo }
-    if (-not $glinerCached) { $missingRepos += $glinerRepo }
+    if (-not $embCached -and $embRepo) { $missingRepos += $embRepo }
+    if (-not $rerankCached -and $rerankRepo) { $missingRepos += $rerankRepo }
+    if (-not $mmRerankCached -and $mmRerankRepo -and ($env:RAISE_RERANKER_POLICY -eq "multimodal")) { $missingRepos += $mmRerankRepo }
+    if (-not $nliCached -and $nliRepo) { $missingRepos += $nliRepo }
+    if (-not $glinerCached -and $glinerRepo) { $missingRepos += $glinerRepo }
 
-    if ($missingRepos.Count -gt 0 -and $pythonExe) {
+    if ($missingRepos.Count -gt 0 -and $pythonExe -and (-not $DryRun) -and (-not $IsDiagOrPrompt)) {
         Write-Info "Downloading missing neural assets ($($missingRepos -join ', '))..." "Cyan"
         $reposPyList = ($missingRepos | ForEach-Object { "'$_'" }) -join ", "
         $dlScript = @"
@@ -1089,8 +1316,8 @@ if failed:
         } else {
             Write-Info "One or more neural models failed to download. Some features may run in heuristic fallback mode." "Yellow"
             if (-not $env:HF_TOKEN -and -not $env:HUGGINGFACE_TOKEN) {
-                Write-Host "  $($C.Yellow)[TIP] If 'google/embeddinggemma-2' failed with 401/403, it requires an authenticated Hugging Face token.$($C.Reset)"
-                Write-Host "  $($C.Yellow)      Obtain a token at https://huggingface.co/settings/tokens and accept terms at https://huggingface.co/google/embeddinggemma-2$($C.Reset)"
+                Write-Host "  $($C.Yellow)[TIP] If '$embRepo' failed with 401/403, it requires an authenticated Hugging Face token.$($C.Reset)"
+                Write-Host "  $($C.Yellow)      Obtain a token at https://huggingface.co/settings/tokens and accept terms at https://huggingface.co/$embRepo$($C.Reset)"
             }
         }
     }
@@ -1118,18 +1345,22 @@ $isFirstLaunch = (-not $hasMarker -and -not $hasConfiguredProvider)
 function Select-RaiseSubstrateMode {
     param([string]$EnvPath, [string]$PythonPath, [string]$UvPath)
 
-    $envContent = if (Test-Path $EnvPath) { Get-Content -Path $EnvPath -Raw -Encoding utf8 } else { "" }
+    $envContent = if ($EnvPath -and (Test-Path $EnvPath)) { Get-Content -Path $EnvPath -Raw -Encoding utf8 } else { "" }
     $savedMode = "fast"
-    if ($envContent -match '(?m)^[ \t]*RAISE_SUBSTRATE_MODE=[ \t]*[''"]?([a-zA-Z]+)') {
+    if ($envContent -match '(?m)^[ \t]*(?:RAISE_SUBSTRATE_MODE|RAISE_STORAGE_MODE)=[ \t]*[''"]?([a-zA-Z]+)') {
         $savedMode = $Matches[1].Trim().ToLower()
     }
 
     $selectedMode = $null
-    if ($rawArgs -match "(?i)--fast|-fast") { $selectedMode = "fast" }
-    elseif ($rawArgs -match "(?i)--docker|-docker|--prod|-prod") { $selectedMode = "docker" }
-    elseif ($rawArgs -match "(?i)--cloud|-cloud") { $selectedMode = "cloud" }
+    foreach ($a in $scriptArgs) {
+        $al = ([string]$a).ToLowerInvariant()
+        if ($al -in @("--fast", "-fast")) { $selectedMode = "fast" }
+        elseif ($al -in @("--docker", "-docker", "--prod", "-prod")) { $selectedMode = "docker" }
+        elseif ($al -in @("--cloud", "-cloud")) { $selectedMode = "cloud" }
+    }
 
-    if (-not $selectedMode -and -not [System.Console]::IsInputRedirected) {
+    $askMode = ($rawArgs -match "(?i)--select-mode|--choose-mode|--profile")
+    if (-not $selectedMode -and $askMode -and (-not $DryRun) -and (-not $IsDiagOrPrompt) -and -not [System.Console]::IsInputRedirected) {
         Write-Host ""
         Write-Host "  $($C.Border)╭─$($C.Reset) $($C.Yellow)$($C.Bold)[SUBSTRATE ARCHITECTURE MODE]$($C.Reset) $($C.White)$($C.Bold)SELECT RUNTIME PROFILE$($C.Reset) $($C.Border)─────────────────────╮$($C.Reset)"
         Write-Host "  $($C.Border)│$($C.Reset)                                                                            $($C.Border)│$($C.Reset)"
@@ -1156,7 +1387,7 @@ function Select-RaiseSubstrateMode {
             default             { $selectedMode = $savedMode }
         }
     } elseif (-not $selectedMode) {
-        $selectedMode = $savedMode
+        $selectedMode = if ($savedMode) { $savedMode } else { "fast" }
     }
 
     $env:RAISE_SUBSTRATE_MODE = $selectedMode
@@ -1166,13 +1397,16 @@ function Select-RaiseSubstrateMode {
         Write-Info "Profile Selected: FAST MODE (FakeRedis + NetworkX + SQLite + Local Chroma)" "Yellow"
         $env:USE_FAKEREDIS = "true"
         $env:USE_LOCAL_FALLBACKS = "true"
-        $hasFakeRedis = (& $PythonPath -c "import sys, fakeredis, networkx; sys.stdout.write('OK')" 2>$null)
-        if ($hasFakeRedis -notmatch "OK") {
-            Write-Info "Auto-provisioning FakeRedis & NetworkX for Fast Mode..." "Cyan"
-            if ($UvPath) {
-                & $UvPath pip install fakeredis networkx --python $PythonPath --index-strategy unsafe-best-match
-            } else {
-                & $PythonPath -m pip install fakeredis networkx --quiet
+        if ([string]::IsNullOrWhiteSpace($env:ENABLE_REDIS)) { $env:ENABLE_REDIS = "false" }
+        if (-not $global:coreDepsVerified) {
+            $hasFakeRedis = (& $PythonPath -c "import importlib.util, sys; sys.stdout.write('OK' if importlib.util.find_spec('fakeredis') and importlib.util.find_spec('networkx') else 'MISSING')" 2>$null)
+            if ($hasFakeRedis -notmatch "OK") {
+                Write-Info "Auto-provisioning FakeRedis & NetworkX for Fast Mode..." "Cyan"
+                if ($UvPath) {
+                    & $UvPath pip install fakeredis networkx --python $PythonPath --index-strategy unsafe-best-match
+                } else {
+                    & $PythonPath -m pip install fakeredis networkx --quiet
+                }
             }
         }
         Write-Info "FakeRedis & NetworkX in-memory substrates verified" "Green"
@@ -1181,38 +1415,49 @@ function Select-RaiseSubstrateMode {
         Write-Info "Profile Selected: DOCKER PRODUCTION MODE (Redis + PostgreSQL + Neo4j)" "Green"
         $env:USE_FAKEREDIS = "false"
         $env:USE_LOCAL_FALLBACKS = "false"
-        if (Get-Command "docker" -ErrorAction SilentlyContinue) {
-            $composeFile = Join-Path $repoRoot "docker-compose.yml"
-            if (Test-Path $composeFile) {
-                Write-Info "Starting production Docker containers (Neo4j, Redis, Postgres)..." "Cyan"
-                & docker compose -f $composeFile up -d 2>$null
-            } else {
-                foreach ($cName in @("raise-redis", "raise-postgres", "raise-neo4j")) {
-                    if (& docker ps -a -q -f "name=^$cName$" 2>$null) {
-                        & docker start $cName 2>$null | Out-Null
+        if ([string]::IsNullOrWhiteSpace($env:ENABLE_REDIS)) { $env:ENABLE_REDIS = "true" }
+        if ((-not $DryRun) -and (-not $IsDiagOrPrompt)) {
+            if (Get-Command "docker" -ErrorAction SilentlyContinue) {
+                $composeFile = Join-Path $repoRoot "docker-compose.yml"
+                if (Test-Path $composeFile) {
+                    Write-Info "Starting production Docker containers (Neo4j, Redis, Postgres)..." "Cyan"
+                    & docker compose -f $composeFile up -d 2>$null
+                } else {
+                    foreach ($cName in @("raise-redis", "raise-postgres", "raise-neo4j")) {
+                        if (& docker ps -a -q -f "name=^$cName$" 2>$null) {
+                            & docker start $cName 2>$null | Out-Null
+                        }
                     }
                 }
+                Write-Info "Docker production storage stack active on localhost (6379 / 5432 / 7687)" "Green"
+            } else {
+                Write-Info "Docker not found in PATH. Services will gracefully fall back if ports :7687/:6379/:5432 are closed." "Yellow"
             }
-            Write-Info "Docker production storage stack active on localhost (6379 / 5432 / 7687)" "Green"
-        } else {
-            Write-Info "Docker not found in PATH. Services will gracefully fall back if ports :7687/:6379/:5432 are closed." "Yellow"
         }
     }
     elseif ($selectedMode -eq "cloud") {
         Write-Info "Profile Selected: CLOUD MODE (Cloud Object Storage + Managed DBs)" "Cyan"
         $env:USE_FAKEREDIS = "false"
         $env:USE_CLOUD_STORAGE = "true"
+        if ([string]::IsNullOrWhiteSpace($env:ENABLE_REDIS)) { $env:ENABLE_REDIS = "true" }
     }
 
-    # Persist selection in .env
-    if ($envContent -match '(?m)^[ \t]*RAISE_SUBSTRATE_MODE=.*$') {
-        $envContent = $envContent -replace '(?m)^[ \t]*RAISE_SUBSTRATE_MODE=.*$', "RAISE_SUBSTRATE_MODE=$selectedMode"
-    } else {
-        $envContent += "`nRAISE_SUBSTRATE_MODE=$selectedMode"
-    }
-    [System.IO.File]::WriteAllText($EnvPath, $envContent, [System.Text.Encoding]::UTF8)
-    if (Test-Path (Join-Path $backendDir ".env")) {
-        [System.IO.File]::WriteAllText((Join-Path $backendDir ".env"), $envContent, [System.Text.Encoding]::UTF8)
+    # Persist selection in .env only during live runtime launches (not --check/--doctor/--status)
+    if ((-not $DryRun) -and (-not $IsDiagOrPrompt) -and $EnvPath -and (Test-Path -LiteralPath $EnvPath)) {
+        if ($envContent -match '(?m)^[ \t]*RAISE_SUBSTRATE_MODE=.*$') {
+            $envContent = $envContent -replace '(?m)^[ \t]*RAISE_SUBSTRATE_MODE=.*$', "RAISE_SUBSTRATE_MODE=$selectedMode"
+        } else {
+            $envContent += "`nRAISE_SUBSTRATE_MODE=$selectedMode"
+        }
+        if ($envContent -match '(?m)^[ \t]*RAISE_STORAGE_MODE=.*$') {
+            $envContent = $envContent -replace '(?m)^[ \t]*RAISE_STORAGE_MODE=.*$', "RAISE_STORAGE_MODE=$selectedMode"
+        } else {
+            $envContent += "`nRAISE_STORAGE_MODE=$selectedMode"
+        }
+        [System.IO.File]::WriteAllText($EnvPath, $envContent, [System.Text.Encoding]::UTF8)
+        if (Test-Path (Join-Path $backendDir ".env")) {
+            [System.IO.File]::WriteAllText((Join-Path $backendDir ".env"), $envContent, [System.Text.Encoding]::UTF8)
+        }
     }
 }
 
@@ -1221,49 +1466,72 @@ Select-RaiseSubstrateMode -EnvPath $envFileForMode -PythonPath $pythonExe -UvPat
 
 # 6. Ensure Frontend Dependencies
 $vitePkg = Join-Path $frontendDir "node_modules\vite"
-if (-not (Test-Path -LiteralPath $vitePkg)) {
-    Write-Info "Installing frontend packages (npm install)..." "Yellow"
-    Push-Location -LiteralPath $frontendDir
-    try {
-        & $npmCmd install --no-fund --no-audit
-    } catch {
-        Write-Info "Frontend package installation notification: $($_.Exception.Message)" "Yellow"
-    } finally {
-        Pop-Location
+if ($NoBrowser -or $IsDiagOrPrompt) {
+    if ($NoBrowser) {
+        Write-BootDiag "FRONTEND" "Headless Mode (--no-browser active): Vite provisioning deferred until :open-browser" "INFO" "" 0 "Yellow"
     }
-}
-if (Test-Path -LiteralPath $vitePkg) {
-    Write-Info "Frontend Vite bundle verified (node_modules\vite)" "Green"
 } else {
-    Write-Info "Frontend package installation failed: Vite not found under node_modules\vite." "Red" "╰─"
-    Write-Host ""
-    Write-Host "  $($C.Red)[ERROR] Frontend dependencies could not be installed automatically.$($C.Reset)"
-    Write-Host "  $($C.Yellow)Please navigate to the frontend directory and run:$($C.Reset)"
-    Write-Host "    $($C.White)cd frontend && npm install$($C.Reset)"
-    Write-Host ""
-    exit 1
+    if (-not (Test-Path -LiteralPath $vitePkg)) {
+        Write-BootDiag "FRONTEND" "Installing frontend packages (npm install)..." "INFO" "" 0 "Yellow"
+        Push-Location -LiteralPath $frontendDir
+        try {
+            & $npmCmd install --no-fund --no-audit
+        } catch {
+            Write-BootDiag "FRONTEND" "Frontend package installation notification: $($_.Exception.Message)" "WARN" "$($_.Exception.Message)" 0 "Yellow"
+        } finally {
+            Pop-Location
+        }
+    }
+    if (Test-Path -LiteralPath $vitePkg) {
+        Write-BootDiag "FRONTEND" "Frontend Vite bundle verified (node_modules\vite)" "INFO" "" 0 "Green"
+    } else {
+        Write-BootDiag "FRONTEND" "Frontend package installation failed: Vite not found under node_modules\vite." "ERROR" "" 0 "Red" "╰─"
+        Write-Host ""
+        Write-Host "  $($C.Red)[ERROR] Frontend dependencies could not be installed automatically.$($C.Reset)"
+        Write-Host "  $($C.Yellow)Please navigate to the frontend directory and run:$($C.Reset)"
+        Write-Host "    $($C.White)cd frontend && npm install$($C.Reset)"
+        Write-Host ""
+        exit 1
+    }
 }
 
 # 7. Route Execution Mode (Unbuffered Python `-u` for zero-delay live streaming)
-$devMode = ($rawArgs -match "(?i)--dev|-dev|--studio|-studio|--interactive|-interactive|--cli|-cli")
+if ($DryRun) {
+    Write-Info "[CHECK_OK] Boot preflight verified (Python + Dependencies + Config ready; substrate=$($env:RAISE_STORAGE_MODE); ENABLE_REDIS=$($env:ENABLE_REDIS))" "Green" "╰─"
+    Write-Host ""
+    exit 0
+}
+
+$forwardArgs = @($FilteredForwardArgs.ToArray())
+$devMode = ($rawArgs -match "(?i)(?:^|\s)(?:--dev|-dev|--studio|-studio|--interactive|-interactive|--cli|-cli)(?:\s|$)")
 if ($devMode) {
     Write-Info "Starting RAISE Interactive Research Studio..." "Green" "╰─"
     Write-Host ""
     Push-Location -LiteralPath $backendDir
     $env:PYTHONPATH = "$backendDir;$backendDir\src"
-    & $pythonExe -u (Join-Path $backendDir "dev_main.py")
+    & $pythonExe -u (Join-Path $backendDir "dev_main.py") @forwardArgs
     $code = $LASTEXITCODE
     Pop-Location
     exit $code
+}
+
+if (-not $IsDiagOrPrompt) {
+    Free-Port -Port $backendPort
+    if (-not $NoBrowser) {
+        Free-Port -Port $frontendPort
+    }
+    Start-Sleep -Milliseconds 100
 }
 
 Write-Info "Starting RAISE Supervisor (Live Stream + Interactive REPL)..." "Cyan" "╰─"
 Write-Host ""
 Push-Location -LiteralPath $backendDir
 $env:PYTHONPATH = "$backendDir;$backendDir\src"
-$forwardArgs = @()
-if ($rawArgs) {
-    $forwardArgs = $rawArgs.Split(' ') | Where-Object { $_ -ne "" }
+if ($NoBrowser -and ($forwardArgs -notcontains "--no-browser") -and ($forwardArgs -notcontains "-nb") -and ($forwardArgs -notcontains "--nobrowser")) {
+    $forwardArgs += "--no-browser"
+}
+if ($WithCdp -and ($forwardArgs -notcontains "--cdp")) {
+    $forwardArgs += "--cdp"
 }
 & $pythonExe -u -m src.cli.service_runner @forwardArgs
 $exitCode = $LASTEXITCODE
@@ -1276,6 +1544,8 @@ exit $exitCode
     Write-Host "  $($C.Red)======================================================================$($C.Reset)"
     Write-Host "  $($C.Red)  $($_.Exception.ToString())$($C.Reset)"
     Write-Host ""
-    Read-Host "  Press Enter to exit..."
+    if (-not $DryRun -and -not $IsHelp -and -not $IsDiagOrPrompt -and -not [System.Console]::IsInputRedirected -and $env:RAISE_NONINTERACTIVE -ne "1") {
+        Read-Host "  Press Enter to exit..."
+    }
     exit 1
 }

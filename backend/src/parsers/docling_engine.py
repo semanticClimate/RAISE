@@ -43,6 +43,7 @@ except Exception:
     HAS_PYMUPDF = False
 
 from src.parsers.text_quality import normalize_text, coalesce_markdown_sections
+from src.parsers.stitcher import stitch_and_chunk_sections, chunk_sections
 
 
 class DoclingParserEngine:

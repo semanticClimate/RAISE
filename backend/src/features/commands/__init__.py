@@ -58,7 +58,7 @@ def _init_default_commands(registry: CommandRegistry) -> None:
         name="browser",
         description="Extract supplemental research facts and public data from the internet.",
         syntax="/browser [url or search topic]",
-        examples=["/browser NIRF Rankings IIT Madras", "/browser https://en.wikipedia.org/wiki/Harvard_University"],
+        examples=["/browser NIRF Rankings <Institution>", "/browser https://en.wikipedia.org/wiki/<Institution>"],
         aliases=["web", "fetch", "internet"],
         category="Research",
         is_dev_only=False,
