@@ -31,7 +31,7 @@ NON_NAME_TOKENS = {
 }
 
 DOMAIN_FACTUAL_TERMS = {
-    "iit", "iitm", "campus", "located", "location", "acres", "annual report", "dhanbad",
+    "institute", "institution", "campus", "located", "location", "acres", "annual report", "audit report",
     "director", "nominee", "nominees", "governor", "board", "faculty", "student", "students",
     "ranking", "nirf", "grant", "revenue", "budget", "expenditure", "deemed", "university",
     "ugc", "act", "established", "founded", "history", "table", "section", "page",

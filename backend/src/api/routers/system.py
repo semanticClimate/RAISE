@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, HTTPException, status, Body
+from fastapi import APIRouter, HTTPException, status, Body, Request
 from fastapi.responses import StreamingResponse
 
 from src.features.system import (
@@ -21,6 +21,7 @@ from src.features.system import (
     test_all_connections as _probe_all_connections,
     get_preflight_assets as _get_preflight_assets,
     trigger_asset_download as _trigger_asset_download,
+    stream_preflight_download as _stream_preflight_download,
     stream_model_pull as _stream_model_pull,
     get_current_configuration as _get_current_configuration,
     save_configuration as _save_configuration,
@@ -160,10 +161,35 @@ async def get_preflight_assets() -> Dict[str, Any]:
     return _get_preflight_assets()
 
 
-@router.post("/download-assets")
-async def trigger_asset_download(req: Optional[PreflightDownloadRequest] = None) -> Dict[str, Any]:
-    """Triggers background parallel download of any missing neural model weights."""
+@router.post("/download-assets", response_model=None)
+async def trigger_asset_download(
+    request: Request,
+    req: Optional[PreflightDownloadRequest] = None,
+    stream: bool = False,
+) -> Any:
+    """Triggers background parallel download of any missing neural model weights (JSON or SSE stream)."""
+    accept = request.headers.get("accept", "")
+    if stream or "text/event-stream" in accept:
+        return StreamingResponse(
+            _stream_preflight_download(req),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "Connection": "keep-alive"}
+        )
     return _trigger_asset_download(req)
+
+
+@router.post("/preflight-download")
+@router.get("/preflight-download")
+async def preflight_download_stream(req: Optional[PreflightDownloadRequest] = None):
+    """
+    Streams SSE progress frames for preflight neural asset downloads.
+    Directly consumed by frontend platformAdapter.downloadNeuralAssets.
+    """
+    return StreamingResponse(
+        _stream_preflight_download(req),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "Connection": "keep-alive"}
+    )
 
 
 @router.post("/models/pull")
@@ -260,9 +286,12 @@ async def provision_substrate_endpoint(payload: Dict[str, Any] = Body(...)) -> D
     return auto_provision_substrate(substrate)
 
 
-@router.api_route("/providers/verify", methods=["GET", "POST"])
-@router.api_route("/test-provider", methods=["GET", "POST"])
-@router.api_route("/test-key", methods=["GET", "POST"])
+@router.post("/providers/verify", operation_id="post_system_providers_verify")
+@router.get("/providers/verify", operation_id="get_system_providers_verify")
+@router.post("/test-provider", operation_id="post_system_test_provider")
+@router.get("/test-provider", operation_id="get_system_test_provider")
+@router.post("/test-key", operation_id="post_system_test_key")
+@router.get("/test-key", operation_id="get_system_test_key")
 async def verify_provider_key(
     payload: Optional[Dict[str, Any]] = Body(None),
     provider: Optional[str] = None,

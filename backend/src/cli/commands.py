@@ -16,12 +16,14 @@ import socket
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 from src.cli.models import TelemetryFrame
 from src.cli.renderer import C, ObsMode
-from src.retrieval.pipeline import StandaloneRAGPipeline
-from src.features.memory.reasoning import ReasoningMemory
+
+if TYPE_CHECKING:
+    from src.retrieval.pipeline import StandaloneRAGPipeline
+    from src.features.memory.reasoning import ReasoningMemory
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 LOG_DIR = BASE_DIR / "logs"

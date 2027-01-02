@@ -16,7 +16,7 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from .academic_extractor import AcademicEntity, AcademicRelation
 from .auditor import CrossDatabaseConsistencyAuditor
@@ -40,15 +40,30 @@ def sync_and_persist_artifacts(
     Deduplicates entities/relations, writes JSON artifacts to disk,
     syncs ChromaDB, Neo4j, and Postgres, and runs consistency auditing.
     """
+    output_dir = Path(output_dir)
+
     # 1. Deduplicate Entities and Relations by ID
     unique_entities: Dict[str, AcademicEntity] = {e.entity_id: e for e in all_entities}
     unique_relations: Dict[str, AcademicRelation] = {r.relation_id: r for r in all_relations}
 
-    # 2. Save Processed Artifacts to disk
-    (output_dir / "chunks" / f"{doc_id}_chunks.json").write_text(
-        json.dumps(all_chunks, indent=2), encoding="utf-8"
+    # 2. Save Processed Artifacts to disk (strip heavy embedding vectors to avoid JSON bloat)
+    disk_chunks = []
+    for c in all_chunks:
+        if isinstance(c, dict):
+            c_disk = {k: v for k, v in c.items() if k != "embedding"}
+            disk_chunks.append(c_disk)
+        else:
+            disk_chunks.append(c)
+
+    chunks_dir = output_dir / "chunks"
+    triples_dir = output_dir / "graph_triples"
+    chunks_dir.mkdir(parents=True, exist_ok=True)
+    triples_dir.mkdir(parents=True, exist_ok=True)
+
+    (chunks_dir / f"{doc_id}_chunks.json").write_text(
+        json.dumps(disk_chunks, indent=2), encoding="utf-8"
     )
-    (output_dir / "graph_triples" / f"{doc_id}_triples.json").write_text(
+    (triples_dir / f"{doc_id}_triples.json").write_text(
         json.dumps({
             "entities": [e.to_dict() for e in unique_entities.values()],
             "relations": [r.to_dict() for r in unique_relations.values()],
@@ -92,6 +107,7 @@ def sync_and_persist_artifacts(
         print(f"        -> Library Markdown Export Notice: {lib_err}")
 
     # 2c. Generate & register agent-ready Open Knowledge Format (.okf.md) catalog
+    # Derive sandbox catalogs/ from output_dir.parent so tmp_path tests never pollute backend/data/
     try:
         from src.features.catalog.catalog_extractor import extract_okf_profile_from_pdf
         extract_okf_profile_from_pdf(
@@ -101,6 +117,7 @@ def sync_and_persist_artifacts(
             facts=fact_metrics,
             institution_name=institution,
             reporting_period=reporting_period,
+            output_dir=output_dir,
         )
     except Exception as okf_err:
         print(f"        -> OKF Catalog Export Notice: {okf_err}")

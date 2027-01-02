@@ -1,0 +1,58 @@
+services:
+  raise-backend:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: raise-backend
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      FORWARDED_ALLOW_IPS: "127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+      RAISE_TRUSTED_PROXIES: "127.0.0.1,::1,172.16.0.0/12,10.0.0.0/8"
+      ENABLE_CLOUDFLARE_TUNNEL: "false"
+    volumes:
+      - ../../data:/app/data
+      - ../../models:/app/models
+      - ../../.runtime:/app/.runtime
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - raise-net
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: raise-nginx
+    restart: unless-stopped
+    depends_on:
+      raise-backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./raise.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    # Rewrite upstream server inside container network cleanly
+    command: >
+      sh -c "sed 's/server 127.0.0.1:8000;/server raise-backend:8000;/g' /etc/nginx/nginx.conf > /tmp/nginx.conf
+      && nginx -c /tmp/nginx.conf -g 'daemon off;'"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-check-certificate -qO- https://localhost/api/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+    networks:
+      - raise-net
+
+networks:
+  raise-net:
+    driver: bridge

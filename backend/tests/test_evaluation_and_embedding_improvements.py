@@ -65,10 +65,18 @@ def test_compute_embeddings_document_prompt_propagation():
     mock_model.encode.return_value = MagicMock(tolist=lambda: [[0.1] * 768])
 
     with patch.object(engine, "_get_embedding_model", return_value=mock_model):
+        # 1. Active Gemma model enforces per-item "title: ... | text: ..." formatting instead of prompt_name
         res = engine.compute_embeddings(["test doc"], is_query=False)
         assert len(res) == 1
-        kwargs = mock_model.encode.call_args[1]
-        assert kwargs.get("prompt_name") == "Retrieval-document"
+        encoded_texts = mock_model.encode.call_args[0][0]
+        assert encoded_texts[0] == "title: none | text: test doc"
+
+        # 2. Non-Gemma models propagate prompt_name="Retrieval-document"
+        engine.model_key = "custom-dense-encoder"
+        res2 = engine.compute_embeddings(["test doc"], is_query=False)
+        assert len(res2) == 1
+        kwargs2 = mock_model.encode.call_args[1]
+        assert kwargs2.get("prompt_name") == "Retrieval-document"
 
 
 def test_compute_embeddings_raises_on_failure_no_random_poison():
@@ -190,15 +198,22 @@ class DummyLifecycleEngine(VectorLifecycleMixin):
     def __init__(self):
         self.collection = MagicMock()
 
+    def _get_collection(self):
+        return self.collection
+
 
 def test_lifecycle_delete_passes_include_empty():
     engine = DummyLifecycleEngine()
     engine.collection.get.return_value = {"ids": ["chunk_1", "chunk_2"]}
 
     engine.delete_document("test.pdf", doc_id="doc_123")
-    # Verify every call to collection.get passed include=[]
+    # Verify filtered where-queries use include=[] and metadata safeguard scan avoids heavy documents/embeddings
     for call in engine.collection.get.call_args_list:
-        assert call[1].get("include") == []
+        inc = call[1].get("include")
+        if "where" in call[1]:
+            assert inc == []
+        else:
+            assert set(inc or []) <= {"metadatas"}
 
 
 # ---------------------------------------------------------------------------

@@ -170,3 +170,23 @@ async def readiness_check():
         "message": "Neural inference stack is fully pre-warmed and operational.",
     }
 
+
+@router.get('/api/preflight', response_class=JSONResponse)
+@router.get('/preflight', response_class=JSONResponse)
+async def preflight_check():
+    """
+    Production readiness preflight endpoint validating active model config,
+    writable storage paths, core dependencies, and inference routing state.
+    """
+    from src.core.preflight import SCRUB_ENV, run_preflight
+
+    report = run_preflight(
+        check_models=True,
+        check_storage=True,
+        check_dependencies=True,
+    )
+    payload = report.to_dict()
+    payload["scrubbed_env_keys"] = sorted(SCRUB_ENV)
+    status_code = 200 if report.ok else 503
+    return JSONResponse(status_code=status_code, content=payload)
+

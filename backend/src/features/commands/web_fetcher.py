@@ -199,16 +199,15 @@ class SupplementalWebFetcher:
         if cache_key in _EVIDENCE_CACHE:
             return _EVIDENCE_CACHE[cache_key]
 
-        # Extract unique institution identity tokens
+        # Extract unique institution identity tokens and explicit parenthetical acronyms
         inst_words = [
             w.lower()
             for w in re.findall(r"[a-zA-Z]{3,}", clean_inst)
             if w.lower() not in ("national", "institute", "university", "research", "council", "center", "technology", "indian")
         ]
-        if "nipgr" in institution_name.lower():
-            inst_words.append("nipgr")
-        if "bric" in institution_name.lower():
-            inst_words.append("bric")
+        for acr in re.findall(r"\b([A-Z]{2,8})\b", institution_name):
+            if acr.lower() not in inst_words:
+                inst_words.append(acr.lower())
 
         logger.info("Triggering supplemental web fetch for '%s' (Topic: %s)", clean_inst, topic)
 

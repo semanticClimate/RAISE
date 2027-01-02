@@ -43,6 +43,14 @@
       rgba(168, 85, 247, 0.45) 55%,
       transparent 90%
     );
+
+    /* Motion tokens: Corporate Archetype (motion-design-skill) */
+    --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --motion-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+    --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    --motion-duration-fast: 150ms;
+    --motion-duration-normal: 250ms;
+    --motion-duration-deliberate: 350ms;
   }
 
   .dark,
@@ -87,9 +95,9 @@
   body {
     background-color: #f8fafc;
     color: #0f172a;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "kern" 1, "liga" 1;
     font-family:
-      -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     margin: 0;
     padding: 0;
     overflow-x: clip;
@@ -103,6 +111,38 @@
     background-color: #0e1017;
     color: #f1f5f9;
   }
+
+  /* Native modal & backdrop scroll containment (modern-web-guidance) */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Crisp Devanagari & Multilingual Typography */
+.indic-text,
+.ai-response-card,
+[lang="hi"],
+:lang(hi) {
+  font-family: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* 1. Prevent clipping of top (ि, ी, े, ै) and bottom (ु, ू, ृ) matras */
+  line-height: 1.75;
+
+  /* 2. Critical: NEVER add letter-spacing to Hindi/Indic scripts; it breaks the top line (shirorekha) */
+  letter-spacing: normal;
+
+  /* 3. Enable proper OpenType ligatures & conjunct shaping */
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
+
+  /* 4. Clean word wrapping without splitting conjuncts mid-syllable */
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 /* Modern Standard Scrollbar & Layout Stability (Chrome Baseline) */
@@ -567,3 +607,186 @@ html.dark .animated-ask-placeholder,
 .animate-tunnel-ray {
   animation: tunnelRaySweep 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   FAQ NATIVE DIALOG, TABS & DETAILS ACCORDION (modern-web-guidance)
+   ══════════════════════════════════════════════════════════════════════ */
+.faq-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.faq-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.faq-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  width: 3px;
+  border-radius: 9999px;
+  background-color: #6366f1;
+}
+
+.faq-summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-details[open] .faq-chevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-chevron {
+    transition: transform 180ms ease;
+  }
+
+  .faq-details::details-content {
+    opacity: 0;
+    transition:
+      opacity 180ms ease,
+      content-visibility 180ms allow-discrete;
+  }
+
+  .faq-details[open]::details-content {
+    opacity: 1;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   ACCESSIBILITY: DYSLEXIA / READABILITY MODE
+   Persisted client-side via localStorage['raise_readability_mode'] = 'dyslexia'
+   Applied as <html data-readability="dyslexia">
+   ══════════════════════════════════════════════════════════════════════ */
+html[data-readability="dyslexia"] {
+  --readability-font:
+    "OpenDyslexic", "Atkinson Hyperlegible", "Lexend", Verdana, "Trebuchet MS", "Segoe UI",
+    system-ui, -apple-system, sans-serif;
+  --readability-line-height: 1.82;
+  --readability-letter-spacing: 0.03em;
+  --readability-word-spacing: 0.14em;
+}
+
+html[data-readability="dyslexia"] body {
+  font-family: var(--readability-font);
+  background-color: #f6f3ea;
+  color: #1e2430;
+}
+
+html[data-readability="dyslexia"] .bg-dot-pattern {
+  background-color: #f6f3ea;
+}
+
+html.dark[data-readability="dyslexia"] body,
+[data-theme="dark"][data-readability="dyslexia"] body {
+  background-color: #14171f;
+  color: #e6e8ed;
+}
+
+html.dark[data-readability="dyslexia"] .bg-dot-pattern,
+[data-theme="dark"][data-readability="dyslexia"] .bg-dot-pattern {
+  background-color: #14171f;
+}
+
+html[data-readability="dyslexia"] .ai-response-card,
+html[data-readability="dyslexia"] .user-query-bubble,
+html[data-readability="dyslexia"] .faq-dialog,
+html[data-readability="dyslexia"] .faq-details {
+  font-family: var(--readability-font);
+  line-height: var(--readability-line-height);
+  letter-spacing: var(--readability-letter-spacing);
+  word-spacing: var(--readability-word-spacing);
+}
+
+html[data-readability="dyslexia"] .ai-response-card p,
+html[data-readability="dyslexia"] .ai-response-card li,
+html[data-readability="dyslexia"] .user-query-bubble p,
+html[data-readability="dyslexia"] .faq-details p,
+html[data-readability="dyslexia"] .faq-details li {
+  line-height: var(--readability-line-height);
+  letter-spacing: var(--readability-letter-spacing);
+  word-spacing: var(--readability-word-spacing);
+}
+
+/* Preserve Devanagari shirorekha connectedness inside readability mode */
+html[data-readability="dyslexia"] [lang="hi"],
+html[data-readability="dyslexia"] :lang(hi) {
+  letter-spacing: normal;
+}
+
+/* Preserve monospace legibility for inline code and preformatted blocks */
+html[data-readability="dyslexia"] code,
+html[data-readability="dyslexia"] pre,
+html[data-readability="dyslexia"] kbd,
+html[data-readability="dyslexia"] samp {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+
+/* Low-glare reading surfaces (light mode) */
+html[data-readability="dyslexia"] .ai-response-card,
+html[data-readability="dyslexia"] .faq-dialog {
+  background-color: #fbf9f3;
+  color: #1e2430;
+  border-color: rgba(148, 138, 118, 0.35);
+}
+
+html[data-readability="dyslexia"] .user-query-bubble {
+  background-color: #ece9de;
+  color: #1e2430;
+  border-color: rgba(120, 115, 102, 0.32);
+}
+
+/* Low-glare reading surfaces (dark mode) */
+html.dark[data-readability="dyslexia"] .ai-response-card,
+[data-theme="dark"][data-readability="dyslexia"] .ai-response-card,
+html.dark[data-readability="dyslexia"] .faq-dialog,
+[data-theme="dark"][data-readability="dyslexia"] .faq-dialog {
+  background-color: #1b1f2a;
+  color: #e6e8ed;
+  border-color: rgba(203, 213, 225, 0.14);
+}
+
+html.dark[data-readability="dyslexia"] .user-query-bubble,
+[data-theme="dark"][data-readability="dyslexia"] .user-query-bubble {
+  background-color: #232838;
+  color: #e6e8ed;
+  border-color: rgba(165, 180, 252, 0.22);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   ACCESSIBILITY: PREFERS-REDUCED-MOTION (modern-web-guidance)
+   Dampens or disables infinite looping animations and spatial motion
+   while preserving natural color and opacity transitions.
+   ══════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-iteration-count: 1 !important;
+  }
+
+  .animate-spin,
+  .animate-pulse,
+  .animate-bounce,
+  .animate-thinking-dot-1,
+  .animate-thinking-dot-2,
+  .animate-thinking-dot-3,
+  .animate-thought-shimmer,
+  .animate-thought-pulse-glow,
+  .box-light {
+    animation: none !important;
+  }
+
+  .animate-tunnel-ray {
+    display: none !important;
+  }
+}
+

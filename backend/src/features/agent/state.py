@@ -28,6 +28,7 @@ class GraphRAGState(TypedDict, total=False):
     """LangGraph State Container for GraphRAG Query Lifecycle."""
     query: str
     original_query: str
+    mode: Optional[str]
     hops: int
     top_k: int
     document_filter: Optional[str]
@@ -90,8 +91,13 @@ class GraphRAGState(TypedDict, total=False):
     answer_contract: Dict[str, Any]
     synthesis_metadata: Optional[Dict[str, Any]]
     
-    # Runtime Quality Gate State
+    # Runtime Quality Gate & Harness State
     retry_count: int
     quality_gate_decision: str  # "accept", "retry", "unable_to_verify", "empty_workspace"
     quality_gate_report: Dict[str, Any]
     execution_time: float
+    stage_ledger: Optional[Any]
+    harness_profile: Optional[Dict[str, Any]]
+    probe_candidates: Optional[List[Dict[str, Any]]]
+    experience_lessons: Optional[List[Dict[str, Any]]]
+    query_images: Optional[List[str]]
